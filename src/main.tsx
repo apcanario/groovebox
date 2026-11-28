@@ -22,7 +22,7 @@ async function boot(): Promise<void> {
     persistent = false;
   }
   let lib = new Library(kv);
-  // The last song reopens on launch.
+  // The last song is opened so it stays first in Songs; a launch then opens a top-vibe launch jam over it (F1).
   let opened;
   try {
     opened = await lib.open();

@@ -1208,6 +1208,7 @@ button:disabled {
 
 /* ---- XY pad (spec 8.12): dot grid, hairline crosshairs, readout in the corner ---- */
 .xy {
+  --hd: 48px;
   position: relative;
   flex: 1 1 0;
   min-height: 120px;
@@ -1234,40 +1235,46 @@ button:disabled {
 .xy .hx {
   left: 0;
   right: 0;
-  top: calc(24px + (100% - 48px) * var(--fy, 0.4));
+  top: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fy, 0.4));
   height: 1px;
 }
 .xy .hy {
   top: 0;
   bottom: 0;
-  left: calc(24px + (100% - 48px) * var(--fx, 0.6));
+  left: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fx, 0.6));
   width: 1px;
 }
-/* The dot travels inside the pad by its radius, so it is whole at every value (P2 review M5). */
+/* The dot travels inside the pad by its radius, so it is whole at every value (P2 review M5). Its diameter is --hd,
+   48 px; a small pad sets less (bundle 10 S1: at most half its short side). */
 .xy .dot {
   position: absolute;
-  left: calc(24px + (100% - 48px) * var(--fx, 0.6));
-  top: calc(24px + (100% - 48px) * var(--fy, 0.4));
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
+  left: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fx, 0.6));
+  top: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fy, 0.4));
+  width: var(--hd);
+  height: var(--hd);
+  margin: calc(var(--hd) / -2) 0 0 calc(var(--hd) / -2);
   border-radius: 50%;
   background: var(--orange);
 }
+/* The axis names, like the readout, sit on a dark backing above the dot, so the dot never hides them (bundle 10 S1). */
 .xy .lx,
 .xy .ly {
   position: absolute;
-  left: 12px;
+  z-index: 1;
+  left: 8px;
+  padding: 1px 4px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--dim);
 }
 .xy .lx {
-  bottom: 9px;
+  bottom: 8px;
 }
 .xy .ly {
-  top: 10px;
+  top: 9px;
 }
 /* The readout sits in the top corner, on a dark backing, so the dot never hides it. */
 .xy .rv {
@@ -1874,6 +1881,8 @@ button:disabled {
 }
 .btn.vmore {
   flex: none;
+  /* One width for "More" and "Back", so the switch does not move when it flips. */
+  min-width: 72px;
   color: var(--text);
   font-weight: 700;
 }
@@ -3228,6 +3237,31 @@ button:disabled {
   grid-column: span 2;
   min-height: 0;
 }
+/* Bundle 10 M5: where the quadrant sits lowest, under the page (roomy layouts), Click and Root join the row: one row of
+   six, no empty half row, and the quadrant gets the height. */
+.insttab .dials.kickdials:not(:has(> .xy)) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+/* Bundle 10 M3: on a paged layout with height to spare (800 x 1280), the quadrant fills the height the dials leave: it
+   takes three columns over two rows, Click over Root beside it. Short pages (360 x 640) keep the two rows above. */
+.insttab:not(.roomy) > .page[data-shown="drums:kick"] {
+  container-type: size;
+}
+@container (min-height: 300px) {
+  .insttab .dials.kickdials:has(> .xy) {
+    flex: 1 1 0;
+    grid-template-areas: "a b c d" "e q q q" "f q q q";
+    grid-template-rows: minmax(64px, 104px) minmax(64px, 1fr) minmax(64px, 1fr);
+    align-content: stretch;
+  }
+  .dials.kickdials > :nth-child(1) { grid-area: a; }
+  .dials.kickdials > :nth-child(2) { grid-area: b; }
+  .dials.kickdials > :nth-child(3) { grid-area: c; }
+  .dials.kickdials > :nth-child(4) { grid-area: d; }
+  .dials.kickdials > :nth-child(5) { grid-area: e; }
+  .dials.kickdials > :nth-child(6) { grid-area: f; }
+  .dials.kickdials > .xy { grid-area: q; }
+}
 /* The Root switch, a tile the size of a dial: its name over On or Off, filled in the instrument's colour when on. */
 .rootsw {
   min-width: var(--hit);
@@ -3271,6 +3305,7 @@ button:disabled {
   gap: var(--gap);
 }
 .drumwhole .xypair .xy {
+  --hd: 30px;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;

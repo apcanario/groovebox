@@ -166,17 +166,17 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
         </div>
         {showOthers ? group(others, "other") : group(top, "top")}
         <div class={`vline${plan.both ? "" : " swap"}`}>
-          <span>More vibes</span>
+          <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
           <i aria-hidden="true" />
           {!plan.both && (
             <button
               class={`btn vmore${more ? " on" : ""}`}
               id="vibe-more"
               aria-pressed={more}
-              aria-label={more ? "More: on, showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
+              aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
               onClick={() => setMore(!more)}
             >
-              More
+              {more ? "Back" : "More"}
             </button>
           )}
         </div>

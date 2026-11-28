@@ -67,7 +67,7 @@ function SimpleXY({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
 /**
  * The pad lowest on a Simple Drums, Bass or Synth tab. F2 (spec 10.5): on Drums it is the kick quadrant (Punch up,
  * Length right); the drums' Tone and Edge it held before are the Advanced Drums filter pad (the Filter page on a
- * phone, the Sound sheet on the desk).
+ * phone, beside the kick quadrant at the foot of the Drums column on the desk).
  */
 function InstXY({ ctx, inst }: { ctx: Ctx; inst: "drums" | "bass" | "synth" }) {
   return inst === "drums" ? <KickPad ctx={ctx} /> : <SimpleXY ctx={ctx} inst={inst} />;

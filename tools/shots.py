@@ -729,7 +729,8 @@ def sample_play(page, failures: list, where: str, want: bool, seconds: float | N
 
 # F2 (spec 10.5): the kick quadrant on the Drums panel (the phone's Drums tab, its Kick page in Advanced; the rail's
 # Drums panel on a tablet, its Kick page where the panel is paged): one on screen, at least 48 px a side, inside the
-# screen, its words (Length, Punch and the readout) each on one line, inside the pad and drawn at 10 px or more.
+# screen, its words (Length, Punch and the readout) each on one line, inside the pad and drawn at 10 px or more, above
+# the handle on a backing, and the handle at most half the pad's short side (bundle 10 S1).
 KICK_PAD = r"""() => {
   const pads = [...document.querySelectorAll('[data-xy="kick"]')].filter((e) => e.getClientRects().length);
   if (pads.length !== 1) return { bad: [`${pads.length} kick quadrants on screen, not 1`] };
@@ -753,6 +754,21 @@ KICK_PAD = r"""() => {
     const tr = rg.getBoundingClientRect();
     if (tr.left < r.left - 0.5 || tr.right > r.right + 0.5 || tr.top < r.top - 0.5 || tr.bottom > r.bottom + 0.5) bad.push(`the kick quadrant's "${t}" sticks out of the pad`);
     if (parseFloat(getComputedStyle(l).fontSize) < 10) bad.push(`the kick quadrant's "${t}" is drawn under 10 px`);
+  }
+  // Bundle 10 S1: the handle is at most half the pad's short side, and every word is drawn above it on its backing.
+  const dot = xy.querySelector('.dot');
+  if (!dot) bad.push('the kick quadrant has no .dot');
+  else {
+    const d = dot.getBoundingClientRect(), dz = parseInt(getComputedStyle(dot).zIndex) || 0;
+    if (Math.max(d.width, d.height) > Math.min(r.width, r.height) / 2 + 0.5)
+      bad.push(`the kick quadrant's handle is ${d.width.toFixed(0)} px across, over half its ${Math.min(r.width, r.height).toFixed(0)} px short side`);
+    for (const cls of ['lx', 'ly', 'rv']) {
+      const l = xy.querySelector('.' + cls);
+      if (!l) continue;
+      const cs = getComputedStyle(l), z = parseInt(cs.zIndex) || 0;
+      const backed = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+      if (z <= dz || !backed) bad.push(`the kick quadrant's "${l.textContent.trim()}" can be hidden by the handle`);
+    }
   }
   if (words.lx !== 'Length' || words.ly !== 'Punch') bad.push(`the kick quadrant reads "${words.lx}" across and "${words.ly}" up, not Length and Punch`);
   return { bad, w: r.width, h: r.height };
