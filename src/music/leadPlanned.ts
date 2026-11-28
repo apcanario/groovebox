@@ -9,10 +9,11 @@
  * note; a new jam stores LEAD_VERSION.
  */
 import { CELL_LIST } from "./cells.ts";
-import type { CellDef } from "./data.ts";
+import type { CellDef, LeadProfileDef } from "./data.ts";
 import { onsets } from "./data.ts";
-import type { LeadStyle } from "./lead.ts";
-import { changeOne, contour, endPhrase, lineBreaks, mayChange, pitchLine, busyCell, cellSteps, strongOnsets, tileCell, leadWindow, windowNotes, type LeadKnobs, type Line, type LineContext } from "./leadKit.ts";
+import { PHRASE_BARS, type LeadStyle } from "./lead.ts";
+import { BIG_LEAPS, changeOne, contour, endPhrase, lineBreaks, mayChange, noWorse, pitchLine, busyCell, cellSteps, strongOnsets, tileCell, leadWindow, windowNotes, type LeadKnobs, type LineChange, type Line, type LineContext, type Onset } from "./leadKit.ts";
+import { MEASURES } from "./leadMeasure.ts";
 import { phraseStyleBars } from "./leadPhrase.ts";
 import { createRng, deriveSeed } from "./random.ts";
 
@@ -26,7 +27,8 @@ export type PlannedStyle = Exclude<LeadStyle, "pulse">;
 
 /**
  * A lead profile (spec 10.3): what a vibe's lead plans from. Slice d gives Deep techno, Deep house, Ambient and Drum
- * and bass their own; until a vibe has one it plays GENERIC_PROFILES for its lead style.
+ * and bass their own, in their style files (`lead`, LeadProfileDef); a vibe without one, or a lead in another style
+ * than its profile's, plays GENERIC_PROFILES for its lead style.
  */
 export interface LeadProfile {
   style: PlannedStyle;
@@ -34,10 +36,18 @@ export interface LeadProfile {
   cells: readonly CellDef[];
   /** Pitch classes relative to the key (0 the tonic) the line may use, inside the scale; the whole scale when absent. */
   pool?: readonly number[];
-  /** Bars of a phrase; the Phrase knob when absent. */
+  /** The phrase length the vibe's style file sets on the Phrase knob, which decides the bars (so it stays audible). */
   phrase?: number;
-  /** Loops of the phrase between the points where Lock may change one thing (1: every loop). */
+  /** Loops of the phrase between the points where Lock may change one thing (1: every loop); see changeBars. */
   changeEvery: number;
+  /** Bars between those points, when the profile names them: changeEvery is then this over the phrase's bars. */
+  changeBars?: number;
+  /** What Lock may change; all three when absent. */
+  changes?: readonly LineChange[];
+  /** One leap of a sixth or an octave per this many bars, at least one per phrase. */
+  bigLeapBars?: number;
+  /** Two or three cells of unequal length laid end to end, cycling (Ambient). */
+  chain?: boolean;
   /** Chance 0..1 that a strong onset leaps (a fifth at most). */
   leap: number;
   /** Whether a leap may be an octave. */
@@ -92,20 +102,129 @@ export const GENERIC_PROFILES: Readonly<Record<PlannedStyle, LeadProfile>> = {
   drift: { style: "drift", cells: GENERIC_CELLS.drift, changeEvery: 1, leap: 0, octave: false, endRest: 8 },
 };
 
+/** The cells a profile's tags name, for its style. */
+export function profileCells(def: Pick<LeadProfileDef, "cells" | "style">, cells: readonly CellDef[] = CELL_LIST): CellDef[] {
+  return cells.filter((c) => c.styles.includes(def.style) && c.vibes.some((v) => def.cells.includes(v)));
+}
+
+/** A style file's profile (spec 10.3) as the planner reads it, over the generic profile of its style. */
+export function profileFrom(def: LeadProfileDef, cells: readonly CellDef[] = CELL_LIST): LeadProfile {
+  const g = GENERIC_PROFILES[def.style];
+  return {
+    style: def.style,
+    cells: profileCells(def, cells),
+    pool: def.pool,
+    phrase: def.phrase,
+    changeEvery: 1,
+    changeBars: def.changeBars,
+    changes: def.changes,
+    leap: def.leap ?? g.leap,
+    octave: def.octave ?? g.octave,
+    bigLeapBars: def.bigLeapBars,
+    chain: def.chain,
+    endRest: def.endRest ?? g.endRest,
+  };
+}
+
 /**
- * The profile a vibe's lead plays in a style. Slice c: the generic profile, with the vibe's own cells for the style
- * where `src/data/cells/` has them.
+ * The profile a vibe's lead plays in a style: the vibe's own (`def`, from its style file) when it is for this style;
+ * else the generic profile, with the vibe's own cells for the style where `src/data/cells/` has them.
  */
-export function leadProfile(vibe: string | undefined, style: PlannedStyle, cells: readonly CellDef[] = CELL_LIST): LeadProfile {
+export function leadProfile(vibe: string | undefined, style: PlannedStyle, cells: readonly CellDef[] = CELL_LIST, def?: LeadProfileDef): LeadProfile {
+  if (def && def.style === style) return profileFrom(def, cells);
   const g = GENERIC_PROFILES[style];
   const own = vibe ? cells.filter((c) => c.vibes.includes(vibe) && c.styles.includes(style)) : [];
   return own.length ? { ...g, cells: own } : g;
 }
 
-/** Bars of a planned phrase: the profile's, else the Phrase knob (the Phrase style plays at least two, as built). */
-export function plannedBars(k: Pick<LeadKnobs, "style" | "phrase">, profile?: Pick<LeadProfile, "phrase">): number {
-  if (profile?.phrase) return profile.phrase;
+/** Loops of a phrase `bars` long between the points where Lock may change one thing. */
+export function changeLoops(profile: Pick<LeadProfile, "changeEvery" | "changeBars">, bars: number): number {
+  return profile.changeBars ? Math.max(1, Math.round(profile.changeBars / bars)) : Math.max(1, profile.changeEvery);
+}
+
+/** What is wrong with a style file's lead profile. */
+export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] = CELL_LIST): string[] {
+  const out: string[] = [];
+  if (!(["hook", "phrase", "roll", "drift"] as readonly string[]).includes(def.style)) return ["lead.style: Hook, Phrase, Roll or Drift"];
+  if (!Array.isArray(def.cells) || def.cells.length === 0) out.push("lead.cells: at least one tag");
+  else if (profileCells(def, cells).length < 6) out.push("lead.cells: at least six cells for its style");
+  if (def.pool !== undefined && !(Array.isArray(def.pool) && def.pool.length >= 2 && def.pool.every((p) => Number.isInteger(p) && p >= 0 && p < 12)))
+    out.push("lead.pool: at least two pitch classes 0..11");
+  if (!(PHRASE_BARS as readonly number[]).includes(def.phrase)) out.push(`lead.phrase: one of ${PHRASE_BARS.join(", ")}`);
+  if (!(Number.isInteger(def.changeBars) && def.changeBars >= 1)) out.push("lead.changeBars: a whole number of bars");
+  if (def.bigLeapBars !== undefined && !(Number.isInteger(def.bigLeapBars) && def.bigLeapBars >= 1)) out.push("lead.bigLeapBars: a whole number of bars");
+  if (def.chain && profileCells(def, cells).filter((c, i, a) => a.findIndex((x) => x.beats === c.beats) === i).length < 2)
+    out.push("lead.chain: cells of at least two lengths");
+  for (const [m, b] of Object.entries(def.bands ?? {})) {
+    if (!(MEASURES as readonly string[]).includes(m)) out.push(`lead.bands.${m}: not a measure`);
+    else if (!(Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] <= b[1])) out.push(`lead.bands.${m}: low and high, low first`);
+  }
+  if (!def.bands || Object.keys(def.bands).length === 0) out.push("lead.bands: at least one");
+  return out;
+}
+
+/** Bars of a planned phrase: the Phrase knob (the Phrase style plays at least two, as built). */
+export function plannedBars(k: Pick<LeadKnobs, "style" | "phrase">, _profile?: Pick<LeadProfile, "phrase">): number {
   return k.style === "phrase" ? phraseStyleBars(k.phrase) : k.phrase;
+}
+
+/**
+ * Ambient's chain (spec 10.3): two or three cells of unequal length (7, 11 and 13 beats), drawn once per seed, laid
+ * end to end and cycling to the phrase's end. Only sets whose cycle is not a whole number of bars are drawn (7 and 11,
+ * or all three: 18 or 31 beats; 7 and 13 make 5 bars, 11 and 13 make 6), so the cells drift against the bar line and
+ * never fall back into step with it. Returns the cells in the order they play.
+ */
+export function chainPick(cells: readonly CellDef[], seed: number): CellDef[] {
+  const rng = createRng(deriveSeed(seed, 35));
+  const lengths = [...new Set(cells.map((c) => c.beats))].sort((a, b) => a - b);
+  const sets: number[][] = [];
+  for (let m = 1; m < 1 << lengths.length; m++) {
+    const set = lengths.filter((_, i) => m & (1 << i));
+    if (set.length >= 2 && set.length <= 3 && set.reduce((a, b) => a + b, 0) % 4 !== 0) sets.push(set);
+  }
+  if (!sets.length) return [rng.pick(cells)];
+  const left = [...rng.pick(sets)];
+  const out: CellDef[] = [];
+  while (left.length) {
+    const b = left.splice(rng.int(left.length), 1)[0];
+    out.push(rng.pick(cells.filter((c) => c.beats === b)));
+  }
+  return out;
+}
+
+/** The chain's onsets over a phrase: chainPick's cells, each thinned or filled by Busy, laid end to end, cycling. */
+export function chainCells(cells: readonly CellDef[], busy: number, steps: number, seed: number): Onset[] {
+  const picked = chainPick(cells, seed);
+  const thinned = picked.map((c, i) => busyCell(c, busy, createRng(deriveSeed(seed, 36 + i))));
+  const out: Onset[] = [];
+  for (let top = 0, i = 0; top < steps; i++) {
+    const k = i % picked.length;
+    for (const o of thinned[k]) {
+      const at = top + o.at;
+      if (at < steps) out.push({ at, len: Math.min(o.len, steps - at), accent: o.accent });
+    }
+    top += cellSteps(picked[k]);
+  }
+  return out;
+}
+
+/** Where a profile's big leaps fall: one per `bigLeapBars` (at least one), each at a strong onset near its stretch's middle. */
+export function bigLeapAt(ons: readonly Onset[], steps: number, every: number | undefined, seed: number): number[] | undefined {
+  if (!every) return undefined;
+  const rng = createRng(deriveSeed(seed, 37));
+  const count = Math.max(1, Math.floor(steps / (16 * every)));
+  const strong = strongOnsets(ons.map((o) => o.at));
+  const out: number[] = [];
+  for (let k = 0; k < count; k++) {
+    const from = (k * steps) / count;
+    const to = ((k + 1) * steps) / count;
+    // Not the first onset, and two onsets before the ending so the step back has room.
+    const c = ons.map((_, i) => i).filter((i) => i > 0 && i < ons.length - 2 && ons[i].at >= from + (to - from) / 4 && ons[i].at < to - (to - from) / 4);
+    const best = c.filter((i) => strong[i]);
+    const use = best.length ? best : c;
+    if (use.length) out.push(rng.pick(use));
+  }
+  return out.length ? out : undefined;
 }
 
 /** What a planned phrase is pitched against. */
@@ -119,7 +238,7 @@ export interface PlanInput {
 }
 
 /** The line's context from the knobs, the profile and the chords: what both planning and Lock's changes keep to. */
-export function lineContext(k: LeadKnobs, profile: LeadProfile, input: PlanInput, start: number): LineContext {
+export function lineContext(k: LeadKnobs, profile: LeadProfile, input: PlanInput, start: number, bigAt?: readonly number[]): LineContext {
   const win = leadWindow(k.range, k.register);
   const tonic = input.tonic ?? 0;
   const pool = profile.pool?.map((p) => (((p + tonic) % 12) + 12) % 12).filter((p) => input.scale.includes(p));
@@ -136,6 +255,7 @@ export function lineContext(k: LeadKnobs, profile: LeadProfile, input: PlanInput
     start: aim ? aim(0) : start,
     end: true,
     aim,
+    ...(profile.bigLeapBars ? { bigAt: bigAt ?? [], bigLeaps: bigAt?.length ?? 0 } : {}),
   };
 }
 
@@ -158,8 +278,7 @@ export function vary(line: Line, k: Pick<LeadKnobs, "style" | "variation">, ctx:
     const before = lineBreaks(cur, ctx);
     for (const m of cands) {
       const next: Line = { steps, notes: cur.notes.map((n, j) => (j === i ? { ...n, midi: m } : n)) };
-      const after = lineBreaks(next, ctx);
-      if (after.outside <= before.outside && after.wide <= before.wide && after.back <= before.back && after.chord <= before.chord && after.ending <= before.ending) {
+      if (noWorse(before, lineBreaks(next, ctx))) {
         cur = next;
         return;
       }
@@ -186,6 +305,20 @@ export function vary(line: Line, k: Pick<LeadKnobs, "style" | "variation">, ctx:
     if (cur.notes[i].at < from || draw >= k.variation) continue;
     tryNote(i, near(i));
   }
+  // F3 slice d: where no pitch could move (a pool whose only tone of the last bar's chord is the one played, as Deep
+  // techno's on its flat-seven chord), the end differs by rhythm: the longest note there splits in two, same pitch.
+  if (cur === line && rng.next() < k.variation) {
+    let best = -1;
+    cur.notes.forEach((n, i) => {
+      if (n.at >= from && n.len >= 2 && (best < 0 || n.len > cur.notes[best].len)) best = i;
+    });
+    if (best >= 0) {
+      const n = cur.notes[best];
+      const h = Math.floor(n.len / 2);
+      const next: Line = { steps, notes: [...cur.notes.slice(0, best), { ...n, len: h }, { ...n, at: n.at + h, len: n.len - h, accent: false }, ...cur.notes.slice(best + 1)] };
+      if (noWorse(lineBreaks(cur, ctx), lineBreaks(next, ctx))) cur = next;
+    }
+  }
   return cur;
 }
 
@@ -200,19 +333,28 @@ export function planPhrase(k: LeadKnobs, profile: LeadProfile, input: PlanInput,
   const fit = profile.cells.filter((x) => x.styles.includes(style));
   const c = fit.length ? pickRng.pick(fit) : GENERIC_CELLS[style][0];
   const start = 0.2 + 0.6 * pickRng.next();
-  let ons = tileCell(busyCell(c, k.busy, createRng(deriveSeed(seed, 32))), cellSteps(c), steps);
+  let ons = profile.chain && fit.length ? chainCells(fit, k.busy, steps, seed) : tileCell(busyCell(c, k.busy, createRng(deriveSeed(seed, 32))), cellSteps(c), steps);
   ons = endPhrase(ons, steps, profile.endRest);
-  const ctx = lineContext(k, profile, input, start);
-  const midis = pitchLine(ons, steps, ctx, createRng(deriveSeed(seed, 33)));
+  const plan = lineContext(k, profile, input, start, bigLeapAt(ons, steps, profile.bigLeapBars, seed));
+  const midis = pitchLine(ons, steps, plan, createRng(deriveSeed(seed, 33)));
   const line: Line = { steps, notes: ons.map((o, i) => ({ ...o, midi: midis[i] })) };
+  // The line keeps as many big leaps as it planned (a seed whose window has no room keeps none).
+  const ctx = plan.bigLeaps === undefined ? plan : { ...plan, bigAt: undefined, bigLeaps: countBig(line) };
   return { line: vary(line, k, ctx, seed), ctx };
 }
 
+/** Moves of a sixth or an octave in a line. */
+export function countBig(line: Line): number {
+  let n = 0;
+  for (let i = 1; i < line.notes.length; i++) if (BIG_LEAPS.includes(Math.abs(line.notes[i].midi - line.notes[i - 1].midi))) n++;
+  return n;
+}
+
 /** Lock at a phrase's top (loop > 0): one thing changes when it lets the line change, else the line as it was. */
-export function lockChange(line: Line, ctx: LineContext, lock: number, seed: number, loop: number): Line {
+export function lockChange(line: Line, ctx: LineContext, lock: number, seed: number, loop: number, kinds?: readonly LineChange[]): Line {
   const rng = createRng(deriveSeed(seed, 5000 + loop));
   if (!mayChange(lock, rng)) return line;
-  return changeOne(line, ctx, rng).line;
+  return changeOne(line, ctx, rng, kinds).line;
 }
 
 /** Strong onsets of a line, by step (spec 10.3). */

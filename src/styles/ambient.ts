@@ -27,8 +27,18 @@ export default {
   mix: { sweep: 0, pump: 0.1, saturation: 0, air: 0.5, reverbDecay: 12 },
   // P6: both layers drift in long, sparse notes (the pad layer high, the drone layer low), when switched to Lead.
   leads: {
-    layer1: { style: "drift", register: 0.7, range: 0.6, noteLength: 0.9, density: 0.4, slide: 0.25 },
+    layer1: { style: "drift", phrase: 8, register: 0.7, range: 0.6, noteLength: 0.5, density: 0.75, tension: 0.5, slide: 0.25 },
     layer2: { style: "drift", register: 0.45, range: 0.4, noteLength: 1, density: 0.3 },
+  },
+  // F3 (spec 10.3, docs/reviews/F3-bands.md): Drift over two or three cells of 7, 11 and 13 beats laid end to end, so
+  // they never line up with the bar: no bar-reuse band.
+  lead: {
+    style: "drift",
+    cells: ["ambient"],
+    phrase: 8,
+    changeBars: 8,
+    chain: true,
+    bands: { steps: [0.4, 1], chordTones: [0.4, 1], range: [1, 6], rest: [0.1, 0.5] },
   },
   // P9: long echoes on the keys and the lead, the pad chorused and slowly talking.
   fx: {

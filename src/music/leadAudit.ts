@@ -15,6 +15,7 @@ import { playLead, type Playback } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { STYLES, TOP_IDS, styleSong } from "./styles.ts";
+import type { StyleDef } from "./data.ts";
 
 export const AUDIT_SEEDS = 8;
 
@@ -32,9 +33,18 @@ export interface VibeAudit {
   notes: number[];
 }
 
+/**
+ * What an audit plays: the planner (1, the old one, unless given) and the vibe's style file (as it stands, unless
+ * given: F3-before.md is taken from the style files as they stood before F3, pinned in a fixture).
+ */
+export interface AuditOptions {
+  version?: number;
+  def?: StyleDef;
+}
+
 /** The lead a vibe's audit measures, with its playback. */
-export function auditLead(id: string): { layer: "layer1" | "layer2"; playing: boolean; gen: LeadParams; song: Playback } {
-  const song = styleSong(id, STYLES[id]);
+export function auditLead(id: string, def: StyleDef = STYLES[id]): { layer: "layer1" | "layer2"; playing: boolean; gen: LeadParams; song: Playback } {
+  const song = styleSong(id, def);
   const groove = song.sections.find((s) => s.name === "Groove") ?? song.sections[0];
   const layer = (["layer1", "layer2"] as const).find((l) => groove.on[l] && groove[l].mode === "generative");
   const degrees = groove.chords.flatMap((c) => new Array<number>(c.bars).fill(c.degree));
@@ -47,16 +57,18 @@ export function auditLead(id: string): { layer: "layer1" | "layer2"; playing: bo
 }
 
 /** One vibe: each seed's first phrase, measured. */
-export function auditVibe(id: string, seeds = AUDIT_SEEDS): VibeAudit {
-  const { layer, playing, gen, song } = auditLead(id);
+export function auditVibe(id: string, seeds = AUDIT_SEEDS, opts: AuditOptions = {}): VibeAudit {
+  const def = opts.def ?? STYLES[id];
+  const { layer, playing, gen, song } = auditLead(id, def);
   const bars = phraseBars(gen);
   const scale = scalePitchClasses(song.key, song.mood);
   const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
   const list: number[] = [];
   for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
-  const played = list.map((seed) => playLead({ ...gen, seed }, bars, song));
+  const version = opts.version === 2 ? 2 : 1;
+  const played = list.map((seed) => playLead({ ...gen, seed }, bars, song, { version, vibe: id }));
   const measures = played.map((ns) => measurePhrase(ns, { steps: 16 * bars, scale, chordAt }));
-  return { id, name: STYLES[id].name, layer, playing, style: leadKnobs(gen).style, bars, seeds: list, measures, notes: played.map((ns) => ns.length) };
+  return { id, name: def.name, layer, playing, style: leadKnobs(gen).style, bars, seeds: list, measures, notes: played.map((ns) => ns.length) };
 }
 
 /** Mean and min..max of one measure over the seeds; seeds where it is undefined are counted apart. */
@@ -79,8 +91,8 @@ function cell(ms: LeadMeasures[], m: MeasureName): string {
 const HEAD: Record<MeasureName, string> = { steps: "Steps", chordTones: "Chord tones", barReuse: "Bar reuse", range: "Range", rest: "Rest" };
 
 /** The table: a row per top vibe, the notes per phrase and each measure as mean (min..max) over the seeds. */
-export function auditTable(ids: readonly string[] = TOP_IDS): string {
-  const rows = ids.map((id) => auditVibe(id));
+export function auditTable(ids: readonly string[] = TOP_IDS, opts: (id: string) => AuditOptions = () => ({})): string {
+  const rows = ids.map((id) => auditVibe(id, AUDIT_SEEDS, opts(id)));
   const lines = [
     `| Vibe | Lead | Phrase | Notes | ${MEASURES.map((m) => HEAD[m]).join(" | ")} |`,
     `|---|---|---|---|${MEASURES.map(() => "---").join("|")}|`,

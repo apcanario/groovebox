@@ -3,7 +3,7 @@
  * turned into a song document. Patches are data files under `src/data/patches/`. Adding a style is one new
  * file in `src/styles/`: the picker, the vibe arrows and the tests list whatever is there. No audio dependency.
  */
-import { LEAD_VERSION } from "./leadPlanned.ts";
+import { LEAD_VERSION, checkLeadProfile } from "./leadPlanned.ts";
 import {
   checkPatch,
   defaultLayerPattern,
@@ -150,6 +150,10 @@ export function checkStyle(def: StyleDef, id: string, patches: Readonly<Record<s
   if (!Array.isArray(def.sections) || def.sections.length !== 4) out.push("sections: must be four (intro, groove, break, outro)");
   for (const id of ["layer1", "layer2"] as const)
     if (!def.leads?.[id] || !(LEAD_STYLES as readonly string[]).includes(def.leads[id].style)) out.push(`leads.${id}: needs a lead style`);
+  if (def.lead !== undefined) {
+    out.push(...checkLeadProfile(def.lead));
+    if (!(["layer1", "layer2"] as const).some((l) => def.leads?.[l]?.style === def.lead!.style)) out.push("lead: no lead layer plays its style");
+  }
   if (def.start !== undefined && !(Number.isInteger(def.start) && def.start >= 0 && def.start < 4)) out.push("start: must be 0..3");
   // P9: two effects per instrument, and no more on at once than the cap allows.
   let fxOn = 0;

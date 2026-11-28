@@ -199,7 +199,7 @@ describe("planning primitives (F3, spec 10.3)", () => {
 
   it("pitchLine at Tension 0 breaks no rule: in the pool, strong onsets on chord tones, leaps bounded and stepped back, the ending on root, third or fifth", () => {
     for (const over of [{}, { leap: 1 }, { leap: 1, octave: true }, { pool: [SCALE[0], SCALE[2], SCALE[3], SCALE[4], SCALE[6]] }, { lo: 48, hi: 64 }])
-      for (const { line, c } of lines(over)) expect(lineBreaks(line, c), JSON.stringify(over)).toEqual({ outside: 0, wide: 0, back: 0, chord: 0, ending: 0 });
+      for (const { line, c } of lines(over)) expect(lineBreaks(line, c), JSON.stringify(over)).toEqual({ outside: 0, wide: 0, back: 0, chord: 0, ending: 0, big: 0 });
   });
 
   it("pitchLine: strong onsets on chord tones measure 1.00 by leadMeasure's own count", () => {
@@ -310,7 +310,7 @@ describe("planning primitives (F3, spec 10.3)", () => {
       const d = lineDiff(line, r.line);
       expect(d.notes + d.onsets + d.ending).toBe(1);
       expect(d[r.change === "note" ? "notes" : r.change === "onset" ? "onsets" : "ending"]).toBe(1);
-      expect(lineBreaks(r.line, c)).toEqual({ outside: 0, wide: 0, back: 0, chord: 0, ending: 0 });
+      expect(lineBreaks(r.line, c)).toEqual({ outside: 0, wide: 0, back: 0, chord: 0, ending: 0, big: 0 });
       expect(r.line.notes[0].at).toBe(line.notes[0].at);
     }
     expect(kinds).toEqual(new Set(["note", "onset", "ending"]));

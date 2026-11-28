@@ -1,8 +1,16 @@
-/** F3: the audit of the old planner (spec 10.3). docs/reviews/F3-before.md must hold the table the old planner gives. */
+/**
+ * F3: the audit of the old planner (spec 10.3). docs/reviews/F3-before.md must hold the table the old planner gives
+ * over the style files as they stood before F3: slice d moved Deep techno, Deep house, Ambient and Drum and bass to
+ * their profiles, so their files as they were at e61db2d are pinned in fixtures/f3-before-styles-e61db2d.json.
+ */
 import { describe, expect, it } from "vitest";
 import { AUDIT_SEEDS, auditTable, auditVibe } from "./leadAudit.ts";
+import type { StyleDef } from "./data.ts";
 import { TOP_IDS } from "./styles.ts";
 import before from "../../docs/reviews/F3-before.md?raw";
+import pinned from "./fixtures/f3-before-styles-e61db2d.json";
+
+const BEFORE = pinned as unknown as Record<string, StyleDef>;
 
 describe("lead audit (F3)", () => {
   it("measures 8 seeds of every top vibe", () => {
@@ -15,7 +23,7 @@ describe("lead audit (F3)", () => {
   });
 
   it("F3-before.md holds the table the old planner gives", () => {
-    const table = auditTable();
+    const table = auditTable(TOP_IDS, (id) => ({ version: 1, def: BEFORE[id] }));
     const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
     if (env?.LEAD_AUDIT) console.log("\n" + table);
     else expect(before.replace(/\r/g, "")).toContain(table);

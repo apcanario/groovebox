@@ -9,7 +9,7 @@ import type { KickSettings } from "./kick.ts";
 import type { MorphRecipe } from "./morph.ts";
 import type { DroneParams, InstrumentId, LayerMode, MixState, PadParams, Patch } from "../engine/song.ts";
 import type { ArpParams } from "./arp.ts";
-import type { LeadParams, LeadStyle } from "./lead.ts";
+import type { LeadParams, LeadStyle, PhraseBars } from "./lead.ts";
 import type { KeyName, ScaleName, Voicing } from "./scales.ts";
 import type { EffectId, FxKnobs } from "./effects.ts";
 
@@ -327,4 +327,40 @@ export interface StyleDef {
   drop: DropRecipe;
   /** P11 (spec 8.11): Morph's limits for the vibe, and whether it arrives on; missing parts take DEFAULT_MORPH's. */
   morph?: Partial<MorphRecipe>;
+  /** F3 (spec 10.3): the vibe's lead profile, for a top vibe that has one. */
+  lead?: LeadProfileDef;
+}
+
+/** A measure's band, low and high, inclusive (spec 10.3). */
+export type Band = readonly [number, number];
+
+/**
+ * F3 (spec 10.3): a top vibe's lead profile, in its style file. What its lead plans from when it plays the profile's
+ * lead style (leadPlanned.ts); in any other style it plays that style's generic profile.
+ */
+export interface LeadProfileDef {
+  /** The lead style it is for; the style file's lead layers play it. */
+  style: Exclude<LeadStyle, "pulse">;
+  /** Cell tags: it picks from the cells of `src/data/cells/` tagged with one of these and its style. */
+  cells: string[];
+  /** Pitch classes relative to the key (0 the tonic) the line may use, inside the scale; the whole scale when absent. */
+  pool?: number[];
+  /** The phrase length, in bars, the style file's leads set on the Phrase knob (the knob decides, so it stays audible). */
+  phrase: PhraseBars;
+  /** Bars between the points where Lock may change one thing (a phrase's loops, rounded, at least one). */
+  changeBars: number;
+  /** What Lock may change; all three when absent. */
+  changes?: ("note" | "onset" | "ending")[];
+  /** Chance 0..1 that a strong onset leaps (a fifth at most); the style's generic value when absent. */
+  leap?: number;
+  /** Whether a leap may be an octave; the style's generic value when absent. */
+  octave?: boolean;
+  /** One leap of a sixth or an octave per this many bars (Drum and bass: 8); at least one per phrase. */
+  bigLeapBars?: number;
+  /** The line is two or three cells of unequal length laid end to end, cycling, so they never line up (Ambient). */
+  chain?: boolean;
+  /** Rest after the phrase's last note, at least, in sixteenths. */
+  endRest?: number;
+  /** Target bands for the measures of spec 10.3; a measure without one is not banded (Ambient's bar reuse). */
+  bands: Partial<Record<"steps" | "chordTones" | "barReuse" | "range" | "rest", Band>>;
 }

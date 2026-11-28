@@ -19,10 +19,22 @@ export default {
     layer2: "darkPad",
   },
   mix: { sweep: -0.1, pump: 0.5, saturation: 0.15 },
-  // P6: Layer 1 keeps the hypnotic Euclidean pulse, low and clipped, rarely changing; the pad layer drifts dark.
+  // F3 (spec 10.3): Layer 1 plays the profile's Hook, low and clipped, one note changing every 8 bars (Lock 0 lets
+  // every chance through); P6's Pulse settings stay for when it is switched back. The pad layer drifts dark.
   leads: {
-    layer1: { style: "pulse", lock: 0.85, register: 0.45, range: 0.35, noteLength: 0.3, accent: 0.2 },
+    layer1: { style: "hook", lock: 0, phrase: 4, register: 0.45, range: 0.35, noteLength: 0.3, accent: 0.2 },
     layer2: { style: "drift", register: 0.3, range: 0.3, noteLength: 0.75, density: 0.4 },
+  },
+  // F3 (spec 10.3, docs/reviews/F3-bands.md): a one-bar cell of 2 to 4 notes on root, flat third, fifth and flat seventh,
+  // repeated over a 4-bar phrase; one note changes every 8 bars.
+  lead: {
+    style: "hook",
+    cells: ["deepTechno"],
+    pool: [0, 3, 7, 10],
+    phrase: 4,
+    changeBars: 8,
+    changes: ["note"],
+    bands: { steps: [0, 0.75], chordTones: [0.75, 1], barReuse: [0.66, 1], range: [2, 7], rest: [0.3, 0.9] },
   },
   // P9: Dub techno's echo on the chords, a little grit on the bass, the lead phased, the hats echoed.
   fx: {
@@ -63,7 +75,7 @@ export default {
       beat: "dub",
       bass: "dub",
       synth: "dubChord",
-      layer1: { mode: "generative", gen: { hits: 3, length: 11, density: 0.7, tension: 0.2 } },
+      layer1: { mode: "generative", gen: { hits: 3, length: 11, density: 0.5, tension: 0.2 } },
       layer2: { mode: "pad", pad: { brightness: 0.3, motion: 0.5 } },
     },
     {

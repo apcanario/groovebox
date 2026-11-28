@@ -22,7 +22,17 @@ export default {
   // P6: a long bell line over four bars in call and response, floating over the breaks; the pad layer drifts.
   leads: {
     layer1: { style: "drift", register: 0.5, noteLength: 0.8, density: 0.45 },
-    layer2: { style: "phrase", phrase: 4, density: 0.55, shape: "arch", range: 0.45, register: 0.65, noteLength: 0.65, slide: 0.1 },
+    layer2: { style: "phrase", phrase: 8, density: 0.55, shape: "arch", range: 0.45, register: 0.65, noteLength: 0.65, slide: 0.1 },
+  },
+  // F3 (spec 10.3, docs/reviews/F3-bands.md): Phrase over 8 bars, half-time long notes, one leap of a sixth or an
+  // octave per 8 bars.
+  lead: {
+    style: "phrase",
+    cells: ["drumAndBass"],
+    phrase: 8,
+    changeBars: 8,
+    bigLeapBars: 8,
+    bands: { steps: [0.4, 0.9], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [6, 12], rest: [0, 0.3] },
   },
   // P9: a growl of fuzz on the bass, echo on the chords, the lead flanged, the pad chorused.
   fx: {

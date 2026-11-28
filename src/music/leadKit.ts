@@ -401,7 +401,17 @@ export interface LineContext {
   end?: boolean;
   /** 0..1 height to lean toward through the phrase (x 0..1), as a Shape; a seeded walk when absent. */
   aim?: (x: number) => number;
+  /**
+   * F3 slice d (Drum and bass): the onsets (by index) that leap a sixth or an octave onto a chord tone, and how many
+   * such leaps the line keeps (lineBreaks counts any other number as a break). Absent: no such leap is planned or
+   * counted, and a sixth is a wide move.
+   */
+  bigAt?: readonly number[];
+  bigLeaps?: number;
 }
+
+/** F3 slice d: the moves a profile's big leap may be, in semitones: a minor or major sixth, an octave. */
+export const BIG_LEAPS: readonly number[] = [8, 9, 12];
 
 const pc = (m: number): number => ((m % 12) + 12) % 12;
 
@@ -459,6 +469,7 @@ export function pitchLine(ons: readonly Onset[], steps: number, ctx: LineContext
   const span = Math.max(1, ctx.hi - ctx.lo);
   const out: number[] = [];
   let pending = 0;
+  let bigDue = 0;
   let walk = clamp01(ctx.start ?? 0.5);
   for (let i = 0; i < ons.length; i++) {
     const o = ons[i];
@@ -493,7 +504,21 @@ export function pitchLine(ons: readonly Onset[], steps: number, ctx: LineContext
     let pick: number | null = null;
     let leapt = false;
     const back = pending !== 0;
-    if (pending !== 0) {
+    if (ctx.bigAt?.includes(i)) bigDue++;
+    if (bigDue > 0 && !back && !ending) {
+      // The profile's big leap: a sixth or an octave onto a chord tone (or a pool note), toward the line's aim. An
+      // onset that must step back after a leap, or finds none, passes it to the next onset.
+      const c0 = useChord && chordNotes.length ? chordNotes : pool;
+      const far = c0.filter((m) => BIG_LEAPS.includes(Math.abs(m - p)) && canBack(m));
+      const toward = far.filter((m) => Math.sign(m - p) === Math.sign(target - p));
+      const c = toward.length ? toward : far;
+      if (c.length) {
+        pick = c[Math.floor(tie * c.length)];
+        leapt = true;
+        bigDue--;
+      }
+    }
+    if (pick === null && pending !== 0) {
       const dir = pending;
       pending = 0;
       if (useChord && chordNotes.length) {
@@ -559,13 +584,17 @@ export interface LineBreaks {
   chord: number;
   /** 1 when the line should end on the root, third or fifth and does not. */
   ending: number;
+  /** F3 slice d: how far the line's count of sixth and octave leaps is from the profile's (`ctx.bigLeaps`); 0 without one. */
+  big: number;
 }
 
 export function lineBreaks(line: Line, ctx: LineContext): LineBreaks {
   const sets = lineSets(ctx);
   const ns = line.notes;
   const strong = strongOnsets(ns.map((n) => n.at));
-  const out: LineBreaks = { outside: 0, wide: 0, back: 0, chord: 0, ending: 0 };
+  const out: LineBreaks = { outside: 0, wide: 0, back: 0, chord: 0, ending: 0, big: 0 };
+  const counted = ctx.bigLeaps !== undefined;
+  let bigs = 0;
   let pending = 0;
   ns.forEach((n, i) => {
     if (!sets.pool.includes(n.midi) && !sets.strong(n.at).includes(n.midi)) out.outside++;
@@ -573,7 +602,9 @@ export function lineBreaks(line: Line, ctx: LineContext): LineBreaks {
     if (i === 0) return;
     const p = ns[i - 1].midi;
     const d = n.midi - p;
-    if (Math.abs(d) > MAX_LEAP && !(ctx.octave && Math.abs(d) === OCTAVE)) out.wide++;
+    const isBig = counted && BIG_LEAPS.includes(Math.abs(d));
+    if (isBig) bigs++;
+    else if (Math.abs(d) > MAX_LEAP && !(ctx.octave && Math.abs(d) === OCTAVE)) out.wide++;
     if (pending !== 0) {
       const onChord = ctx.chordAt(n.at).map(pc).includes(pc(n.midi));
       const oneStep = poolStep(sets.pool, p, pending) === n.midi;
@@ -584,6 +615,7 @@ export function lineBreaks(line: Line, ctx: LineContext): LineBreaks {
     } else if (Math.abs(d) > LEAP_OVER) pending = -Math.sign(d);
   });
   if (ctx.end && ns.length && !ctx.chordAt(ns[ns.length - 1].at).slice(0, 3).map(pc).includes(pc(ns[ns.length - 1].midi))) out.ending = 1;
+  if (counted) out.big = Math.abs(bigs - (ctx.bigLeaps ?? 0));
   return out;
 }
 
@@ -614,15 +646,17 @@ function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   return a;
 }
 
-const noWorse = (a: LineBreaks, b: LineBreaks): boolean =>
-  b.outside <= a.outside && b.wide <= a.wide && b.back <= a.back && b.chord <= a.chord && b.ending <= a.ending;
+/** Whether `b` breaks no rule more often than `a` does. */
+export const noWorse = (a: LineBreaks, b: LineBreaks): boolean =>
+  b.outside <= a.outside && b.wide <= a.wide && b.back <= a.back && b.chord <= a.chord && b.ending <= a.ending && b.big <= a.big;
 
 /**
  * It repeats, then changes one thing (spec 10.3): one note's pitch, one onset (one dropped, or one note split in two)
  * or the ending's pitch, never more, and never a change that breaks a rule the line kept (`lineBreaks`). The first
- * onset and the ending's onset stay where they are. `change` is null when nothing could change.
+ * onset and the ending's onset stay where they are. `change` is null when nothing could change. `kinds`: the changes a
+ * profile allows (Deep techno: a note only); all three when absent.
  */
-export function changeOne(line: Line, ctx: LineContext, rng: Rng): { line: Line; change: LineChange | null } {
+export function changeOne(line: Line, ctx: LineContext, rng: Rng, kinds: readonly LineChange[] = ["note", "onset", "ending"]): { line: Line; change: LineChange | null } {
   const ns = line.notes;
   const before = lineBreaks(line, ctx);
   const sets = lineSets(ctx);
@@ -631,6 +665,7 @@ export function changeOne(line: Line, ctx: LineContext, rng: Rng): { line: Line;
     return noWorse(before, lineBreaks(l, ctx)) ? l : null;
   };
   for (const kind of shuffled<LineChange>(["note", "onset", "ending"], rng)) {
+    if (!kinds.includes(kind)) continue;
     if (kind === "note") {
       for (const i of shuffled(
         ns.slice(0, -1).map((_, i) => i),

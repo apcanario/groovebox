@@ -1,0 +1,219 @@
+/**
+ * F3 slice d (spec 10.3): the lead profiles of Deep techno, Deep house, Ambient and Drum and bass, in their style files.
+ * Each vibe's lead (the audit's: the Groove's lead layer, or Layer 1 switched to Lead) plays its profile's style; 8
+ * seeds' phrases sit inside the profile's bands on the new planner and not on the old one; every knob is audible under
+ * the profile; a phrase loops until Lock lets one thing change, then exactly one note, onset or ending differs.
+ * docs/reviews/F3-bands.md says why each band is where it is.
+ */
+import { describe, expect, it } from "vitest";
+import { CELL_LIST } from "./cells.ts";
+import type { Band, LeadProfileDef } from "./data.ts";
+import { LEAD_SHAPES, PHRASE_BARS, type LeadParams } from "./lead.ts";
+import { AUDIT_SEEDS, auditLead, auditVibe } from "./leadAudit.ts";
+import { BIG_LEAPS, leadKnobs, lineDiff, type Line } from "./leadKit.ts";
+import { MEASURES, type LeadMeasures } from "./leadMeasure.ts";
+import { chainCells, chainPick, changeLoops, leadProfile, plannedBars, profileCells, profileFrom } from "./leadPlanned.ts";
+import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
+import { phraseBars } from "./leadStyles.ts";
+import { NOTE_NAMES } from "./scales.ts";
+import { STYLES } from "./styles.ts";
+
+const VIBES = ["deepTechno", "deepHouse", "ambient", "drumAndBass"] as const;
+const profileOf = (id: string): LeadProfileDef => STYLES[id].lead!;
+
+/** The bands a phrase's measures break: none when it sits inside them all. A banded measure that is undefined breaks it. */
+function outside(m: LeadMeasures, bands: LeadProfileDef["bands"]): string[] {
+  const out: string[] = [];
+  for (const k of MEASURES) {
+    const b: Band | undefined = bands[k];
+    if (!b) continue;
+    const x = m[k];
+    if (x === null || x < b[0] - 1e-9 || x > b[1] + 1e-9) out.push(`${k} ${x === null ? "none" : x.toFixed(2)} not in ${b[0]}..${b[1]}`);
+  }
+  return out;
+}
+
+const full = (ns: PlayedNote[]): string => ns.map((n) => `${n.at}:${n.midi}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}:${n.glideFrom ?? ""}`).join(" ");
+const pc = (m: number) => ((m % 12) + 12) % 12;
+
+/** The vibe's lead and its song, with chords cut to the phrase so every loop sits on the same chords. */
+function looped(id: string): { gen: LeadParams; song: Playback; loop: Playback; steps: number } {
+  const { gen, song } = auditLead(id);
+  const steps = 16 * phraseBars(gen);
+  return { gen, song, loop: { ...song, degrees: song.degrees.slice(0, steps / 16) }, steps };
+}
+
+function loopLine(ns: PlayedNote[], steps: number, l: number): Line {
+  return { steps, notes: ns.filter((n) => Math.floor(n.at / steps) === l).map((n) => ({ at: n.at % steps, len: Math.round(n.len), accent: false, midi: n.midi })) };
+}
+
+describe("lead profiles (F3 slice d, spec 10.3)", () => {
+  for (const id of VIBES)
+    describe(id, () => {
+      const lp = profileOf(id);
+
+      it("its style file's lead plays the profile's style, at the profile's phrase length, from at least six of its cells", () => {
+        expect(lp).toBeDefined();
+        const { gen } = auditLead(id);
+        const k = leadKnobs(gen);
+        expect(k.style).toBe(lp.style);
+        expect(k.phrase).toBe(lp.phrase);
+        expect(profileCells(lp).length).toBeGreaterThanOrEqual(6);
+        const prof = leadProfile(id, lp.style, CELL_LIST, lp);
+        expect(prof.cells.every((c) => c.styles.includes(lp.style) && c.vibes.some((v) => lp.cells.includes(v)))).toBe(true);
+        // In another style the vibe plays that style's generic profile.
+        for (const s of (["hook", "phrase", "roll", "drift"] as const).filter((s) => s !== lp.style)) expect(leadProfile(id, s, CELL_LIST, lp).style).toBe(s);
+      });
+
+      it(`${AUDIT_SEEDS} seeds' phrases sit inside the profile's bands on the new planner`, () => {
+        const a = auditVibe(id, AUDIT_SEEDS, { version: 2 });
+        expect(a.measures.length).toBe(AUDIT_SEEDS);
+        a.measures.forEach((m, i) => expect(outside(m, lp.bands), `${id} seed ${a.seeds[i]}`).toEqual([]));
+      });
+
+      it("the old planner (lead version 1) breaks at least one band on the same seeds", () => {
+        const a = auditVibe(id, AUDIT_SEEDS, { version: 1 });
+        const broken = a.measures.flatMap((m) => outside(m, lp.bands));
+        expect(broken.length, id).toBeGreaterThan(0);
+      });
+
+      it("every band can fail: each lies inside what its measure can read, and is narrower than it", () => {
+        for (const [m, b] of Object.entries(lp.bands) as [string, Band][]) {
+          const span = m === "range" ? 21 : 1;
+          expect(b[0] >= 0 && b[1] <= span, `${m}`).toBe(true);
+          expect(b[0] > 0 || b[1] < span, `${m} ${b}`).toBe(true);
+        }
+        if (id === "ambient") expect(lp.bands.barReuse).toBeUndefined();
+        else expect(lp.bands.barReuse).toBeDefined();
+      });
+
+      const KNOBS: [keyof LeadParams, unknown, unknown][] = [
+        ["density", 0, 1],
+        ["lock", 0, 1],
+        ["shape", LEAD_SHAPES[0], LEAD_SHAPES[LEAD_SHAPES.length - 1]],
+        ["range", 0, 1],
+        ["register", 0, 1],
+        ["tension", 0, 1],
+        ["noteLength", 0, 1],
+        ["phrase", PHRASE_BARS[0], PHRASE_BARS[PHRASE_BARS.length - 1]],
+        ["variation", 0, 1],
+        ["repeats", 0, 1],
+        ["slide", 0, 1],
+        ["accent", 0, 1],
+      ];
+      for (const [key, min, max] of KNOBS)
+        it(`under the profile, ${key === "density" ? "Busy" : key}: its minimum and maximum give different notes (spec 8.5)`, () => {
+          const { gen, song } = auditLead(id);
+          for (const seed of [gen.seed, 77, 1234, 90210]) {
+            const at = (v: unknown) => full(playLead({ ...gen, seed, [key]: v }, 32, song, { version: 2, vibe: id }));
+            expect(at(min), `seed ${seed}`).not.toEqual(at(max));
+          }
+        });
+
+      it("loops unchanged while Lock is frozen", () => {
+        const { gen, loop, steps } = looped(id);
+        for (const seed of [gen.seed, 3, 4, 5]) {
+          const ns = playLead({ ...gen, seed, lock: 1, slide: 0 }, (6 * steps) / 16, loop, { version: 2, vibe: id });
+          for (let l = 1; l < 6; l++) expect(lineDiff(loopLine(ns, steps, 0), loopLine(ns, steps, l)), `seed ${seed} loop ${l}`).toEqual({ notes: 0, onsets: 0, ending: 0 });
+        }
+      });
+
+      it("when Lock lets it, exactly one note, onset or ending changes, only at the profile's change points", () => {
+        const { gen, loop, steps } = looped(id);
+        const every = changeLoops(profileFrom(lp), steps / 16);
+        expect(every * (steps / 16)).toBe(Math.max(steps / 16, lp.changeBars));
+        for (const seed of [gen.seed, 3, 4, 5, 6, 7]) {
+          const loops = 1 + 4 * every;
+          const ns = playLead({ ...gen, seed, lock: 0, slide: 0, repeats: 0 }, (loops * steps) / 16, loop, { version: 2, vibe: id });
+          for (let l = 1; l < loops; l++) {
+            const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
+            const total = d.notes + d.onsets + d.ending;
+            expect(total, `seed ${seed} loop ${l}`).toBe(l % every === 0 ? 1 : 0);
+            if (lp.changes) {
+              // Deep techno: a note, never an onset or the ending.
+              expect(d.onsets + d.ending, `seed ${seed} loop ${l}`).toBe(0);
+            }
+          }
+        }
+      });
+    });
+
+  it("Deep techno: a one-bar hook of 2 to 4 notes a bar on root, flat third, fifth and flat seventh", () => {
+    const { gen, song } = auditLead("deepTechno");
+    const tonic = NOTE_NAMES.indexOf(STYLES.deepTechno.key);
+    const pool = profileOf("deepTechno").pool!.map((p) => (p + tonic) % 12);
+    expect(profileOf("deepTechno").pool).toEqual([0, 3, 7, 10]);
+    expect(profileCells(profileOf("deepTechno")).every((c) => c.beats === 4)).toBe(true);
+    for (const seed of auditVibe("deepTechno").seeds) {
+      const bars = phraseBars(gen);
+      const ns = playLead({ ...gen, seed }, bars, song, { version: 2, vibe: "deepTechno" });
+      for (const n of ns) expect(pool, `seed ${seed}`).toContain(pc(n.midi));
+      // The ending's bar may hold fewer: its last note is longer, with rest after it.
+      for (let b = 0; b < bars - 1; b++) {
+        const inBar = ns.filter((n) => Math.floor(n.at / 16) === b).length;
+        expect(inBar >= 2 && inBar <= 4, `seed ${seed} bar ${b}: ${inBar}`).toBe(true);
+      }
+    }
+  });
+
+  it("Deep house: a two-bar call and response in minor pentatonic, at least 40% rest", () => {
+    const { gen, song } = auditLead("deepHouse");
+    const tonic = NOTE_NAMES.indexOf(STYLES.deepHouse.key);
+    expect(profileOf("deepHouse").pool).toEqual([0, 3, 5, 7, 10]);
+    expect(profileOf("deepHouse").bands.rest![0]).toBeGreaterThanOrEqual(0.4);
+    expect(profileCells(profileOf("deepHouse")).every((c) => c.beats === 8)).toBe(true);
+    const pool = profileOf("deepHouse").pool!.map((p) => (p + tonic) % 12);
+    for (const seed of auditVibe("deepHouse").seeds)
+      for (const n of playLead({ ...gen, seed }, phraseBars(gen), song, { version: 2, vibe: "deepHouse" })) expect(pool, `seed ${seed}`).toContain(pc(n.midi));
+  });
+
+  it("Ambient: two or three cells of unequal length (7, 11, 13 beats) laid end to end, drifting against the bar", () => {
+    const cells = profileCells(profileOf("ambient"));
+    expect(new Set(cells.map((c) => c.beats))).toEqual(new Set([7, 11, 13]));
+    const steps = 16 * profileOf("ambient").phrase;
+    const sizes = new Set<number>();
+    for (const seed of [...auditVibe("ambient").seeds, ...Array.from({ length: 24 }, (_, i) => i + 1)]) {
+      const picked = chainPick(cells, seed);
+      sizes.add(picked.length);
+      expect(picked.length === 2 || picked.length === 3, `seed ${seed}`).toBe(true);
+      expect(new Set(picked.map((c) => c.beats)).size, `seed ${seed}`).toBe(picked.length);
+      // The chain's cycle is not a whole number of bars, so its cells never fall back into step with the bar.
+      expect(picked.reduce((a, c) => a + c.beats, 0) % 4, `seed ${seed}`).not.toBe(0);
+      // As written (Busy 0.5), the onsets are the picked cells' own, laid end to end from the top.
+      const want: number[] = [];
+      for (let top = 0, i = 0; top < steps; i++) {
+        const c = picked[i % picked.length];
+        for (const o of c.onsets) if (top + o.at < steps) want.push(top + o.at);
+        top += c.beats * 4;
+      }
+      expect(chainCells(cells, 0.5, steps, seed).map((o) => o.at), `seed ${seed}`).toEqual(want);
+    }
+    expect(sizes).toEqual(new Set([2, 3]));
+  });
+
+  it("Drum and bass: one leap of a sixth or an octave in each 8 bars, the move after it stepping back", () => {
+    const { gen, song } = auditLead("drumAndBass");
+    expect(profileOf("drumAndBass").phrase).toBe(8);
+    for (const seed of [...auditVibe("drumAndBass").seeds, 1, 2, 3, 4]) {
+      const ns = playLead({ ...gen, seed, lock: 1 }, 8, song, { version: 2, vibe: "drumAndBass" });
+      const bigs: number[] = [];
+      for (let i = 1; i < ns.length; i++) if (BIG_LEAPS.includes(Math.abs(ns[i].midi - ns[i - 1].midi))) bigs.push(i);
+      expect(bigs.length, `seed ${seed}`).toBe(1);
+      const i = bigs[0];
+      expect(i + 1 < ns.length, `seed ${seed}`).toBe(true);
+      expect(Math.sign(ns[i + 1].midi - ns[i].midi), `seed ${seed}`).toBe(-Math.sign(ns[i].midi - ns[i - 1].midi));
+      // No other move is wider than a fifth.
+      for (let j = 1; j < ns.length; j++) if (j !== i) expect(Math.abs(ns[j].midi - ns[j - 1].midi), `seed ${seed} move ${j}`).toBeLessThanOrEqual(7);
+    }
+  });
+
+  it("the other ten top vibes and the rest keep no profile, so they plan from the generic ones", () => {
+    for (const id of Object.keys(STYLES)) if (!(VIBES as readonly string[]).includes(id)) expect(STYLES[id].lead, id).toBeUndefined();
+  });
+
+  it("a profile phrase is the knob's: plannedBars reads the Phrase knob, not the profile", () => {
+    const lp = profileFrom(profileOf("drumAndBass"));
+    expect(plannedBars({ style: "phrase", phrase: 4 }, lp)).toBe(4);
+    expect(plannedBars({ style: "hook", phrase: 1 }, lp)).toBe(1);
+  });
+});

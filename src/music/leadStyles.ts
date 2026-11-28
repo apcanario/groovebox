@@ -19,7 +19,9 @@ import { hookPlan } from "./leadHook.ts";
 import { phrasePlan, phraseStyleBars } from "./leadPhrase.ts";
 import { rollPlan } from "./leadRoll.ts";
 import { driftPlan } from "./leadDrift.ts";
-import { leadProfile, lockChange, planPhrase, plannedBars, strongSteps, type LeadVersion, type PlannedStyle } from "./leadPlanned.ts";
+import { changeLoops, leadProfile, lockChange, planPhrase, plannedBars, strongSteps, type LeadVersion, type PlannedStyle } from "./leadPlanned.ts";
+import { CELL_LIST } from "./cells.ts";
+import { STYLES } from "./styles.ts";
 import type { Line, LineContext, LineNote } from "./leadKit.ts";
 
 /** One note of the lead. */
@@ -241,7 +243,7 @@ export class Lead {
    */
   private stepPlanned(c: number, k: LeadKnobs, ctx: LeadContext): LeadEvent | null {
     const style = k.style as PlannedStyle;
-    const profile = leadProfile(this.vibe, style);
+    const profile = leadProfile(this.vibe, style, CELL_LIST, this.vibe ? STYLES[this.vibe]?.lead : undefined);
     const steps = 16 * plannedBars(k, profile);
     const pos = c % steps;
     const key = [style, k.busy, k.shape, k.range, k.register, k.tension, k.phrase, k.variation, steps, ctx.scale.join(",")].join(":");
@@ -258,8 +260,8 @@ export class Lead {
       if (!got) {
         got = planPhrase(k, profile, { scale: ctx.scale, tonic: ctx.scale[0], chordAt: (s) => byChord[Math.max(0, Math.min(steps - 1, s))] }, this.seed);
         lines.set(sig, got);
-      } else if (loop > 0 && loop % Math.max(1, profile.changeEvery) === 0) {
-        got = { line: lockChange(got.line, got.ctx, k.lock, this.seed, loop), ctx: got.ctx };
+      } else if (loop > 0 && loop % changeLoops(profile, steps / 16) === 0) {
+        got = { line: lockChange(got.line, got.ctx, k.lock, this.seed, loop, profile.changes), ctx: got.ctx };
         lines.set(sig, got);
       }
       pl = {

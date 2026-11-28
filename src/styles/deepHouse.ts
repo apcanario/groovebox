@@ -21,8 +21,18 @@ export default {
   mix: { sweep: 0, pump: 0.6, saturation: 0.1 },
   // P6: a short bell hook over two bars on Layer 1; the pad layer, switched to Lead, drifts in long notes.
   leads: {
-    layer1: { style: "hook", phrase: 2, density: 0.65, shape: "arch", range: 0.35, register: 0.6, noteLength: 0.45, slide: 0.1, accent: 0.25 },
+    layer1: { style: "hook", phrase: 4, density: 0.65, shape: "arch", range: 0.35, register: 0.6, noteLength: 0.45, slide: 0.1, accent: 0.25 },
     layer2: { style: "drift", register: 0.4, noteLength: 0.8, density: 0.5 },
+  },
+  // F3 (spec 10.3, docs/reviews/F3-bands.md): a two-bar call and response, short notes, minor pentatonic, at least 40%
+  // rest, over a 4-bar phrase (call, answer, call, answer ending); Lock may change one thing every 8 bars.
+  lead: {
+    style: "hook",
+    cells: ["deepHouse"],
+    pool: [0, 3, 5, 7, 10],
+    phrase: 4,
+    changeBars: 8,
+    bands: { steps: [0.5, 1], chordTones: [0.8, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.4, 0.85] },
   },
   // P9: a dub echo on the stabs and the lead, the pad chorused.
   fx: {
