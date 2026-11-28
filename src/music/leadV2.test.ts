@@ -174,6 +174,19 @@ describe("lead version 2 (F3, spec 10.3)", () => {
         for (let i = 40; i < 200; i++) expect(copy.step(i % 16, q, ctx(i))).toEqual(lead.step(i % 16, q, ctx(i)));
       });
 
+      it("rewound (a section entered again), plays the phrase as Lock left it, from its top", () => {
+        const scale = scalePitchClasses("A", "house");
+        const tones = (i: number) => chordOf(LOOP, i).tones;
+        const ctx = (i: number) => ({ chordTones: tones(i), scale, ahead: (d: number) => tones(i + d) });
+        const q = { ...p, seed: 11, lock: 0 };
+        const lead = new Lead(11, 0, V2);
+        const phrase = (from: number) => Array.from({ length: steps }, (_, i) => lead.step(i % 16, q, ctx(from + i)));
+        phrase(0);
+        const last = phrase(steps);
+        lead.rewind();
+        expect(phrase(0)).toEqual(last);
+      });
+
       it("stays on the chords when the chords under a phrase change mid-phrase", () => {
         const lead = new Lead(9, 0, V2);
         const scale = scalePitchClasses("A", "house");

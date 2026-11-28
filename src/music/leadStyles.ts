@@ -103,6 +103,8 @@ interface Planned {
   /** The chord each step of the phrase was planned against. */
   chords: string[];
   line: Line;
+  /** Rewound: the next step is a phrase's top, its first loop again, the lines kept. */
+  rewound?: boolean;
 }
 
 const pcOf = (m: number): number => ((m % 12) + 12) % 12;
@@ -172,7 +174,7 @@ export class Lead {
     this.glide = null;
     this.prev = undefined;
     // Version 2 picks its phrase up again at the top, keeping the lines Lock has changed.
-    if (this.planned) this.planned = { ...this.planned, key: "" };
+    if (this.planned) this.planned = { ...this.planned, rewound: true };
   }
 
   private rand(): Rand {
@@ -245,13 +247,12 @@ export class Lead {
     const key = [style, k.busy, k.shape, k.range, k.register, k.tension, k.phrase, k.variation, steps, ctx.scale.join(",")].join(":");
     const tones = (j: number): readonly number[] => (ctx.ahead ? ctx.ahead(j) : ctx.chordTones);
     let pl = this.planned;
-    if (!pl || pos === 0 || pl.key !== key) {
+    if (!pl || pos === 0 || pl.key !== key || pl.rewound) {
       const chords = Array.from({ length: steps }, (_, j) => tones(j - pos).join(","));
       const sig = chords.join("|");
       const fresh = !pl || pl.key !== key;
-      const keep = pl && pl.key === "" && pl.steps === steps;
-      const lines = fresh && !keep ? new Map<string, { line: Line; ctx: LineContext }>() : pl!.lines;
-      const loop = fresh || !pl ? 0 : pl.loop + 1;
+      const lines = fresh ? new Map<string, { line: Line; ctx: LineContext }>() : pl!.lines;
+      const loop = fresh || pl!.rewound ? 0 : pl!.loop + 1;
       const byChord = chords.map((t) => t.split(",").filter((x) => x !== "").map(Number));
       let got = lines.get(sig);
       if (!got) {
