@@ -239,7 +239,7 @@ export interface ChordPosition {
 export function chordAt(song: Song, section: Section, sectionStep: number): ChordPosition {
   const lens = section.chords.map((c) => Math.round(c.bars * STEPS_PER_BAR));
   const total = lens.reduce((a, b) => a + b, 0);
-  let pos = sectionStep % total;
+  let pos = ((sectionStep % total) + total) % total;
   for (let i = 0; i < lens.length; i++) {
     if (pos < lens[i]) {
       return { chord: buildChord(song.key, song.mood, section.chords[i].degree), starts: pos === 0, remaining: lens[i] - pos, elapsed: pos };
@@ -984,13 +984,18 @@ export class Sequencer {
     }
     const key = `${this.current}:${id}`;
     let lead = this.leads.get(key);
-    const ctx = { chordTones: pos.chord.tones, scale: scalePitchClasses(this.song.key, this.song.mood) };
+    const song = this.song;
+    const at = this.sectionStep;
+    // F3 (spec 10.3): the new planner pitches a phrase against the chords under it; the old one never asks.
+    const ahead = (from: number) => (n: number) => chordAt(song, section, from + n).chord.tones;
+    const ctx = { chordTones: pos.chord.tones, scale: scalePitchClasses(song.key, song.mood), ahead: ahead(at) };
     if (!lead || lead.seedValue !== p.gen.seed) {
       // Made mid-bar (New idea, Back while playing): it runs silently through the steps before this one, so it
       // stands as if it had begun at the bar line, mutations included (G4 review M1). Back pressed mid-bar then
-      // plays the old lead note for note from the next bar line (P2 review M1).
-      lead = new Lead(p.gen.seed);
-      for (let s = 0; s < step; s++) lead.step(s, p.gen, ctx);
+      // plays the old lead note for note from the next bar line (P2 review M1). A song saved before F3 has no
+      // leadVersion and plays the old planner.
+      lead = new Lead(p.gen.seed, 0, { version: song.leadVersion, vibe: song.style });
+      for (let s = 0; s < step; s++) lead.step(s, p.gen, { ...ctx, ahead: ahead(at - step + s) });
       this.leads.set(key, lead);
     }
     const note = lead.step(step, p.gen, ctx);

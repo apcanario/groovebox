@@ -3,6 +3,7 @@
  * turned into a song document. Patches are data files under `src/data/patches/`. Adding a style is one new
  * file in `src/styles/`: the picker, the vibe arrows and the tests list whatever is there. No audio dependency.
  */
+import { LEAD_VERSION } from "./leadPlanned.ts";
 import {
   checkPatch,
   defaultLayerPattern,
@@ -122,6 +123,8 @@ export function styleSong(id: string, def: StyleDef, patches: Readonly<Record<st
     mix: { ...def.mix },
     style: id,
     fx,
+    // F3 (spec 10.3): a top vibe's new jam plays the new lead planner; the other vibes keep their sound (spec 10.2).
+    ...(def.top === true ? { leadVersion: LEAD_VERSION } : {}),
   };
 }
 

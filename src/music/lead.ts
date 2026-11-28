@@ -57,6 +57,12 @@ export interface PulseShape {
 export interface LeadContext {
   chordTones: number[]; // pitch classes of the current chord
   scale: number[]; // pitch classes of the song's scale
+  /**
+   * F3 (spec 10.3): pitch classes of the chord sounding `steps` sixteenths from this step (negative: before it), root
+   * first. The new planner pitches a whole phrase against it; the old planner and Pulse never read it. Missing: the
+   * current chord throughout.
+   */
+  ahead?: (steps: number) => readonly number[];
 }
 
 export interface LeadNote {

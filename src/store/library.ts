@@ -4,6 +4,7 @@
  * rewriting a long log. Storage is behind a small key-value interface: IndexedDB on the phone,
  * a Map in the tests. No audio dependency.
  */
+import { LEAD_VERSION } from "../music/leadPlanned.ts";
 import { cleanName, defaultSong, MAX_SONG_NAME, validateSong, type EventLog, type Song } from "../engine/song.ts";
 
 /** The song-name rule lives with the song (G5 review M5); re-exported for the UI and the tests. */
@@ -136,7 +137,8 @@ export class Library {
   /** A new default song named "Song N". */
   async fresh(): Promise<{ id: string; doc: Song }> {
     const names = (await this.list()).map((e) => e.name);
-    const doc = { ...defaultSong(), name: nextName(names) };
+    // F3 (spec 10.3): a new jam plays the new lead planner.
+    const doc: Song = { ...defaultSong(), name: nextName(names), leadVersion: LEAD_VERSION };
     const id = await this.create(doc);
     return { id, doc };
   }

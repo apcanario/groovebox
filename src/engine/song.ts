@@ -3,6 +3,7 @@ import { checkDropSettings, type DropSettings } from "../music/drop.ts";
 import { checkMorphSettings, type MorphSettings } from "../music/morph.ts";
 import { ARP_DIRECTIONS, type ArpParams } from "../music/arp.ts";
 import { LEAD_SHAPES, LEAD_STYLES, PHRASE_BARS, type LeadParams } from "../music/lead.ts";
+import { LEAD_VERSIONS, type LeadVersion } from "../music/leadPlanned.ts";
 import {
   BASS_PRESETS,
   DRUM_PATTERNS,
@@ -327,6 +328,11 @@ export interface Song {
   drop?: DropSettings;
   /** Optional (P11, spec 8.11): the Morph switch and the Morph page's settings over the vibe's limits. Missing means the vibe's. */
   morph?: MorphSettings;
+  /**
+   * Optional (F3, spec 10.3): the planner its leads play. Missing (a song saved before F3) means 1, the old planner,
+   * note for note; a new jam stores LEAD_VERSION.
+   */
+  leadVersion?: LeadVersion;
 }
 
 /** The effect slots a song plays: its own, else each instrument's defaults (all off). A copy. */
@@ -612,6 +618,7 @@ export function validateSong(doc: unknown): string[] {
   if (doc.fx !== undefined) checkFx(doc.fx, "fx", errors);
   if (doc.drop !== undefined) checkDropSettings(doc.drop, "drop", errors);
   if (doc.morph !== undefined) checkMorphSettings(doc.morph, "morph", errors);
+  if (doc.leadVersion !== undefined && !(LEAD_VERSIONS as readonly unknown[]).includes(doc.leadVersion)) errors.push(`leadVersion: one of ${LEAD_VERSIONS.join(", ")}`);
   if (doc.version !== 1) errors.push("version: must be 1");
   if (typeof doc.name !== "string") errors.push("name: must be a string");
   if (!oneOf(doc.key, NOTE_NAMES)) errors.push("key: unknown key");

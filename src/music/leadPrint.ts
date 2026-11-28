@@ -5,7 +5,7 @@
  */
 import { buildChord } from "./chords.ts";
 import { LEAD_STYLES, type LeadParams, type LeadStyle } from "./lead.ts";
-import { Lead, type LeadEvent } from "./leadStyles.ts";
+import { Lead, type LeadEvent, type LeadOptions } from "./leadStyles.ts";
 import { midiToName, scalePitchClasses, type KeyName, type Mood } from "./scales.ts";
 
 /** One played note with where it starts, in steps from the first bar. */
@@ -23,14 +23,18 @@ export interface Playback {
 /** A minor, i VI III VII, a bar each. */
 export const PRINT_SONG: Playback = { key: "A", mood: "minor", degrees: [0, 5, 2, 6] };
 
-/** Play a lead for `bars` bars over a looped progression. */
-export function playLead(p: LeadParams, bars: number, song: Playback = PRINT_SONG): PlayedNote[] {
-  const lead = new Lead(p.seed);
+/**
+ * Play a lead for `bars` bars over a looped progression. `opts`: the planner (version 1, the old one, unless given)
+ * and the vibe, as a song stores them.
+ */
+export function playLead(p: LeadParams, bars: number, song: Playback = PRINT_SONG, opts: LeadOptions = {}): PlayedNote[] {
+  const lead = new Lead(p.seed, 0, opts);
   const scale = scalePitchClasses(song.key, song.mood);
+  const n = song.degrees.length;
+  const tones = (step: number) => buildChord(song.key, song.mood, song.degrees[(((Math.floor(step / 16) % n) + n) % n)]).tones;
   const out: PlayedNote[] = [];
   for (let i = 0; i < bars * 16; i++) {
-    const chord = buildChord(song.key, song.mood, song.degrees[Math.floor(i / 16) % song.degrees.length]);
-    const e = lead.step(i % 16, p, { chordTones: chord.tones, scale });
+    const e = lead.step(i % 16, p, { chordTones: tones(i), scale, ahead: (d) => tones(i + d) });
     if (e) out.push({ ...e, at: i });
   }
   return out;

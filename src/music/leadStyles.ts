@@ -7,14 +7,20 @@
  *
  * Pure and seeded: the same seed, knobs and chords give the same notes. Lock: before each phrase (Hook,
  * Phrase) or bar (Roll, Drift), every plan slot is rewritten with the chance Lock gives (none when frozen).
+ *
+ * That is lead version 1, what a song saved before F3 plays. Version 2 (F3, spec 10.3, leadPlanned.ts) plans Hook,
+ * Phrase, Roll and Drift rhythm first over the chords under the phrase, loops the phrase, and lets Lock change one
+ * thing at a phrase's top. Pulse is the same in both.
  */
 import { GenerativeLead, mutationChance, type LeadContext, type LeadParams } from "./lead.ts";
 import { createRng, deriveSeed, type Rng } from "./random.ts";
-import { SLOTS, contour, decorate, leadKnobs, leadWindow, lengthFactor, makeRand, realize, type LeadKnobs, type Plan, type PlanNote, type Rand } from "./leadKit.ts";
+import { SLOTS, contour, decorate, leadKnobs, leadWindow, lengthFactor, makeRand, realize, velocity, type LeadKnobs, type Plan, type PlanNote, type Rand } from "./leadKit.ts";
 import { hookPlan } from "./leadHook.ts";
 import { phrasePlan, phraseStyleBars } from "./leadPhrase.ts";
 import { rollPlan } from "./leadRoll.ts";
 import { driftPlan } from "./leadDrift.ts";
+import { leadProfile, lockChange, planPhrase, plannedBars, strongSteps, type LeadVersion, type PlannedStyle } from "./leadPlanned.ts";
+import type { Line, LineContext, LineNote } from "./leadKit.ts";
 
 /** One note of the lead. */
 export interface LeadEvent {
@@ -28,6 +34,15 @@ export interface LeadEvent {
   accent?: boolean;
   /** Plays as a quick double (2) or triple (3) inside its first sixteenth. */
   repeat?: number;
+}
+
+/** The note of `pcs` nearest `midi` (the higher on a tie). */
+function nearestOf(midi: number, pcs: readonly number[]): number {
+  for (let d = 0; d <= 6; d++) {
+    if (pcs.includes(pcOf(midi + d))) return midi + d;
+    if (pcs.includes(pcOf(midi - d))) return midi - d;
+  }
+  return midi;
 }
 
 /** Pulse draws its shared-knob numbers per step of the phrase; Lock acts on its own slots (lead.ts). */
@@ -67,8 +82,36 @@ function lockEvery(k: LeadKnobs): number {
   return k.style === "hook" ? 16 * k.phrase : k.style === "phrase" ? 16 * phraseStyleBars(k.phrase) : 16;
 }
 
+/** Which planner a lead plays and the vibe whose profile it plans from (version 2). */
+export interface LeadOptions {
+  /** 1 (or missing): the old planner; 2: F3's. */
+  version?: number;
+  /** The song's vibe (style id). */
+  vibe?: string;
+}
+
+/** The phrase version 2 is playing: one line per run of chords under it, each looping and changing on its own. */
+interface Planned {
+  key: string;
+  steps: number;
+  loop: number;
+  /** By the chords under the phrase. */
+  lines: Map<string, { line: Line; ctx: LineContext }>;
+  sig: string;
+  byStep: Map<number, { n: LineNote; i: number }>;
+  strong: Set<number>;
+  /** The chord each step of the phrase was planned against. */
+  chords: string[];
+  line: Line;
+}
+
+const pcOf = (m: number): number => ((m % 12) + 12) % 12;
+
 export class Lead {
   private seed: number;
+  private version: LeadVersion;
+  private vibe: string | undefined;
+  private planned: Planned | null = null;
   private pulse: GenerativeLead;
   private counter: number;
   private versions: number[];
@@ -86,8 +129,10 @@ export class Lead {
   private barStart = 0;
 
   /** `barStep`: where in the bar the lead starts, as GenerativeLead. */
-  constructor(seed: number, barStep = 0) {
+  constructor(seed: number, barStep = 0, opts: LeadOptions = {}) {
     this.seed = seed;
+    this.version = opts.version === 2 ? 2 : 1;
+    this.vibe = opts.vibe;
     this.pulse = new GenerativeLead(seed, barStep);
     this.counter = Math.max(0, Math.min(15, Math.round(barStep)));
     this.versions = new Array<number>(SLOTS).fill(0);
@@ -105,12 +150,18 @@ export class Lead {
     c.pulse = this.pulse.clone();
     c.versions = [...this.versions];
     c.mutate = this.mutate.clone();
+    if (this.planned) c.planned = { ...this.planned, lines: new Map(this.planned.lines) };
     return c;
+  }
+
+  /** The planner this lead plays (1 old, 2 F3's). */
+  get leadVersion(): LeadVersion {
+    return this.version;
   }
 
   /** Back to the state right after construction. */
   reset(): void {
-    Object.assign(this, new Lead(this.seed));
+    Object.assign(this, new Lead(this.seed, 0, { version: this.version, vibe: this.vibe }));
   }
 
   /** Back to the top of the phrase, keeping the notes Lock has written so far. */
@@ -120,6 +171,8 @@ export class Lead {
     this.barStart = 0;
     this.glide = null;
     this.prev = undefined;
+    // Version 2 picks its phrase up again at the top, keeping the lines Lock has changed.
+    if (this.planned) this.planned = { ...this.planned, key: "" };
   }
 
   private rand(): Rand {
@@ -155,6 +208,7 @@ export class Lead {
       if (!pn) return null;
       return this.decoratePulse(pn, barStep, c, k, p, ctx, win);
     }
+    if (this.version === 2) return this.stepPlanned(c, k, ctx);
     if (c > 0 && c % lockEvery(k) === 0) {
       const chance = mutationChance(k.lock);
       if (chance > 0) {
@@ -174,6 +228,76 @@ export class Lead {
     const midi = realize(n, k.tension, ctx, win, this.prev);
     this.prev = midi;
     return this.emit({ midi, vel: n.vel, len: n.len, accent: n.accent, repeat: n.repeat }, !!n.slide);
+  }
+
+  /**
+   * Version 2 (spec 10.3). At a phrase's top the line for the chords under it is planned (or picked up, as it was
+   * left), and from the second loop on Lock may change one thing in it; a knob that shapes the line (not Lock, Note
+   * length, Repeats, Slide or Accent, which act on each note as it plays) plans it again at once. The note under this
+   * step then plays with the per-note knobs. A note that meets a chord or a key it was not planned against (a chord
+   * changed by hand mid-phrase) moves to the nearest chord tone or scale note, so it stays in key and on the chords.
+   */
+  private stepPlanned(c: number, k: LeadKnobs, ctx: LeadContext): LeadEvent | null {
+    const style = k.style as PlannedStyle;
+    const profile = leadProfile(this.vibe, style);
+    const steps = 16 * plannedBars(k, profile);
+    const pos = c % steps;
+    const key = [style, k.busy, k.shape, k.range, k.register, k.tension, k.phrase, k.variation, steps, ctx.scale.join(",")].join(":");
+    const tones = (j: number): readonly number[] => (ctx.ahead ? ctx.ahead(j) : ctx.chordTones);
+    let pl = this.planned;
+    if (!pl || pos === 0 || pl.key !== key) {
+      const chords = Array.from({ length: steps }, (_, j) => tones(j - pos).join(","));
+      const sig = chords.join("|");
+      const fresh = !pl || pl.key !== key;
+      const keep = pl && pl.key === "" && pl.steps === steps;
+      const lines = fresh && !keep ? new Map<string, { line: Line; ctx: LineContext }>() : pl!.lines;
+      const loop = fresh || !pl ? 0 : pl.loop + 1;
+      const byChord = chords.map((t) => t.split(",").filter((x) => x !== "").map(Number));
+      let got = lines.get(sig);
+      if (!got) {
+        got = planPhrase(k, profile, { scale: ctx.scale, tonic: ctx.scale[0], chordAt: (s) => byChord[Math.max(0, Math.min(steps - 1, s))] }, this.seed);
+        lines.set(sig, got);
+      } else if (loop > 0 && loop % Math.max(1, profile.changeEvery) === 0) {
+        got = { line: lockChange(got.line, got.ctx, k.lock, this.seed, loop), ctx: got.ctx };
+        lines.set(sig, got);
+      }
+      pl = {
+        key,
+        steps,
+        loop,
+        lines,
+        sig,
+        chords,
+        line: got.line,
+        strong: strongSteps(got.line),
+        byStep: new Map(got.line.notes.map((n, i) => [n.at, { n, i }])),
+      };
+      this.planned = pl;
+    }
+    const hit = pl.byStep.get(pos);
+    if (!hit) return null;
+    const { n, i } = hit;
+    const ns = pl.line.notes;
+    let midi = n.midi;
+    if (!ctx.scale.includes(pcOf(midi))) midi = nearestOf(midi, ctx.scale);
+    if (pl.strong.has(n.at) && pl.chords[pos] !== ctx.chordTones.join(",")) {
+      const t = ctx.chordTones.filter((p) => ctx.scale.includes(p));
+      if (t.length && !t.includes(pcOf(midi))) midi = nearestOf(midi, t);
+    }
+    const rand = makeRand(this.seed, NO_VERSIONS);
+    const s = 3000 + n.at;
+    const lastNote = i === ns.length - 1;
+    const factor = lengthFactor(k.noteLength);
+    let len = Math.max(0.25, n.len * factor);
+    // The ending keeps a sixteenth of rest before the phrase comes round again, however long Note length makes it.
+    if (lastNote) len = Math.max(0.25, Math.min(len, steps - n.at - 1));
+    const slides = !lastNote && ns.length > 1 && rand(s, 16) < k.slide;
+    if (slides) len = Math.max(len, ns[i + 1].at - n.at);
+    const accent = rand(s, 15) < Math.min(1, k.accent * (n.accent ? 1.6 : 1));
+    let vel = Math.min(1, velocity(0.5, rand(s, 4), n.at) + (n.accent ? 0.08 : 0));
+    if (accent) vel = Math.min(1, vel * 1.3);
+    const repeat = rand(s, 13) < k.repeats ? (rand(s, 14) < 0.6 ? 2 : 3) : 0;
+    return this.emit({ midi, vel, len, accent, repeat }, slides);
   }
 
   private emit(e: LeadEvent, slides: boolean): LeadEvent {
