@@ -7,5 +7,5 @@ export default {
   vibes: ["ambient"],
   styles: ["drift"],
   beats: 7,
-  onsets: onsets([[4, 12, 1], [20, 6]]),
+  onsets: onsets([[4, 12, 1], [20, 8]]),
 } satisfies CellDef;

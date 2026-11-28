@@ -347,21 +347,27 @@ export function strongOnsets(ats: readonly number[]): boolean[] {
 
 /**
  * A phrase ends: its last onset is longer than the others' median (and at least two sixteenths), and rest follows it,
- * at least `minRest` sixteenths. An onset too late to leave that room is dropped, so the one before it ends the phrase.
+ * at least `minRest` sixteenths. An onset too late to be that long and leave that room is dropped, so the one before
+ * it ends the phrase. A note already longer keeps its length where there is room.
  */
 export function endPhrase(ons: readonly Onset[], steps: number, minRest = Math.max(2, Math.round(steps / 16))): Onset[] {
   let ns = [...ons].sort((a, b) => a.at - b.at).map((o) => ({ ...o }));
-  while (ns.length > 1 && ns[ns.length - 1].at > steps - minRest - 2) ns = ns.slice(0, -1);
-  if (ns.length === 0) return ns;
-  const last = ns[ns.length - 1];
-  const others = ns
-    .slice(0, -1)
-    .map((o) => o.len)
-    .sort((a, b) => a - b);
-  const median = others.length ? others[Math.floor(others.length / 2)] : 0;
-  const room = Math.max(1, steps - minRest - last.at);
-  last.len = Math.min(room, Math.max(last.len, median + 1, 2));
-  return ns;
+  for (;;) {
+    if (ns.length === 0) return ns;
+    const last = ns[ns.length - 1];
+    const others = ns
+      .slice(0, -1)
+      .map((o) => o.len)
+      .sort((a, b) => a - b);
+    const median = others.length ? others[Math.floor(others.length / 2)] : 0;
+    const want = Math.max(last.len, median + 1, 2);
+    const room = steps - minRest - last.at;
+    if (room >= Math.min(want, Math.max(median + 1, 2)) || ns.length === 1) {
+      last.len = Math.max(1, Math.min(room, want));
+      return ns;
+    }
+    ns = ns.slice(0, -1);
+  }
 }
 
 /** A leap is a fifth at most (7 semitones), or an octave where the profile allows one. */
@@ -471,6 +477,19 @@ export function pitchLine(ons: readonly Onset[], steps: number, ctx: LineContext
     const p = out[i - 1];
     const within = (c: readonly number[], lo: number, hi: number): number[] =>
       c.filter((m) => Math.abs(m - p) >= lo && Math.abs(m - p) <= hi);
+    // Whether the next onset can step back the other way after a leap onto `m`.
+    const canBack = (m: number): boolean => {
+      const j = i + 1;
+      if (j >= ons.length) return true;
+      const dir = -Math.sign(m - p);
+      if (!strong[j] && !(ctx.end && j === ons.length - 1)) return poolStep(pool, m, dir) !== null;
+      const next = ctx.end && j === ons.length - 1 ? sets.ending(ons[j].at) : sets.strong(ons[j].at);
+      return next.some((x) => Math.sign(x - m) === dir && Math.abs(x - m) <= BACK_MAX);
+    };
+    const backable = (c: number[]): number[] => {
+      const ok = c.filter((m) => Math.abs(m - p) <= LEAP_OVER || canBack(m));
+      return ok.length ? ok : c;
+    };
     let pick: number | null = null;
     let leapt = false;
     const back = pending !== 0;
@@ -493,7 +512,7 @@ export function pitchLine(ons: readonly Onset[], steps: number, ctx: LineContext
           const far = chordNotes.filter((m) => {
             const d = Math.abs(m - p);
             const ok = (d > LEAP_OVER && d <= MAX_LEAP) || (!!ctx.octave && d === OCTAVE);
-            return ok && poolStep(pool, m, -Math.sign(m - p)) !== null;
+            return ok && canBack(m);
           });
           const toward = far.filter((m) => Math.sign(m - p) === Math.sign(target - p));
           const c = toward.length ? toward : far;
@@ -504,10 +523,10 @@ export function pitchLine(ons: readonly Onset[], steps: number, ctx: LineContext
         }
         if (pick === null) {
           let c = within(chordNotes, 0, LEAP_OVER);
-          if (!c.length) c = within(chordNotes, 0, MAX_LEAP);
-          if (!c.length) c = within(pool, 0, MAX_LEAP);
+          if (!c.length) c = backable(within(chordNotes, 0, MAX_LEAP));
+          if (!c.length) c = backable(within(pool, 0, MAX_LEAP));
           if (c.length) {
-            const score = (m: number): number => Math.abs(m - p) + (m === p ? 2 : 0) + (0.25 * Math.abs(m - target)) / 2 + (m > p ? tie : 1 - tie) * 0.5;
+            const score = (m: number): number => Math.abs(m - p) + (m === p ? 3 : 0) + (0.25 * Math.abs(m - target)) / 2 + (m > p ? tie : 1 - tie) * 0.5;
             pick = c.reduce((x, m) => (score(m) < score(x) ? m : x));
           }
         }
