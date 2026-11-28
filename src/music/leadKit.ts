@@ -7,8 +7,9 @@
  * plan slot that stays the same until Lock rewrites that slot. A note's pitch is chosen when it plays, from
  * its height in the window and the chord sounding then, so every note is in key and follows the chords.
  */
-import { createRng, deriveSeed } from "./random.ts";
-import { LEAD_SHAPES, LEAD_STYLES, PHRASE_BARS, type LeadContext, type LeadParams, type LeadShape, type LeadStyle, type PhraseBars } from "./lead.ts";
+import { createRng, deriveSeed, type Rng } from "./random.ts";
+import type { CellDef, CellOnset } from "./data.ts";
+import { LEAD_SHAPES, LEAD_STYLES, PHRASE_BARS, mutationChance, type LeadContext, type LeadParams, type LeadShape, type LeadStyle, type PhraseBars } from "./lead.ts";
 
 /** Every knob of a lead, resolved. Busy is the stored `density`. */
 export interface LeadKnobs {
@@ -245,4 +246,438 @@ export function pickSteps(candidates: number[], count: number, score: (step: num
 /** Varied velocity: a base, a slot's own spread and a lift on the beat. */
 export function velocity(base: number, r: number, step: number): number {
   return Math.min(1, base + 0.22 * r + (step % 4 === 0 ? 0.1 : step % 2 === 0 ? 0.04 : 0));
+}
+
+// ---- F3 slice b (spec 10.3): the planning primitives ---------------------------------------------------------------
+// Rhythm first, strong onsets on chord tones, steps with bounded leaps, a phrase ending, one change at a time. Pure
+// and seeded (an `Rng` from random.ts). Not yet used by any style: the old planner above still plays every note.
+
+/** One onset of a planned line: start and length in sixteenths, and whether it is accented. */
+export interface Onset {
+  at: number;
+  len: number;
+  accent: boolean;
+}
+
+/** One note of a planned line. */
+export interface LineNote extends Onset {
+  midi: number;
+}
+
+/** A planned line: its length in sixteenths and its notes in time order. */
+export interface Line {
+  steps: number;
+  notes: LineNote[];
+}
+
+const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
+
+/** A cell's length in sixteenths. */
+export function cellSteps(c: Pick<CellDef, "beats">): number {
+  return c.beats * 4;
+}
+
+/** Rhythm first: one of the cells tagged with this vibe and lead style, drawn from `rng`; null when none is. */
+export function pickCell<T extends Pick<CellDef, "vibes" | "styles">>(cells: readonly T[], vibe: string, style: LeadStyle, rng: Rng): T | null {
+  const fit = cells.filter((c) => c.vibes.includes(vibe) && c.styles.includes(style));
+  return fit.length ? rng.pick(fit) : null;
+}
+
+/** The Busy at which a cell plays as written. */
+export const BUSY_AS_WRITTEN = 0.5;
+
+/**
+ * Busy thins or fills a cell; it never replaces it with random hits. Below BUSY_AS_WRITTEN it keeps the cell's most
+ * important onsets (its first, then accents, onsets on a beat, longer ones; ties drawn from `rng`), down to a third of
+ * them at Busy 0, so a lower Busy keeps a subset of what a higher one keeps. Above it, it splits the longest onsets in
+ * two, up to twice the cell's count at Busy 1: every added onset sits inside one of the cell's notes, and the cell's
+ * own onsets all stay. Where no note is left sounding is unchanged by filling.
+ */
+export function busyCell(cell: { onsets: readonly CellOnset[] }, busy: number, rng: Rng): Onset[] {
+  const src = cell.onsets.map((o) => ({ at: o.at, len: o.len, accent: !!o.accent }));
+  const tie = src.map(() => rng.next());
+  const b = clamp01(busy);
+  const n = src.length;
+  if (b <= BUSY_AS_WRITTEN) {
+    const keep = Math.max(1, Math.round(n / 3 + ((n - n / 3) * b) / BUSY_AS_WRITTEN));
+    const score = (o: Onset, i: number): number => (i === 0 ? 8 : 0) + (o.accent ? 4 : 0) + (o.at % 4 === 0 ? 2 : 0) + o.len / 64 + tie[i] / 1000;
+    return src
+      .map((o, i) => ({ i, s: score(o, i) }))
+      .sort((x, y) => y.s - x.s)
+      .slice(0, keep)
+      .map((x) => x.i)
+      .sort((x, y) => x - y)
+      .map((i) => src[i]);
+  }
+  const extra = Math.round((n * (b - BUSY_AS_WRITTEN)) / (1 - BUSY_AS_WRITTEN));
+  const out = src.map((o, i) => ({ ...o, t: tie[i] }));
+  for (let e = 0; e < extra; e++) {
+    let best = -1;
+    for (let i = 0; i < out.length; i++)
+      if (out[i].len >= 2 && (best < 0 || out[i].len > out[best].len || (out[i].len === out[best].len && out[i].t > out[best].t))) best = i;
+    if (best < 0) break;
+    const o = out[best];
+    const h = Math.floor(o.len / 2);
+    out.splice(best, 1, { ...o, len: h }, { at: o.at + h, len: o.len - h, accent: false, t: o.t / 2 });
+  }
+  return out.map(({ at, len, accent }) => ({ at, len, accent }));
+}
+
+/** A cell's onsets repeated from the top of a phrase to its end; a note running past the end is cut there. */
+export function tileCell(cellOnsets: readonly Onset[], cellLen: number, phraseSteps: number): Onset[] {
+  const out: Onset[] = [];
+  if (cellLen <= 0) return out;
+  for (let top = 0; top < phraseSteps; top += cellLen)
+    for (const o of cellOnsets) {
+      const at = top + o.at;
+      if (at < phraseSteps) out.push({ at, len: Math.min(o.len, phraseSteps - at), accent: o.accent });
+    }
+  return out;
+}
+
+/** Which onsets are strong (spec 10.3, as leadMeasure.ts counts them): on a beat, or the first or last onset of its bar. */
+export function strongOnsets(ats: readonly number[]): boolean[] {
+  return ats.map((at, i) => {
+    const bar = Math.floor(at / 16);
+    const first = i === 0 || Math.floor(ats[i - 1] / 16) !== bar;
+    const last = i === ats.length - 1 || Math.floor(ats[i + 1] / 16) !== bar;
+    return at % 4 === 0 || first || last;
+  });
+}
+
+/**
+ * A phrase ends: its last onset is longer than the others' median (and at least two sixteenths), and rest follows it,
+ * at least `minRest` sixteenths. An onset too late to leave that room is dropped, so the one before it ends the phrase.
+ */
+export function endPhrase(ons: readonly Onset[], steps: number, minRest = Math.max(2, Math.round(steps / 16))): Onset[] {
+  let ns = [...ons].sort((a, b) => a.at - b.at).map((o) => ({ ...o }));
+  while (ns.length > 1 && ns[ns.length - 1].at > steps - minRest - 2) ns = ns.slice(0, -1);
+  if (ns.length === 0) return ns;
+  const last = ns[ns.length - 1];
+  const others = ns
+    .slice(0, -1)
+    .map((o) => o.len)
+    .sort((a, b) => a - b);
+  const median = others.length ? others[Math.floor(others.length / 2)] : 0;
+  const room = Math.max(1, steps - minRest - last.at);
+  last.len = Math.min(room, Math.max(last.len, median + 1, 2));
+  return ns;
+}
+
+/** A leap is a fifth at most (7 semitones), or an octave where the profile allows one. */
+export const MAX_LEAP = 7;
+export const OCTAVE = 12;
+/** A move wider than a major third is a leap, and the move after it steps back the other way. */
+export const LEAP_OVER = 4;
+/** How far the step back after a leap may go when it must land on a chord tone (a fourth). */
+export const BACK_MAX = 5;
+
+/** What a line's pitches are chosen against. */
+export interface LineContext {
+  /** The song's scale (pitch classes). */
+  scale: readonly number[];
+  /** The profile's pitch pool (pitch classes, inside the scale); the scale when absent. */
+  pool?: readonly number[];
+  /** Pitch classes of the chord sounding at a step of the phrase, root first, then third and fifth. */
+  chordAt: (step: number) => readonly number[];
+  /** The pitch window (MIDI). */
+  lo: number;
+  hi: number;
+  /** Whether the profile allows an octave leap. */
+  octave?: boolean;
+  /** Chance 0..1 that a strong onset leaps. */
+  leap?: number;
+  /** As built: toward 1, a strong onset may take a scale note instead of a chord tone. */
+  tension?: number;
+  /** 0..1: the first note's height in the window. */
+  start?: number;
+  /** The last onset is a phrase ending: root, third or fifth of its chord. */
+  end?: boolean;
+  /** 0..1 height to lean toward through the phrase (x 0..1), as a Shape; a seeded walk when absent. */
+  aim?: (x: number) => number;
+}
+
+const pc = (m: number): number => ((m % 12) + 12) % 12;
+
+interface Sets {
+  pool: number[];
+  strong: (step: number) => number[];
+  ending: (step: number) => number[];
+}
+
+function lineSets(ctx: LineContext): Sets {
+  const scale = [...ctx.scale];
+  const poolPcs = ctx.pool?.length ? ctx.pool.filter((p) => scale.includes(p)) : scale;
+  const pcs = poolPcs.length ? poolPcs : scale;
+  const pool = windowNotes(pcs, ctx.lo, ctx.hi);
+  const tones = (want: readonly number[]): number[] => {
+    const inPool = want.filter((p) => pcs.includes(p));
+    const inScale = want.filter((p) => scale.includes(p));
+    const use = inPool.length ? inPool : inScale;
+    return use.length ? windowNotes(use, ctx.lo, ctx.hi) : [];
+  };
+  return {
+    pool,
+    strong: (step) => tones(ctx.chordAt(step)),
+    ending: (step) => tones(ctx.chordAt(step).slice(0, 3)),
+  };
+}
+
+/** The pool note one pool step from `m` in direction `dir`, or null at the window's edge. */
+function poolStep(pool: readonly number[], m: number, dir: number): number | null {
+  if (dir > 0) return pool.find((n) => n > m) ?? null;
+  for (let i = pool.length - 1; i >= 0; i--) if (pool[i] < m) return pool[i];
+  return null;
+}
+
+const nearest = (cands: readonly number[], to: number, tie: number): number =>
+  cands.reduce((x, m) => {
+    const d = Math.abs(m - to) - Math.abs(x - to);
+    return d < 0 || (d === 0 && tie >= 0.5 && m > x) ? m : x;
+  });
+
+/**
+ * The pitches of a line's onsets (spec 10.3). A strong onset takes a tone of the chord sounding then (at Tension 0
+ * always; toward 1 it may take a pool note, as built); the last onset of an ending takes the root, third or fifth.
+ * Other onsets take the pool note one step from the note before, toward the next strong onset's nearest chord tone
+ * (the notes between their neighbours). Moves are a fifth at most, an octave where `octave` allows; a strong onset
+ * leaps with chance `leap`, and the move after any leap goes back the other way: one step, or for a chord tone at
+ * most a fourth. Four numbers are drawn from `rng` per onset, whatever is chosen.
+ */
+export function pitchLine(ons: readonly Onset[], steps: number, ctx: LineContext, rng: Rng): number[] {
+  const sets = lineSets(ctx);
+  const pool = sets.pool;
+  const strong = strongOnsets(ons.map((o) => o.at));
+  const tension = clamp01(ctx.tension ?? 0);
+  const leapChance = clamp01(ctx.leap ?? 0);
+  const span = Math.max(1, ctx.hi - ctx.lo);
+  const out: number[] = [];
+  let pending = 0;
+  let walk = clamp01(ctx.start ?? 0.5);
+  for (let i = 0; i < ons.length; i++) {
+    const o = ons[i];
+    const [tie, dirDraw, leapDraw, tDraw] = [rng.next(), rng.next(), rng.next(), rng.next()];
+    const ending = !!ctx.end && i === ons.length - 1;
+    const useChord = ending || (strong[i] && tDraw >= tension);
+    const chordNotes = ending ? sets.ending(o.at) : sets.strong(o.at);
+    if (ctx.aim) walk = clamp01(ctx.aim(o.at / Math.max(1, steps)));
+    else if (i > 0) walk = Math.max(0.15, Math.min(0.85, walk + (dirDraw - 0.5) * 0.25));
+    const target = ctx.lo + walk * span;
+    if (i === 0) {
+      const c = useChord && chordNotes.length ? chordNotes : pool;
+      out.push(nearest(c, ctx.lo + clamp01(ctx.start ?? 0.5) * span, tie));
+      continue;
+    }
+    const p = out[i - 1];
+    const within = (c: readonly number[], lo: number, hi: number): number[] =>
+      c.filter((m) => Math.abs(m - p) >= lo && Math.abs(m - p) <= hi);
+    let pick: number | null = null;
+    let leapt = false;
+    const back = pending !== 0;
+    if (pending !== 0) {
+      const dir = pending;
+      pending = 0;
+      if (useChord && chordNotes.length) {
+        const backs = chordNotes.filter((m) => Math.sign(m - p) === dir && Math.abs(m - p) <= BACK_MAX);
+        if (backs.length) pick = nearest(backs, p, tie);
+        else if (ending) {
+          const any = within(chordNotes, 0, MAX_LEAP);
+          if (any.length) pick = nearest(any, p + dir, tie);
+        }
+      }
+      if (pick === null && !ending) pick = poolStep(pool, p, dir);
+    }
+    if (pick === null) {
+      if (useChord && chordNotes.length) {
+        if (strong[i] && !ending && leapDraw < leapChance) {
+          const far = chordNotes.filter((m) => {
+            const d = Math.abs(m - p);
+            const ok = (d > LEAP_OVER && d <= MAX_LEAP) || (!!ctx.octave && d === OCTAVE);
+            return ok && poolStep(pool, m, -Math.sign(m - p)) !== null;
+          });
+          const toward = far.filter((m) => Math.sign(m - p) === Math.sign(target - p));
+          const c = toward.length ? toward : far;
+          if (c.length) {
+            pick = c[Math.floor(tie * c.length)];
+            leapt = true;
+          }
+        }
+        if (pick === null) {
+          let c = within(chordNotes, 0, LEAP_OVER);
+          if (!c.length) c = within(chordNotes, 0, MAX_LEAP);
+          if (!c.length) c = within(pool, 0, MAX_LEAP);
+          if (c.length) {
+            const score = (m: number): number => Math.abs(m - p) + (m === p ? 2 : 0) + (0.25 * Math.abs(m - target)) / 2 + (m > p ? tie : 1 - tie) * 0.5;
+            pick = c.reduce((x, m) => (score(m) < score(x) ? m : x));
+          }
+        }
+      } else {
+        let j = i + 1;
+        while (j < ons.length && !strong[j]) j++;
+        const next = sets.strong(ons[Math.min(j, ons.length - 1)].at).filter((m) => m !== p);
+        const t = next.length ? nearest(next, p, tie) : target;
+        const dir = t === p ? (dirDraw < 0.5 ? -1 : 1) : Math.sign(t - p);
+        pick = poolStep(pool, p, dir) ?? poolStep(pool, p, -dir);
+      }
+    }
+    const m = pick ?? nearest(pool, p, tie);
+    // A move that is itself the step back after a leap does not start another.
+    if (leapt || (!back && Math.abs(m - p) > LEAP_OVER)) pending = -Math.sign(m - p);
+    out.push(m);
+  }
+  return out;
+}
+
+/** How a line breaks the rules of spec 10.3, counted: what a change under Lock must not make worse. */
+export interface LineBreaks {
+  /** Notes outside the pool or the window. */
+  outside: number;
+  /** Moves wider than a fifth (and not an allowed octave). */
+  wide: number;
+  /** Moves after a leap that do not go back the other way (one step, or at most a fourth onto a chord tone). */
+  back: number;
+  /** Strong onsets not on a chord tone. */
+  chord: number;
+  /** 1 when the line should end on the root, third or fifth and does not. */
+  ending: number;
+}
+
+export function lineBreaks(line: Line, ctx: LineContext): LineBreaks {
+  const sets = lineSets(ctx);
+  const ns = line.notes;
+  const strong = strongOnsets(ns.map((n) => n.at));
+  const out: LineBreaks = { outside: 0, wide: 0, back: 0, chord: 0, ending: 0 };
+  let pending = 0;
+  ns.forEach((n, i) => {
+    if (!sets.pool.includes(n.midi) && !sets.strong(n.at).includes(n.midi)) out.outside++;
+    if (strong[i] && !ctx.chordAt(n.at).map(pc).includes(pc(n.midi))) out.chord++;
+    if (i === 0) return;
+    const p = ns[i - 1].midi;
+    const d = n.midi - p;
+    if (Math.abs(d) > MAX_LEAP && !(ctx.octave && Math.abs(d) === OCTAVE)) out.wide++;
+    if (pending !== 0) {
+      const onChord = ctx.chordAt(n.at).map(pc).includes(pc(n.midi));
+      const oneStep = poolStep(sets.pool, p, pending) === n.midi;
+      const ok = Math.sign(d) === pending && (oneStep || (onChord && Math.abs(d) <= BACK_MAX));
+      const edge = poolStep(sets.pool, p, pending) === null;
+      if (!ok && !edge) out.back++;
+      pending = 0;
+    } else if (Math.abs(d) > LEAP_OVER) pending = -Math.sign(d);
+  });
+  if (ctx.end && ns.length && !ctx.chordAt(ns[ns.length - 1].at).slice(0, 3).map(pc).includes(pc(ns[ns.length - 1].midi))) out.ending = 1;
+  return out;
+}
+
+/**
+ * One phrase, planned rhythm first: the cell thinned or filled by Busy, laid over the phrase, its ending (when
+ * `ctx.end`), then the pitches.
+ */
+export function planLine(cell: Pick<CellDef, "beats" | "onsets">, busy: number, steps: number, ctx: LineContext, rng: Rng): Line {
+  let ons = tileCell(busyCell(cell, busy, rng), cellSteps(cell), steps);
+  if (ctx.end) ons = endPhrase(ons, steps);
+  const midis = pitchLine(ons, steps, ctx, rng);
+  return { steps, notes: ons.map((o, i) => ({ ...o, midi: midis[i] })) };
+}
+
+/** Whether Lock lets the phrase change at this loop: never when frozen at right, every loop at left (as built). */
+export function mayChange(lock: number, rng: Rng): boolean {
+  return rng.next() < mutationChance(lock);
+}
+
+export type LineChange = "note" | "onset" | "ending";
+
+function shuffled<T>(items: readonly T[], rng: Rng): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rng.int(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const noWorse = (a: LineBreaks, b: LineBreaks): boolean =>
+  b.outside <= a.outside && b.wide <= a.wide && b.back <= a.back && b.chord <= a.chord && b.ending <= a.ending;
+
+/**
+ * It repeats, then changes one thing (spec 10.3): one note's pitch, one onset (one dropped, or one note split in two)
+ * or the ending's pitch, never more, and never a change that breaks a rule the line kept (`lineBreaks`). The first
+ * onset and the ending's onset stay where they are. `change` is null when nothing could change.
+ */
+export function changeOne(line: Line, ctx: LineContext, rng: Rng): { line: Line; change: LineChange | null } {
+  const ns = line.notes;
+  const before = lineBreaks(line, ctx);
+  const sets = lineSets(ctx);
+  const tryLine = (notes: LineNote[]): Line | null => {
+    const l = { steps: line.steps, notes };
+    return noWorse(before, lineBreaks(l, ctx)) ? l : null;
+  };
+  for (const kind of shuffled<LineChange>(["note", "onset", "ending"], rng)) {
+    if (kind === "note") {
+      for (const i of shuffled(
+        ns.slice(0, -1).map((_, i) => i),
+        rng,
+      )) {
+        const near = sets.pool.filter((m) => m !== ns[i].midi && Math.abs(m - ns[i].midi) <= 4);
+        for (const m of shuffled(near, rng)) {
+          const l = tryLine(ns.map((n, k) => (k === i ? { ...n, midi: m } : n)));
+          if (l) return { line: l, change: kind };
+        }
+      }
+    } else if (kind === "onset") {
+      const opts: (() => LineNote[])[] = [];
+      for (let i = 1; i < ns.length - 1; i++) opts.push(() => ns.filter((_, k) => k !== i));
+      for (let i = 0; i < ns.length - 1; i++)
+        if (ns[i].len >= 2) {
+          const h = Math.floor(ns[i].len / 2);
+          opts.push(() => [...ns.slice(0, i), { ...ns[i], len: h }, { ...ns[i], at: ns[i].at + h, len: ns[i].len - h, accent: false }, ...ns.slice(i + 1)]);
+        }
+      for (const f of shuffled(opts, rng)) {
+        const l = tryLine(f());
+        if (l) return { line: l, change: kind };
+      }
+    } else if (ns.length) {
+      const last = ns[ns.length - 1];
+      const cands = sets.ending(last.at).filter((m) => m !== last.midi);
+      for (const m of shuffled(cands, rng)) {
+        const l = tryLine(ns.map((n, k) => (k === ns.length - 1 ? { ...n, midi: m } : n)));
+        if (l) return { line: l, change: kind };
+      }
+    }
+  }
+  return { line, change: null };
+}
+
+/** The line each loop plays: loop 0 is `base`; each later loop is the one before, changed once when Lock lets it. */
+export function loopLines(base: Line, loops: number, lock: number, seed: number, ctx: LineContext): Line[] {
+  const out: Line[] = [];
+  let cur = base;
+  for (let k = 0; k < loops; k++) {
+    if (k > 0) {
+      const rng = createRng(deriveSeed(seed, k));
+      if (mayChange(lock, rng)) cur = changeOne(cur, ctx, rng).line;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+/**
+ * What differs between two lines, as spec 10.3 counts a change: notes (same onset, other pitch), onsets (present in
+ * one line only) and the ending (the last note's onset, length or pitch). The last notes are left out of the first two.
+ */
+export function lineDiff(a: Line, b: Line): { notes: number; onsets: number; ending: number } {
+  const body = (l: Line): Map<number, number> => new Map(l.notes.slice(0, -1).map((n) => [n.at, n.midi]));
+  const A = body(a);
+  const B = body(b);
+  let notes = 0;
+  let onsets = 0;
+  for (const [at, m] of A) {
+    if (!B.has(at)) onsets++;
+    else if (B.get(at) !== m) notes++;
+  }
+  for (const at of B.keys()) if (!A.has(at)) onsets++;
+  const la = a.notes[a.notes.length - 1];
+  const lb = b.notes[b.notes.length - 1];
+  const ending = !la || !lb ? (la === lb ? 0 : 1) : la.at === lb.at && la.len === lb.len && la.midi === lb.midi ? 0 : 1;
+  return { notes, onsets, ending };
 }

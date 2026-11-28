@@ -196,6 +196,53 @@ export function checkRolls(rolls: unknown, grid: BeatGrid, out: string[]): void 
   }
 }
 
+// ---- Rhythm cells (F3, spec 10.3) ---------------------------------------------------------
+
+/** One onset of a rhythm cell: its start and length in sixteenths from the cell's top, and whether it is accented. */
+export interface CellOnset {
+  at: number;
+  len: number;
+  accent?: boolean;
+}
+
+/**
+ * A rhythm cell (spec 10.3): the onsets, lengths and accents a planned lead picks before any pitch, tagged by the
+ * vibes (style ids) and lead styles it suits. One or two bars (4 or 8 beats); Ambient's are of unequal lengths
+ * (7, 11, 13 beats) so they never line up.
+ */
+export interface CellDef extends Named {
+  vibes: string[];
+  styles: LeadStyle[];
+  /** Length in beats (four sixteenths each). */
+  beats: number;
+  onsets: CellOnset[];
+}
+
+/** Onsets from `[at, len]` or `[at, len, 1]` (accented), in the order given. */
+export function onsets(list: readonly (readonly [number, number] | readonly [number, number, 1])[]): CellOnset[] {
+  return list.map(([at, len, a]) => (a ? { at, len, accent: true } : { at, len }));
+}
+
+/** A cell's beat counts: one or two bars, or Ambient's unequal 7, 11 and 13. */
+export const CELL_BEATS = [4, 8, 7, 11, 13] as const;
+
+/** What is wrong with a cell: a known length, at least one onset, onsets in order, inside the cell and not overlapping. */
+export function checkCell(c: CellDef, styles: readonly string[]): string[] {
+  const out = checkNamed(c);
+  if (!(CELL_BEATS as readonly number[]).includes(c.beats)) out.push(`beats: one of ${CELL_BEATS.join(", ")}`);
+  if (!Array.isArray(c.vibes) || c.vibes.length === 0) out.push("vibes: at least one");
+  if (!Array.isArray(c.styles) || c.styles.length === 0 || !c.styles.every((s) => styles.includes(s))) out.push("styles: known lead styles");
+  if (!Array.isArray(c.onsets) || c.onsets.length === 0) return [...out, "onsets: at least one"];
+  const steps = c.beats * 4;
+  let end = 0;
+  for (const o of c.onsets) {
+    if (!(Number.isInteger(o.at) && Number.isInteger(o.len) && o.len >= 1 && o.at >= end && o.at + o.len <= steps))
+      out.push(`onsets: bad or overlapping ${JSON.stringify(o)}`);
+    end = o.at + o.len;
+  }
+  return out;
+}
+
 // ---- Patches and styles ------------------------------------------------------------------
 
 /** Which instrument a patch is for: one of the three, or either layer. */
