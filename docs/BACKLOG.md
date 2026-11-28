@@ -13,6 +13,7 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 9 | G6 (Done) | The APK |
 | 10 | F0 (Done), F1 (Done), F2 (Done) | The rubber-bass fix (C24). Phase 4: straight in with a random top vibe, the new picker, the new kick and Thump |
 | 11 | F3, F4 | Phase 4: leads that hold together in all fourteen top vibes, the lab |
+| 11b | K1 | Housekeeping: everything found so far, fixed where plain, and one list of decisions for Pedro |
 | 12 | F5, F6, F7 | Phase 4: the harmony pad, Perform on the Y700, Signature |
 | 13 | G7 | Retouch from notes |
 
@@ -79,6 +80,19 @@ Read spec 8.5 and 10.3 in full before any row of this bundle. `docs/reviews/P5-p
 - `docs/reviews/F4-after.md`: the measures table for all fourteen.
 
 **Done when:** all fourteen top vibes sit inside their bands for 8 seeds (tested); Ambient's layers do not realign within 64 bars and Drone moves by step no more often than its profile says (tested); the ten other vibes' style files are unchanged (git diff shows none of them); `check` and `smoke` pass.
+
+## Bundle 11b: housekeeping
+
+Runs after bundle 11, before bundle 12. Read `docs/RUN.md`, then every Carried item (C-numbers, C36 to C39 and any added by bundle 11), every choice listed for veto in `docs/CHANGELOG.md`, and every report under `docs/reviews/`.
+
+### K1. Housekeeping and the decision list
+
+- Fix what is plainly a fix: stale README or docs text, stale comments, flaky or weak checks (diagnose; never loosen a threshold), loose ends the reviews named as minor. One fresh Opus builder per slice, reviewed as any row.
+- Change nothing that needs a decision from Pedro (a spec choice, a layout trade-off, a sound choice, anything the reviews called "a choice for Pedro"). Each stays as built.
+- Close every Carried item that is now fixed, and remove it from Carried; an item that only needs a decision stays, marked "decision".
+- End with one list of the open decisions, in the final reply and in this file under "Decisions for Pedro". Each entry: what it is, where it came from (C-number or review), then "Pick: X", up to 3 reasons of 12 words or fewer, and one "Override if:" line. Start with the desk kick quadrant (C39).
+
+**Done when:** every Carried item is fixed and removed, or is on the decision list and marked "decision"; the decision list exists with a pick and an override line for each entry; no item is on the list that a chat could have fixed; `check` and `smoke` pass; README and CHANGELOG are current.
 
 ## Bundle 12: phase 4, the harmony pad, Perform and Signature
 
