@@ -19,8 +19,10 @@
 The smoke runs them: tune, axes, sweep and others in its kick part, peak in drop-1 (Deep house's drop group).
 
 What is measured: the kick's own sound, at its voice gain (after the drive and the C1 trim, before the drum channel),
-read on the audio thread in blocks of BLOCK samples (the largest sample of each block). Every kick the sequencer starts
-is logged with its audio time; a hit's level is its largest sample (dBFS), its length the time from its start to the
+read on the audio thread in blocks of BLOCK samples (the largest sample of each block), timed by the capture's own
+sample count from the latest currentFrame read (a read can lag the rendered frame by tens of ms under a stall). Every kick the sequencer starts
+is logged with its audio time; a hit's level is its largest sample (dBFS), its length the time from its start in the audio
+(its logged time, or where its sound starts if a main-thread stall handed it to the audio clock late; hit_figures) to the
 last block over LENGTH_DB under that peak, read only up to a guard block before the next kick's onset (a hit that rings
 up to that point is said to be cut by the gap, and fails). A vibe's figures are the largest of each over the hits of BARS bars (every bar of an 8-bar phrase, from wherever it is entered) of its own
 start section, Morph off: the loudest hit (as the smoke's peak reads) and the longest-ringing one (the median moved by
@@ -49,20 +51,33 @@ LENGTH_TOL_S = 0.010
 # A hit whose length reaches within this many blocks of the next kick's onset has been cut by the gap, not measured to
 # its tail (E1 of the F2 review): such a vibe's length says nothing, so it fails.
 SATURATE_BLOCKS = 2
+# A kick whose sound starts more than ONSET_LATE_S after its logged time reached the audio clock late (a main-thread
+# stall); the sweep finds its onset at the first sample over ONSET_FRACTION of the hit's peak.
+ONSET_FRACTION = 0.3
+ONSET_LATE_S = 0.003
 
 KICK_READ = """async ([bars, block]) => {
   const e = window.__groovebox, d = e.graph.instruments.drums, ctx = d.channel.input.context, raw = ctx.rawContext;
   const code = `registerProcessor('kick-blocks', class extends AudioWorkletProcessor {
-    constructor() { super(); this.b = []; this.n = 0; this.m = 0; this.t0 = null; this.on = true;
-      this.port.onmessage = () => { this.port.postMessage({ t0: this.t0, b: this.b }); this.b = []; this.t0 = null; }; }
+    constructor() { super(); this.b = []; this.n = 0; this.m = 0; this.c = 0; this.lead = null; this.lag = null; this.on = true;
+      this.port.onmessage = () => {
+        this.port.postMessage({ t0: this.lead === null ? null : this.lead / sampleRate, b: this.b, jitter: this.lead === null ? 0 : (this.lead - this.lag) / sampleRate });
+        this.b = []; this.n = 0; this.m = 0; this.c = 0; this.lead = null; this.lag = null; }; }
     process(ins) {
       const a = ins[0][0];
+      // The capture's clock is its own sample count (c): currentFrame, read in a quantum, can lag behind the frame
+      // being rendered (the same frame read twice, then a jump of two quanta, under a stall), and a first read that
+      // lagged put every block early by that much. The first block's audio time is the latest currentFrame minus
+      // the samples counted before it; jitter, the spread of those readings.
+      const o = currentFrame - this.c;
+      if (this.lead === null || o > this.lead) this.lead = o;
+      if (this.lag === null || o < this.lag) this.lag = o;
       for (let i = 0; i < 128; i++) {
-        if (this.t0 === null) this.t0 = (currentFrame + i) / sampleRate;
         const x = a ? Math.abs(a[i]) : 0;
         if (x > this.m) this.m = x;
         if (++this.n === ${block}) { this.b.push(this.m); this.n = 0; this.m = 0; }
       }
+      this.c += 128;
       return true;
     }
   });`;
@@ -88,19 +103,21 @@ KICK_READ = """async ([bars, block]) => {
   const data = await got();
   d.trigger = orig;
   d.gains.kick.disconnect(node);
-  return { t0: data.t0, b: data.b, sr: ctx.sampleRate, hits };
+  return { t0: data.t0, b: data.b, jitter: data.jitter, sr: ctx.sampleRate, hits };
 }"""
 
 
-def measure(page, block: int = BLOCK, bars: int = BARS) -> dict:
-    """The kick's largest level (dBFS) and length (s) over `bars` bars of what plays now."""
+def hit_figures(t0: float, b: list, span: float, hits: list) -> list:
+    """Each logged hit's figures from the block maxima `b` (block `span` s, the first starting at `t0`): a dict of level
+    (dBFS), length (s), saturated and late (s). A hit's sound starts at its first block over LENGTH_DB under its peak:
+    in the block of its logged time it starts at that time (so an on-time hit measures as the fixture was recorded);
+    later, it was handed to the audio clock late (a main-thread stall, not the voice), and its length is read from where
+    it starts in the audio, so the lateness is not counted as tail. It ends at the last block over that floor, read only
+    up to a guard block before the next kick's logged time; a hit that rings up to that point is saturated."""
     import math
-    r = page.evaluate(KICK_READ, [bars, block])
-    t0, b, sr = r["t0"], r["b"], r["sr"]
-    span = block / sr
-    hits = sorted(h["t"] for h in r["hits"] if r["t0"] is not None and h["t"] >= t0)
+    hits = sorted(h for h in hits if h >= t0)
     end = t0 + len(b) * span
-    levels, lengths, saturated = [], [], 0
+    out = []
     for i, t in enumerate(hits):
         has_next = i + 1 < len(hits)
         nxt = hits[i + 1] if has_next else end
@@ -117,16 +134,30 @@ def measure(page, block: int = BLOCK, bars: int = BARS) -> dict:
         if pk <= 1e-6:
             continue
         floor = pk * 10 ** (-LENGTH_DB / 20)
+        first = next(j for j, x in enumerate(seg) if x > floor)
         last = max(j for j, x in enumerate(seg) if x > floor)
-        levels.append(20 * math.log10(pk))
-        ln = (lo + last + 1) * span + t0 - t
-        lengths.append(ln)
+        start = t if first == 0 else t0 + (lo + first) * span
+        tail_end = t0 + (lo + last + 1) * span
         # A tail that reaches within SATURATE_BLOCKS of the next onset is cut by it, not measured.
-        if has_next and ln >= (nxt - t) - SATURATE_BLOCKS * span:
-            saturated += 1
-    if not levels:
-        return {"level": None, "length": None, "hits": 0, "saturated": 0}
-    return {"level": round(max(levels), 2), "length": round(max(lengths), 4), "hits": len(levels), "saturated": saturated}
+        out.append({"level": 20 * math.log10(pk), "length": tail_end - start, "late": start - t,
+                    "saturated": has_next and tail_end >= nxt - SATURATE_BLOCKS * span})
+    return out
+
+
+def measure(page, block: int = BLOCK, bars: int = BARS) -> dict:
+    """The kick's largest level (dBFS) and length (s) over `bars` bars of what plays now, with how many hits started
+    late in the audio and the latest of them (ms)."""
+    r = page.evaluate(KICK_READ, [bars, block])
+    if r["t0"] is None:
+        return {"level": None, "length": None, "hits": 0, "saturated": 0, "late": 0, "late_cut": 0, "late_ms": 0.0}
+    fs = hit_figures(r["t0"], r["b"], block / r["sr"], [h["t"] for h in r["hits"]])
+    if not fs:
+        return {"level": None, "length": None, "hits": 0, "saturated": 0, "late": 0, "late_cut": 0, "late_ms": 0.0}
+    late = [f["late"] for f in fs if f["late"] > ONSET_LATE_S]
+    return {"level": round(max(f["level"] for f in fs), 2), "length": round(max(f["length"] for f in fs), 4),
+            "hits": len(fs), "saturated": sum(1 for f in fs if f["saturated"]), "late": len(late),
+            "late_cut": sum(1 for f in fs if f["saturated"] and f["late"] > ONSET_LATE_S),
+            "late_ms": round(max(late, default=0.0) * 1000, 1), "jitter_ms": round(r.get("jitter", 0) * 1000, 1)}
 
 
 # ---- Raw capture: the kick's own samples ------------------------------------------------------------------------
@@ -140,7 +171,9 @@ RAW_READ = """async ([seconds, pre]) => {
     process(ins) {
       if (!this.on) return true;
       const a = ins[0][0];
-      if (this.t0 === null) this.t0 = currentFrame / sampleRate;
+      // t0: the latest currentFrame minus the samples already kept (KICK_READ says why: a read can lag a stall).
+      const o = currentFrame - this.x.length;
+      if (this.t0 === null || o / sampleRate > this.t0) this.t0 = o / sampleRate;
       for (let i = 0; i < 128; i++) this.x.push(a ? a[i] : 0);
       return true;
     }
@@ -327,7 +360,9 @@ RAW_START = """async () => {
     process(ins) {
       if (!this.on) return true;
       const a = ins[0][0];
-      if (this.t0 === null) this.t0 = currentFrame / sampleRate;
+      // t0: the latest currentFrame minus the samples already kept (KICK_READ says why: a read can lag a stall).
+      const o = currentFrame - this.x.length;
+      if (this.t0 === null || o / sampleRate > this.t0) this.t0 = o / sampleRate;
       for (let i = 0; i < 128; i++) this.x.push(a ? a[i] : 0);
       return true;
     }
@@ -380,12 +415,10 @@ STILL_GRID_S = 0.002
 # peak a sample at 44.1 kHz, and the kick measures 0.004 to 0.007. The click's stereo noise, while it restarted the drive's
 # oversampler, put a step of 0.07 to 0.22 into every hit (fixed in slice c): a click of the kick itself, moved or not.
 STILL_JUMP_MAX = 0.02
-# A hit's onset in the audio: its first sample over this fraction of its peak. A kick whose onset comes more than
-# ONSET_LATE_S after its logged time reached the audio clock late (a main-thread stall, not the kick voice): unloaded,
-# onsets sit 0.3 to 2.7 ms after the logged time. The axis's capture is then taken again once (said in the output); a
-# kick late in the second capture too fails as late.
-ONSET_FRACTION = 0.3
-ONSET_LATE_S = 0.003
+# A hit's onset in the audio: its first sample over ONSET_FRACTION of its peak (set above). A kick whose onset comes more
+# than ONSET_LATE_S after its logged time reached the audio clock late (a main-thread stall, not the kick voice):
+# unloaded, onsets sit 0.3 to 2.7 ms after the logged time. The axis's capture is then taken again once (said in the
+# output); a kick late in the second capture too fails as late.
 SWEEP_TRIES = 2
 SWEEP_S = 2.4
 SWEEP_STEPS = 48
@@ -628,16 +661,18 @@ def other_vibes(page) -> list:
     return [v["id"] for v in page.evaluate("window.__vibes") if not v["top"]]
 
 
-def others(page) -> dict:
+def others(page, vids: list | None = None) -> dict:
     out = {}
-    for vid in other_vibes(page):
+    for vid in vids or other_vibes(page):
         load_vibe(page, vid)
         play(page)
         b = page.evaluate(f"{E}.position().bar")
         wait_for(page, f"{E}.position().bar >= {b + 1}", 2 * bar_s(page) + 2)
         m = measure(page)
         out[vid] = m
-        print(f"  {vid}: kick {m['level']} dBFS, {m['length']} s ({m['hits']} hits, {m['saturated']} cut by the next kick)", flush=True)
+        print(f"  {vid}: kick {m['level']} dBFS, {m['length']} s ({m['hits']} hits, {m['saturated']} cut by the next kick, "
+              f"{m['late']} started late in the audio, the latest {m['late_ms']} ms, its length read from where it starts; "
+              f"currentFrame read {m.get('jitter_ms', 0)} ms behind at worst)", flush=True)
         page.click("#play")
         wait_for(page, f"!{E}.playing", 3.0)
         time.sleep(0.6)
@@ -648,6 +683,13 @@ def check_others(page) -> list:
     with open(FIXTURE) as fh:
         fx = json.load(fh)
     now = others(page)
+    # A hit cut by the next kick after starting late was moved by a main-thread stall, not by the voice: a vibe whose
+    # every cut hit started late is measured again once (said in the output), and judged on the second take whatever it
+    # reads. A cut hit that started on time is the voice's (or a capture fault's) and fails at once.
+    again = [v for v, m in now.items() if m.get("saturated") and m.get("late_cut") == m["saturated"]]
+    if again:
+        print(f"others: {', '.join(again)}: a hit started late and was cut by the next kick: measured again (try 2 of 2)", flush=True)
+        now.update(others(page, again))
     failures = []
     for vid, was in fx["vibes"].items():
         m = now.get(vid)
