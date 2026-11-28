@@ -38,3 +38,5 @@ Row F3, slice a. The five measures of spec 10.3 (`src/music/leadMeasure.ts`) ove
 - Bar reuse splits by style: Phrase is 1.00 in every seed (its rhythm repeats bar to bar while pitches change); Hook and Pulse range from 0.00 to 1.00 by seed, so whether a hook repeats is down to the seed.
 - Drift plays one note per four-bar phrase in every seed of Dub techno, Ambient and Drone (one very long note, rest 0.25 to 0.62), so steps and range say nothing there; this is C11's sparseness.
 - Deep techno and Minimal techno play Pulse today, not the Hook spec 10.3 gives them; Deep house plays Hook at a 2-bar phrase; Drum and bass plays Phrase on Layer 2. Moving the four F3 vibes to their profile's lead style is slice c.
+
+**Smoke (C35):** core failed once (`layer1: the pad filter's move was placed only -130 ms before its step time`, a timing check under load; slice a changes no file the app imports) and passed on one rerun. No threshold loosened.
