@@ -15,8 +15,9 @@ const BARS = 32;
 const LOCKS = [0.75, 0.3];
 
 /** Layer 1's notes in the Groove for `BARS` bars, one string per note: step, pitch, velocity, length, glide, accent, repeat. */
-function grooveNotes(style: string, lock: number): string[] {
+function grooveNotes(style: string, lock: number, leadVersion?: 2): string[] {
   const song = parseSong(songJson);
+  if (leadVersion) song.leadVersion = leadVersion;
   const g = song.sections[1];
   g.layer1.mode = "generative";
   g.layer1.gen = { ...g.layer1.gen, style: style as never, lock };
@@ -51,6 +52,15 @@ describe("a song saved before F3 (spec 10.3)", () => {
     for (const k of Object.keys(was)) {
       expect(was[k].length, k).toBeGreaterThan(8);
       expect(now[k], k).toEqual(was[k]);
+    }
+  });
+
+  it("the same song stored with the new version plays the new planner, Pulse aside", () => {
+    const was = JSON.parse(notesJson) as Record<string, string[]>;
+    for (const style of LEAD_STYLES) {
+      const now = grooveNotes(style, 0.75, 2);
+      if (style === "pulse") expect(now).toEqual(was["pulse@0.75"]);
+      else expect(now, style).not.toEqual(was[`${style}@0.75`]);
     }
   });
 });
