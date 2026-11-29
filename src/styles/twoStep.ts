@@ -20,7 +20,7 @@ export default {
   mix: { sweep: 0, pump: 0.45, saturation: 0.05 },
   // P6: a choppy one-bar hook with quick repeats, swung by the beat; the pad layer drifts.
   leads: {
-    layer1: { style: "hook", phrase: 4, density: 0.6, shape: "zigzag", range: 0.45, register: 0.6, noteLength: 0.35, repeats: 0.15, accent: 0.3 },
+    layer1: { style: "hook", phrase: 4, density: 0.6, shape: "zigzag", range: 0.05, register: 0.6, noteLength: 0.65, repeats: 0.15, accent: 0.3 },
     layer2: { style: "drift", register: 0.45, noteLength: 0.8, density: 0.45 },
   },
   // F4 (spec 10.3, docs/reviews/F4-after.md): Hook, short and syncopated, a two-bar call and response. Bright: the
