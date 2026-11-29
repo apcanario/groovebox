@@ -49,6 +49,8 @@ Fixes waiting for the next chat. The first builder of the next bundle clears the
 
 A chat takes the Pick of every entry Pedro does not veto: G7 applies them, vetoed or not, the next time it runs (D10 after H4 passes); he vetoes, he does not confirm. Every entry is marked "decision". Until G7 takes one, the app stays as built. Gathered by K1 from the Carried items and the reviews.
 
+**Answered by Pedro, 29 Nov 2026:** every Pick taken (D1 to D5, D7 to D13). D6 differs: keep as built, and the phone floor is a Samsung S25+ class screen and up, so 360 x 640 is not a target and C12 is closed (G7 may drop its 360 x 640 checks only where a row says so). G7 applies D1, D2, D3, D5, D7, D9, D13 and the spec edits they name; D4, D6, D8, D11, D12 need no change; D10 waits for H4.
+
 - **D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
   - The quadrant is the main way to shape the kick.
   - The filter pad is set once; FX slots are played live.
