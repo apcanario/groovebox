@@ -364,8 +364,11 @@ describe("lead profiles (F3 slice d, F4 slices a and b, spec 10.3)", () => {
   it("Drone: held tones from its pool, moving no more often than once a cell (two bars), every move in the first phrase a step", () => {
     const lp = profileOf("drone");
     const cells = profileCells(lp);
-    // The profile's cells each hold one tone for two bars: a move can come no sooner than a cell after the last.
+    // The profile's cells each hold one tone: a move can come no sooner than a cell after the last. The spacing is set by
+    // the cells (no profile field says it; docs/reviews/F4.md S1), read from them here: 32 sixteenths, two bars.
     expect(cells.every((c) => c.beats === 8 && c.onsets.length === 1 && c.onsets[0].len >= 16)).toBe(true);
+    const minMove = Math.min(...cells.map((c) => 4 * c.beats));
+    expect(minMove).toBe(32);
     const tonic = NOTE_NAMES.indexOf(STYLES.drone.key);
     const scale = scalePitchClasses(STYLES.drone.key, STYLES.drone.mood);
     const { gen, song } = auditLead("drone");
@@ -373,9 +376,10 @@ describe("lead profiles (F3 slice d, F4 slices a and b, spec 10.3)", () => {
       const ns = playLead({ ...gen, seed }, 4 * phraseBars(gen), song, { version: V, vibe: "drone" });
       const moves = ns.flatMap((n, i) => (i > 0 && n.midi !== ns[i - 1].midi ? [i] : []));
       expect(moves.length, `seed ${seed}`).toBeGreaterThan(0);
-      for (let k = 1; k < moves.length; k++) expect(ns[moves[k]].at - ns[moves[k - 1]].at, `seed ${seed} move ${k}`).toBeGreaterThanOrEqual(32);
+      for (let k = 1; k < moves.length; k++) expect(ns[moves[k]].at - ns[moves[k - 1]].at, `seed ${seed} move ${k}`).toBeGreaterThanOrEqual(minMove);
       // Inside the first phrase (over the Groove's first chord, as audited) every move is one scale step; over its
-      // second chord the line may move two (docs/reviews/F4-after.md, Mismatches).
+      // second chord (B flat) 6 of 8 seeds leap 2 to 4 scale steps over 64 bars; no pool, Register, Range or Tension
+      // was found that keeps both chords to steps and the knob and Lock tests (docs/reviews/F4-after.md, Mismatches).
       const steps = 16 * phraseBars(gen);
       for (const i of moves.filter((i) => ns[i].at < steps))
         expect(Math.abs(scaleHeight(ns[i].midi, scale) - scaleHeight(ns[i - 1].midi, scale)), `seed ${seed} move at ${ns[i].at}`).toBe(1);
@@ -383,7 +387,9 @@ describe("lead profiles (F3 slice d, F4 slices a and b, spec 10.3)", () => {
     }
   });
 
-  it("Ambient: within a phrase its chain never comes back to its start on a bar line; across 64 bars it does so only where the phrase loops (8 bars)", () => {
+  // Not the row's "never realign within 64 bars": the phrase loops unchanged, so the rhythm repeats every 8 bars
+  // (docs/reviews/F4.md E1; F4-after.md, Done-when unmet).
+  it("Ambient: no chain start falls on a bar line inside a phrase; over 64 bars its rhythm repeats only at the 8-bar loop points", () => {
     const cells = profileCells(profileOf("ambient"));
     const { gen, song } = auditLead("ambient");
     const bars = phraseBars(gen);
