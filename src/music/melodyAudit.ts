@@ -1,0 +1,118 @@
+/**
+ * M1's audit (MELODY-SPEC section 6): the fourteen melody measures over versions 1 and 3 of the lead, the audit's 8
+ * seeds for each top vibe, as their style files stand. `npm run melody-audit` prints the table;
+ * docs/reviews/M1-before.md holds it, and melodyAudit.test.ts keeps it equal to what the planners play. Pure.
+ *
+ * The lead, the seeds and the chords are leadAudit.ts's (`auditLead`): the Groove's first layer in Lead mode (else
+ * Layer 1's lead settings), its seed then New idea seven times, the first phrase over the Groove's chords.
+ *
+ * The unit is the vibe's cell length, the same for both versions: the cells of the profile version 3 plays for the
+ * vibe's lead style (all of one length for each top vibe; the audit throws if not). Where that profile lays a chain of
+ * cells (Ambient), the unit is the first cell of the seed's chain (`chainPick`), so it can differ per seed.
+ */
+import { buildChord } from "./chords.ts";
+import { CELL_LIST } from "./cells.ts";
+import { nextSeed } from "./lead.ts";
+import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
+import { cellSteps, leadKnobs } from "./leadKit.ts";
+import { chainPick, leadProfile, type PlannedStyle } from "./leadPlanned.ts";
+import { playLead } from "./leadPrint.ts";
+import { phraseBars } from "./leadStyles.ts";
+import { MELODY_MEASURES, measureMelody, type MelodyMeasure, type MelodyMeasures } from "./melodyMeasure.ts";
+import { scalePitchClasses } from "./scales.ts";
+import { STYLES, TOP_IDS } from "./styles.ts";
+
+export const MELODY_AUDIT_VERSIONS = [1, 3] as const;
+
+export interface MelodyAudit {
+  id: string;
+  name: string;
+  version: number;
+  style: string;
+  bars: number;
+  /** "1" or "2" (bars), or "chain". */
+  unit: string;
+  seeds: number[];
+  measures: MelodyMeasures[];
+}
+
+/** The unit of a vibe's lead for one seed, in sixteenths, and its label. */
+export function vibeUnit(id: string, style: string, seed: number): { steps: number; label: string } {
+  if (style === "pulse") return { steps: 16, label: "1" };
+  const profile = leadProfile(id, style as PlannedStyle, CELL_LIST, STYLES[id]?.lead, 3);
+  const fit = profile.cells.filter((c) => c.styles.includes(profile.style));
+  if (profile.chain && fit.length) return { steps: cellSteps(chainPick(fit, seed)[0]), label: "chain" };
+  const lens = [...new Set(fit.map((c) => cellSteps(c)))];
+  if (lens.length > 1) throw new Error(`${id}: cells of more than one length (${lens.join(", ")})`);
+  const steps = lens[0] ?? 16;
+  return { steps, label: String(steps / 16) };
+}
+
+/** One vibe on one planner: each seed's first phrase, measured. */
+export function melodyAuditVibe(id: string, version: number, seeds = AUDIT_SEEDS): MelodyAudit {
+  const { gen, song } = auditLead(id);
+  const bars = phraseBars(gen);
+  const style = leadKnobs(gen).style;
+  const scale = scalePitchClasses(song.key, song.mood);
+  const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
+  const list: number[] = [];
+  for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
+  const units = list.map((seed) => vibeUnit(id, style, seed));
+  const measures = list.map((seed, i) =>
+    measureMelody(playLead({ ...gen, seed }, bars, song, { version, vibe: id }), { steps: 16 * bars, scale, chordAt, unitSteps: units[i].steps }),
+  );
+  return { id, name: STYLES[id].name, version, style, bars, unit: units[0].label, seeds: list, measures };
+}
+
+/** Measures that are 0 or 1 per seed: printed as a count of the seeds. */
+const COUNTED: readonly MelodyMeasure[] = ["endClosed", "cadencePair"];
+/** Measures that are whole numbers per seed: their low and high printed as such. */
+const WHOLE: readonly MelodyMeasure[] = ["distinct", "peakCount"];
+
+/** Mean and min..max of one measure over the seeds; seeds where it is null are counted apart. */
+export function melodySummary(ms: readonly MelodyMeasures[], m: MelodyMeasure): { mean: number | null; min: number | null; max: number | null; none: number } {
+  const xs = ms.map((x) => x[m]).filter((x): x is number => x !== null);
+  if (xs.length === 0) return { mean: null, min: null, max: null, none: ms.length };
+  return { mean: xs.reduce((a, b) => a + b, 0) / xs.length, min: Math.min(...xs), max: Math.max(...xs), none: ms.length - xs.length };
+}
+
+function cell(ms: readonly MelodyMeasures[], m: MelodyMeasure): string {
+  const s = melodySummary(ms, m);
+  if (s.mean === null) return `none (${s.none})`;
+  const none = s.none ? `, none ${s.none}` : "";
+  if (COUNTED.includes(m)) return `${ms.filter((x) => x[m] === 1).length} of ${ms.length}${none}`;
+  const lo = WHOLE.includes(m) ? String(s.min) : s.min!.toFixed(2);
+  const hi = WHOLE.includes(m) ? String(s.max) : s.max!.toFixed(2);
+  return `${s.mean.toFixed(WHOLE.includes(m) ? 1 : 2)} (${lo}..${hi})${none}`;
+}
+
+const HEAD: Record<MelodyMeasure, string> = {
+  motifRhythm: "Motif rhythm",
+  motifShape: "Motif shape",
+  distinct: "Distinct",
+  direction: "Direction",
+  peakAt: "Peak at",
+  peakCount: "Peak count",
+  nctShare: "NCT share",
+  nctResolved: "NCT resolved",
+  nctStrong: "NCT strong",
+  density: "Density",
+  syncopation: "Syncopation",
+  endLong: "End long",
+  endClosed: "End closed",
+  cadencePair: "Cadence pair",
+};
+
+/** The table: a row per top vibe and planner, each measure as mean (low..high) over the seeds. */
+export function melodyAuditTable(ids: readonly string[] = TOP_IDS, versions: readonly number[] = MELODY_AUDIT_VERSIONS): string {
+  const lines = [
+    `| Vibe | Version | Lead | Phrase | Unit | ${MELODY_MEASURES.map((m) => HEAD[m]).join(" | ")} |`,
+    `|---|---|---|---|---|${MELODY_MEASURES.map(() => "---").join("|")}|`,
+  ];
+  for (const id of ids)
+    for (const v of versions) {
+      const r = melodyAuditVibe(id, v);
+      lines.push(`| ${r.name} | ${v} | ${r.style} | ${r.bars} | ${r.unit} | ${MELODY_MEASURES.map((m) => cell(r.measures, m)).join(" | ")} |`);
+    }
+  return lines.join("\n");
+}
