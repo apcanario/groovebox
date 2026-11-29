@@ -86,7 +86,7 @@ function lockEvery(k: LeadKnobs): number {
 
 /** Which planner a lead plays and the vibe whose profile it plans from (version 2). */
 export interface LeadOptions {
-  /** 1 (or missing): the old planner; 2: F3's. */
+  /** 1 (or missing): the old planner; 2: F3's; 3: F4's (the same planner over every vibe's profile). */
   version?: number;
   /** The song's vibe (style id). */
   vibe?: string;
@@ -135,7 +135,7 @@ export class Lead {
   /** `barStep`: where in the bar the lead starts, as GenerativeLead. */
   constructor(seed: number, barStep = 0, opts: LeadOptions = {}) {
     this.seed = seed;
-    this.version = opts.version === 2 ? 2 : 1;
+    this.version = opts.version === 2 || opts.version === 3 ? opts.version : 1;
     this.vibe = opts.vibe;
     this.pulse = new GenerativeLead(seed, barStep);
     this.counter = Math.max(0, Math.min(15, Math.round(barStep)));
@@ -158,7 +158,7 @@ export class Lead {
     return c;
   }
 
-  /** The planner this lead plays (1 old, 2 F3's). */
+  /** The planner this lead plays (1 old, 2 F3's, 3 F4's). */
   get leadVersion(): LeadVersion {
     return this.version;
   }
@@ -212,7 +212,7 @@ export class Lead {
       if (!pn) return null;
       return this.decoratePulse(pn, barStep, c, k, p, ctx, win);
     }
-    if (this.version === 2) return this.stepPlanned(c, k, ctx);
+    if (this.version >= 2) return this.stepPlanned(c, k, ctx);
     if (c > 0 && c % lockEvery(k) === 0) {
       const chance = mutationChance(k.lock);
       if (chance > 0) {
@@ -243,7 +243,7 @@ export class Lead {
    */
   private stepPlanned(c: number, k: LeadKnobs, ctx: LeadContext): LeadEvent | null {
     const style = k.style as PlannedStyle;
-    const profile = leadProfile(this.vibe, style, CELL_LIST, this.vibe ? STYLES[this.vibe]?.lead : undefined);
+    const profile = leadProfile(this.vibe, style, CELL_LIST, this.vibe ? STYLES[this.vibe]?.lead : undefined, this.version);
     const steps = 16 * plannedBars(k, profile);
     const pos = c % steps;
     const key = [style, k.busy, k.shape, k.range, k.register, k.tension, k.phrase, k.variation, steps, ctx.scale.join(",")].join(":");

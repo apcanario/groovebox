@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateSong } from "../engine/song.ts";
 import { STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
+import { LEAD_VERSION } from "../music/leadPlanned.ts";
 import {
   LAB_KEY,
   LAB_SEEDS,
@@ -48,9 +49,9 @@ describe("lab A/B assignment", () => {
   });
 
   it("puts the new planner on newSide and the old on the other", () => {
-    expect(sideVersion({ newSide: "A" }, "A")).toBe(2);
+    expect(sideVersion({ newSide: "A" }, "A")).toBe(LEAD_VERSION);
     expect(sideVersion({ newSide: "A" }, "B")).toBe(1);
-    expect(sideVersion({ newSide: "B" }, "B")).toBe(2);
+    expect(sideVersion({ newSide: "B" }, "B")).toBe(LEAD_VERSION);
     expect(sideVersion({ newSide: "B" }, "A")).toBe(1);
   });
 
@@ -59,9 +60,9 @@ describe("lab A/B assignment", () => {
       const base = vibeSong(v)!;
       const s = labSeeds(v)[0];
       const a = labSong(base, vibeStart(v), s.seed, 1);
-      const b = labSong(base, vibeStart(v), s.seed, 2);
+      const b = labSong(base, vibeStart(v), s.seed, LEAD_VERSION);
       expect(a.song.leadVersion, v).toBe(1);
-      expect(b.song.leadVersion, v).toBe(2);
+      expect(b.song.leadVersion, v).toBe(LEAD_VERSION);
       expect({ ...a.song, leadVersion: 0, name: "" }, v).toEqual({ ...b.song, leadVersion: 0, name: "" });
       const sec = a.song.sections[a.section];
       expect(sec[a.layer].mode, v).toBe("generative");

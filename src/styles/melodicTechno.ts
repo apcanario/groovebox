@@ -22,7 +22,15 @@ export default {
   // P6: the saw lead rolls in sixteenths with slides and accents; the arp layer, switched to Lead, plays a high hook.
   leads: {
     layer1: { style: "hook", phrase: 2, register: 0.7, range: 0.3, noteLength: 0.35 },
-    layer2: { style: "roll", phrase: 2, density: 0.7, shape: "zigzag", range: 0.35, register: 0.5, noteLength: 0.4, slide: 0.2, accent: 0.35, repeats: 0.08 },
+    layer2: { style: "phrase", phrase: 8, density: 0.7, shape: "arch", range: 0.35, register: 0.5, noteLength: 0.4, slide: 0.2, accent: 0.35, repeats: 0.08 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Phrase over 8 bars, minor, climbing to one peak.
+  lead: {
+    style: "phrase",
+    cells: ["melodicTechno"],
+    phrase: 8,
+    changeBars: 8,
+    bands: { steps: [0.6, 1], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [4, 12], rest: [0.15, 0.5] },
   },
   // P9: the chords phased and echoed, the lead in dotted eighths, the pad chorused.
   fx: {
@@ -64,7 +72,7 @@ export default {
       bass: "rolling",
       synth: "sustained",
       layer1: { mode: "arp", arp: { direction: "up", rate: 1, octaves: 2, gate: 0.5 } },
-      layer2: { mode: "generative", gen: { lock: 0.9, tension: 0.4, density: 0.8 } },
+      layer2: { mode: "generative", gen: { lock: 0.9, tension: 0.4, density: 0.55 } },
     },
     {
       name: "Break",

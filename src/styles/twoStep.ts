@@ -20,8 +20,18 @@ export default {
   mix: { sweep: 0, pump: 0.45, saturation: 0.05 },
   // P6: a choppy one-bar hook with quick repeats, swung by the beat; the pad layer drifts.
   leads: {
-    layer1: { style: "hook", phrase: 1, density: 0.6, shape: "zigzag", range: 0.35, register: 0.6, noteLength: 0.35, repeats: 0.15, accent: 0.3 },
+    layer1: { style: "hook", phrase: 4, density: 0.6, shape: "zigzag", range: 0.45, register: 0.6, noteLength: 0.35, repeats: 0.15, accent: 0.3 },
     layer2: { style: "drift", register: 0.45, noteLength: 0.8, density: 0.45 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Hook, short and syncopated, a two-bar call and response. Bright: the
+  // pool leaves out the minor sixth, so the line reads as dorian over the vibe's minor chords.
+  lead: {
+    style: "hook",
+    cells: ["twoStep"],
+    pool: [0, 2, 3, 5, 7, 10],
+    phrase: 4,
+    changeBars: 8,
+    bands: { steps: [0.5, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.5, 0.9] },
   },
   // P9: the bass chorused, the stabs echoed, the lead in dotted eighths, the pad chorused.
   fx: {

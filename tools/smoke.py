@@ -3342,13 +3342,14 @@ def walk_lab(browser, failures: list) -> None:
                 failures.append(f"lab: Play {side} made no sound ({level:.1f} dB)")
             if hits <= 0:
                 failures.append(f"lab: Play {side} started no notes")
-        if sorted(versions.values()) != [1, 2]:
+        # The new planner is LEAD_VERSION (src/music/leadPlanned.ts): 2 in F3, 3 from F4.
+        if sorted(versions.values()) != [1, 3]:
             failures.append(f"lab: A and B are not the old and the new planner: {versions}")
         page.click('[data-lab-play="deepTechno:0:B"]')
         if not wait_for(page, f"!{E}.engine().playing", 3.0):
             failures.append("lab: a second tap on Play B did not stop it")
         page.click('[data-lab-keep="deepTechno:0:A"]')
-        want = "new 1 kept" if versions.get("A") == 2 else "old 1 kept"
+        want = "new 1 kept" if versions.get("A") == 3 else "old 1 kept"
         line = page.inner_text("[data-lab-tally]")
         if want not in line:
             failures.append(f"lab: Keep on A is not in the tally ({line!r}, want {want!r})")

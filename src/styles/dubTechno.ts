@@ -20,8 +20,19 @@ export default {
   },
   mix: { sweep: -0.1, pump: 0.35, saturation: 0.15, reverbDecay: 4 },
   leads: {
-    layer1: { style: "drift", register: 0.6, noteLength: 0.9, density: 0.35 },
+    layer1: { style: "drift", phrase: 8, register: 0.6, range: 0.5, noteLength: 0.5, density: 0.35, slide: 0 },
     layer2: { style: "drift", register: 0.4, noteLength: 0.95, density: 0.3 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Drift, nearly absent: no section plays it in Lead mode, the echoing
+  // chord is the melody. Switched to Lead, Layer 1 plays two half-bar notes in two bars, nothing sliding. One note in
+  // two bars read nearer the words but left Range, Tension and Shape unheard on some seeds (spec 8.5): a mismatch.
+  lead: {
+    style: "drift",
+    cells: ["dubTechno"],
+    phrase: 8,
+    changeBars: 8,
+    endRest: 4,
+    bands: { steps: [0.4, 1], chordTones: [0.6, 1], barReuse: [0.4, 1], range: [1, 5], rest: [0.4, 0.7] },
   },
   // Spec 8.8's example: Echo on the chords, here with a slow phaser; the pad chorused, the drift layer echoed.
   fx: {

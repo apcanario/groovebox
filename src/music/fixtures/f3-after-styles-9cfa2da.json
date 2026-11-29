@@ -1,0 +1,1429 @@
+{
+ "melodicTechno": {
+  "order": 2,
+  "name": "Melodic techno",
+  "family": "techno",
+  "bpm": 123,
+  "top": true,
+  "key": "A",
+  "mood": "minor",
+  "patches": {
+   "drums": {
+    "patch": "punchy",
+    "kick": {
+     "kickPunch": 0.6,
+     "kickClick": 0.3,
+     "kickRoot": 1
+    }
+   },
+   "bass": "pluckBass",
+   "synth": "padSwell",
+   "layer1": "bell",
+   "layer2": "sawLead"
+  },
+  "mix": {
+   "sweep": 0,
+   "pump": 0.55,
+   "saturation": 0.1
+  },
+  "leads": {
+   "layer1": {
+    "style": "hook",
+    "phrase": 2,
+    "register": 0.7,
+    "range": 0.3,
+    "noteLength": 0.35
+   },
+   "layer2": {
+    "style": "roll",
+    "phrase": 2,
+    "density": 0.7,
+    "shape": "zigzag",
+    "range": 0.35,
+    "register": 0.5,
+    "noteLength": 0.4,
+    "slide": 0.2,
+    "accent": 0.35,
+    "repeats": 0.08
+   }
+  },
+  "fx": {
+   "drums": [
+    {
+     "effect": "gate"
+    },
+    {
+     "effect": "echo"
+    }
+   ],
+   "bass": [
+    {
+     "effect": "fuzz"
+    },
+    {
+     "effect": "chorus"
+    }
+   ],
+   "synth": [
+    {
+     "effect": "phaser",
+     "on": true,
+     "knobs": [
+      0.6,
+      0.85,
+      0.6
+     ]
+    },
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.35,
+      0.4,
+      0.45
+     ]
+    }
+   ],
+   "layer1": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.35,
+      0.4,
+      0.5
+     ]
+    },
+    {
+     "effect": "flanger"
+    }
+   ],
+   "layer2": [
+    {
+     "effect": "chorus",
+     "on": true
+    },
+    {
+     "effect": "pan"
+    }
+   ]
+  },
+  "drop": {
+   "build": 8,
+   "parts": {
+    "sweep": "high",
+    "roll": true,
+    "riser": true,
+    "reverb": true,
+    "climb": true,
+    "hatsOut": false,
+    "kickOut": true
+   },
+   "cliff": "gap",
+   "cliffLength": "beat",
+   "impact": {
+    "sweep": true,
+    "sub": true,
+    "burst": false
+   },
+   "layers": {
+    "synth": 0.8,
+    "bass": 0.5,
+    "drums": 0.6,
+    "leads": 0.9
+   },
+   "width": 0.9,
+   "pump": 0.15,
+   "wind": 4,
+   "bloom": false
+  },
+  "sections": [
+   {
+    "name": "Intro",
+    "on": [
+     "drums",
+     "bass",
+     "layer1"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "beat": "thump",
+    "bass": "rolling",
+    "synth": "sustained",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "up",
+      "rate": 1,
+      "octaves": 2,
+      "gate": 0.5
+     }
+    },
+    "layer2": {
+     "mode": "generative"
+    }
+   },
+   {
+    "name": "Groove",
+    "on": [
+     "drums",
+     "bass",
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "beat": "progressive",
+    "bass": "rolling",
+    "synth": "sustained",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "up",
+      "rate": 1,
+      "octaves": 2,
+      "gate": 0.5
+     }
+    },
+    "layer2": {
+     "mode": "generative",
+     "gen": {
+      "lock": 0.9,
+      "tension": 0.4,
+      "density": 0.8
+     }
+    }
+   },
+   {
+    "name": "Break",
+    "on": [
+     "synth",
+     "layer1"
+    ],
+    "chords": [
+     [
+      5,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "beat": "progressive",
+    "bass": "long",
+    "synth": "sustained",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "updown",
+      "rate": 2,
+      "octaves": 3,
+      "gate": 0.7
+     }
+    },
+    "layer2": {
+     "mode": "generative"
+    }
+   },
+   {
+    "name": "Outro",
+    "on": [
+     "drums",
+     "bass",
+     "layer1"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "beat": "techno",
+    "bass": "rolling",
+    "synth": "sustained",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "up",
+      "rate": 1,
+      "octaves": 1,
+      "gate": 0.5
+     }
+    },
+    "layer2": {
+     "mode": "generative"
+    }
+   }
+  ]
+ },
+ "minimalTechno": {
+  "order": 3,
+  "name": "Minimal techno",
+  "family": "techno",
+  "bpm": 126,
+  "top": true,
+  "key": "G",
+  "mood": "dark",
+  "patches": {
+   "drums": {
+    "patch": "machine",
+    "kick": {
+     "kickPunch": 0.55,
+     "kickClick": 0.45,
+     "kickRoot": 1
+    }
+   },
+   "bass": "rubber",
+   "synth": {
+    "patch": "glass",
+    "set": {
+     "decay": 0.4,
+     "release": 0.5
+    }
+   },
+   "layer1": "bell",
+   "layer2": {
+    "patch": "darkPad",
+    "set": {
+     "level": 0.6
+    }
+   }
+  },
+  "mix": {
+   "sweep": 0.05,
+   "pump": 0.4,
+   "saturation": 0.15
+  },
+  "leads": {
+   "layer1": {
+    "style": "pulse",
+    "hits": 5,
+    "length": 16,
+    "density": 0.8,
+    "register": 0.6,
+    "range": 0.3,
+    "noteLength": 0.25
+   },
+   "layer2": {
+    "style": "drift",
+    "register": 0.35,
+    "noteLength": 0.9,
+    "density": 0.3
+   }
+  },
+  "fx": {
+   "drums": [
+    {
+     "effect": "pan",
+     "on": true,
+     "knobs": [
+      0.25,
+      0.57,
+      0
+     ]
+    },
+    {
+     "effect": "crush"
+    }
+   ],
+   "bass": [
+    {
+     "effect": "phaser"
+    },
+    {
+     "effect": "fuzz"
+    }
+   ],
+   "synth": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.4,
+      0.6,
+      0.55
+     ]
+    },
+    {
+     "effect": "gate"
+    }
+   ],
+   "layer1": [
+    {
+     "effect": "shifter",
+     "on": true,
+     "knobs": [
+      0.3,
+      0.55,
+      0.3
+     ]
+    },
+    {
+     "effect": "echo"
+    }
+   ],
+   "layer2": [
+    {
+     "effect": "chorus"
+    },
+    {
+     "effect": "phaser"
+    }
+   ]
+  },
+  "drop": {
+   "build": 4,
+   "parts": {
+    "sweep": "low",
+    "roll": false,
+    "riser": true,
+    "reverb": true,
+    "climb": false,
+    "hatsOut": true,
+    "kickOut": true
+   },
+   "cliff": "gap",
+   "cliffLength": "beat",
+   "impact": {
+    "sweep": false,
+    "sub": true,
+    "burst": false
+   },
+   "layers": {
+    "synth": 0.7,
+    "bass": 0.4,
+    "drums": 1,
+    "leads": 0.6
+   },
+   "width": 0.9,
+   "pump": 0.08,
+   "wind": 2,
+   "bloom": false
+  },
+  "sections": [
+   {
+    "name": "Intro",
+    "on": [
+     "drums",
+     "bass"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "beat": "minimal",
+    "bass": "dub",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "generative"
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   },
+   {
+    "name": "Groove",
+    "on": [
+     "drums",
+     "bass",
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "beat": "minimal",
+    "bass": "dub",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "generative"
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "brightness": 0.2
+     }
+    }
+   },
+   {
+    "name": "Break",
+    "on": [
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      5,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "beat": "minimal",
+    "bass": "long",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "generative",
+     "gen": {
+      "density": 0.5
+     }
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "attack": 2,
+      "release": 4
+     }
+    }
+   },
+   {
+    "name": "Outro",
+    "on": [
+     "drums",
+     "bass",
+     "synth"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "beat": "minimal",
+    "bass": "dub",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "generative"
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   }
+  ]
+ },
+ "dubTechno": {
+  "order": 4,
+  "name": "Dub techno",
+  "family": "techno",
+  "bpm": 118,
+  "top": true,
+  "key": "C",
+  "mood": "house",
+  "patches": {
+   "drums": {
+    "patch": "deep",
+    "kick": {
+     "kickPunch": 0.3,
+     "kickClick": 0,
+     "kickRoot": 1
+    }
+   },
+   "bass": "sub",
+   "synth": "dubChord",
+   "layer1": "driftPad",
+   "layer2": "tapePad"
+  },
+  "mix": {
+   "sweep": -0.1,
+   "pump": 0.35,
+   "saturation": 0.15,
+   "reverbDecay": 4
+  },
+  "leads": {
+   "layer1": {
+    "style": "drift",
+    "register": 0.6,
+    "noteLength": 0.9,
+    "density": 0.35
+   },
+   "layer2": {
+    "style": "drift",
+    "register": 0.4,
+    "noteLength": 0.95,
+    "density": 0.3
+   }
+  },
+  "fx": {
+   "drums": [
+    {
+     "effect": "echo"
+    },
+    {
+     "effect": "pan"
+    }
+   ],
+   "bass": [
+    {
+     "effect": "chorus"
+    },
+    {
+     "effect": "phaser"
+    }
+   ],
+   "synth": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.55,
+      0.4,
+      0.7
+     ]
+    },
+    {
+     "effect": "phaser",
+     "on": true,
+     "knobs": [
+      0.35,
+      0.1,
+      0.5
+     ]
+    }
+   ],
+   "layer1": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.35,
+      0.6,
+      0.5
+     ]
+    },
+    {
+     "effect": "vowel"
+    }
+   ],
+   "layer2": [
+    {
+     "effect": "chorus",
+     "on": true
+    },
+    {
+     "effect": "tremolo"
+    }
+   ]
+  },
+  "drop": {
+   "build": 4,
+   "parts": {
+    "sweep": "low",
+    "roll": false,
+    "riser": false,
+    "reverb": true,
+    "climb": false,
+    "hatsOut": true,
+    "kickOut": true
+   },
+   "cliff": "hold",
+   "cliffLength": "half",
+   "impact": {
+    "sweep": false,
+    "sub": true,
+    "burst": false
+   },
+   "layers": {
+    "synth": 1,
+    "bass": 0.2,
+    "drums": 0.4,
+    "leads": 0.4
+   },
+   "width": 0.85,
+   "pump": 0.05,
+   "wind": 4,
+   "bloom": false
+  },
+  "sections": [
+   {
+    "name": "Intro",
+    "on": [
+     "drums",
+     "synth"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "beat": "fourFloor",
+    "bass": "long",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "pad"
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   },
+   {
+    "name": "Groove",
+    "on": [
+     "drums",
+     "bass",
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "beat": "dub",
+    "bass": "long",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "pad",
+     "pad": {
+      "attack": 1.5,
+      "release": 4,
+      "motion": 0.5
+     }
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "brightness": 0.3
+     }
+    }
+   },
+   {
+    "name": "Break",
+    "on": [
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      5,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "beat": "dub",
+    "bass": "pedal",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "pad",
+     "pad": {
+      "attack": 3,
+      "release": 6,
+      "motion": 0.6
+     }
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "attack": 3,
+      "release": 6
+     }
+    }
+   },
+   {
+    "name": "Outro",
+    "on": [
+     "drums",
+     "bass",
+     "synth"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "beat": "dub",
+    "bass": "long",
+    "synth": "dubChord",
+    "layer1": {
+     "mode": "pad"
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   }
+  ]
+ },
+ "progressive": {
+  "order": 3,
+  "name": "Progressive",
+  "family": "house",
+  "bpm": 124,
+  "top": true,
+  "key": "A",
+  "mood": "minor",
+  "patches": {
+   "drums": {
+    "patch": "punchy",
+    "kick": {
+     "kickPunch": 0.55,
+     "kickClick": 0.25,
+     "kickRoot": 1
+    }
+   },
+   "bass": "rubber",
+   "synth": "pluck",
+   "layer1": "pluckLead",
+   "layer2": "strings"
+  },
+  "mix": {
+   "sweep": 0,
+   "pump": 0.55,
+   "saturation": 0.1
+  },
+  "leads": {
+   "layer1": {
+    "style": "phrase",
+    "phrase": 4,
+    "density": 0.6,
+    "shape": "rise",
+    "range": 0.5,
+    "register": 0.65,
+    "noteLength": 0.5,
+    "slide": 0.05,
+    "accent": 0.3
+   },
+   "layer2": {
+    "style": "drift",
+    "register": 0.5,
+    "noteLength": 0.85,
+    "density": 0.4
+   }
+  },
+  "fx": {
+   "drums": [
+    {
+     "effect": "pan"
+    },
+    {
+     "effect": "crush"
+    }
+   ],
+   "bass": [
+    {
+     "effect": "chorus"
+    },
+    {
+     "effect": "fuzz"
+    }
+   ],
+   "synth": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.35,
+      0.6,
+      0.45
+     ]
+    },
+    {
+     "effect": "chorus"
+    }
+   ],
+   "layer1": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.3,
+      0.4,
+      0.4
+     ]
+    },
+    {
+     "effect": "flanger"
+    }
+   ],
+   "layer2": [
+    {
+     "effect": "phaser",
+     "on": true,
+     "knobs": [
+      0.45,
+      0.2,
+      0.5
+     ]
+    },
+    {
+     "effect": "chorus"
+    }
+   ]
+  },
+  "drop": {
+   "build": 8,
+   "parts": {
+    "sweep": "high",
+    "roll": true,
+    "riser": true,
+    "reverb": true,
+    "climb": true,
+    "hatsOut": false,
+    "kickOut": true
+   },
+   "cliff": "gap",
+   "cliffLength": "beat",
+   "impact": {
+    "sweep": true,
+    "sub": true,
+    "burst": true
+   },
+   "layers": {
+    "synth": 0.9,
+    "bass": 0.6,
+    "drums": 0.7,
+    "leads": 0.8
+   },
+   "width": 0.9,
+   "pump": 0.18,
+   "wind": 4,
+   "bloom": false
+  },
+  "sections": [
+   {
+    "name": "Intro",
+    "on": [
+     "drums",
+     "layer2"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "beat": "progressive",
+    "bass": "rolling",
+    "synth": "pluck",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "up",
+      "rate": 4,
+      "octaves": 2
+     }
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "attack": 1.5,
+      "release": 3
+     }
+    }
+   },
+   {
+    "name": "Groove",
+    "on": [
+     "drums",
+     "bass",
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      0,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "beat": "progressive",
+    "bass": "rolling",
+    "synth": "pluck",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "updown",
+      "rate": 4,
+      "octaves": 2,
+      "gate": 0.5
+     }
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "brightness": 0.45,
+      "motion": 0.4
+     }
+    }
+   },
+   {
+    "name": "Break",
+    "on": [
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "beat": "progressive",
+    "bass": "long",
+    "synth": "swell",
+    "layer1": {
+     "mode": "generative",
+     "gen": {
+      "density": 0.45
+     }
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "attack": 2.5,
+      "release": 5,
+      "motion": 0.6
+     }
+    }
+   },
+   {
+    "name": "Outro",
+    "on": [
+     "drums",
+     "bass",
+     "layer1"
+    ],
+    "chords": [
+     [
+      0,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "beat": "progressive",
+    "bass": "rolling",
+    "synth": "pluck",
+    "layer1": {
+     "mode": "arp",
+     "arp": {
+      "direction": "up",
+      "rate": 4,
+      "octaves": 2
+     }
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   }
+  ]
+ },
+ "twoStep": {
+  "order": 2,
+  "name": "2-step",
+  "family": "breaks",
+  "bpm": 132,
+  "top": true,
+  "key": "G",
+  "mood": "house",
+  "patches": {
+   "drums": {
+    "patch": "punchy",
+    "kick": {
+     "kickPunch": 0.6,
+     "kickClick": 0.35,
+     "kickRoot": 1
+    }
+   },
+   "bass": "round",
+   "synth": "organ",
+   "layer1": "bell",
+   "layer2": "warmPad"
+  },
+  "mix": {
+   "sweep": 0,
+   "pump": 0.45,
+   "saturation": 0.05
+  },
+  "leads": {
+   "layer1": {
+    "style": "hook",
+    "phrase": 1,
+    "density": 0.6,
+    "shape": "zigzag",
+    "range": 0.35,
+    "register": 0.6,
+    "noteLength": 0.35,
+    "repeats": 0.15,
+    "accent": 0.3
+   },
+   "layer2": {
+    "style": "drift",
+    "register": 0.45,
+    "noteLength": 0.8,
+    "density": 0.45
+   }
+  },
+  "fx": {
+   "drums": [
+    {
+     "effect": "echo"
+    },
+    {
+     "effect": "crush"
+    }
+   ],
+   "bass": [
+    {
+     "effect": "chorus",
+     "on": true,
+     "knobs": [
+      0.5,
+      0.3,
+      0.4
+     ]
+    },
+    {
+     "effect": "fuzz"
+    }
+   ],
+   "synth": [
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.3,
+      0.4,
+      0.35
+     ]
+    },
+    {
+     "effect": "tremolo"
+    }
+   ],
+   "layer1": [
+    {
+     "effect": "ring"
+    },
+    {
+     "effect": "echo",
+     "on": true,
+     "knobs": [
+      0.3,
+      0.4,
+      0.35
+     ]
+    }
+   ],
+   "layer2": [
+    {
+     "effect": "vowel"
+    },
+    {
+     "effect": "chorus",
+     "on": true
+    }
+   ]
+  },
+  "drop": {
+   "build": 4,
+   "parts": {
+    "sweep": "high",
+    "roll": true,
+    "riser": true,
+    "reverb": true,
+    "climb": true,
+    "hatsOut": false,
+    "kickOut": true
+   },
+   "cliff": "gap",
+   "cliffLength": "beat",
+   "impact": {
+    "sweep": true,
+    "sub": true,
+    "burst": false
+   },
+   "layers": {
+    "synth": 0.8,
+    "bass": 0.6,
+    "drums": 0.9,
+    "leads": 0.7
+   },
+   "width": 1,
+   "pump": 0.12,
+   "wind": 2,
+   "bloom": false
+  },
+  "sections": [
+   {
+    "name": "Intro",
+    "on": [
+     "drums",
+     "synth"
+    ],
+    "chords": [
+     [
+      0,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "beat": "twoStep",
+    "bass": "garageSkip",
+    "synth": "push",
+    "layer1": {
+     "mode": "generative"
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   },
+   {
+    "name": "Groove",
+    "on": [
+     "drums",
+     "bass",
+     "synth",
+     "layer1",
+     "layer2"
+    ],
+    "chords": [
+     [
+      0,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "beat": "twoStep",
+    "bass": "garageSkip",
+    "synth": "push",
+    "layer1": {
+     "mode": "generative",
+     "gen": {
+      "tension": 0.45,
+      "density": 0.7
+     }
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   },
+   {
+    "name": "Break",
+    "on": [
+     "synth",
+     "layer2"
+    ],
+    "chords": [
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "beat": "twoStep",
+    "bass": "long",
+    "synth": "sustained",
+    "layer1": {
+     "mode": "generative"
+    },
+    "layer2": {
+     "mode": "pad",
+     "pad": {
+      "brightness": 0.55
+     }
+    }
+   },
+   {
+    "name": "Outro",
+    "on": [
+     "drums",
+     "bass",
+     "layer1"
+    ],
+    "chords": [
+     [
+      0,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "beat": "twoStep",
+    "bass": "garageSkip",
+    "synth": "push",
+    "layer1": {
+     "mode": "generative"
+    },
+    "layer2": {
+     "mode": "pad"
+    }
+   }
+  ]
+ }
+}

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
 import { STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
+import { LEAD_VERSION } from "../music/leadPlanned.ts";
 import {
   LAB_SEEDS,
   labSeeds,
@@ -170,7 +171,7 @@ export function LabPage() {
         const def = STYLES[vibe];
         const seeds = labSeeds(vibe);
         const base = vibeSong(vibe);
-        const probe = base ? labSong(base, vibeStart(vibe), 0, 2) : null;
+        const probe = base ? labSong(base, vibeStart(vibe), 0, LEAD_VERSION) : null;
         const lead = probe ? probe.song.sections[probe.section][probe.layer] : null;
         return (
           <section class="lab-vibe" data-lab-vibe={vibe} key={vibe}>

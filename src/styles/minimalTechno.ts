@@ -20,8 +20,19 @@ export default {
   },
   mix: { sweep: 0.05, pump: 0.4, saturation: 0.15 },
   leads: {
-    layer1: { style: "pulse", hits: 5, length: 16, density: 0.8, register: 0.6, range: 0.3, noteLength: 0.25 },
+    layer1: { style: "hook", phrase: 4, hits: 5, length: 16, density: 0.5, register: 0.6, range: 0.4, noteLength: 0.25 },
     layer2: { style: "drift", register: 0.35, noteLength: 0.9, density: 0.3 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Hook, two or three short notes a bar, mostly rest. Pulse's knobs stay
+  // for when it is switched back.
+  lead: {
+    style: "hook",
+    cells: ["minimalTechno"],
+    pool: [0, 3, 7],
+    phrase: 4,
+    changeBars: 8,
+    changes: ["note", "ending"],
+    bands: { steps: [0, 0.5], chordTones: [0.75, 1], barReuse: [0.66, 1], range: [1, 4], rest: [0.6, 0.95] },
   },
   // The glassy chord echoes, the pulse lead shifts in frequency, the drums pan a little.
   fx: {

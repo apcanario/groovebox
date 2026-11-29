@@ -1,11 +1,12 @@
 /**
  * F3 (spec 10.3): the lab's logic, pure. Per top vibe, LAB_SEEDS seeds; each seed plays the old planner (leadVersion 1)
- * and the new (leadVersion 2) on the same patch, shown as A and B in an order drawn from the seeded generator. Pedro
+ * and the new (LEAD_VERSION: 3 from F4) on the same patch, shown as A and B in an order drawn from the seeded generator. Pedro
  * taps keep or kill on each side; a verdict stores the order it was given under, so the tally can unmask it.
  * Nothing here touches the app's songs: the lab's one store is LAB_KEY in localStorage.
  */
 import { createRng, deriveSeed } from "../music/random.ts";
 import type { Song } from "../engine/song.ts";
+import { LEAD_VERSION, type LeadVersion } from "../music/leadPlanned.ts";
 
 export const LAB_SEEDS = 8;
 export const LAB_KEY = "groovebox.lab";
@@ -46,9 +47,9 @@ export function seedKey(vibe: string, index: number): string {
   return `${vibe}:${index}`;
 }
 
-/** The planner a side plays: 2 the new, 1 the old. */
-export function sideVersion(s: { newSide: Side }, side: Side): 1 | 2 {
-  return s.newSide === side ? 2 : 1;
+/** The planner a side plays: LEAD_VERSION the new, 1 the old. */
+export function sideVersion(s: { newSide: Side }, side: Side): LeadVersion {
+  return s.newSide === side ? LEAD_VERSION : 1;
 }
 
 /** The section the lab plays and whether its lead had to be switched to Lead mode (a vibe whose sections hold none). */
@@ -67,7 +68,7 @@ export function labSection(song: Song, start: number): { section: number; layer:
  * The song one side plays: the vibe's song with `seed` on its lead and `version`'s planner. Both sides of a seed get the
  * same patch; only leadVersion differs. A vibe with no lead in Lead mode gets layer1 in Lead mode, on, in its section.
  */
-export function labSong(song: Song, start: number, seed: number, version: 1 | 2): { song: Song; section: number; layer: "layer1" | "layer2"; forced: boolean } {
+export function labSong(song: Song, start: number, seed: number, version: LeadVersion): { song: Song; section: number; layer: "layer1" | "layer2"; forced: boolean } {
   const out: Song = structuredClone(song);
   const { section, layer, forced } = labSection(out, start);
   const s = out.sections[section];

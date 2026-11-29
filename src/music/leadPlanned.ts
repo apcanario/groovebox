@@ -17,11 +17,18 @@ import { MEASURES } from "./leadMeasure.ts";
 import { phraseStyleBars } from "./leadPhrase.ts";
 import { createRng, deriveSeed } from "./random.ts";
 
-/** The planner a song's leads use: 1 the old (P5) planner, 2 F3's. A song without one is 1. */
-export const LEAD_VERSIONS = [1, 2] as const;
+/**
+ * The planner a song's leads use: 1 the old (P5) planner, 2 F3's, 3 F4's. A song without one is 1. Versions 2 and 3
+ * are the same planner; 2 reads only the profiles and cells F3 wrote (F3_PROFILED), so a jam saved under F3 keeps its
+ * notes when F4 gives more vibes a profile and cells. 3 reads every style file's profile and every cell.
+ */
+export const LEAD_VERSIONS = [1, 2, 3] as const;
 export type LeadVersion = (typeof LEAD_VERSIONS)[number];
 /** The version a new jam stores. */
-export const LEAD_VERSION: LeadVersion = 2;
+export const LEAD_VERSION: LeadVersion = 3;
+
+/** The vibes F3 gave a profile and cells: the only ones lead version 2 plans from their own (F4). */
+export const F3_PROFILED: readonly string[] = ["deepTechno", "deepHouse", "ambient", "drumAndBass"];
 
 export type PlannedStyle = Exclude<LeadStyle, "pulse">;
 
@@ -130,7 +137,9 @@ export function profileFrom(def: LeadProfileDef, cells: readonly CellDef[] = CEL
  * The profile a vibe's lead plays in a style: the vibe's own (`def`, from its style file) when it is for this style;
  * else the generic profile, with the vibe's own cells for the style where `src/data/cells/` has them.
  */
-export function leadProfile(vibe: string | undefined, style: PlannedStyle, cells: readonly CellDef[] = CELL_LIST, def?: LeadProfileDef): LeadProfile {
+export function leadProfile(vibe: string | undefined, style: PlannedStyle, cells: readonly CellDef[] = CELL_LIST, def?: LeadProfileDef, version: number = LEAD_VERSION): LeadProfile {
+  // Version 2 plays what F3 played: a vibe F3 gave no profile plans from the generic one.
+  if (version === 2 && !(vibe !== undefined && F3_PROFILED.includes(vibe))) return GENERIC_PROFILES[style];
   if (def && def.style === style) return profileFrom(def, cells);
   const g = GENERIC_PROFILES[style];
   const own = vibe ? cells.filter((c) => c.vibes.includes(vibe) && c.styles.includes(style)) : [];

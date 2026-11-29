@@ -67,7 +67,7 @@ export function auditVibe(id: string, seeds = AUDIT_SEEDS, opts: AuditOptions = 
   const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
   const list: number[] = [];
   for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
-  const version = opts.version === 2 ? 2 : 1;
+  const version = opts.version === 2 || opts.version === 3 ? opts.version : 1;
   const loop = Math.max(0, Math.floor(opts.loop ?? 0));
   const from = 16 * bars * loop;
   const played = list.map((seed) =>

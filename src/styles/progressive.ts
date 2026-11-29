@@ -19,8 +19,16 @@ export default {
   },
   mix: { sweep: 0, pump: 0.55, saturation: 0.1 },
   leads: {
-    layer1: { style: "phrase", phrase: 4, density: 0.6, shape: "rise", range: 0.5, register: 0.65, noteLength: 0.5, slide: 0.05, accent: 0.3 },
+    layer1: { style: "phrase", phrase: 8, density: 0.6, shape: "rise", range: 0.5, register: 0.65, noteLength: 0.5, slide: 0.05, accent: 0.3 },
     layer2: { style: "drift", register: 0.5, noteLength: 0.85, density: 0.4 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Phrase over 8 bars, a slow rise.
+  lead: {
+    style: "phrase",
+    cells: ["progressive"],
+    phrase: 8,
+    changeBars: 8,
+    bands: { steps: [0.45, 0.95], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [4, 12], rest: [0.15, 0.5] },
   },
   // The plucks and the arp echo, the strings sweep slowly through a phaser.
   fx: {
