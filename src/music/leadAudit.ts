@@ -40,6 +40,8 @@ export interface VibeAudit {
 export interface AuditOptions {
   version?: number;
   def?: StyleDef;
+  /** The loop of each seed's phrase to measure (0, the first, unless given), at the style file's Lock. */
+  loop?: number;
 }
 
 /** The lead a vibe's audit measures, with its playback. */
@@ -66,8 +68,14 @@ export function auditVibe(id: string, seeds = AUDIT_SEEDS, opts: AuditOptions = 
   const list: number[] = [];
   for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
   const version = opts.version === 2 ? 2 : 1;
-  const played = list.map((seed) => playLead({ ...gen, seed }, bars, song, { version, vibe: id }));
-  const measures = played.map((ns) => measurePhrase(ns, { steps: 16 * bars, scale, chordAt }));
+  const loop = Math.max(0, Math.floor(opts.loop ?? 0));
+  const from = 16 * bars * loop;
+  const played = list.map((seed) =>
+    playLead({ ...gen, seed }, bars * (loop + 1), song, { version, vibe: id })
+      .filter((n) => n.at >= from)
+      .map((n) => ({ ...n, at: n.at - from })),
+  );
+  const measures = played.map((ns) => measurePhrase(ns, { steps: 16 * bars, scale, chordAt: (step) => chordAt(step + from) }));
   return { id, name: def.name, layer, playing, style: leadKnobs(gen).style, bars, seeds: list, measures, notes: played.map((ns) => ns.length) };
 }
 

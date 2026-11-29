@@ -653,7 +653,8 @@ export const noWorse = (a: LineBreaks, b: LineBreaks): boolean =>
 /**
  * It repeats, then changes one thing (spec 10.3): one note's pitch, one onset (one dropped, or one note split in two)
  * or the ending's pitch, never more, and never a change that breaks a rule the line kept (`lineBreaks`). The first
- * onset and the ending's onset stay where they are. `change` is null when nothing could change. `kinds`: the changes a
+ * onset and the ending's onset stay where they are; a note moves within four semitones, further only when nothing
+ * near can change. `change` is null when nothing could change. `kinds`: the changes a
  * profile allows (Deep techno: a note only); all three when absent.
  */
 export function changeOne(line: Line, ctx: LineContext, rng: Rng, kinds: readonly LineChange[] = ["note", "onset", "ending"]): { line: Line; change: LineChange | null } {
@@ -698,6 +699,19 @@ export function changeOne(line: Line, ctx: LineContext, rng: Rng, kinds: readonl
       }
     }
   }
+  // Nothing near could change (F3 review M1): a note may then move to any pitch of the pool further than four
+  // semitones, still breaking no rule the line kept. Tried last, so a line that could change before changes as it did.
+  if (kinds.includes("note"))
+    for (const i of shuffled(
+      ns.slice(0, -1).map((_, i) => i),
+      rng,
+    )) {
+      const far = sets.pool.filter((m) => Math.abs(m - ns[i].midi) > 4);
+      for (const m of shuffled(far, rng)) {
+        const l = tryLine(ns.map((n, k) => (k === i ? { ...n, midi: m } : n)));
+        if (l) return { line: l, change: "note" };
+      }
+    }
   return { line, change: null };
 }
 

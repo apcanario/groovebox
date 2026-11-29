@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { buildChord } from "./chords.ts";
 import { LEAD_SHAPES, PHRASE_BARS, nextSeed, type LeadParams } from "./lead.ts";
 import { MAX_LEAP, OCTAVE, leadKnobs, lineDiff, type Line } from "./leadKit.ts";
-import { GENERIC_PROFILES, LEAD_VERSION, leadProfile, plannedBars, type PlannedStyle } from "./leadPlanned.ts";
+import { GENERIC_PROFILES, LEAD_VERSION, changeLoops, leadProfile, plannedBars, type PlannedStyle } from "./leadPlanned.ts";
 import { PRINT_BASE, playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { Lead } from "./leadStyles.ts";
 import { MOODS, inScale, scalePitchClasses } from "./scales.ts";
@@ -136,18 +136,51 @@ describe("lead version 2 (F3, spec 10.3)", () => {
 
       it("under Lock, one loop differs from the one before by at most one note, onset or ending", () => {
         let changed = 0;
-        for (const seed of [...SEEDS, 3, 4, 5, 6])
-          for (const lock of [0, 0.5]) {
-            const ns = play({ ...p, seed, lock, slide: 0, repeats: 0 }, (6 * steps) / 16, LOOP);
-            for (let l = 1; l < 6; l++) {
-              const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
-              const total = d.notes + d.onsets + d.ending;
-              // A split onset counts as one onset added; a dropped one as one removed.
-              expect(total, `seed ${seed} lock ${lock} loop ${l}`).toBeLessThanOrEqual(1);
-              changed += total;
-            }
+        for (const seed of [...SEEDS, 3, 4, 5, 6]) {
+          const ns = play({ ...p, seed, lock: 0.5, slide: 0, repeats: 0 }, (6 * steps) / 16, LOOP);
+          for (let l = 1; l < 6; l++) {
+            const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
+            const total = d.notes + d.onsets + d.ending;
+            // A split onset counts as one onset added; a dropped one as one removed.
+            expect(total, `seed ${seed} loop ${l}`).toBeLessThanOrEqual(1);
+            changed += total;
           }
+        }
         expect(changed).toBeGreaterThan(0);
+      });
+
+      it("at Lock 0, exactly one note, onset or ending changes at every change point, nothing between (F3 review S2)", () => {
+        const every = changeLoops(GENERIC_PROFILES[style], steps / 16);
+        const loops = 1 + 4 * every;
+        for (const seed of [...SEEDS, 3, 4, 5, 6]) {
+          const ns = play({ ...p, seed, lock: 0, slide: 0, repeats: 0 }, (loops * steps) / 16, LOOP);
+          let points = 0;
+          for (let l = 1; l < loops; l++) {
+            const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
+            const total = d.notes + d.onsets + d.ending;
+            expect(total, `seed ${seed} loop ${l}`).toBe(l % every === 0 ? 1 : 0);
+            points += total;
+          }
+          expect(points, `seed ${seed}`).toBe(4);
+        }
+      });
+
+      it("over chords twice the phrase at Lock 0, each run of chords changes at its own change points (F3 review S1)", () => {
+        const long: Playback = { ...SONG, degrees: [0, 5, 3, 4, 2, 6, 1, 0].slice(0, (2 * steps) / 16) };
+        const every = changeLoops(GENERIC_PROFILES[style], steps / 16);
+        const visits = 1 + 4 * every;
+        for (const seed of [...SEEDS, 3, 4]) {
+          const ns = play({ ...p, seed, lock: 0, slide: 0, repeats: 0 }, (2 * visits * steps) / 16, long);
+          const perRun = [0, 0];
+          // Loop l plays run l % 2 on its visit l / 2; it is compared with that run's visit before.
+          for (let l = 2; l < 2 * visits; l++) {
+            const d = lineDiff(loopLine(ns, steps, l - 2), loopLine(ns, steps, l));
+            const total = d.notes + d.onsets + d.ending;
+            expect(total, `seed ${seed} loop ${l}`).toBe(Math.floor(l / 2) % every === 0 ? 1 : 0);
+            perRun[l % 2] += total;
+          }
+          expect(perRun, `seed ${seed}`).toEqual([4, 4]);
+        }
       });
 
       it("New idea redraws the phrase", () => {

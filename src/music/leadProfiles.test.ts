@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { CELL_LIST } from "./cells.ts";
 import type { Band, LeadProfileDef } from "./data.ts";
-import { LEAD_SHAPES, PHRASE_BARS, type LeadParams } from "./lead.ts";
+import { LEAD_SHAPES, PHRASE_BARS, type LeadParams, type PhraseBars } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead, auditVibe } from "./leadAudit.ts";
 import { BIG_LEAPS, leadKnobs, lineDiff, type Line } from "./leadKit.ts";
 import { MEASURES, type LeadMeasures } from "./leadMeasure.ts";
@@ -69,6 +69,40 @@ describe("lead profiles (F3 slice d, spec 10.3)", () => {
         const a = auditVibe(id, AUDIT_SEEDS, { version: 2 });
         expect(a.measures.length).toBe(AUDIT_SEEDS);
         a.measures.forEach((m, i) => expect(outside(m, lp.bands), `${id} seed ${a.seeds[i]}`).toEqual([]));
+      });
+
+      it("the last of four loops' change points still sits inside the bands, at the style file's Lock (F3 review M2)", () => {
+        const every = changeLoops(profileFrom(lp), phraseBars(auditLead(id).gen));
+        const a = auditVibe(id, AUDIT_SEEDS, { version: 2, loop: 4 * every });
+        expect(a.measures.length).toBe(AUDIT_SEEDS);
+        a.measures.forEach((m, i) => expect(outside(m, lp.bands), `${id} seed ${a.seeds[i]} loop ${4 * every}`).toEqual([]));
+      });
+
+      it("over chords twice the phrase at Lock 0, each run of chords changes exactly one thing at each of its own change points (F3 review S1, M1)", () => {
+        const { gen, song } = auditLead(id);
+        // Deep techno changes a note only; a one-bar line may hold no note it can change (its only note is the
+        // ending, or every note is a strong onset on the one pool note in the chord), so Phrase 1 is left out for it.
+        const phrases: PhraseBars[] = id === "deepTechno" ? [2, 4, 8] : [1, 2, 4, 8];
+        for (const phrase of phrases) {
+          const g: LeadParams = { ...gen, phrase, lock: 0, slide: 0, repeats: 0 };
+          const steps = 16 * phraseBars(g);
+          const bars = steps / 16;
+          const first = Array.from({ length: bars }, (_, i) => song.degrees[i % song.degrees.length]);
+          const degrees = [...first, ...first.map((d) => (d + 2) % 7)];
+          const every = changeLoops(profileFrom(lp), bars);
+          const visits = 1 + 3 * every;
+          for (const seed of [gen.seed, 1, 2, 3, 4, 5, 6, 7]) {
+            const ns = playLead({ ...g, seed }, 2 * visits * bars, { ...song, degrees }, { version: 2, vibe: id });
+            const perRun = [0, 0];
+            for (let l = 2; l < 2 * visits; l++) {
+              const d = lineDiff(loopLine(ns, steps, l - 2), loopLine(ns, steps, l));
+              const total = d.notes + d.onsets + d.ending;
+              expect(total, `phrase ${phrase} seed ${seed} loop ${l}`).toBe(Math.floor(l / 2) % every === 0 ? 1 : 0);
+              perRun[l % 2] += total;
+            }
+            expect(perRun, `phrase ${phrase} seed ${seed}`).toEqual([3, 3]);
+          }
+        }
       });
 
       it("the old planner (lead version 1) breaks at least one band on the same seeds", () => {

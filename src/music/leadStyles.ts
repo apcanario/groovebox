@@ -97,8 +97,8 @@ interface Planned {
   key: string;
   steps: number;
   loop: number;
-  /** By the chords under the phrase. */
-  lines: Map<string, { line: Line; ctx: LineContext }>;
+  /** By the chords under the phrase; `loop` counts that run's own loops (0: planned or picked up after a rewind). */
+  lines: Map<string, { line: Line; ctx: LineContext; loop: number }>;
   sig: string;
   byStep: Map<number, { n: LineNote; i: number }>;
   strong: Set<number>;
@@ -253,17 +253,24 @@ export class Lead {
       const chords = Array.from({ length: steps }, (_, j) => tones(j - pos).join(","));
       const sig = chords.join("|");
       const fresh = !pl || pl.key !== key;
-      const lines = fresh ? new Map<string, { line: Line; ctx: LineContext }>() : pl!.lines;
-      const loop = fresh || pl!.rewound ? 0 : pl!.loop + 1;
+      // Each run of chords counts its own loops, so each changes at its own change points (S1). A rewind starts
+      // every run on its first loop again, its line kept.
+      const lines = fresh
+        ? new Map<string, { line: Line; ctx: LineContext; loop: number }>()
+        : pl!.rewound
+          ? new Map([...pl!.lines].map(([s, e]) => [s, { ...e, loop: -1 }]))
+          : new Map(pl!.lines);
       const byChord = chords.map((t) => t.split(",").filter((x) => x !== "").map(Number));
       let got = lines.get(sig);
       if (!got) {
-        got = planPhrase(k, profile, { scale: ctx.scale, tonic: ctx.scale[0], chordAt: (s) => byChord[Math.max(0, Math.min(steps - 1, s))] }, this.seed);
-        lines.set(sig, got);
-      } else if (loop > 0 && loop % changeLoops(profile, steps / 16) === 0) {
-        got = { line: lockChange(got.line, got.ctx, k.lock, this.seed, loop, profile.changes), ctx: got.ctx };
-        lines.set(sig, got);
+        got = { ...planPhrase(k, profile, { scale: ctx.scale, tonic: ctx.scale[0], chordAt: (s) => byChord[Math.max(0, Math.min(steps - 1, s))] }, this.seed), loop: 0 };
+      } else {
+        const loop = got.loop + 1;
+        const line = loop > 0 && loop % changeLoops(profile, steps / 16) === 0 ? lockChange(got.line, got.ctx, k.lock, this.seed, loop, profile.changes) : got.line;
+        got = { line, ctx: got.ctx, loop };
       }
+      lines.set(sig, got);
+      const loop = got.loop;
       pl = {
         key,
         steps,
