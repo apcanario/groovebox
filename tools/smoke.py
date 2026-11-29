@@ -514,6 +514,10 @@ def walk_held_synth(page, sec: int, failures: list) -> None:
     turn(page, '[data-dial="synth:detune"]')
     spread = page.evaluate(f"{SONG}.patches.synth.detune") * 60
     time.sleep(0.25)
+    # K1 (C35): read early in a bar, past its bar line. A chord the scheduler has handed over for the next bar line is
+    # already among the active voices, but its sub-oscillators' detunes are set for its start, a lookahead on, and read
+    # 0 before it sounds (F3-smoke.md: the last readings 0); the Held chord starts only on bar lines.
+    wait_for(page, "(() => { const s = window.__groovebox.position().step; return s >= 2 && s <= 8; })()", 4 * 60 / page.evaluate(f"{SONG}.bpm") + 1.0)
     after = page.evaluate("window.__groovebox.detunes('synth')")
     if not after:
         failures.append("no sub-oscillator detunes read on the held chord")

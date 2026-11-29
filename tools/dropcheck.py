@@ -520,10 +520,15 @@ def one_drop(page, v: dict, failures: list, label: str) -> dict | None:
     moves.append(morph_last(page))
     controls = wind_controls(page, length)
     end = page.evaluate(f"{E}.dropMarks.filter(m => m.end).slice(-1)[0]")
+    # K1 (C41): the wind-down's first bar line on the audio clock, as the conductor marked it, the same clock as `end`.
+    # `w0` above is the bar shown when the button first showed the wind-down: a stall that makes Tone's Draw drop the
+    # bar line's callbacks (C35) shows it a bar late, and the end then read one bar early against it.
+    first = [m for m in page.evaluate(f"{E}.dropMarks.slice(-12)") if m.get("phase") == "wind" and m.get("index") == 0]
+    w0_heard = first[-1]["bar"] if first else None
     plan = (page.evaluate(f"{E}.dropInfo().wind") or {}).get("steps")  # the engine's schedule (slice a), for the report
     p_wind = {"peak": max(w["s"]["peak"] for w in wind[:length + 1])}
     p_after = {"peak": max(w["s"]["peak"] for w in wind[length + 1:])}
-    winds = {"bars": wind, "length": length, "live_after": live_after, "pressed": pressed, "w0": w0, "end": end,
+    winds = {"bars": wind, "length": length, "live_after": live_after, "pressed": pressed, "w0": w0, "w0_heard": w0_heard, "end": end,
              "same_song": song_end == song_before, "same_after": doc(page) == song_before, "morph": page.evaluate(f"{E}.morphPlan().on"),
              "phase_after": shown(page)["phase"], "plan": plan, "jump_ref": max(jumps) if jumps else 0.0,
              "out": any(sec_out) or any(after_out), "moved": len(set(moves)) > 1, "sec_inst": sec_inst, "after_inst": after_inst,
@@ -761,8 +766,17 @@ def judge_wind(r: dict, label: str, failures: list) -> list:
             bad.append(f"a click in {'wind-down bar ' + str(i) if i <= n else 'bar ' + str(i - n) + ' after it'} (jump {b['j'] / ref:.1f} times the section's and drop's own, over {CLICK_FACTOR})")
     if w["pressed"]["phase"] != "wind" or w["pressed"]["intent"] == "on":
         bad.append(f"a press during the wind-down did something: {w['pressed']}")
-    if not w["end"] or w["end"]["bar"] != w["w0"] + n or w["end"]["cancelled"] or w["phase_after"] != "off":
-        bad.append(f"the wind-down did not end on its bar line {n} bars on, back to off, after a press during it (end {w['end']}, now {w['phase_after']})")
+    # K1 (C41): begun and ended on the same clock, the conductor's bar lines (dropMarks); a button that showed the
+    # wind-down later than its first bar line is said, with both bars, since every bar read below then sits that late.
+    w0 = w.get("w0_heard")
+    if w0 is None:
+        bad.append("the conductor marked no first wind-down bar line")
+        w0 = w["w0"]
+    elif w0 != w["w0"]:
+        print(f"  P10b {label}: the button showed the wind-down from bar {w['w0']}, its first bar line was bar {w0} on the audio clock "
+              f"(a stall dropped the bar line's Draw callbacks, C35): the wind-down's bar reads sit {w['w0'] - w0} bar(s) late")
+    if not w["end"] or w["end"]["bar"] != w0 + n or w["end"]["cancelled"] or w["phase_after"] != "off":
+        bad.append(f"the wind-down did not end on its bar line {n} bars on (from bar {w0}), back to off, after a press during it (end {w['end']}, now {w['phase_after']})")
     # P10b review S2: the document read in the wind-down's last bar (before Morph may move again), in every vibe; and
     # without Morph, also two bars after the end.
     if not w["same_song"]:

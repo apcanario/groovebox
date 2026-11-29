@@ -1448,10 +1448,15 @@ def beside(page, failures: list, where: str, pad_for) -> None:
             base.append(v)
     floor = max(-80.0, (min(base) if base else -60.0) - 20.0)
     p0 = page.evaluate(f"{E}.position()")
+    # K1 (C37): tapped early in a bar and its Next bar frame waited for, as walk_tablet's own pad tap: a tap late in a
+    # bar can land on the bar line before the read (the toggle played, no longer pending), and the frame comes with the
+    # next render, not at the click's return.
+    bar_s = 240.0 / page.evaluate(f"{E}.bpm")
+    _wait(page, f"{E}.position().step <= 2", bar_s + 1)
     sec = page.evaluate(f"{E}.schedulerSection()")
     sel = pad_for(sec)
     page.click(sel)
-    if not page.locator(f"{sel}.pending").count():
+    if not _wait(page, f"!!document.querySelector('{sel}.pending')", 0.5):
         failures.append(f"{where}: a pad tap beside an open panel did not queue")
     held("a pad tap", False)
     page.click(sel)
