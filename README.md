@@ -96,8 +96,11 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | F2 | The kick and Thump: a four-part kick tuned to the root, the kick quadrant, Thump, kick settings in the fourteen top vibes | Done (28 Nov 2026); how it thumps is for the ear (C38) |
 | F3 | The lead planner, the measures and the lab: four vibes plan leads from rhythm cells; `#lab` | Done (29 Nov 2026); how the lines sound is for the ear (C40) |
 | F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line unmet and Drone's steps met in part; for the ear (C41) |
+| K1 | Housekeeping and the list of decisions for Pedro | In progress |
+| M1 to M8 | Lead version 4: the measures, the motif, the phrase, the wiring, the fourteen profiles, the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
 | G7 | Retouch from Pedro's notes | Always open |
+| M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9) |
 
 `docs/BACKLOG.md` is the live version of this table.
 
@@ -132,6 +135,7 @@ Each row of the backlog is built by a thin Sonnet chat that launches three fresh
 | File | What it is |
 |---|---|
 | `docs/SPEC.md` | What the app is. Sections 1 to 7 are phase 1, section 8 phase 2, section 9 phase 3, section 10 phase 4. |
+| `docs/MELODY-SPEC.md` | Lead version 4, the motif planner of bundles 11c and 11d; `docs/SPEC.md` wins where the two differ. |
 | `docs/BACKLOG.md` | The queue: bundles of rows, fixes carried forward, tasks for Pedro. |
 | `docs/CHANGELOG.md` | One line per row built, newest first. |
 | `docs/RUN.md` | How a build chat works a row. |
