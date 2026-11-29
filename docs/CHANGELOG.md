@@ -2,7 +2,7 @@
 
 Newest first. One entry per row: date, row, the model that actually ran, what changed, checks, choices taken.
 
-C12, C31 to C34 and C36 to C46, cited below, were closed by K1; their full text as it stood before K1 is in `docs/archive/backlog-carried-k1.md`.
+C12, C31 to C34 and C36 to C46, cited below, were closed by K1; their full text as it stood before K1 is in `docs/archive/backlog-carried-k1.md`. C1 to C30 are in `docs/archive/backlog-to-phase-4.md`.
 
 | Date | Row | Models | What changed | Checks | Choices |
 |---|---|---|---|---|---|

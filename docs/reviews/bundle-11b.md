@@ -44,3 +44,7 @@ None.
 ## Verdict
 
 Pass with fixes: 0 errors, 2 should-fix, 5 minor. All are docs edits except M5, which waits for G7.
+
+## Fixer (bundle 11b fix)
+
+Applied: S1 (C35 worded as a pointer that stays in Carried because `docs/RUN.md` §3 looks for known flakes there; the K1 Done entry says how Done-when line 1 reads it), S2, M1, M2, M3, M4. S2 in part as written: line 31's "(decisions D2, D3)" would be wrong, since D3 is Drone's Groove beat, not its steps over the first chord; no decision covers Drone's leaps, which are on H8. Line 31 reads "(decision D2; Drone's leaps are on the listen list, H8)". M5 not fixed here (a `src/ui` change): Carried as C47 for G7 with D1.
