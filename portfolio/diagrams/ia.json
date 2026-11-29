@@ -18,7 +18,7 @@
       {"label": "Chords", "note": "Simple: feel and four cards. Advanced: Chords, Key", "state": "live", "children": [
         {"label": "Simple Key page", "note": "removed in P4: no key or chord names in Simple", "state": "cut"}
       ]},
-      {"label": "Drums", "note": "Beat, Steps, Kick (the kick quadrant), Hats, Kit, FX; Filter on short screens", "state": "live"},
+      {"label": "Drums", "note": "Beat, Steps, Kick, Hats, Kit, FX; the kick quadrant in the pad's place; Filter on short screens", "state": "live"},
       {"label": "Bass and Synth", "note": "Rhythm, Sound, Mod, FX; Filter on short screens", "state": "live"},
       {"label": "Layer 1 and Layer 2", "note": "four modes: Lead, Arp, Pad, Drone", "state": "live", "children": [
         {"label": "Lead pages", "note": "Notes, Feel, Pulse (Pulse style only), Sound, Mod, FX", "state": "live"},

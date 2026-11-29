@@ -104,7 +104,7 @@ smoke
 - **Export by offline render, dropped at the start.** Exporting a recording by re-rendering it offline: an hour of stereo would have needed about 1.3 GB of memory on a phone. Export records live instead, and a ten-minute take measured flat.
 - **It pushed to the main branch while a build was running.** It was undone three minutes later, and planning moved to a side branch.
 - **Thirty-six errors in the code,** among them a memory leak in the audio library and sounds arriving a tenth of a second before their bar line. All caught by a second agent, none by me.
-- **A known failure, pushed.** A bass that dropped the master 0.5 to 1.5 dB after a stall failed two parts of the smoke now and then. I let a row go out red and put the fix after the APK. It was fixed two days later, first in the next work package.
+- **A known failure, pushed.** A bass that dropped the master 0.5 to 1.5 dB after a stall failed two parts of the smoke now and then. I let a row go out red and put the fix after the APK. It was fixed two days later, first in the work package after the APK.
 - **A check loosened.** A click test that failed once in about 24 runs now gets three tries. The record says it can hide a click on one turn in three.
 - **An APK no phone has run.** It builds on every push. Installing it is still on my list.
 

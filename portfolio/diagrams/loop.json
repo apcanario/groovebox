@@ -1,7 +1,7 @@
 {
   "kind": "loop",
   "caption": "How one build chat runs. The same two lines start and resume it; my only input is an optional one-line note with what I heard on the phone.",
-  "source": "docs/RUN.md §1 to §6 and CLAUDE.md, read at 5df76e7 on 29 Nov 2026",
+  "source": "docs/RUN.md §1 to §6 and CLAUDE.md, read at 5df76e7 on 29 Nov 2026; thirteen parts from PARTS in tools/smoke.py (RUN.md §1 lists twelve, no kick)",
   "roles": [
     {"who": "Me", "job": "Starts the work package; an optional one-line note with what I heard; vetoes the chat's choices afterwards"},
     {"who": "Design chat (most capable model)", "job": "Only when the spec changes shape: rewrites the spec and the task list, builds nothing"},
