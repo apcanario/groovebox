@@ -33,4 +33,4 @@
 
 ## Smoke
 
-Core part on aa87a3f: see the result line below.
+`npm run check` passed. `python3 tools/smoke.py dist --part core` on aa87a3f passed in about 15 minutes, with nothing else running. It read the held chord's detune as 20.6 -> 11.1 cents each way, and the tablet walk covered 531 screens at six sizes with no failure. drop-3, drop-4 and drop-6 were not run because of the one-part cap; their `judge_wind` change is covered by `py_compile` only, and the close's full smoke judges it.
