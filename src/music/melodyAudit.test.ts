@@ -32,8 +32,10 @@ describe("melody audit (M1)", () => {
   });
 
   it("the check fails when a planner's notes change", () => {
-    // Version 2 plays other notes than version 3 for the vibes F3 did not profile: its table is not the one filed.
-    const other = melodyAuditTable(TOP_IDS, [1, 2]);
+    // The same rows, labelled 1 and 3, with version 2's planner playing the rows labelled 3: version 2 plays the
+    // generic profile for the vibes F3 did not profile, so their notes, and the table, differ from the filed one.
+    const other = melodyAuditTable(TOP_IDS, MELODY_AUDIT_VERSIONS, (v) => (v === 3 ? 2 : v));
+    expect(other.split("\n").length).toBe(2 + 2 * TOP_IDS.length);
     expect(before.replace(/\r/g, "")).not.toContain(other);
   });
 });

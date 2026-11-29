@@ -103,15 +103,18 @@ const HEAD: Record<MelodyMeasure, string> = {
   cadencePair: "Cadence pair",
 };
 
-/** The table: a row per top vibe and planner, each measure as mean (low..high) over the seeds. */
-export function melodyAuditTable(ids: readonly string[] = TOP_IDS, versions: readonly number[] = MELODY_AUDIT_VERSIONS): string {
+/**
+ * The table: a row per top vibe and planner, each measure as mean (low..high) over the seeds. `plays` maps a row's
+ * version to the planner that plays it (itself, unless given: the test swaps one in to prove the check bites).
+ */
+export function melodyAuditTable(ids: readonly string[] = TOP_IDS, versions: readonly number[] = MELODY_AUDIT_VERSIONS, plays: (v: number) => number = (v) => v): string {
   const lines = [
     `| Vibe | Version | Lead | Phrase | Unit | ${MELODY_MEASURES.map((m) => HEAD[m]).join(" | ")} |`,
     `|---|---|---|---|---|${MELODY_MEASURES.map(() => "---").join("|")}|`,
   ];
   for (const id of ids)
     for (const v of versions) {
-      const r = melodyAuditVibe(id, v);
+      const r = melodyAuditVibe(id, plays(v));
       lines.push(`| ${r.name} | ${v} | ${r.style} | ${r.bars} | ${r.unit} | ${MELODY_MEASURES.map((m) => cell(r.measures, m)).join(" | ")} |`);
     }
   return lines.join("\n");
