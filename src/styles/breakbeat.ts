@@ -19,8 +19,18 @@ export default {
   },
   mix: { sweep: 0, pump: 0.35, saturation: 0.3 },
   leads: {
-    layer1: { style: "hook", phrase: 2, density: 0.6, shape: "fall", range: 0.45, register: 0.55, noteLength: 0.35, slide: 0.15, accent: 0.45 },
+    layer1: { style: "hook", phrase: 4, density: 0.5, shape: "fall", range: 0.45, register: 0.55, noteLength: 0.35, slide: 0.15, accent: 0.45 },
     layer2: { style: "drift", register: 0.4, noteLength: 0.8, density: 0.4 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Hook, a pentatonic riff in call and response: two-bar cells, the call
+  // in the first bar and the answer in the second, on the minor pentatonic; Phrase 4 so the call comes round again.
+  lead: {
+    style: "hook",
+    cells: ["breakbeat"],
+    pool: [0, 3, 5, 7, 10],
+    phrase: 4,
+    changeBars: 8,
+    bands: { steps: [0.25, 0.8], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.4, 0.85] },
   },
   // Fuzz on the breaks, the organ echoed, the saw lead flanged.
   fx: {
@@ -61,7 +71,7 @@ export default {
       beat: "breakbeat",
       bass: "octave",
       synth: "push",
-      layer1: { mode: "generative", gen: { density: 0.65 } },
+      layer1: { mode: "generative", gen: { density: 0.5 } },
       layer2: { mode: "pad", pad: { brightness: 0.35 } },
     },
     {

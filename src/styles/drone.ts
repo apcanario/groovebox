@@ -25,8 +25,18 @@ export default {
   },
   mix: { sweep: -0.15, pump: 0, saturation: 0.1, air: 0.6, reverbDecay: 16 },
   leads: {
-    layer1: { style: "drift", register: 0.4, range: 0.4, noteLength: 1, density: 0.25, slide: 0.4 },
+    layer1: { style: "drift", phrase: 8, register: 0.6, range: 0.3, tension: 0.85, noteLength: 1, density: 0.25, slide: 0.4 },
     layer2: { style: "drift", register: 0.3, range: 0.3, noteLength: 1, density: 0.2 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Drift, one or two held tones moving a step every several bars.
+  lead: {
+    style: "drift",
+    cells: ["drone"],
+    pool: [3, 5, 7, 8],
+    phrase: 8,
+    changeBars: 8,
+    endRest: 4,
+    bands: { steps: [0.9, 1], chordTones: [0.5, 1], range: [1, 2], rest: [0, 0.2] },
   },
   // Spec 8.10: Shifter, Vowel and Echo; the drone shifts and talks, the pad echoes long.
   fx: {

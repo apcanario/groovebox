@@ -29,6 +29,16 @@ export default {
     layer1: { style: "phrase", phrase: 4, density: 0.45, shape: "valley", range: 0.4, register: 0.5, noteLength: 0.6, slide: 0.3, accent: 0.1 },
     layer2: { style: "drift", register: 0.4, noteLength: 0.85, density: 0.4 },
   },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Phrase, lazy, behind the beat, pentatonic: two-bar cells whose notes
+  // fall a sixteenth after the beat, on the minor pentatonic.
+  lead: {
+    style: "phrase",
+    cells: ["loFi"],
+    pool: [0, 3, 5, 7, 10],
+    phrase: 4,
+    changeBars: 8,
+    bands: { steps: [0.45, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 10], rest: [0.15, 0.5] },
+  },
   // P9 (spec 8.8): Crush and Chorus on the keys; the pad wobbles with a slow tremolo.
   fx: {
     drums: [{ effect: "crush" }, { effect: "echo" }],

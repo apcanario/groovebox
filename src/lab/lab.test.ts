@@ -35,6 +35,16 @@ describe("lab A/B assignment", () => {
     expect(VIBES.length).toBe(14);
   });
 
+  it("each of the fourteen has its own lead profile (\"Own profile\"), and the lab's lead plays the profile's style (F4)", () => {
+    for (const v of VIBES) {
+      const lp = STYLES[v].lead;
+      expect(lp, v).toBeDefined();
+      const s = labSeeds(v)[0];
+      const b = labSong(vibeSong(v)!, vibeStart(v), s.seed, LEAD_VERSION);
+      expect(b.song.sections[b.section][b.layer].gen.style, v).toBe(lp!.style);
+    }
+  });
+
   it("draws 8 seeds per vibe, the same every time, both orders used", () => {
     const sides = new Set<string>();
     for (const v of VIBES) {

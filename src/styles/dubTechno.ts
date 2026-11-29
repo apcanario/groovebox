@@ -60,7 +60,8 @@ export default {
       name: "Intro",
       on: ["drums", "synth"],
       chords: [[0, 2], [5, 2]],
-      beat: "fourFloor",
+      // F4 (spec 10.3's Drums: Dub): the Intro too plays Dub; was Four floor.
+      beat: "dub",
       bass: "long",
       synth: "dubChord",
       layer1: { mode: "pad" },

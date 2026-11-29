@@ -19,8 +19,17 @@ export default {
   },
   mix: { sweep: 0, pump: 0.3, saturation: 0.2, reverbDecay: 3 },
   leads: {
-    layer1: { style: "phrase", phrase: 4, density: 0.55, shape: "arch", range: 0.5, register: 0.6, noteLength: 0.6, slide: 0.15, accent: 0.25 },
+    layer1: { style: "hook", phrase: 4, density: 0.5, shape: "arch", range: 0.5, register: 0.6, noteLength: 0.6, slide: 0.15, accent: 0.25 },
     layer2: { style: "drift", register: 0.5, noteLength: 0.85, density: 0.4 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Hook, 4 bars, eighth notes, heavy repetition: cells of straight
+  // eighths, most one bar long, tiled through the four bars.
+  lead: {
+    style: "hook",
+    cells: ["synthwave"],
+    phrase: 4,
+    changeBars: 8,
+    bands: { steps: [0.5, 1], chordTones: [0.6, 1], barReuse: [0.66, 1], range: [2, 12], rest: [0.05, 0.4] },
   },
   // Chorused brass, the lead echoed, the strings through a slow flanger.
   fx: {

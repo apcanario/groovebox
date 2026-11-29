@@ -1,6 +1,7 @@
 /**
- * F3 slice d and F4 slice a (spec 10.3): the lead profiles of Deep techno, Deep house, Ambient and Drum and bass (F3),
- * and of Melodic techno, Minimal techno, Dub techno, Progressive and 2-step (F4), in their style files.
+ * F3 slice d and F4 slices a and b (spec 10.3): the lead profiles of Deep techno, Deep house, Ambient and Drum and bass
+ * (F3), of Melodic techno, Minimal techno, Dub techno, Progressive and 2-step (F4a), and of Breakbeat, Lo-fi, Drone,
+ * Downtempo and Synthwave (F4b), in their style files.
  * Each vibe's lead (the audit's: the Groove's lead layer, or Layer 1 switched to Lead) plays its profile's style; 8
  * seeds' phrases sit inside the profile's bands on the new planner and not on the old one; every knob is audible under
  * the profile; a phrase loops until Lock lets one thing change, then exactly one note, onset or ending differs.
@@ -13,14 +14,14 @@ import type { Band, LeadProfileDef } from "./data.ts";
 import { LEAD_SHAPES, PHRASE_BARS, type LeadParams, type PhraseBars } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead, auditVibe } from "./leadAudit.ts";
 import { BIG_LEAPS, leadKnobs, lineDiff, type Line } from "./leadKit.ts";
-import { MEASURES, type LeadMeasures } from "./leadMeasure.ts";
+import { MEASURES, scaleHeight, type LeadMeasures } from "./leadMeasure.ts";
 import { F3_PROFILED, LEAD_VERSION, chainCells, chainPick, changeLoops, leadProfile, plannedBars, profileCells, profileFrom } from "./leadPlanned.ts";
 import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { NOTE_NAMES } from "./scales.ts";
-import { STYLES } from "./styles.ts";
+import { NOTE_NAMES, scalePitchClasses } from "./scales.ts";
+import { STYLES, TOP_IDS } from "./styles.ts";
 
-const VIBES = ["deepTechno", "deepHouse", "ambient", "drumAndBass", "melodicTechno", "minimalTechno", "dubTechno", "progressive", "twoStep"] as const;
+const VIBES = ["deepTechno", "deepHouse", "ambient", "drumAndBass", "melodicTechno", "minimalTechno", "dubTechno", "progressive", "twoStep", "breakbeat", "loFi", "drone", "downtempo", "synthwave"] as const;
 /** The new planner. */
 const V = LEAD_VERSION;
 const profileOf = (id: string): LeadProfileDef => STYLES[id].lead!;
@@ -51,7 +52,7 @@ function loopLine(ns: PlayedNote[], steps: number, l: number): Line {
   return { steps, notes: ns.filter((n) => Math.floor(n.at / steps) === l).map((n) => ({ at: n.at % steps, len: Math.round(n.len), accent: false, midi: n.midi })) };
 }
 
-describe("lead profiles (F3 slice d, F4 slice a, spec 10.3)", () => {
+describe("lead profiles (F3 slice d, F4 slices a and b, spec 10.3)", () => {
   for (const id of VIBES)
     describe(id, () => {
       const lp = profileOf(id);
@@ -121,7 +122,8 @@ describe("lead profiles (F3 slice d, F4 slice a, spec 10.3)", () => {
           expect(b[0] >= 0 && b[1] <= span, `${m}`).toBe(true);
           expect(b[0] > 0 || b[1] < span, `${m} ${b}`).toBe(true);
         }
-        if (id === "ambient") expect(lp.bands.barReuse).toBeUndefined();
+        // Ambient's unequal cells and Drone's held tones are checked by their own measures, with no bar-repeat band.
+        if (id === "ambient" || id === "drone") expect(lp.bands.barReuse).toBeUndefined();
         else expect(lp.bands.barReuse).toBeDefined();
       });
 
@@ -309,6 +311,98 @@ describe("lead profiles (F3 slice d, F4 slice a, spec 10.3)", () => {
     }
   });
 
+  it("Breakbeat: a pentatonic riff, a two-bar call and response: every note on the minor pentatonic, the answer's rhythm not the call's", () => {
+    const tonic = NOTE_NAMES.indexOf(STYLES.breakbeat.key);
+    const lp = profileOf("breakbeat");
+    expect(lp.pool).toEqual([0, 3, 5, 7, 10]);
+    const cells = profileCells(lp);
+    for (const c of cells) {
+      expect(c.beats, c.name).toBe(8);
+      const bar = (b: number) => c.onsets.filter((o) => Math.floor(o.at / 16) === b).map((o) => o.at % 16).join(",");
+      expect(bar(0).length > 0 && bar(1).length > 0, c.name).toBe(true);
+      expect(bar(1), c.name).not.toBe(bar(0));
+    }
+    for (const seed of auditVibe("breakbeat").seeds) for (const n of firstPhrase("breakbeat", seed)) expect([0, 3, 5, 7, 10], `seed ${seed}`).toContain(pc(n.midi - tonic));
+  });
+
+  it("Lo-fi: lazy, behind the beat, pentatonic: most onsets a sixteenth or two after a beat, every note on the minor pentatonic", () => {
+    const tonic = NOTE_NAMES.indexOf(STYLES.loFi.key);
+    expect(profileOf("loFi").pool).toEqual([0, 3, 5, 7, 10]);
+    for (const c of profileCells(profileOf("loFi"))) {
+      expect(c.onsets.filter((o) => o.at % 4 === 1 || o.at % 4 === 2).length / c.onsets.length, c.name).toBeGreaterThanOrEqual(0.5);
+      expect(c.onsets.some((o) => o.at % 16 === 0), `${c.name}: no onset on a bar's first beat`).toBe(false);
+    }
+    for (const seed of auditVibe("loFi").seeds) {
+      const ns = firstPhrase("loFi", seed);
+      expect(ns.filter((n) => n.at % 4 !== 0).length / ns.length, `seed ${seed}`).toBeGreaterThanOrEqual(0.5);
+      for (const n of ns) expect([0, 3, 5, 7, 10], `seed ${seed}`).toContain(pc(n.midi - tonic));
+    }
+  });
+
+  it("Downtempo: a 4-bar phrase with long gaps: at least 45% rest, and a gap of half a bar or more in every phrase", () => {
+    const lp = profileOf("downtempo");
+    expect(lp.phrase).toBe(4);
+    expect(lp.bands.rest![0]).toBeGreaterThanOrEqual(0.45);
+    for (const seed of auditVibe("downtempo").seeds) {
+      const ns = firstPhrase("downtempo", seed);
+      let gap = 0;
+      for (let i = 1; i < ns.length; i++) gap = Math.max(gap, ns[i].at - (ns[i - 1].at + ns[i - 1].len));
+      expect(gap, `seed ${seed}`).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  it("Synthwave: a 4-bar Hook of eighth notes, heavy repetition: every cell note an eighth on the eighth grid, bars reusing the first's rhythm", () => {
+    const lp = profileOf("synthwave");
+    expect(lp.style).toBe("hook");
+    expect(lp.phrase).toBe(4);
+    expect(lp.bands.barReuse![0]).toBeGreaterThanOrEqual(0.66);
+    for (const c of profileCells(lp)) expect(c.onsets.every((o) => o.at % 2 === 0 && o.len === 2), c.name).toBe(true);
+    // Variation may split a note of the last bar in two (leadPlanned.ts vary), so the bars before it are held to the grid.
+    for (const seed of auditVibe("synthwave").seeds) expect(firstPhrase("synthwave", seed).filter((n) => n.at < 48).every((n) => n.at % 2 === 0), `seed ${seed}`).toBe(true);
+  });
+
+  it("Drone: held tones from its pool, moving no more often than once a cell (two bars), every move in the first phrase a step", () => {
+    const lp = profileOf("drone");
+    const cells = profileCells(lp);
+    // The profile's cells each hold one tone for two bars: a move can come no sooner than a cell after the last.
+    expect(cells.every((c) => c.beats === 8 && c.onsets.length === 1 && c.onsets[0].len >= 16)).toBe(true);
+    const tonic = NOTE_NAMES.indexOf(STYLES.drone.key);
+    const scale = scalePitchClasses(STYLES.drone.key, STYLES.drone.mood);
+    const { gen, song } = auditLead("drone");
+    for (const seed of auditVibe("drone").seeds) {
+      const ns = playLead({ ...gen, seed }, 4 * phraseBars(gen), song, { version: V, vibe: "drone" });
+      const moves = ns.flatMap((n, i) => (i > 0 && n.midi !== ns[i - 1].midi ? [i] : []));
+      expect(moves.length, `seed ${seed}`).toBeGreaterThan(0);
+      for (let k = 1; k < moves.length; k++) expect(ns[moves[k]].at - ns[moves[k - 1]].at, `seed ${seed} move ${k}`).toBeGreaterThanOrEqual(32);
+      // Inside the first phrase (over the Groove's first chord, as audited) every move is one scale step; over its
+      // second chord the line may move two (docs/reviews/F4-after.md, Mismatches).
+      const steps = 16 * phraseBars(gen);
+      for (const i of moves.filter((i) => ns[i].at < steps))
+        expect(Math.abs(scaleHeight(ns[i].midi, scale) - scaleHeight(ns[i - 1].midi, scale)), `seed ${seed} move at ${ns[i].at}`).toBe(1);
+      for (const n of ns) expect(lp.pool, `seed ${seed}`).toContain(pc(n.midi - tonic));
+    }
+  });
+
+  it("Ambient: within a phrase its chain never comes back to its start on a bar line; across 64 bars it does so only where the phrase loops (8 bars)", () => {
+    const cells = profileCells(profileOf("ambient"));
+    const { gen, song } = auditLead("ambient");
+    const bars = phraseBars(gen);
+    expect(bars).toBe(8);
+    for (const seed of [...auditVibe("ambient").seeds, ...Array.from({ length: 24 }, (_, i) => i + 1)]) {
+      const cycle = chainPick(cells, seed).reduce((a, c) => a + 4 * c.beats, 0);
+      // The chain's tops inside the phrase: none after the first is on a bar line.
+      for (let top = cycle; top < 16 * bars; top += cycle) expect(top % 16, `seed ${seed} top ${top}`).not.toBe(0);
+      // Over 64 bars, the bars whose rhythm restarts the phrase's (bar k's 8 bars equal bars 0..7) are the loop's tops only.
+      const ns = playLead({ ...gen, seed, lock: 1 }, 64, song, { version: V, vibe: "ambient" });
+      const rhythm = (b: number) => ns.filter((n) => Math.floor(n.at / 16) === b).map((n) => n.at % 16).join(",");
+      const first = Array.from({ length: bars }, (_, b) => rhythm(b)).join("|");
+      for (let k = 1; k + bars <= 64; k++) {
+        const at = Array.from({ length: bars }, (_, b) => rhythm(k + b)).join("|");
+        if (k % bars !== 0) expect(at, `seed ${seed} bar ${k}`).not.toBe(first);
+      }
+    }
+  });
+
   it("for F3's four, lead version 3 plays what version 2 played (F4)", () => {
     for (const id of F3_PROFILED) {
       const { gen, song } = auditLead(id);
@@ -319,7 +413,8 @@ describe("lead profiles (F3 slice d, F4 slice a, spec 10.3)", () => {
     }
   });
 
-  it("the five other top vibes and the rest keep no profile, so they plan from the generic ones", () => {
+  it("all fourteen top vibes have a profile; the ten other vibes keep none, so they plan from the generic ones", () => {
+    expect([...VIBES].sort()).toEqual([...TOP_IDS].sort());
     for (const id of Object.keys(STYLES)) if (!(VIBES as readonly string[]).includes(id)) expect(STYLES[id].lead, id).toBeUndefined();
   });
 

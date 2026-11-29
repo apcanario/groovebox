@@ -5,7 +5,9 @@
  * docs/reviews/F3-after.md must hold the table the new planner (lead version 2) gives over the style files as they stood
  * when F3 closed: F4 moved Melodic techno, Minimal techno, Dub techno, Progressive and 2-step to their profiles, so their
  * files at 9cfa2da are pinned in fixtures/f3-after-styles-9cfa2da.json (and read for F3-before.md too, where e61db2d's
- * fixture does not hold them: their files did not change between the two).
+ * fixture does not hold them: their files did not change between the two). F4 slice b did the same for Breakbeat,
+ * Lo-fi, Drone, Downtempo and Synthwave: their files at 003e196 (unchanged since 9cfa2da) are in
+ * fixtures/f3-after-styles-b-003e196.json.
  */
 import { describe, expect, it } from "vitest";
 import { AUDIT_SEEDS, auditTable, auditVibe } from "./leadAudit.ts";
@@ -17,9 +19,10 @@ import afterF4 from "../../docs/reviews/F4-after.md?raw";
 import { LEAD_VERSION } from "./leadPlanned.ts";
 import pinned from "./fixtures/f3-before-styles-e61db2d.json";
 import pinnedAfter from "./fixtures/f3-after-styles-9cfa2da.json";
+import pinnedAfterB from "./fixtures/f3-after-styles-b-003e196.json";
 
 const BEFORE = pinned as unknown as Record<string, StyleDef>;
-const AFTER = pinnedAfter as unknown as Record<string, StyleDef>;
+const AFTER = { ...pinnedAfter, ...pinnedAfterB } as unknown as Record<string, StyleDef>;
 
 describe("lead audit (F3)", () => {
   it("measures 8 seeds of every top vibe", () => {

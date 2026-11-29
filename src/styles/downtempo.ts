@@ -20,8 +20,18 @@ export default {
   },
   mix: { sweep: -0.05, pump: 0.25, saturation: 0.2 },
   leads: {
-    layer1: { style: "phrase", phrase: 4, density: 0.5, shape: "arch", range: 0.4, register: 0.55, noteLength: 0.65, slide: 0.2, accent: 0.15 },
+    layer1: { style: "phrase", phrase: 4, density: 0.5, shape: "arch", range: 0.4, register: 0.55, noteLength: 0.3, slide: 0.2, accent: 0.15 },
     layer2: { style: "drift", register: 0.45, noteLength: 0.85, density: 0.35 },
+  },
+  // F4 (spec 10.3, docs/reviews/F4-after.md): Phrase, 4 bars, long gaps: two-bar cells of a short phrase and a bar
+  // or more of rest.
+  lead: {
+    style: "phrase",
+    cells: ["downtempo"],
+    phrase: 4,
+    changeBars: 8,
+    changes: ["note", "ending"],
+    bands: { steps: [0.45, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [1, 9], rest: [0.45, 0.85] },
   },
   // Crushed drums, chorused keys, an echo on the line.
   fx: {

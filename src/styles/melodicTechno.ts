@@ -68,7 +68,8 @@ export default {
       name: "Groove",
       on: ["drums", "bass", "synth", "layer1", "layer2"],
       chords: [[0, 2], [5, 2], [3, 2], [4, 2]],
-      beat: "progressive",
+      // F4 (spec 10.3's Drums: Thump or Techno, offbeat hat): Techno, its open hat on every offbeat; was Progressive.
+      beat: "techno",
       bass: "rolling",
       synth: "sustained",
       layer1: { mode: "arp", arp: { direction: "up", rate: 1, octaves: 2, gate: 0.5 } },
@@ -78,7 +79,7 @@ export default {
       name: "Break",
       on: ["synth", "layer1"],
       chords: [[5, 2], [3, 2], [0, 2], [4, 2]],
-      beat: "progressive",
+      beat: "techno",
       bass: "long",
       synth: "sustained",
       layer1: { mode: "arp", arp: { direction: "updown", rate: 2, octaves: 3, gate: 0.7 } },
