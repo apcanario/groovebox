@@ -134,6 +134,10 @@ The ten non-top vibes' style files are untouched (`git diff 003e196 -- src/style
 - **Ambient, "never line up" within 64 bars.** The chain restarts at every phrase loop, every 8 bars (above).
 - **A Lock-test exemption not taken.** The Lock test ("over chords twice the phrase") leaves out Phrase 1 for Deep techno only. Drone's first profile failed it at Phrase 1 for the same reason (a one-bar line holds one note, its ending, with one pool tone in the chord); the exemption was not extended to Drone, the pool was changed until the test passed as written.
 
+## Smoke (slice b)
+
+`python3 tools/smoke.py dist --part core` on f0ee68a, once: PART core PASSED (about 18 minutes), its lab check included. No other part was run; the close's full smoke covers the rest.
+
 ## Not done in slice b
 
 The Ambient chain across loops (a planner change, above). Whether any of these lines or beats sounds right is Pedro's ear, through `#lab`.
