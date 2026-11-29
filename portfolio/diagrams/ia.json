@@ -1,0 +1,34 @@
+{
+  "kind": "sitemap",
+  "caption": "Every screen of Groovebox, read from the code. One frame on every tab: header, the tab's content, one row of sections, the transport, the tab bar. Simple and Advanced are the same screens with fewer or more controls.",
+  "source": "src/ui/App.tsx, src/ui/theme.tsx (TABS), src/ui/tabs/*.tsx, src/ui/logic.ts (withFilterPage), src/ui/vibes.tsx, src/ui/sheets.tsx and src/main.tsx (#lab) at 5df76e7; cut and planned from docs/CHANGELOG.md and docs/BACKLOG.md, 29 Nov 2026",
+  "root": {
+    "label": "Groovebox",
+    "note": "phone, tablet portrait, tablet landscape; Simple or Advanced",
+    "state": "live",
+    "children": [
+      {"label": "Straight in", "note": "opens on Play with a random top vibe, nothing sounding until Play (row F1)", "state": "live"},
+      {"label": "Vibe picker", "note": "a sheet from the vibe's name: Surprise me, the fourteen top vibes, then the other ten", "state": "live", "children": [
+        {"label": "Picker as the opening screen", "note": "24 tiles and Continue last jam, replaced by Straight in (F1)", "state": "cut"}
+      ]},
+      {"label": "Play", "note": "Simple: five lanes, DROP, Morph. Advanced: instruments by sections", "state": "live", "children": [
+        {"label": "Two rows of sections", "note": "phase 1 Play tab, replaced by one row (P1)", "state": "cut"},
+        {"label": "Harmony pad", "note": "the finger gives the pitch (row F5)", "state": "planned"}
+      ]},
+      {"label": "Chords", "note": "Simple: feel and four cards. Advanced: Chords, Key", "state": "live", "children": [
+        {"label": "Simple Key page", "note": "removed in P4: no key or chord names in Simple", "state": "cut"}
+      ]},
+      {"label": "Drums", "note": "Beat, Steps, Kick (the kick quadrant), Hats, Kit, FX; Filter on short screens", "state": "live"},
+      {"label": "Bass and Synth", "note": "Rhythm, Sound, Mod, FX; Filter on short screens", "state": "live"},
+      {"label": "Layer 1 and Layer 2", "note": "four modes: Lead, Arp, Pad, Drone", "state": "live", "children": [
+        {"label": "Lead pages", "note": "Notes, Feel, Pulse (Pulse style only), Sound, Mod, FX", "state": "live"},
+        {"label": "Arp, Pad and Drone pages", "note": "a Pattern page named for the mode, then Sound, Mod, FX", "state": "live"},
+        {"label": "Filter page", "note": "short screens only: the XY pad and the sends get a page of their own", "state": "live"}
+      ]},
+      {"label": "Mix", "note": "Master, Punch, Levels, Space, Audio; Advanced adds Drop, Morph", "state": "live"},
+      {"label": "Sheets", "note": "Songs, Section (rename, copy, add, delete, edit without playing), Take (save, share)", "state": "live"},
+      {"label": "Tablet desk and dock", "note": "pads and one panel on one screen, punch pads beside DROP", "state": "live"},
+      {"label": "Lab", "note": "#lab, not linked from the app: old and new lead planner, keep or kill (F3)", "state": "live"}
+    ]
+  }
+}

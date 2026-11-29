@@ -1,0 +1,14 @@
+{
+  "kind": "decision",
+  "caption": "What happens when an effect is switched on. All ten measured too heavy for a phone, so the cap is on slots playing, not on effects.",
+  "source": "Engine effect slots (src/engine/index.ts, activate and deactivate; MAX_ACTIVE_FX = 6 in src/music/effects.ts at 5df76e7), spec 8.8, docs/CHANGELOG.md P9 (24 Nov 2026)",
+  "tree": {
+    "ask": "Is the slot being switched on?",
+    "no": {"end": "Off, and cut from the sound", "note": "an off slot costs nothing"},
+    "yes": {
+      "ask": "Are six slots already on?",
+      "yes": {"end": "The one switched on longest ago goes off", "note": "crossfaded, no click"},
+      "no": {"end": "On", "note": "crossfaded, no click"}
+    }
+  }
+}

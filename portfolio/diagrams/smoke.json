@@ -1,0 +1,30 @@
+{
+  "kind": "compare",
+  "caption": "Minutes for one full smoke run, from about 19 to 71.2, rising overall but not every row: P10d ran 62.9, then bundle 7b 62.1 and 61.1. It was split into resumable parts because restarts killed the single run.",
+  "source": "docs/CHANGELOG.md: P9 (24 Nov), P10 (25 Nov), R1 (25 Nov), P10d and bundle 7b (26 Nov), T1 and G6 (27 Nov 2026)",
+  "rows": [
+    {
+      "label": "P9, effects",
+      "value": 19,
+      "note": "about 19 minutes, one run"
+    },
+    {
+      "label": "P10, the Drop",
+      "value": 47.5,
+      "note": "six parts"
+    },
+    {
+      "label": "R1, leaner cycle",
+      "value": 59,
+      "note": "twelve parts"
+    },
+    {
+      "label": "T1, tablet layouts",
+      "value": 67.6
+    },
+    {
+      "label": "G6, the APK",
+      "value": 71.2
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "decision",
+  "caption": "What a tap on a section does, in the order the engine decides it. An instrument switched in the playing section follows the same queue.",
+  "source": "Engine.switchSection (src/engine/index.ts), Sequencer.switchSection (src/engine/sequencer.ts) and SwitchQueue.queueSection (src/engine/queue.ts) at 5df76e7; spec section 3",
+  "tree": {
+    "ask": "Is a drop running?",
+    "yes": {"end": "Waits for the wind-down", "note": "the one exception; a second tap takes it back"},
+    "no": {
+      "ask": "Is the jam playing?",
+      "no": {"end": "Switches at once"},
+      "yes": {
+        "ask": "Is it the playing section, or the one already waiting?",
+        "yes": {"end": "The waiting switch is cancelled"},
+        "no": {"end": "Lands on the next bar line", "note": "with everything else tapped in the same bar"}
+      }
+    }
+  }
+}

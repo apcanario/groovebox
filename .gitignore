@@ -3,7 +3,7 @@ dist
 dist-single
 *.log
 __pycache__
-shots/
+/shots/
 .smoke-ledger.json
 .smoke-ledger.json.tmp
 .watchdog
