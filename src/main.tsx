@@ -8,6 +8,7 @@ import { openIdb } from "./store/idb.ts";
 import { Keeper } from "./store/keeper.ts";
 import { drawLaunch, localBagStorage } from "./store/vibeBag.ts";
 import { Library, MemoryKv, type Kv } from "./store/library.ts";
+import { LabPage } from "./lab/LabPage.tsx";
 
 const hintParam = new URLSearchParams(location.search).get("hint");
 const hint: LatencyHint = hintParam === "interactive" || hintParam === "playback" ? hintParam : "balanced";
@@ -93,4 +94,12 @@ async function boot(): Promise<void> {
   w.__keeper = keeper;
 }
 
-void boot();
+// F3 (spec 10.3): `#lab` is the lab, a plain page that opens no song store and draws no launch, so it has no effect on
+// the app or on saved jams. Going to or from it reloads, so the app and the lab never run in one page.
+const isLab = () => location.hash === "#lab";
+const lab = isLab();
+window.addEventListener("hashchange", () => {
+  if (isLab() !== lab) location.reload();
+});
+if (lab) render(<LabPage />, document.querySelector<HTMLDivElement>("#app")!);
+else void boot();

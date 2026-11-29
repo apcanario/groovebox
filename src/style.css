@@ -3314,3 +3314,84 @@ button:disabled {
 .dial.dim .knob {
   opacity: 0.4;
 }
+
+/* F3 (spec 10.3, 10.6): the lab at #lab, a plain page; it scrolls on its own over the app's fixed body. */
+.lab {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  touch-action: pan-y;
+}
+.lab h1,
+.lab h2 {
+  margin: 16px 0 6px;
+}
+.lab p {
+  margin: 6px 0;
+  line-height: 1.4;
+}
+.lab-note,
+.lab-vp {
+  color: var(--dim);
+}
+.lab-tally {
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+.lab-warn {
+  color: #ff8a7a;
+}
+.lab-vibe {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.lab-seed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+.lab-seed-n {
+  width: 100%;
+  color: var(--dim);
+}
+.lab-side {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 160px;
+}
+.lab-btn {
+  flex: 1 1 0;
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+}
+.lab-btn.on {
+  background: var(--text);
+  color: var(--bg);
+}
+.lab-reach-box {
+  position: relative;
+  height: 60vh;
+  min-height: 240px;
+  border: 1px solid var(--line);
+  touch-action: none;
+  background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px), var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+.lab-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--text);
+  pointer-events: none;
+}

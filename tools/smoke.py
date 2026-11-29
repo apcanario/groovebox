@@ -3278,6 +3278,102 @@ def walk_rotate(page, failures: list) -> None:
     print(f"rotation: {len(ROTATE_SIZES)} sizes in both modes while playing, level floor {floor:.1f} dB, transport running")
 
 
+def lab_level(page, seconds: float, settle: float) -> float:
+    """read_level for the lab page, whose engine is window.__lab.engine()."""
+    expr = "(() => { const e = window.__lab.engine(); return e ? e.level() : null })()"
+    end = time.time() + settle
+    while time.time() < end:
+        page.evaluate(expr)
+        time.sleep(0.05)
+    peak = -999.0
+    for _ in range(int(seconds / 0.1)):
+        time.sleep(0.1)
+        v = page.evaluate(expr)
+        if v is not None:
+            peak = max(peak, v)
+    return peak
+
+
+def walk_lab(browser, failures: list) -> None:
+    """F3 (spec 10.3), in a fresh browser context at 1280 x 800: `#lab` lists the fourteen top vibes with 8 seeds each,
+    a viewport readout and the reach test; both sides of Deep techno's first seed play (the old and the new planner on
+    the same patch, sound over the -60 dB line and notes started); Keep on A is stored, and after a reload the tally
+    line still counts it, unmasked to the planner A played. The lab writes nothing but its own key: no song store."""
+    E = "window.__lab"
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = ctx.new_page()
+    errors: list = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(f"http://localhost:{PORT}/index.html#lab")
+        if not wait_for(page, f"!!{E} && !!document.querySelector('[data-lab-tally]')", 8.0):
+            failures.append("lab: the page did not open")
+            return
+        if page.locator(".shell").count():
+            failures.append("lab: the app's shell opened beside the lab")
+        vibes = page.evaluate("[...document.querySelectorAll('[data-lab-vibe]')].map(e => e.dataset.labVibe)")
+        if len(vibes) != 14:
+            failures.append(f"lab: {len(vibes)} vibes listed, not the fourteen top vibes: {vibes}")
+        n = page.evaluate("document.querySelectorAll('[data-lab-play]').length")
+        if n != len(vibes) * 8 * 2:
+            failures.append(f"lab: {n} play buttons for {len(vibes)} vibes, not 8 seeds of A and B each")
+        small = page.evaluate("[...document.querySelectorAll('.lab-btn')].filter(b => { const r = b.getBoundingClientRect();"
+                              " return r.width < 48 || r.height < 48 }).length")
+        if small:
+            failures.append(f"lab: {small} buttons under 48 px")
+        vp = page.inner_text("[data-lab-viewport]")
+        if "1280 x 800" not in vp or "devicePixelRatio" not in vp:
+            failures.append(f"lab: the viewport readout says {vp!r}")
+        if not page.locator("[data-lab-reach-left]").count() or not page.locator("[data-lab-reach-right]").count():
+            failures.append("lab: no reach test")
+        versions = {}
+        for side in ["A", "B"]:
+            key = f"deepTechno:0:{side}"
+            before = page.evaluate(f"(() => {{ const e = {E}.engine(); return e ? e.attacks() : 0 }})()")
+            page.click(f'[data-lab-play="{key}"]')
+            if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {key!r}", 5.0):
+                failures.append(f"lab: Play {side} did not start")
+                continue
+            level = lab_level(page, 3.0, 0.3)
+            hits = page.evaluate(f"{E}.engine().attacks()") - before
+            versions[side] = page.evaluate(f"{E}.engine().getSong().leadVersion")
+            print(f"lab: Deep techno seed 1 {side} (leadVersion {versions[side]}): {level:.1f} dB, {hits} attacks")
+            if level < -60:
+                failures.append(f"lab: Play {side} made no sound ({level:.1f} dB)")
+            if hits <= 0:
+                failures.append(f"lab: Play {side} started no notes")
+        if sorted(versions.values()) != [1, 2]:
+            failures.append(f"lab: A and B are not the old and the new planner: {versions}")
+        page.click('[data-lab-play="deepTechno:0:B"]')
+        if not wait_for(page, f"!{E}.engine().playing", 3.0):
+            failures.append("lab: a second tap on Play B did not stop it")
+        page.click('[data-lab-keep="deepTechno:0:A"]')
+        want = "new 1 kept" if versions.get("A") == 2 else "old 1 kept"
+        line = page.inner_text("[data-lab-tally]")
+        if want not in line:
+            failures.append(f"lab: Keep on A is not in the tally ({line!r}, want {want!r})")
+        page.reload()
+        if not wait_for(page, f"!!{E} && !!document.querySelector('[data-lab-tally]')", 8.0):
+            failures.append("lab: the page did not reopen after a reload")
+            return
+        after = page.inner_text("[data-lab-tally]")
+        print(f"lab: tally after a reload: {after}")
+        if want not in after or "Deep techno" not in after:
+            failures.append(f"lab: the tally did not survive a reload ({after!r}, want {want!r})")
+        if "on" not in (page.get_attribute('[data-lab-keep="deepTechno:0:A"]', "class") or ""):
+            failures.append("lab: Keep on A is not shown after a reload")
+        keys = page.evaluate("Object.keys(localStorage)")
+        if keys != ["groovebox.lab"]:
+            failures.append(f"lab: localStorage holds {keys}, not the lab's key alone")
+        dbs = page.evaluate("indexedDB.databases ? indexedDB.databases().then(l => l.map(d => d.name)) : []")
+        if dbs:
+            failures.append(f"lab: opened a song store ({dbs})")
+    finally:
+        for e in errors:
+            failures.append(f"lab: page error: {e}")
+        ctx.close()
+
+
 def walk_cold_start(browser, failures: list) -> None:
     """F1 (spec 10.1), a cold start in a fresh browser context (no storage, no bag, no songs): the app opens on the
     Play tab with a top vibe loaded and no picker, nothing sounding and nothing in Songs; one tap on Play starts the
@@ -3443,6 +3539,8 @@ def walk_launch_draws(browser, failures: list) -> None:
 
 
 def part_core(browser, page, failures: list, shot) -> None:
+    # F3 (spec 10.3): the lab at #lab plays both planners of one seed, and its tally survives a reload.
+    walk_lab(browser, failures)
     # F1 (spec 10.1): a cold start opens on the Play tab with a top vibe, and one tap on Play sounds.
     walk_cold_start(browser, failures)
     # F1 review S2, S3: a tile over the untouched launch jam; the dice while playing and Surprise me stopped.
