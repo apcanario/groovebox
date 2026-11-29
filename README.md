@@ -91,11 +91,11 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 |---|---|---|
 | G0 to G5, P1, P1b, P2, P3, P4, P5, P6, P7, P9, P8, P10, P11, P10b, P10c, P10d, T1, T2, T3 | Sound spike, engine, shell, instrument tabs, layers, save and record, the new frame, the look, Simple and Advanced, eight vibes and the picker, Simple chords, lead styles and their screens, new sounds, effects, all 24 vibes and the full lists, the Drop, Morph, the tablet layouts, Advanced without pages, punch pads, movement and many fingers | Done |
 | G6 | APK: Capacitor shell, workflow that builds a debug APK to the release `latest`, `docs/INSTALL.md` | Done: the workflow built and released the APK on `main` (27 Nov 2026); not yet run on a device |
-| F0 | The rubber-bass fix (C24): the bass's wave and sub oscillators run for the life of their voice set, so a stalled main thread no longer shifts the sub against the wave | Done (28 Nov 2026); how it sounds is for the ear (C36) |
-| F1 | Straight in: a top vibe from the bag on a cold start, the dice, the picker as a sheet with the top vibes first | Done (28 Nov 2026); how it feels to open is for the ear and the thumb (C37) |
-| F2 | The kick and Thump: a four-part kick tuned to the root, the kick quadrant, Thump, kick settings in the fourteen top vibes | Done (28 Nov 2026); how it thumps is for the ear (C38) |
-| F3 | The lead planner, the measures and the lab: four vibes plan leads from rhythm cells; `#lab` | Done (29 Nov 2026); how the lines sound is for the ear (C40) |
-| F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line unmet and Drone's steps met in part; for the ear (C41) |
+| F0 | The rubber-bass fix (C24): the bass's wave and sub oscillators run for the life of their voice set, so a stalled main thread no longer shifts the sub against the wave | Done (28 Nov 2026); how it sounds is for the ear (H8) |
+| F1 | Straight in: a top vibe from the bag on a cold start, the dice, the picker as a sheet with the top vibes first | Done (28 Nov 2026); how it feels to open is for the ear and the thumb (H8) |
+| F2 | The kick and Thump: a four-part kick tuned to the root, the kick quadrant, Thump, kick settings in the fourteen top vibes | Done (28 Nov 2026); how it thumps is for the ear (H8) |
+| F3 | The lead planner, the measures and the lab: four vibes plan leads from rhythm cells; `#lab` | Done (29 Nov 2026); how the lines sound is for the ear (H8) |
+| F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line unmet and Drone's steps met in part (decisions D2, D3); for the ear (H8) |
 | K1 | Housekeeping and the list of decisions for Pedro | In progress |
 | M1 to M8 | Lead version 4: the measures, the motif, the phrase, the wiring, the fourteen profiles, the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |

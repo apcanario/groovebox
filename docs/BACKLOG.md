@@ -23,7 +23,8 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 
 Fixes waiting for the next chat. The first builder of the next bundle clears them.
 
-- **C35. Known flakes: K2** (29 Nov 2026, K1). Every open timing flake and weak check is an item of K2 in Later, with its numbers. A failure that matches one is a known flake (`docs/RUN.md` §3): rerun the part once and record it; a second failure is a finding. The decisions found so far are under "Decisions for Pedro".
+- **C35. Known flakes: K2** (29 Nov 2026, K1). Every open timing flake and weak check is an item of K2 in Later, with its numbers. A failure that matches one is a known flake (`docs/RUN.md` §3): rerun the part once and record it; a second failure is a finding. The decisions found so far are under "Decisions for Pedro". The full text of C35 and every Carried item before K1 is in `docs/archive/backlog-carried-k1.md`.
+- **C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13** (29 Nov 2026, K1). Each choice these items held is an entry under "Decisions for Pedro". The full text of every Carried item K1 closed, as it stood before K1, is in `docs/archive/backlog-carried-k1.md`.
 
 ## By hand (Pedro)
 
@@ -35,7 +36,7 @@ Fixes waiting for the next chat. The first builder of the next bundle clears the
   - **Vibes:** does each sound like its name (C19); the fourteen top vibes are reworked in bundle 11, so judge the other ten now.
   - **The Drop:** does each vibe's drop land, is the balance of the extra layers right, do Ambient and Drone hold steady through it (C20); does the wind-down feel like a calm-down (C25). A bass that drops out after switching vibes is C24.
   - **Morph:** Ambient and Drone for ten minutes with Morph on, the instrument dropouts, the Voicing dial, Morph's speed (C22). Ambient's first chord measures 2 dB under the next three and Drone steps down 1.2 dB at its chord change (C30): audible or not.
-  - **Screen:** is the drum lane readable at 32 px (C7); does the UI feel heavy while playing, and if so switch Motion to Still and say so (C6); does Play show the right state after a first tap (C28); the Filter pad's ghost pointer and the LFO ghost only approximate the sound (C33).
+  - **Screen:** is the drum lane readable at 32 px (C7); does the UI feel heavy while playing, and if so switch Motion to Still and say so (C6); does Play show the right state after a first tap (C28); the Filter pad's ghost pointer and the LFO ghost only approximate the sound (C33); how the app feels to open: a top vibe on a cold start, the dice beside the arrows, the picker as a sheet with the top vibes first (C37, F1).
   - **Recording:** record, stop, save or share, play the MP3 back and listen for dropouts or clicks at its start and end; reload and check the song and mix return (C5).
 
 - **H5. Reach test on the Y700** (27 Nov 2026). After bundle 11 lands, open `https://apcanario.github.io/groovebox/#lab` on the tablet in landscape, run the reach test and put the four numbers it shows (viewport width and height, left reach, right reach) in the `Notes:` line of bundle 12. Without them F6 assumes 1280 x 800 and 65 mm.
@@ -45,59 +46,63 @@ Fixes waiting for the next chat. The first builder of the next bundle clears the
 
 ## Decisions for Pedro
 
-Each is a pick a chat takes if Pedro says nothing; he vetoes, he does not confirm. Until a chat takes one, the app stays as built. Gathered by K1 from the Carried items and the reviews.
+A chat takes the Pick of every entry Pedro does not veto: G7 applies them, vetoed or not, the next time it runs (D10 after H4 passes); he vetoes, he does not confirm. Every entry is marked "decision". Until G7 takes one, the app stays as built. Gathered by K1 from the Carried items and the reviews.
 
-- **D1. The desk kick quadrant** (C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot.**
+- **D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
   - The quadrant is the main way to shape the kick.
   - The filter pad is set once; FX slots are played live.
-  - On phone and tablet portrait the filter pad already lives there.
+  - Phone and portrait already keep it off the main pad.
   - Override if: you sweep the drum filter on the desk while playing.
-- **D2. Ambient's 8-bar lead loop** (C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: the line goes: F4's 64-bar Done-when line is dropped for Ambient, one loop kept.**
+- **D2. Ambient's 8-bar lead loop** (decision; C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: the line goes: F4's 64-bar Done-when line is dropped for Ambient, one loop kept.**
   - Ambient plays no lead in any section; heard only through Layer 1.
   - One loop rule for every vibe keeps Lock simple.
   - M7 keeps version 3's chain anyway.
   - Override if: you hear Ambient's lead repeat every 8 bars and mind it.
-- **D3. Drone's Groove beat** (C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
+- **D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
   - The every-instrument rule guards all 24 vibes' Grooves.
   - None is one table cell; the rule covers every vibe.
   - Override if: the pulse spoils Drone's stillness to your ear.
-- **D4. 2-step's mood** (C41). 2-step is House (minor), so its lead plays only notes minor and dorian share; a bright lead needs a mood change that moves its chords and bass. **Pick: keep House (minor).**
+- **D4. 2-step's mood** (decision; C41). 2-step is House (minor), so its lead plays only notes minor and dorian share; a bright lead needs a mood change that moves its chords and bass. **Pick: keep House (minor).**
   - A mood change rewrites the whole vibe, not the lead.
   - The lead was just narrowed so the drop widens (C41).
   - Override if: 2-step sounds too dark to you in a jam or the lab.
-- **D5. Dub techno's lead rest** (C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
+- **D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
   - Every knob audible is a rule for every lead.
   - Dub techno plays no lead in any section anyway.
   - Override if: Dub techno's line sounds busy in the lab.
-- **D6. The Advanced lead lane on short phones** (C12, `docs/reviews/P6.md` S1). At 360 x 640 the lane sits beside Back and New idea, 171 px wide; full width needs about 44 px more height than the dial rows free (full width at 412 x 915). **Pick: keep it as built; no layout change.**
-  - Your phone is not 360 x 640.
+- **D6. The Advanced lead lane on short phones** (decision; C12, `docs/reviews/P6.md` S1). At 360 x 640 the lane sits beside Back and New idea, 171 px wide; full width needs about 44 px more height than the dial rows free (full width at 412 x 915). **Pick: keep it as built; no layout change.**
+  - At 412 x 915 the lane is already full width (P6).
   - A full-width lane means a spec 8.6 layout change.
   - Override if: you edit leads in Advanced on a short screen.
-- **D7. Small tablets get the portrait dock** (C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
+- **D7. Small tablets get the portrait dock** (decision; C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
   - The phone layout fits from 360 px wide.
   - A layout that does not fit is worse than a narrower one.
   - The Y700 is not in that range.
   - Override if: you want the pad grid on a split-screen tablet.
-- **D8. Drums on the whole Advanced panel** (C32, `docs/reviews/T2.md`). Drums keeps two rows of eight steps per voice, not one row of 16: one row needs 798 px, 649 px are there. **Pick: keep two rows of eight.**
+- **D8. Drums on the whole Advanced panel** (decision; C32, `docs/reviews/T2.md`). Drums keeps two rows of eight steps per voice, not one row of 16: one row needs 798 px, 649 px are there. **Pick: keep two rows of eight.**
   - Sixteen steps at 48 px do not fit.
   - Two rows read as the bar's two halves.
   - Override if: you would give up the drum lane for one row of 16.
-- **D9. The kick's Length range** (C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
+- **D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
   - The ten other vibes need the old curve unchanged.
   - The range covers the spec's at both ends.
   - Override if: Length's ends sound too clicky or too boomy.
-- **D10. The APK's INTERNET permission** (C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
+- **D10. The APK's INTERNET permission** (decision; C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
   - The offline check is already clean.
   - Dropped, "works offline" becomes a fact of the manifest.
   - Override if: you do not want a second install test.
-- **D11. The public debug keystore** (C34, `docs/reviews/G6.md`). `android/app/debug.keystore` is committed so every APK installs over the last. **Pick: keep it committed.**
+- **D11. The public debug keystore** (decision; C34, `docs/reviews/G6.md`). `android/app/debug.keystore` is committed so every APK installs over the last. **Pick: keep it committed.**
   - Updates install over each other with songs kept.
   - Debug only; a Play release needs its own key.
   - Override if: you plan a Play Store release.
-- **D12. Melody before the harmony pad** (C42, `docs/MELODY-SPEC.md` section 10, choice 3). Bundles 11c and 11d run before bundle 12. **Pick: keep that order.**
+- **D12. Melody before the harmony pad** (decision; C42, `docs/MELODY-SPEC.md` section 10, choice 3). Bundles 11c and 11d run before bundle 12. **Pick: keep that order.**
   - H9's round 2 needs version 4 built first.
   - The harmony pad moves the lead window; a settled planner helps.
   - Override if: you want the harmony pad on the tablet first.
+- **D13. What Root's switch says** (decision; C38, `docs/reviews/F2.md` M6, K1 review E2). The Advanced kick's Root switch reads Root over On or Off; with Root on, Tune turns and does nothing. **Pick: the sub-label names what sets the pitch: "Key" on, "Tune" off.**
+  - On or Off does not say that Tune is dead (F2 M6).
+  - The screen reader label already says it this way.
+  - Override if: you read On and Off faster.
 
 ## Bundle 11: phase 4, leads
 
@@ -105,7 +110,7 @@ Read spec 8.5 and 10.3 in full before any row of this bundle. `docs/reviews/P5-p
 
 ## Bundle 11b: housekeeping
 
-K1 is Done (see Done). Its open fixes are K2 in Later; its decisions are under "Decisions for Pedro".
+K1 is in Done, its close pending (see Done). Its open fixes are K2 in Later; its decisions are under "Decisions for Pedro".
 
 ## Bundle 11c: melody, the planner
 
@@ -237,13 +242,13 @@ Not scheduled. Each becomes a row when Pedro asks for it.
 - **L6.** Knob snapshots per section.
 - **L9.** Automatic transitions on a section switch (drum fill, filter drop), chosen per style.
 - **L11.** Take one part from another style (only its drums, only its chords, only its sounds).
-- **K2. Timing flakes and weak checks** (29 Nov 2026, from K1; `docs/reviews/K1-checks.md`). Each needs a diagnosis run or a check change, which K1 could not run. No threshold loosened in any.
+- **K2. Timing flakes and weak checks** (29 Nov 2026, from K1; `docs/reviews/K1-checks.md`). Each needs a diagnosis run, which K1 could not run. No threshold loosened in any.
   - **The kick sweep's late onsets** (C38, C39, C41): kick 10 or 12 read 5 to 7 ms late against `ONSET_LATE_S` 3 ms, though scheduled 43 to 58 ms ahead; `t0` or the onset finder may be off. One run with `KICK_DEBUG=1` that catches a late hit and prints its profile.
   - **drop-3, twoStep's drop width** 0.256 to 0.292 once at the F3 close, no output kept (C40).
   - **drop-3, the drop's last bar not as wide as the drop** (0.252, C41): a dropped Draw bar line may merge two bars; `judge_wind` now prints it. Put the bar reads on the audio clock, as `wind_controls` does.
   - **drop-4, Lo-fi's wind-down last bar** 51 % against `WIND_LAST_SHARE` 50 % (C37).
   - **The probe's wind-down click** 3.1x against 2.5 (Minimal techno, rep 1), printed, not counted, not seen again (C36).
-  - **The P9 knob-turn check** passes a knob that clicks on one turn in three (`tools/smoke.py` about line 2773): make it judge every turn (a test change, not a loosening).
+  - **drop-6 P10b edm wind-down bar line** (C41): fixed by K1 on the conductor's clock, unconfirmed by a run; the P10b print names a lag.
   - **The punch grid under a tempo change** (C33, `docs/reviews/T3.md` M6): `walk_punch` to check Cut's end falls on a whole bar of the transport's ticks.
   - **C35's rest:** the cost part's Tail-dial load (70.7 % to 86.1 %, 64.8 % to 83.1 %); core's section long-press and layer 1 accent click, once each under load; the rare Tone error (a drum hit on its own stop); Ambient and Drone's extra layers at -120 dB in the last wind-down bar with about three voices counted; Tone's Draw dropping callbacks later than 0.25 s.
 
@@ -262,7 +267,7 @@ Kept here so no row disappears without a record.
 
 ## Done
 
-- **K1. Housekeeping and the decision list** (29 Nov 2026). Built in three slices (a README through M9 with its Status rows, H7 closed, RUN.md's part list with kick, `shots/` ignored anywhere but `portfolio/shots/`: C43 to C46; b three check races fixed on the same thresholds, Detune read before a handed-over chord sounds, a pad tap beside an open panel read late in a bar, drop-6's wind-down end judged on the conductor's clock, report in `docs/reviews/K1-checks.md`; c Carried closed). Every choice-only item (C31 to C34, C37, C38, C40, C42 and the choices of C39 and C41) left Carried: the choices stand as built and recorded in CHANGELOG, what Pedro must still hear went to H8, and what needs his decision is D1 to D12 under "Decisions for Pedro". The open timing flakes and weak checks, which need a diagnosis run, are K2 in Later; C35 in Carried points there. F1's dead `keeper.scratch` (F1 review M4) was already fixed in `src/main.tsx`. Review: to be added by the close.
+- **K1. Housekeeping and the decision list** (29 Nov 2026). Built in three slices (a README through M9 with its Status rows, H7 closed, RUN.md's part list with kick, `shots/` ignored anywhere but `portfolio/shots/`: C43 to C46; b three check races fixed on the same thresholds, Detune read before a handed-over chord sounds, a pad tap beside an open panel read late in a bar, drop-6's wind-down end judged on the conductor's clock, report in `docs/reviews/K1-checks.md`; c Carried closed). Every choice-only item (C31 to C34, C37, C38, C40, C42 and the choices of C39 and C41) left Carried: the choices stand as built (full text of every closed item in `docs/archive/backlog-carried-k1.md`), what Pedro must still hear went to H8, and what needs his decision is D1 to D12 under "Decisions for Pedro". The open timing flakes and weak checks, which need a diagnosis run, are K2 in Later; C35 in Carried points there, and one Carried line marks the decision items. H7's round 1 kills (7 new and 11 old seeds) are not reworked seed by seed: `docs/MELODY-SPEC.md` §1 takes them as the case for version 4. F1's dead `keeper.scratch` (F1 review M4) was already fixed in `src/main.tsx`. Review: fix (`docs/reviews/K1.md`: 2 errors, 6 should-fix, 5 minor), findings applied, among them the held-chord Detune read kept in the turn's bar and the P9 knob-turn check judging every turn; close pending.
 - **A1 and A4 of the portfolio repo: the case study folder** (29 Nov 2026). Not a row of this backlog: rows A1 and A4 of `apcanario/portfolio`, worked here as its case prompt asks. `portfolio/` (case.toml, case.md, notes.md, diagrams, shots) moved from the portfolio repo and refreshed against the record at 5df76e7; every change and its source is in `portfolio/notes.md`. `docs/RUN.md` §4 step 3 gains the run-rule line; `.gitignore` ignores `/shots/` at the root only, so `portfolio/shots/` is committed. No source file changed. Found and carried: C43.
 - **Bundle 11 player pass** (29 Nov 2026). Every Done-when line of F3 and F4 held on the final build except the two named in C41 (`docs/reviews/bundle-11.md`: 0 errors, 1 should-fix, 3 minor; the should-fix and two minors were README lines, applied; the third minor, the lab's tally line wrapping to two lines, needs no change). Full smoke 13 of 13 and shots 845 screens on 4454ef6; #lab opens at 360 x 640 with no control under 48 px.
 - **F4. The other ten top vibes** (29 Nov 2026). Built in two slices (a Melodic techno, Minimal techno, Dub techno, Progressive and 2-step; b Breakbeat, Lo-fi, Drone, Downtempo and Synthwave with the drum direction and the lab for fourteen), reviewed (fix: 2 errors, 2 should-fix, 3 minor, applied or recorded; both errors are unmet or partly met Done-when lines, below), pushed. Reports in `docs/reviews/F4.md` and `F4-after.md`. Six cells and a lead profile with bands per vibe (lead version 3; versions 1 and 2 play note for note, fixtures from 9cfa2da and 003e196), all fourteen inside their bands for 8 seeds (tested), the ten non-top style files untouched. Done-when: Ambient's layers do not realign within 64 bars is UNMET (C41); Drone moves by step only over the first chord, met in part (C41). Carried and choices in C41.

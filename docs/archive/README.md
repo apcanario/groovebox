@@ -15,5 +15,6 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | Phase 4 mockups: three phone and four tablet screens, drawn before the desk was read (spec 10 wins) | `../design/phase4/` | 27 Nov 2026 |
 | Backlog items retired when phase 4 was planned, full text | `backlog-to-phase-4.md` | 27 Nov 2026 |
 | Phase 4 mockup sources | `../design/phase4/mock.html`, `gen.py` | 27 Nov 2026 |
+| Carried items closed by K1, full text | `backlog-carried-k1.md` | 29 Nov 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.

@@ -221,7 +221,7 @@ Spec 10.3 holds word for word: a phrase loops unchanged; when Lock lets it chang
 - `leadProfile(...)` at version 4 returns the vibe's profile with its `melody` block; a vibe or style without one gets `GENERIC_MELODY[style]`.
 - `validateSong` accepts 4 through `LEAD_VERSIONS`; a version 3 jam survives a save and a load.
 - **Drone** sets `melody: "v3"`: version 4 plays version 3's planner for it (one or two held tones moving a step is not a motif).
-- **Ambient** keeps version 3's chain for its rhythm (cells of 7, 11 and 13 beats laid end to end); the unit is the chain cell. C41's open decision (parallel loops, or the 64-bar line goes) is not touched here.
+- **Ambient** keeps version 3's chain for its rhythm (cells of 7, 11 and 13 beats laid end to end); the unit is the chain cell. D2 under Decisions for Pedro (parallel loops, or the 64-bar line goes) is not touched here.
 
 ### 4.10 Every knob stays audible
 
@@ -417,7 +417,7 @@ Each is the recommended option, taken. He vetoes; he does not confirm.
 5. **Hard floors:** motif shape 0.6, distinct pitches 3 (Minimal techno 2).
 6. **Hook develops only its last unit** (spec 8.5's wording kept). Override if: hooks still sound static in the lab; that is a spec 8.5 change.
 7. **Cadences are melodic only:** no chord is rewritten to make a half or full cadence.
-8. **Drone plays version 3's planner under version 4; Ambient keeps version 3's chain rhythm.** C41's two open decisions are untouched.
+8. **Drone plays version 3's planner under version 4; Ambient keeps version 3's chain rhythm.** D2 and D3 under Decisions for Pedro are untouched.
 9. **Round 1 of the lab is pinned to version 3** so his existing taps keep their meaning.
 10. **Round 2 adds Best, Same and Lead forward.** Override if: the page gets too busy on the phone.
 11. **Copy results copies the raw JSON only,** with no tally text added.
