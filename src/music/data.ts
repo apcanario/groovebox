@@ -382,7 +382,7 @@ export type MelodyMove = (typeof MELODY_MOVES)[number];
 export interface MelodyDef {
   /** The unit, in bars; the cell's length when absent. */
   motifBars?: 1 | 2;
-  /** Distinct pitches a motif must hold, least and most. */
+  /** Distinct pitches a motif must hold, least and most (both enforced by the redraw, MELODY-SPEC 4.2 step 6). */
   pitches: [number, number];
   /** Rungs a motif tone may sit from the anchor (2). */
   reach?: number;

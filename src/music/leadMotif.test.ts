@@ -53,8 +53,13 @@ describe("lead version 4: the motif (MELODY-SPEC 4.2)", () => {
       for (const seed of SEEDS16) for (const n of motifFor(style, seed, { tension: 1 }).motif.notes) expect(Object.keys(n).sort()).toEqual(["accent", "at", "len", "offset", "role"]);
   });
 
-  it("uses streams 41 to 49 only", () => {
-    for (const s of Object.values(MOTIF_STREAMS)) expect(s >= 41 && s <= 49).toBe(true);
+  it("uses streams 41 to 49 only, each once, and draws from no other", () => {
+    const streams = Object.values(MOTIF_STREAMS);
+    for (const s of streams) expect(s >= 41 && s <= 49).toBe(true);
+    expect(new Set(streams).size).toBe(streams.length);
+    const calls = [...motifSrc.matchAll(/deriveSeed\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c, c).toMatch(/,\s*MOTIF_STREAMS\.\w+\s*$/);
   });
 
   it("the same seed gives the same motif, another seed another, over 16 seeds", () => {
@@ -62,11 +67,16 @@ describe("lead version 4: the motif (MELODY-SPEC 4.2)", () => {
       const a = SEEDS16.map((s) => JSON.stringify(motifFor(style, s).motif));
       const b = SEEDS16.map((s) => JSON.stringify(motifFor(style, s).motif));
       expect(a, style).toEqual(b);
-      // Phrase and Roll (long cells): all 16 apart. A short Hook cell has few motifs, so two of 16 seeds may meet on one,
-      // but no seed gives the motif of the seed before it. Drift's cells hold one to three long notes a unit.
-      if (style !== "drift") for (let i = 1; i < a.length; i++) expect(a[i], `${style} ${i}`).not.toBe(a[i - 1]);
-      expect(new Set(a).size, style).toBeGreaterThanOrEqual(style === "phrase" || style === "roll" ? 16 : style === "hook" ? 15 : 6);
+      // Another seed another motif: the notes themselves differ, all 16 (Drift: the expected failure below).
+      if (style !== "drift") expect(new Set(SEEDS16.map((s) => JSON.stringify(motifFor(style, s).motif.notes))).size, style).toBe(16);
     }
+  });
+
+  // Not met, carried for a spec decision (row M2 review E1): Drift's four cells give 2, 2, 8 and 8 motifs at its default
+  // knobs under 4.2 (reach 1, two or three onsets a unit, all strong), 20 in all, drawn at random: 10 of 16 seeds
+  // differ, 15 of 64. This fails while that holds and turns red the day Drift draws 16 different motifs.
+  it.fails("drift: another seed another motif, over 16 seeds (carried)", () => {
+    expect(new Set(SEEDS16.map((s) => JSON.stringify(motifFor("drift", s).motif.notes))).size).toBe(16);
   });
 
   it("every drawn motif keeps 4.2's rules over 64 seeds per generic style", () => {
@@ -74,21 +84,25 @@ describe("lead version 4: the motif (MELODY-SPEC 4.2)", () => {
       const p = GENERIC_MELODY[style];
       const reach = p.reach ?? 2;
       const net = p.net ?? [-1, 0, 1];
+      for (const busy of [0, undefined, 1])
       for (const tension of [0, 0.35, 1])
         for (const seed of SEEDS64) {
-          const { motif } = motifFor(style, seed, { tension });
-          const tag = `${style} ${seed} T${tension}`;
-          expect(motif.fallback, tag).toBe(false);
+          const { motif } = motifFor(style, seed, { tension, busy });
+          const tag = `${style} ${seed} B${busy} T${tension}`;
+          // At Busy 0 a unit may hold too few onsets for the profile's pitches: the fallback shape, which keeps the rest.
+          if (busy !== 0) expect(motif.fallback, tag).toBe(false);
           const t = tones(motif).map((n) => n.offset);
           expect(motif.notes[0].role, tag).toBe("tone");
           expect(t[0], tag).toBe(0);
           for (const n of motif.notes) if (n.role === "tone" || n.role === "appoggiatura") expect(Math.abs(n.offset), tag).toBeLessThanOrEqual(reach);
-          if (t.length >= 2) expect(t.some((x, i) => i > 0 && x !== t[i - 1]), tag).toBe(true);
+          expect(t.length, tag).toBeGreaterThanOrEqual(2);
+          expect(t.some((x, i) => i > 0 && x !== t[i - 1]), tag).toBe(true);
           for (let i = 2; i < t.length; i++) expect(t[i] === t[i - 1] && t[i - 1] === t[i - 2], tag).toBe(false);
           for (let i = 2; i < t.length; i++) if (Math.abs(t[i - 1] - t[i - 2]) >= 2) expect(sign(t[i] - t[i - 1]), tag).toBe(-sign(t[i - 1] - t[i - 2]));
           expect(net, tag).toContain(t[t.length - 1] - t[0]);
           const distinct = new Set(t).size + motif.notes.filter((n) => n.role !== "tone").length;
-          expect(distinct, tag).toBeGreaterThanOrEqual(p.pitches[0]);
+          if (!motif.fallback) expect(distinct, tag).toBeGreaterThanOrEqual(p.pitches[0]);
+          if (!motif.fallback) expect(distinct, tag).toBeLessThanOrEqual(p.pitches[1]);
         }
     }
   });
@@ -99,9 +113,15 @@ describe("lead version 4: the motif (MELODY-SPEC 4.2)", () => {
     const m = drawMotif(cell, { busy: 0.5, tension: 0 }, impossible, motifRng(7));
     expect(MOTIF_DRAWS).toBe(8);
     expect(m.fallback).toBe(true);
-    expect(m.draws).toBe(MOTIF_DRAWS);
+    // The draws actually made, counted by the loop, not the constant.
+    expect(m.draws).toBe(8);
     expect(m.notes.map((n) => n.offset)).toEqual([...FALLBACK_SHAPE]);
     expect(m.notes.every((n) => n.role === "tone")).toBe(true);
+    // Over five onsets the shape repeats: 0, +1, 0, 0, +1.
+    const five: CellDef = { ...cell, onsets: [0, 3, 6, 9, 12].map((at) => ({ at, len: 2 })) };
+    const f = drawMotif(five, { busy: 0.5, tension: 0 }, impossible, motifRng(7));
+    expect(f.draws).toBe(8);
+    expect(f.notes.map((n) => n.offset)).toEqual([0, 1, 0, 0, 1]);
     // A profile that can pass does so before the cap.
     const ok = drawMotif(cell, { busy: 0.5, tension: 0 }, { ...GENERIC_MELODY.hook, pitches: [2, 3] }, motifRng(7));
     expect(ok.fallback).toBe(false);
@@ -164,7 +184,7 @@ describe("lead version 4: realising a unit (MELODY-SPEC 4.3)", () => {
           const t = motif.notes.map((n) => n.offset);
           for (const chord of [chords[0], chords[1]]) {
             const u = realizeUnit(motif, 69, () => chord, ctx);
-            expect(u.plain, `${mood} ${style} ${seed}`).not.toBe(2);
+            expect(u.breaks, `${mood} ${style} ${seed}`).toBe(0);
             for (const n of u.notes) expect(chord, `${mood} ${style} ${seed}`).toContain(pc(n.midi));
             for (let i = 1; i < t.length; i++) expect(sign(u.notes[i].midi - u.notes[i - 1].midi), `${mood} ${style} ${seed} ${i}`).toBe(sign(t[i] - t[i - 1]));
           }
@@ -175,16 +195,27 @@ describe("lead version 4: realising a unit (MELODY-SPEC 4.3)", () => {
   it("every passing, neighbour and anticipation figure is followed by a chord tone one stair step away or at the same pitch", () => {
     const counts: Record<string, number> = {};
     for (const mood of MOODS) {
-      const { scale, chordAt } = setting(mood);
+      const { scale, chords, chordAt: halfBar } = setting(mood);
       const ctx = ctxOf(scale);
       const st = stair(ctx);
+      // A chord every half bar, and one a bar (where an anticipation before the same chord is no anticipation).
+      for (const chordAt of [halfBar, (s: number): number[] => chords[Math.floor(s / 16) % chords.length]])
       for (const style of STYLES)
         for (const tension of [0.5, 1])
           for (const seed of SEEDS64) {
             const { motif } = motifFor(style, seed, { tension });
             const u = realizeUnit(motif, 70, chordAt, ctx, 68);
             u.notes.forEach((n, i) => {
-              if (n.role === "tone" || n.role === "appoggiatura") return;
+              if (n.role === "tone") return;
+              if (n.role === "appoggiatura") {
+                // It resolves down one stair step to the tone of the next onset, on that onset's chord.
+                const next = u.notes[i + 1];
+                const tag = `${mood} ${style} T${tension} ${seed} ${i} appoggiatura`;
+                expect(chordAt(next.at).map(pc), tag).toContain(pc(next.midi));
+                expect(st.indexOf(n.midi) - st.indexOf(next.midi), tag).toBe(1);
+                counts.appoggiatura = (counts.appoggiatura ?? 0) + 1;
+                return;
+              }
               counts[n.role] = (counts[n.role] ?? 0) + 1;
               const next = u.notes[i + 1];
               const tag = `${mood} ${style} T${tension} ${seed} ${i} ${n.role}`;
@@ -193,10 +224,12 @@ describe("lead version 4: realising a unit (MELODY-SPEC 4.3)", () => {
               const steps = Math.abs(st.indexOf(next.midi) - st.indexOf(n.midi));
               expect(next.midi === n.midi || steps === 1, tag).toBe(true);
               if (n.role === "anticipation") expect(next.midi, tag).toBe(n.midi);
+              if (n.role === "anticipation") expect(chordAt(next.at).map(pc).sort().join(), tag).not.toBe(chordAt(n.at).map(pc).sort().join());
+              if (n.role === "passing") expect(Math.abs(st.indexOf(next.midi) - st.indexOf(u.notes[i - 1].midi)), tag).toBeGreaterThanOrEqual(2);
             });
           }
     }
-    for (const r of ["passing", "neighbour", "anticipation"]) expect(counts[r] ?? 0, r).toBeGreaterThan(0);
+    for (const r of ["passing", "neighbour", "anticipation", "appoggiatura"]) expect(counts[r] ?? 0, r).toBeGreaterThan(0);
   });
 
   it("no realised unit holds a leap over a fifth, or an octave where the profile allows none", () => {
@@ -215,6 +248,8 @@ describe("lead version 4: realising a unit (MELODY-SPEC 4.3)", () => {
             const b = lineBreaks({ steps: motif.steps + 1, notes: ns }, { ...ctx, chordAt: (s) => chordAt(Math.max(0, s - 1)) });
             const tag = `${mood} ${style} ${seed} octave ${octave}`;
             expect(b.wide, tag).toBe(0);
+            expect(b.back, tag).toBe(0);
+            expect(u.breaks, tag).toBe(0);
             for (let i = 1; i < ns.length; i++) {
               const d = Math.abs(ns[i].midi - ns[i - 1].midi);
               expect(d <= MAX_LEAP || (octave && d === OCTAVE), tag).toBe(true);
@@ -223,7 +258,8 @@ describe("lead version 4: realising a unit (MELODY-SPEC 4.3)", () => {
             if (u.plain) plain++;
           }
     }
-    expect(plain / all).toBeLessThan(0.5);
+    // Measured after review E2 and S1 (far note before, a chord every half bar, Tension 1): 578 of 1536.
+    expect(plain / all).toBeLessThan(0.38);
   });
 
   it("a unit realised from a far note moves its anchor a rung nearer, at most twice", () => {
