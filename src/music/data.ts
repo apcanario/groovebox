@@ -9,7 +9,9 @@ import type { KickSettings } from "./kick.ts";
 import type { MorphRecipe } from "./morph.ts";
 import type { DroneParams, InstrumentId, LayerMode, MixState, PadParams, Patch } from "../engine/song.ts";
 import type { ArpParams } from "./arp.ts";
-import type { LeadParams, LeadStyle, PhraseBars } from "./lead.ts";
+import type { LeadParams, LeadShape, LeadStyle, PhraseBars } from "./lead.ts";
+import type { MeasureName } from "./leadMeasure.ts";
+import type { MelodyMeasure } from "./melodyMeasure.ts";
 import type { KeyName, ScaleName, Voicing } from "./scales.ts";
 import type { EffectId, FxKnobs } from "./effects.ts";
 
@@ -329,6 +331,8 @@ export interface StyleDef {
   morph?: Partial<MorphRecipe>;
   /** F3 (spec 10.3): the vibe's lead profile, for a top vibe that has one. */
   lead?: LeadProfileDef;
+  /** M2 (MELODY-SPEC 5): the vibe's lead version 4 profile, read only by version 4; "v3" plays version 3's planner. */
+  melody?: MelodyProfileDef;
 }
 
 /** A measure's band, low and high, inclusive (spec 10.3). */
@@ -364,3 +368,41 @@ export interface LeadProfileDef {
   /** Target bands for the measures of spec 10.3; a measure without one is not banded (Ambient's bar reuse). */
   bands: Partial<Record<"steps" | "chordTones" | "barReuse" | "range" | "rest", Band>>;
 }
+
+// ---- Lead version 4 (MELODY-SPEC 4, 5) ------------------------------------------------------
+
+/** The development moves of MELODY-SPEC 4.4 (split and merge share a row there; each has its own weight here). */
+export const MELODY_MOVES = ["repeat", "sequence", "tail", "displace", "split", "merge", "fragment", "invert", "augment", "answer", "rest"] as const;
+export type MelodyMove = (typeof MELODY_MOVES)[number];
+
+/**
+ * A vibe's version 4 profile (MELODY-SPEC 5), beside `lead` in its style file. Read only by version 4. The lead style,
+ * cells, pool, phrase, `changeBars` and `changes` stay the `lead` profile's.
+ */
+export interface MelodyDef {
+  /** The unit, in bars; the cell's length when absent. */
+  motifBars?: 1 | 2;
+  /** Distinct pitches a motif must hold, least and most. */
+  pitches: [number, number];
+  /** Rungs a motif tone may sit from the anchor (2). */
+  reach?: number;
+  /** Allowed net move of the motif (last tone minus first), in rungs ([-1, 0, 1]). */
+  net?: number[];
+  /** Weights of the development moves; 0 or absent forbids one. */
+  moves: Partial<Record<MelodyMove, number>>;
+  /** What the Free shape draws from. */
+  contours?: Partial<Record<LeadShape, number>>;
+  /** Rungs an anchor may move between units (2). */
+  stride?: number;
+  peak?: "once" | "any";
+  /** Chance at Tension 1 that a weak onset becomes each figure (none at Tension 0). */
+  figures: { passing: number; neighbour: number; anticipation: number };
+  /** Whether one structural onset per unit may become an appoggiatura above Tension 0.66. */
+  accented?: boolean;
+  closed?: "root" | "high";
+  /** Version 4's bands (MELODY-SPEC 7). */
+  bands4: Partial<Record<MelodyMeasure | MeasureName, Band>>;
+}
+
+/** A style file's `melody`: a version 4 profile, or "v3" to play version 3's planner under version 4 (Drone). */
+export type MelodyProfileDef = "v3" | MelodyDef;
