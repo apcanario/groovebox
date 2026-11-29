@@ -34,6 +34,10 @@ For each row of the bundle, in order:
 
 **Smoke parts.** Builder, reviewer and fixer run `npm run check` plus only the smoke part(s) their change touches: `python3 tools/smoke.py dist --part <name>`, with `python3 tools/smoke_parts.py --files <name>` to see what a part hashes. None of them runs the full smoke. The part is chosen by what the change does, not by which fingerprints it clears: a change to `src/` outside `src/ui/` (engine, music, data, styles, store) clears every part's fingerprint, so they run the one part whose checks are nearest the change (for example `src/engine/drop.ts` → drop-1), plus the drop group holding any vibe the row names, at most two parts, one at a time; the full smoke at close covers the rest.
 
+**One smoke part per slice, at most, and only where it can matter.** The `core` part takes 20 to 30 minutes, so it counts inside a slice's 45 minutes. A slice that changes no sound, scheduling, UI or saved-song path (pure data, pure functions, tests, docs, tools) runs `npm run check` only and no smoke part; the row's last slice and the close run the smoke. A slice that does touch those paths runs the one nearest part, once. The builder starts it in the background with a timeout of 35 minutes and does not run vitest, builds or anything heavy beside it. No threshold or test changes.
+
+**Known flakes are not investigated by the row.** A failure that matches a flake listed in Carried (C35 and the entries it names) is rerun once. A second failure on the same known check does not start an investigation in the row: the builder records the check, the two runs and the commit in `docs/reviews/<row>.md`, and the chat carries on. The close's full smoke is the judge; if it fails there on the same check, the chat runs ONE paired comparison of that single check against the commit before the row (three runs of the check alone, not the whole part) and records the result. A flake that fails the close three times in a row stops the chat with a report.
+
 **Slices.** A row is worked as slices of 45 minutes or less of work (for example a engine, b UI, c the Done-when tests), each a commit with its own tests. Before the first builder the chat splits the row into slices in its notes. It launches one fresh builder per slice, each slice's prompt naming the previous commit. Builders commit every 15 minutes, so a restart loses little.
 
 **Builder.** Prompt it with: the row id and slice; the previous commit; "read `CLAUDE.md`, `docs/SPEC.md` and row <id> in `docs/BACKLOG.md`, then build slice <x> in full"; the notes and carried items that apply; "run `npm run check` and the smoke part(s) your change touches until they pass, commit on `main` every 15 minutes without pushing, reply in six lines or fewer: what was built, what was left out and why".
@@ -44,6 +48,13 @@ For each row of the bundle, in order:
 
 - Verdict **rebuild:** discard the builder's commits (`git reset --hard <base>`), run a new builder with the review report as extra input, then review again. One rebuild per row. A second rebuild verdict stops the chat with a report.
 - Verdict **pass** with no findings: skip the fixer.
+
+## 3b. Time budgets
+
+- Each agent has a wall-clock budget, written into its prompt: a builder 60 minutes per slice; a reviewer 45; a fixer 45; an investigator 45. A smoke run counts inside it.
+- The prompt also says: commit and report at the budget, with what is done and what is not. An agent that has not committed by its budget is sent one wrap-up message by the watchdog (4d): finish the run in progress, start no more, write up, commit, report.
+- An investigator runs at most two paired runs (baseline and head, one check or one part each) and then writes the verdict. More runs need a new row in the backlog, not more time.
+- Anything an agent could not finish in its budget goes to Carried with the row, not into another hour.
 
 ## 4. Close the row
 
@@ -74,6 +85,8 @@ After the last row of the bundle is pushed, one more fresh agent, the **player**
 - At the start the main chat turns on the saved `watchdog` skill (a `.watchdog` file): a `send_later` check every 10 to 12 minutes.
 - Each check resumes a stopped agent with `SendMessage`. It never starts a second copy of anything running, never runs two smokes at once, and never loosens a threshold or a test.
 - A restart that kills a smoke is answered by running `npm run smoke` again.
+- Each check asks of every running agent: how long since its launch, against the budget in 3b. At the budget with no commit, the check sends the wrap-up message of 3b. At 1.5 times the budget with no report, it resumes the agent once; after that it launches a fresh agent with the remaining work only.
+- A check compares the agent's work with its prompt. If an agent is running things its prompt does not ask for (extra comparison runs, scratch work past its scope), the check says so in its next state line and sends the wrap-up message.
 - The chat switches the watchdog off before its final reply.
 
 ## 5. The reply

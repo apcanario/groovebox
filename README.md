@@ -26,8 +26,9 @@ Every sound is synthesized in the app. There are no samples, no accounts and no 
 
 ## What it does today
 
-Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3, P4, P5, P6, P7, P9, P8, P10, P11, R1, P10b, P10c, P10d, T1 to T3, G6 and the bundle 7b player pass, F0, F1 and F2, 22 to 28 Nov 2026):
+Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3, P4, P5, P6, P7, P9, P8, P10, P11, R1, P10b, P10c, P10d, T1 to T3, G6 and the bundle 7b player pass, F0, F1, F2 and F3, 22 to 28 Nov 2026):
 
+- **The lead planner (F3):** Deep techno, Deep house, Ambient and Drum and bass plan their leads rhythm first, from cells: strong notes on chord tones, mostly steps, a phrase ending, and under Lock one change at a time. Songs saved before keep the old planner note for note (`leadVersion`). A page at `#lab` plays the old and the new planner in random order per seed with keep and kill and a tally; it is not linked from the app. Whether the lines are good is for the ear (C40).
 - **The kick quadrant and Thump (F2):** the Drums tab's pad is now the kick quadrant in both modes, phone and tablet: up is Punch (the sweep's depth and the click), right is Length (the tail); it acts from the next kick. Advanced's Kick page holds the kick's level, Length, Tune (it reads Root while Root is on), drive, Click and a Root switch (on, the kick is tuned to the song's root) beside the quadrant; the clap moved to the Hats page and Swing to the Kit page. The drums' filter pad (Tone and Edge in Simple) is in Advanced: the Filter page or under the pages on a phone; on the desk, beside the kick quadrant at the foot of the Drums column. A new beat, Thump, puts the kick on every beat and nothing else, beside Four floor. The fourteen top vibes carry their own kick from spec 10.3 (Deep techno's long dark kick, Minimal techno's short dry one, soft round kicks in Dub techno, Lo-fi and Ambient), all tuned to the root; Deep techno, Melodic techno, Deep house and Ambient play Thump in some sections (Ambient's very soft, in its groove). The ten other vibes are unchanged.
 - **The bass holds (F0):** the bass's wave and sub run for the life of the voice, so a busy phone no longer thins the bass; every bass patch is to be heard again (H8).
 - **Straight in (F1):** the app opens on the Play tab with a top vibe already loaded, drawn from a shuffle bag of the fourteen top vibes (each once before any repeats, never the last launch's), with its key and a bpm inside its range rolled in the same draw. Nothing sounds until Play: one tap. The jam from last time stays first in Songs; a launch jam never played or edited is not saved. The vibe control has a dice that draws the next vibe from the bag; its name opens the picker as a sheet: "Surprise me", the top vibes in two columns, a line, the other ten. Where both groups do not fit at 48 px a tile (a 640 px screen), the line carries a "More" switch that swaps them (while the others show, the line reads "Top vibes" and the switch "Back"). While playing, the dice, the arrows and a tile land on the next bar line.
@@ -69,7 +70,7 @@ Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3
 
 ## Where it is going
 
-**Next, bundle 11** (F3, F4; bundle 10, F0 to F2, is done): leads planned from rhythm cells so they repeat and resolve, in the fourteen top vibes. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Retouch (row G7) is bundle 13 and runs on Pedro's notes from playing the app. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
+**Next, bundle 11** (F4; F3 is done): the other ten top vibes get the same planned leads. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Retouch (row G7) is bundle 13 and runs on Pedro's notes from playing the app. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
 
 The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 
@@ -92,7 +93,8 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | F0 | The rubber-bass fix (C24): the bass's wave and sub oscillators run for the life of their voice set, so a stalled main thread no longer shifts the sub against the wave | Done (28 Nov 2026); how it sounds is for the ear (C36) |
 | F1 | Straight in: a top vibe from the bag on a cold start, the dice, the picker as a sheet with the top vibes first | Done (28 Nov 2026); how it feels to open is for the ear and the thumb (C37) |
 | F2 | The kick and Thump: a four-part kick tuned to the root, the kick quadrant, Thump, kick settings in the fourteen top vibes | Done (28 Nov 2026); how it thumps is for the ear (C38) |
-| F3 to F7 | Phase 4: leads that hold together, the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
+| F3 | The lead planner, the measures and the lab: four vibes plan leads from rhythm cells; `#lab` | Done (29 Nov 2026); how the lines sound is for the ear (C40) |
+| F4 to F7 | Phase 4: the other ten top vibes, the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
 | G7 | Retouch from Pedro's notes | Always open |
 
 `docs/BACKLOG.md` is the live version of this table.
