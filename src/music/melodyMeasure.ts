@@ -22,7 +22,7 @@
  * - `distinct`: distinct MIDI pitches.
  * - `direction`: mean height of the last third of the notes minus that of the first third (a third is `floor(n / 3)`
  *   notes), in scale steps, signed. Null with fewer than three notes.
- * - `peakAt`: where the highest note first sounds, its onset over the phrase's length (0 to 1). Null with no note.
+ * - `peakAt`: where the highest note first sounds, its onset over the phrase's length (0 up to but not 1). Null with no note.
  * - `peakCount`: onsets on the highest pitch. 0 with no note.
  * - `nctShare`: share of onsets that are not chord tones. Null with no note.
  * - `nctResolved`: of the non-chord tones, the share whose next onset in the phrase is a chord tone of its own chord one

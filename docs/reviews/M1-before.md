@@ -4,7 +4,7 @@ Taken on 29 Nov 2026 at `c53235f` plus row M1's measures (`src/music/melodyMeasu
 
 What is measured: the lead `leadAudit.ts` audits (the Groove's first layer in Lead mode, else Layer 1's lead settings), the audit's 8 seeds (the layer's seed, then New idea seven times), each seed's first phrase over the Groove's chords, the style files as they stand. Versions 1 and 3. Each cell is the mean over the 8 seeds with the low and high in brackets; "none n" counts seeds where the measure is null (MELODY-SPEC 6 names when). End closed and Cadence pair are counts of the 8 seeds.
 
-Unit: the vibe's cell length in bars, from the cells of the profile version 3 plays for the vibe's lead style, used for both versions. Ambient's profile lays a chain of cells of unequal length; its unit is the first cell of each seed's chain, so its Motif rhythm and Motif shape differ from the 1.2 scratch table (0.10 and 1.00 over one seed, against 0.14 and 0.00), which did not record how it cut the chain.
+Unit: the vibe's cell length in bars, from the cells of the profile version 3 plays for the vibe's lead style, used for both versions. Ambient's profile lays a chain of cells of unequal length; its unit is the first cell of each seed's chain, so its Motif rhythm and Motif shape differ from the 1.2 scratch table (0.10 over the 8 seeds, and 1.00 over the one seed where Motif shape is defined, against 0.14 and 0.00), which did not record how it cut the chain.
 
 Notes, from the numbers only:
 

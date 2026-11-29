@@ -139,10 +139,11 @@ describe("non-chord tones", () => {
   });
 
   it("a step to another non-chord tone, and a last non-chord tone, are not resolved", () => {
-    // Over C: D4 at 0 -> F4 at 4: F4 is no chord tone, so D4 is unresolved; F4 at 4 -> E4 at 8 (step to a chord
-    // tone): resolved; A4 at 12 is the last onset: unresolved. NCTs 3 (D4, F4, A4), resolved 1: 1/3.
+    // Over C: A4 at 0 -> B4 at 4: one scale step (41 - 40 = 1), but B4 is no chord tone, so A4 is unresolved;
+    // B4 at 4 -> C5 at 8 (one step, 42 - 41, to the root): resolved; A4 at 12 is the last onset: unresolved.
+    // NCTs 3 (A4, B4, A4), resolved 1: 1/3 (2/3 if a step to a non-chord tone counted).
     // On the beat: 0, 4, 12 all are: nctStrong 3/3 = 1.
-    const r = m([n(0, D4), n(4, F4), n(8, E4), n(12, A4)], ctx(1, 1));
+    const r = m([n(0, A4), n(4, B4), n(8, C5), n(12, A4)], ctx(1, 1));
     expect(r.nctShare).toBe(0.75);
     expect(r.nctResolved).toBeCloseTo(1 / 3, 10);
     expect(r.nctStrong).toBe(1);
@@ -225,6 +226,11 @@ describe("endings", () => {
     expect(m([...base, n(56, G4)], ctx(4, 1, chords)).cadencePair).toBe(0);
     // Last D4 at 56: differs, but D is not C's root or third: 0.
     expect(m([...base, n(56, D4)], ctx(4, 1, chords)).cadencePair).toBe(0);
+    // The first half ends on C4 at 24; the phrase ends over C on its root. C4 again: the same pitch, root or not: 0.
+    // C5 (the root, another pitch): 1.
+    const closed = [n(0, E4), n(8, G4), n(16, D4), n(24, C4), n(32, A4), n(40, F4)];
+    expect(m([...closed, n(56, C4)], ctx(4, 1, chords)).cadencePair).toBe(0);
+    expect(m([...closed, n(56, C5)], ctx(4, 1, chords)).cadencePair).toBe(1);
     // No onset in the first half: 0.
     expect(m([n(40, F4), n(56, C4)], ctx(4, 1, chords)).cadencePair).toBe(0);
   });
