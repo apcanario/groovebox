@@ -71,7 +71,7 @@ Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3
 
 ## Where it is going
 
-**Next, bundle 11b** (K1, housekeeping; bundle 11, F3 and F4, is done). Then bundles 11c and 11d (M1 to M8, `docs/MELODY-SPEC.md`): lead version 4, a planner that builds a lead from a motif with phrase moves, a contour and a cadence, for the fourteen top vibes, heard only in `#lab` with a second round of the lab (versions 1, 3 and 4 side by side); what a new jam plays does not change. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Bundle 13 runs on Pedro's notes: Retouch (row G7) from playing the app, and M9, which moves new jams to lead version 4 vibe by vibe from his round 2 tally. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
+**Next, bundles 11c and 11d** (M1 to M8, `docs/MELODY-SPEC.md`): lead version 4, a planner that builds a lead from a motif with phrase moves, a contour and a cadence, for the fourteen top vibes, heard only in `#lab` with a second round of the lab (versions 1, 3 and 4 side by side); what a new jam plays does not change. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Bundle 13 runs on Pedro's notes: Retouch (row G7) from playing the app, and M9, which moves new jams to lead version 4 vibe by vibe from his round 2 tally. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
 
 The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 
@@ -96,7 +96,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | F2 | The kick and Thump: a four-part kick tuned to the root, the kick quadrant, Thump, kick settings in the fourteen top vibes | Done (28 Nov 2026); how it thumps is for the ear (H8) |
 | F3 | The lead planner, the measures and the lab: four vibes plan leads from rhythm cells; `#lab` | Done (29 Nov 2026); how the lines sound is for the ear (H8) |
 | F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line unmet and Drone's steps met in part (decisions D2, D3); for the ear (H8) |
-| K1 | Housekeeping and the list of decisions for Pedro | In progress |
+| K1 | Housekeeping and the list of decisions for Pedro | Done |
 | M1 to M8 | Lead version 4: the measures, the motif, the phrase, the wiring, the fourteen profiles, the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
 | G7 | Retouch from Pedro's notes | Always open |
