@@ -177,7 +177,8 @@ export function LabPage() {
             <h2>{def.name}</h2>
             <p class="lab-note">
               {def.lead ? "Own profile" : "Generic profile"}, {lead?.gen.style ?? "pulse"} lead
-              {probe?.forced ? "; its sections have no lead in Lead mode, so the lab switches Layer 1 to it" : ""}.
+              {probe?.forced ? "; its sections have no lead in Lead mode, so the lab switches Layer 1 to it" : ""}
+              {(lead?.gen.style ?? "pulse") === "pulse" ? "; F3 leaves Pulse as it was, so A and B can sound the same" : ""}.
             </p>
             {seeds.map((s, i) => {
               const v = store[seedKey(vibe, i)];
