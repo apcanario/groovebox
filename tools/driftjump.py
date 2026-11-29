@@ -70,7 +70,7 @@ async ([cfg, rec]) => {
   const log = [];
   const orig = inst.trigger.bind(inst);
   inst.trigger = (notes, dur, time, vel, lead) => {
-    log.push({ time, dur, notes: notes.slice(), vel, glide: lead && lead.glideFrom !== undefined, accent: !!(lead && lead.accent), now: inst.channel.level.context.currentTime, active: inst.activeVoices(), allotted: inst.allottedVoices(), fresh: inst.freshSets });
+    log.push({ time, dur, notes: notes.slice(), vel, glide: lead && lead.glideFrom !== undefined ? lead.glideFrom : null, accent: !!(lead && lead.accent), now: inst.channel.level.context.currentTime, active: inst.activeVoices(), allotted: inst.allottedVoices(), fresh: inst.freshSets });
     return orig(notes, dur, time, vel, lead);
   };
   const ctx = inst.channel.level.context;
@@ -99,7 +99,56 @@ async ([cfg, rec]) => {
       if (p > 1e-3) ratios.push({ r: j / p, t: d.t0 + at / d.sr, jump: j, peak: p, ch: ch === d.l ? "L" : "R" });
     }
   }
+  // The sine's own largest jump over its peak in each window: 2 pi f / rate for the highest note sounding in it (from
+  // its start, or its glide's start note, to its release's end). A jump past it is not the wave.
+  const rel = env.release;
+  for (const w of ratios) {
+    const t1 = w.t, t0 = w.t - 0.25;
+    let f = 0;
+    for (const n of log) {
+      if (n.time > t1 || n.time + n.dur + rel < t0) continue;
+      for (const m of n.notes) f = Math.max(f, 440 * Math.pow(2, (m - 69) / 12));
+      if (n.glide !== null) f = Math.max(f, 440 * Math.pow(2, (n.glide - 69) / 12));
+    }
+    w.own = f > 0 ? 2 * Math.PI * f / d.sr : null;
+  }
   return { t0: d.t0, sr: d.sr, ratios, log, env, cap: inst.cap, glides: inst.glides, glideDrops: inst.glideDrops, fresh: inst.freshSets, bpm: E.bpm, version: E.getSong().leadVersion, gen: E.getSong().sections[g].layer1.gen };
+}
+"""
+
+# C13 as P6's smoke took it (walk_p6): the song the page opens on, its current section, Layer 1 switched to the
+# generative lead, a sine, Drift with Note length 1 and Busy 0.9; the continuity watch read every quarter second. Runs
+# on any build from P6 on (the engine calls it uses have not changed), so the figure can be taken before and after a fix.
+C13 = r"""
+async ([seconds, fresh]) => {
+  const E = window.__groovebox;
+  // fresh: a new watch, made while the line plays, as P6's walk made Layer 1's inside its first steady read.
+  if (fresh && E.jumpWatches.has("layer1")) {
+    try { E.graph.instruments.layer1.channel.level.disconnect(E.jumpWatches.get("layer1").node); } catch (e) {}
+    E.jumpWatches.delete("layer1");
+  }
+  if (!E.playing) E.play();
+  const sec = E.position().section;
+  if (!E.getSong().sections[sec].on.layer1) E.toggleInstrument(sec, "layer1");
+  E.setLayerMode(sec, "layer1", "generative");
+  E.setParam("layer1", "wave", "sine");
+  E.setGen(sec, "layer1", { style: "drift", noteLength: 1, density: 0.9 });
+  const inst = E.graph.instruments.layer1;
+  let top = 0;
+  const orig = inst.trigger.bind(inst);
+  inst.trigger = (notes, ...rest) => { for (const m of notes) top = Math.max(top, m); return orig(notes, ...rest); };
+  await new Promise((r) => setTimeout(r, 1500));
+  if (fresh) while ((await E.graph.instruments.layer1.activeVoices?.()) === 0) await new Promise((r) => setTimeout(r, 20));
+  await E.jumps("layer1");
+  const rs = [];
+  for (let i = 0; i < seconds * 4; i++) {
+    await new Promise((r) => setTimeout(r, 250));
+    const j = await E.jumps("layer1");
+    if (j && j.peak > 1e-3) rs.push(j.jump / j.peak);
+  }
+  inst.trigger = orig;
+  const sr = inst.channel.level.context.sampleRate;
+  return { rs, top, own: top ? 2 * Math.PI * 440 * Math.pow(2, (top - 69) / 12) / sr : null, style: E.getSong().style ?? null };
 }
 """
 
@@ -130,6 +179,8 @@ def main() -> int:
     ap.add_argument("root")
     ap.add_argument("--seconds", type=float, default=16.0)
     ap.add_argument("--json", default="")
+    ap.add_argument("--fresh", action="store_true", help="with --c13: a new watch for each run, made while a note sounds")
+    ap.add_argument("--c13", action="store_true", help="only C13 as P6's smoke took it, on the song the page opens on")
     a = ap.parse_args()
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--directory", a.root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -146,6 +197,17 @@ def main() -> int:
             page.wait_for_function("!!window.__groovebox", timeout=10000)
             page.evaluate("window.__groovebox.init()")
             page.wait_for_function("!!window.__groovebox.graph", timeout=10000)
+            if a.c13:
+                for rep in range(8 if a.fresh else 3):
+                    r = page.evaluate(C13, [a.seconds, a.fresh])
+                    rs = sorted(r["rs"])
+                    own = f"{r['own']:.3f}" if r["own"] else "none"
+                    first = f"{r['rs'][0]:.3f}" if r["rs"] else "none"
+                    rest = f"{max(r['rs'][1:]):.3f}" if len(r["rs"]) > 1 else "none"
+                    print(f"C13 as P6 took it, run {rep + 1} ({r['style']}): largest {rs[-1] if rs else 0:.3f} (first read {first}, the rest at most {rest}), median {rs[len(rs) // 2] if rs else 0:.3f}, "
+                          f"reads over 0.2: {sum(x > 0.2 for x in rs)} of {len(rs)}; highest note {r['top']}, its sine's own slope {own}")
+                browser.close()
+                return 0
             for name, cfg in CASES:
                 r = page.evaluate(RUN, [{**cfg, "seconds": a.seconds}, RECORDER])
                 rs = sorted(x["r"] for x in r["ratios"])
@@ -157,9 +219,11 @@ def main() -> int:
                 print(f"  {len(notes)} notes in {a.seconds:.0f} s; most active voices at a trigger {max([n['active'] for n in notes] or [0])}")
                 if rs:
                     print(f"  jump over peak per quarter second: largest {rs[-1]:.3f}, median {rs[len(rs) // 2]:.3f}, over 0.15 in {sum(x > 0.15 for x in rs)} of {len(rs)}")
+                ex = [x["r"] / x["own"] for x in r["ratios"] if x.get("own")]
+                print(f"  sample rate {r['sr']}; largest jump over the sine's own slope (2 pi f / rate, highest note sounding): {max(ex) if ex else float('nan'):.2f}")
                 for w in worst:
                     print(f"  {w['r']:.3f} ({w['ch']}, jump {w['jump']:.4f} at peak {w['peak']:.3f}) at {w['t'] - r['t0']:.3f} s: {near(w['t'], r['log'], rel)}")
-                out.append({"name": name, **{k: r[k] for k in ("version", "bpm", "gen", "env", "cap", "glides", "glideDrops", "fresh")}, "largest": rs[-1] if rs else None, "median": rs[len(rs) // 2] if rs else None, "worst": [{**w, "t": w["t"] - r["t0"], "near": near(w["t"], r["log"], rel)} for w in worst], "notes": len(notes)})
+                out.append({"name": name, **{k: r[k] for k in ("version", "bpm", "gen", "env", "cap", "glides", "glideDrops", "fresh")}, "excess": max(ex) if ex else None, "largest": rs[-1] if rs else None, "median": rs[len(rs) // 2] if rs else None, "worst": [{**w, "t": w["t"] - r["t0"], "near": near(w["t"], r["log"], rel)} for w in worst], "notes": len(notes)})
             browser.close()
     finally:
         server.terminate()
