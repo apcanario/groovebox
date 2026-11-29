@@ -509,16 +509,34 @@ def walk_held_synth(page, sec: int, failures: list) -> None:
     held = page.evaluate("window.__groovebox.activeVoices('synth')")
 
     # Detune on the held chord: every sub-oscillator lands on +-spread/2 of the new spread.
-    before = page.evaluate("window.__groovebox.detunes('synth')")
     page.click('[data-page="synth:sound"]')
-    turn(page, '[data-dial="synth:detune"]')
-    spread = page.evaluate(f"{SONG}.patches.synth.detune") * 60
-    time.sleep(0.25)
     # K1 (C35): read early in a bar, past its bar line. A chord the scheduler has handed over for the next bar line is
     # already among the active voices, but its sub-oscillators' detunes are set for its start, a lookahead on, and read
     # 0 before it sounds (F3-smoke.md: the last readings 0); the Held chord starts only on bar lines.
-    wait_for(page, "(() => { const s = window.__groovebox.position().step; return s >= 2 && s <= 8; })()", 4 * 60 / page.evaluate(f"{SONG}.bpm") + 1.0)
-    after = page.evaluate("window.__groovebox.detunes('synth')")
+    # K1 review E1: the turn is made early in a bar and the read is in the same bar, so the chord read is the chord that
+    # was sounding at the turn, never one that starts after it with the new Detune. A read that crosses a bar line is
+    # retaken once in the next bar; a second crossing fails.
+    pos = "window.__groovebox.position()"
+    bar_s = 4 * 60 / page.evaluate(f"{SONG}.bpm")
+    before = after = None
+    spread = 0.0
+    for attempt in range(2):
+        if not wait_for(page, f"(() => {{ const s = {pos}.step; return s >= 0 && s <= 4; }})()", bar_s + 1.0):
+            print(f"held chord Detune: the wait for steps 0 to 4 timed out (step {page.evaluate(pos + '.step')}); turned anyway")
+        bar_at_turn = page.evaluate(f"{pos}.bar")
+        before = page.evaluate("window.__groovebox.detunes('synth')")
+        turn(page, '[data-dial="synth:detune"]')
+        spread = page.evaluate(f"{SONG}.patches.synth.detune") * 60
+        time.sleep(0.25)
+        if not wait_for(page, f"{pos}.step >= 2", bar_s):
+            print(f"held chord Detune: the wait for step 2 timed out (step {page.evaluate(pos + '.step')}); read anyway")
+        after = page.evaluate("window.__groovebox.detunes('synth')")
+        bar_at_read = page.evaluate(f"{pos}.bar")
+        if bar_at_read == bar_at_turn:
+            break
+        print(f"held chord Detune: the read crossed a bar line ({bar_at_turn} -> {bar_at_read}), attempt {attempt + 1}")
+    else:
+        failures.append(f"the held chord's Detune read crossed a bar line twice ({bar_at_turn} -> {bar_at_read}): not judged")
     if not after:
         failures.append("no sub-oscillator detunes read on the held chord")
     elif any(abs(abs(d) - spread / 2) > 0.05 for d in after):
@@ -2649,10 +2667,8 @@ def all_fx_off(page) -> None:
 # step: then a stepped switch must be caught and the shipped (ramped) one must not be.
 PROBE_HZ = 110.0
 MASTER_PROBE_HZ = 62.5
-# P10 fix: a knob turn that reads as a click is turned again, up to this many turns in all (see fx_click_checks), and
-# the number of turns made again over the run.
+# P10 fix, K1 review S6: each knob is turned this many times and every turn is judged (see fx_click_checks).
 KNOB_TURNS = 3
-KNOB_RETRIES = [0]
 
 FX_CHECK_KNOBS = {
     "chorus": [1, 0.35, 0],  # an even blend, no depth: two fixed delays
@@ -2767,17 +2783,17 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
         # P10 fix: some settings move by themselves (an LFO's sweep, Ring's Follow tracking the notes the layer plays,
         # whose carrier, and so the size of the wave's steps, rises with the note), so a turn can land on a high note
         # while the reads round it hold lower ones: 3.6 times in one full smoke run, 1.0 to 1.7 in twenty runs of the
-        # check alone. A turn that reads above CLICK_FACTOR is turned again, up to TURNS times in all, with the same
-        # threshold; it fails only if every turn clicks on that instrument, as a click the turn itself makes would.
+        # check alone. K1 review S6: every one of the TURNS turns is judged, with the same threshold; a knob that
+        # clicks above CLICK_FACTOR on any turn on an instrument fails (before K1 it failed only if all three clicked).
         label_of = lambda k: page.evaluate(f"window.__fx.defs[{fx!r}].knobs[{k}].label")  # noqa: E731
         for k in range(3):
             lo = list(knobs)
             lo[k] = 0.0
             hi = list(lo)
             hi[k] = 1.0
-            clicked = set(LAYERS)
+            clicked: set = set()
             seen: dict = {}
-            for turn in range(KNOB_TURNS):
+            for _turn in range(KNOB_TURNS):
                 page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": lo})
                 time.sleep(0.4)
                 # The largest read, not the median (settings that move by themselves).
@@ -2787,22 +2803,18 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
                 time.sleep(0.6)
                 turned = read_many(page, LAYERS)
                 after = steady_many(page, LAYERS, 0.5, "max")
-                for i in list(clicked):
+                for i in LAYERS:
                     ref = max(dry[i], before[i], after[i])
                     ratio = turned[i][2] / ref if ref > 0 else 0.0
                     seen.setdefault(i, []).append(ratio)
-                    if ratio <= CLICK_FACTOR:
-                        clicked.discard(i)
-                if not clicked:
-                    break
-                KNOB_RETRIES[0] += 1
+                    if ratio > CLICK_FACTOR:
+                        clicked.add(i)
             for i in LAYERS:
-                knob_worst = max(knob_worst, min(seen[i]))
+                knob_worst = max(knob_worst, max(seen[i]))
                 if i in clicked:
-                    failures.append(f"P9: {fx} {label_of(k)} turned low to high: a click on {i} in all {KNOB_TURNS} turns "
+                    n = sum(1 for x in seen[i] if x > CLICK_FACTOR)
+                    failures.append(f"P9: {fx} {label_of(k)} turned low to high: a click on {i} in {n} of {KNOB_TURNS} turns "
                                     f"({', '.join(f'{x:.1f}' for x in seen[i])} times the steady sound's)")
-                elif len(seen[i]) > 1:
-                    print(f"P9: {fx} {label_of(k)} on {i}: turned {len(seen[i])} times ({', '.join(f'{x:.2f}' for x in seen[i])} times the steady sound's)")
         page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": knobs})
         # The slot's effect changed while it is on: a crossfade from the one before (slot 2).
         if prev:
@@ -2830,7 +2842,7 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
     print(f"P9: click check on a {PROBE_HZ:.0f} Hz sine through slot 1 of all five instruments: stepped switches caught of 40 "
           f"per effect: {caught} (least on one instrument: {least} of 8); ramped switches clicked: {ramped_clicks} of "
           f"{8 * len(stepped) * len(LAYERS)}, largest jump {ramped_worst:.2f} times its own reference (a click above {CLICK_FACTOR:.1f})")
-    print(f"P9: every knob of every effect turned low to high while playing ({KNOB_RETRIES[0]} turns made again): largest jump {knob_worst:.2f}; the slot's effect "
+    print(f"P9: every knob of every effect turned low to high while playing, {KNOB_TURNS} times each, every turn judged: largest jump {knob_worst:.2f}; the slot's effect "
           f"changed while on: {change_worst:.2f} (times its own reference)")
 
 

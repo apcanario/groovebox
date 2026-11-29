@@ -1452,7 +1452,8 @@ def beside(page, failures: list, where: str, pad_for) -> None:
     # bar can land on the bar line before the read (the toggle played, no longer pending), and the frame comes with the
     # next render, not at the click's return.
     bar_s = 240.0 / page.evaluate(f"{E}.bpm")
-    _wait(page, f"{E}.position().step <= 2", bar_s + 1)
+    if not _wait(page, f"{E}.position().step <= 2", bar_s + 1):
+        print(f"{where}: the wait for step 2 or earlier timed out (step {page.evaluate(E + '.position().step')}); tapped anyway")
     sec = page.evaluate(f"{E}.schedulerSection()")
     sel = pad_for(sec)
     page.click(sel)
