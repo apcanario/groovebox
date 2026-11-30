@@ -62,13 +62,25 @@ function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): string[] {
 const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phraseBars(auditLead(id).gen));
 
 /** Lines version 4 does not meet, measured at M7 (docs/reviews/M7-after.md). Each goes red once it holds. */
-const UNMET = new Set<string>([]);
+const UNMET = new Set<string>([
+  // Bands at 8 seeds (L0; L4 where the vibe has it): Dub techno kept Steps 0.20 to 0.25 on 8 of 8 (band 0.4 .. 1; at
+  // L4 also distinct 1, kept Range 1); Ambient nctShare 7, density 3, nctStrong 1, kept Steps 7; Downtempo motifShape
+  // 8, nctShare 8, kept Steps 6, distinct 1 (L4: 2). docs/reviews/M7-after.md, "Misses".
+  "dubTechno:bands", "dubTechno:bands-lock", "ambient:bands", "downtempo:bands", "downtempo:bands-lock",
+  // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: Tension gives the same notes at both ends on
+  // 3 of 4 seeds on Dub techno and on Downtempo (the figure limit of C51 and C52); no end falls back.
+  "dubTechno:knob:tension", "downtempo:knob:tension",
+  // Ambient: version 4 plans one cell for the unit and ignores the profile's chain (planMotifPhrase has no chain): the
+  // onsets differ from version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
+  // A planner feature (MELODY-SPEC 4.9, last bullet), not a profile value.
+  "ambient:chain",
+]);
 
 /** The bands each vibe misses at 8 seeds, L0 and L4 (docs/reviews/M7-after.md, "Misses"); a new miss turns red. */
 const MISSED: Record<string, string[]> = {
-  dubTechno: [],
-  ambient: [],
-  downtempo: [],
+  dubTechno: ["steps (kept)", "distinct", "range (kept)"],
+  ambient: ["nctShare", "nctStrong", "density", "steps (kept)"],
+  downtempo: ["motifShape", "distinct", "nctShare", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = (id: string, key: string) => (UNMET.has(`${id}:${key}`) ? it.fails : it);

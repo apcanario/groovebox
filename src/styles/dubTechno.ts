@@ -39,6 +39,7 @@ export default {
   melody: {
     motifBars: 2,
     pitches: [2, 3],
+    net: [-1],
     moves: { sequence: 2, augment: 1 },
     contours: { fall: 1 },
     stride: 1,
