@@ -36,7 +36,7 @@ describe("lead version 2 after F4", () => {
 
   it("a lead keeps the version it was made with", () => {
     for (const v of [1, 2, 3]) expect(new Lead(1, 0, { version: v }).leadVersion).toBe(v);
-    expect(new Lead(1, 0, { version: 4 }).leadVersion).toBe(1);
+    expect(new Lead(1, 0, { version: 5 }).leadVersion).toBe(1);
     expect(new Lead(1, 0).leadVersion).toBe(1);
   });
 });

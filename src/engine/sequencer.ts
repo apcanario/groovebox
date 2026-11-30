@@ -7,7 +7,6 @@ import { ARP_DIRECTIONS, arpNote, type ArpParams } from "../music/arp.ts";
 import { buildChord, hitBass, hitNotes, type Chord } from "../music/chords.ts";
 import { LEAD_SHAPES, LEAD_STYLES, PHRASE_BARS, nextSeed, type LeadParams } from "../music/lead.ts";
 import { Lead, phraseBar } from "../music/leadStyles.ts";
-import { LEAD_VERSIONS } from "../music/leadPlanned.ts";
 import {
   BASS_PRESETS,
   BASS_RHYTHMS,
@@ -995,7 +994,7 @@ export class Sequencer {
       // stands as if it had begun at the bar line, mutations included (G4 review M1). Back pressed mid-bar then
       // plays the old lead note for note from the next bar line (P2 review M1). A song saved before F3 has no
       // leadVersion and plays the old planner.
-      lead = new Lead(p.gen.seed, 0, { version: song.leadVersion, vibe: song.style, versions: LEAD_VERSIONS });
+      lead = new Lead(p.gen.seed, 0, { version: song.leadVersion, vibe: song.style });
       for (let s = 0; s < step; s++) lead.step(s, p.gen, { ...ctx, ahead: ahead(at - step + s) });
       this.leads.set(key, lead);
     }

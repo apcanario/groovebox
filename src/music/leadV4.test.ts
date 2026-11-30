@@ -18,7 +18,7 @@ import { createRng, deriveSeed } from "./random.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { STYLES, STYLE_IDS, TOP_IDS, vibeSong } from "./styles.ts";
 import { Sequencer } from "../engine/sequencer.ts";
-import { SAVED_LEAD_VERSIONS, parseSong, serializeSong, validateSong } from "../engine/song.ts";
+import { parseSong, serializeSong, validateSong } from "../engine/song.ts";
 import { Library, MemoryKv } from "../store/library.ts";
 import type { MelodyDef } from "./data.ts";
 
@@ -75,8 +75,8 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
   });
 
   it("a lead accepts 4 where its caller plays LEAD_VERSIONS; the sequencer plays a song storing 4 on version 4", () => {
-    expect(new Lead(1, 0, { version: 4, versions: LEAD_VERSIONS }).leadVersion).toBe(4);
-    const lead = new Lead(1, 0, { version: 4, versions: LEAD_VERSIONS });
+    expect(new Lead(1, 0, { version: 4 }).leadVersion).toBe(4);
+    const lead = new Lead(1, 0, { version: 4 });
     lead.reset();
     expect(lead.leadVersion).toBe(4);
     const song = vibeSong("deepHouse")!;
@@ -99,12 +99,10 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
     expect(validateSong({ ...s, leadVersion: 3 })).toEqual([]);
   });
 
-  // Unmet (M4, Carried C50): leadV2.test.ts line 271, which M4 keeps unedited, asserts validateSong refuses a song
-  // storing 4 ("leadVersion: one of 1, 2, 3"), so a saved song keeps SAVED_LEAD_VERSIONS (1 to 3) and a song storing 4
-  // does not validate or load. Goes red when it does.
-  it.fails("a song storing 4 validates and survives a save and a load", () => {
+  // M4's line, released by M8 (C50): validateSong reads LEAD_VERSIONS.
+  it("a song storing 4 validates and survives a save and a load", () => {
     const s = vibeSong("deepHouse")!;
-    expect(SAVED_LEAD_VERSIONS).toContain(4);
+    expect(LEAD_VERSIONS).toContain(4);
     expect(validateSong({ ...s, leadVersion: 4 })).toEqual([]);
     expect(parseSong(serializeSong({ ...s, leadVersion: 4 })).leadVersion).toBe(4);
   });
@@ -319,7 +317,7 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
         const sc = scalePitchClasses(LOOP.key, LOOP.mood);
         const ctx = (i: number) => ({ chordTones: tonesAt(LOOP, i), scale: sc, ahead: (d: number) => tonesAt(LOOP, i + d) });
         const q = { ...p, seed: 42, lock: 0 };
-        const lead = new Lead(42, 0, { ...V4, versions: LEAD_VERSIONS });
+        const lead = new Lead(42, 0, V4);
         for (let i = 0; i < 3 * steps + 5; i++) lead.step(i % 16, q, ctx(i));
         const copy = lead.clone();
         for (let i = 3 * steps + 5; i < 6 * steps; i++) expect(copy.step(i % 16, q, ctx(i)), `step ${i}`).toEqual(lead.step(i % 16, q, ctx(i)));

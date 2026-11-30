@@ -19,7 +19,7 @@ import { hookPlan } from "./leadHook.ts";
 import { phrasePlan, phraseStyleBars } from "./leadPhrase.ts";
 import { rollPlan } from "./leadRoll.ts";
 import { driftPlan } from "./leadDrift.ts";
-import { changeLoops, leadProfile, lockChange, planPhrase, plannedBars, strongSteps, type LeadVersion, type PlannedStyle } from "./leadPlanned.ts";
+import { LEAD_VERSIONS, changeLoops, leadProfile, lockChange, planPhrase, plannedBars, strongSteps, type LeadVersion, type PlannedStyle } from "./leadPlanned.ts";
 import { planMotifPhrase, type MotifPlan } from "./leadMotif.ts";
 import { lockChangeMotif } from "./leadMotifLock.ts";
 import { CELL_LIST } from "./cells.ts";
@@ -90,14 +90,9 @@ function lockEvery(k: LeadKnobs): number {
 export interface LeadOptions {
   /**
    * 1 (or missing): the old planner; 2: F3's; 3: F4's (the same planner over every vibe's profile); 4: the motif
-   * planner (MELODY-SPEC), where `versions` lists it. A version this lead does not play is 1.
+   * planner (MELODY-SPEC). A version not in LEAD_VERSIONS is 1.
    */
   version?: number;
-  /**
-   * The versions this lead plays (M4): [1, 2, 3] when absent, as before M4, so a bare `{ version: 4 }` still plays
-   * version 1 (f4v2.test.ts); what plays a song (the sequencer, playLead) passes LEAD_VERSIONS, which holds 4.
-   */
-  versions?: readonly number[];
   /** The song's vibe (style id). */
   vibe?: string;
 }
@@ -129,9 +124,6 @@ interface PlannedLine {
   plan?: MotifPlan | null;
 }
 
-/** The versions a lead plays when its caller names none: those before M4. */
-const PRE_M4: readonly number[] = [1, 2, 3];
-
 export class Lead {
   private seed: number;
   private version: LeadVersion;
@@ -156,8 +148,7 @@ export class Lead {
   /** `barStep`: where in the bar the lead starts, as GenerativeLead. */
   constructor(seed: number, barStep = 0, opts: LeadOptions = {}) {
     this.seed = seed;
-    const plays = opts.versions ?? PRE_M4;
-    this.version = (opts.version === 2 || opts.version === 3 || opts.version === 4) && plays.includes(opts.version) ? opts.version : 1;
+    this.version = (LEAD_VERSIONS as readonly unknown[]).includes(opts.version) ? (opts.version as LeadVersion) : 1;
     this.vibe = opts.vibe;
     this.pulse = new GenerativeLead(seed, barStep);
     this.counter = Math.max(0, Math.min(15, Math.round(barStep)));
@@ -187,7 +178,7 @@ export class Lead {
 
   /** Back to the state right after construction. */
   reset(): void {
-    Object.assign(this, new Lead(this.seed, 0, { version: this.version, vibe: this.vibe, versions: [this.version] }));
+    Object.assign(this, new Lead(this.seed, 0, { version: this.version, vibe: this.vibe }));
   }
 
   /** Back to the top of the phrase, keeping the notes Lock has written so far. */

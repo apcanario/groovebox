@@ -268,8 +268,8 @@ describe("leadVersion on the song (spec 10.3)", () => {
     expect(LEAD_VERSION).toBe(3);
     // A jam saved under F3 keeps its version 2 through a save and a load (F4).
     expect(parseSong(serializeSong({ ...s, leadVersion: 2 })).leadVersion).toBe(2);
-    expect(validateSong({ ...s, leadVersion: 4 })).toContain("leadVersion: one of 1, 2, 3");
-    expect(validateSong({ ...s, leadVersion: "2" })).toContain("leadVersion: one of 1, 2, 3");
+    expect(validateSong({ ...s, leadVersion: 5 })).toContain("leadVersion: one of 1, 2, 3, 4");
+    expect(validateSong({ ...s, leadVersion: "2" })).toContain("leadVersion: one of 1, 2, 3, 4");
   });
 
   it("every vibe plays a lead in every planned style on the new planner, in the engine", () => {

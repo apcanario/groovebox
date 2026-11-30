@@ -24,13 +24,6 @@ import { MACRO_KEYS } from "../music/macros.ts";
 import { KICK_KEYS, type KickKey } from "../music/kick.ts";
 import { FX_SLOTS, checkFxSlot, defaultRack, type FxRack } from "../music/effects.ts";
 
-/**
- * The lead versions a saved song may store. M4 adds 4 to LEAD_VERSIONS (what a lead plays), but leadV2.test.ts, which
- * row M4 keeps unedited, asserts that a song storing 4 is refused; so a saved song stays at 1 to 3 until that line is
- * released (C50). Every one of them is in LEAD_VERSIONS.
- */
-export const SAVED_LEAD_VERSIONS: readonly LeadVersion[] = LEAD_VERSIONS.filter((v) => v !== 4);
-
 export const INSTRUMENTS = ["drums", "bass", "synth", "layer1", "layer2"] as const;
 export type InstrumentId = (typeof INSTRUMENTS)[number];
 export const LAYER_IDS = ["layer1", "layer2"] as const;
@@ -625,7 +618,7 @@ export function validateSong(doc: unknown): string[] {
   if (doc.fx !== undefined) checkFx(doc.fx, "fx", errors);
   if (doc.drop !== undefined) checkDropSettings(doc.drop, "drop", errors);
   if (doc.morph !== undefined) checkMorphSettings(doc.morph, "morph", errors);
-  if (doc.leadVersion !== undefined && !(SAVED_LEAD_VERSIONS as readonly unknown[]).includes(doc.leadVersion)) errors.push(`leadVersion: one of ${SAVED_LEAD_VERSIONS.join(", ")}`);
+  if (doc.leadVersion !== undefined && !(LEAD_VERSIONS as readonly unknown[]).includes(doc.leadVersion)) errors.push(`leadVersion: one of ${LEAD_VERSIONS.join(", ")}`);
   if (doc.version !== 1) errors.push("version: must be 1");
   if (typeof doc.name !== "string") errors.push("name: must be a string");
   if (!oneOf(doc.key, NOTE_NAMES)) errors.push("key: unknown key");
