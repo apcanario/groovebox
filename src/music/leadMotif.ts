@@ -878,8 +878,6 @@ function realizeFrom(motif: Motif, anchor: number, chordAt: (s: number) => reado
   return realizeUnit(motif, anchor, chordAt, ctx, prev);
 }
 
-export const DBG: Record<string, number> = {};
-const fail = (r: string): null => { DBG[r] = (DBG[r] ?? 0) + 1; return null; };
 function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number } | null {
   const { melody, motif, form, ctx, input, us, units, steps } = a;
   // Each unit's motif under its moves, then the closed ending's rhythm on the last unit.
@@ -901,7 +899,7 @@ function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number
   const endAt = (units - 1) * us + (lastNotes[lastNotes.length - 1]?.at ?? 0);
   let ceiling: number | undefined;
   let peakUnit = -1;
-  for (let pass = 0; pass < 3; pass++) {
+  for (let pass = 0; pass < 4; pass++) {
     const notes: RealizedNote[] = [];
     const unitMax: number[] = [];
     const moves: Move[][] = [];
@@ -938,30 +936,58 @@ function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number
         }
       }
       if (unit.plain) plain++;
-      if (unit.breaks) return fail("breaks");
+      if (unit.breaks) return null;
       for (const n of unit.notes) notes.push({ ...n, at: n.at + top });
       unitMax.push(Math.max(...unit.notes.map((n) => n.midi)));
       moves.push(dev.used);
       if (form[u].cad === "open") {
         const i = notes.length - 1;
         const open = openPitch(notes[i], notes[i - 1]?.midi, ctx, input, endAt, peakUnit >= 0 && peakUnit !== u ? ceiling : undefined);
-        if (open === undefined) return fail("open");
+        if (open === undefined) return null;
         notes[i] = { ...notes[i], midi: open, role: "tone" };
       }
       prev = notes[notes.length - 1]?.midi;
     }
+    if (ceiling !== undefined) lowerPeaks(notes, us, peakUnit, ceiling, a);
     const line = endings(notes, form, us, a, peakUnit >= 0 ? { unit: peakUnit, below: ceiling as number } : undefined);
-    if (!line) return fail("endings");
+    if (!line) return null;
     if (!peakOnce) return check(line, a) ? { line, moves, plain } : null;
     const top = Math.max(...line.notes.map((n) => n.midi));
     const holders = new Set(line.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us)));
-    if (pass === 2) { const li = line.notes.length - 1; fail(`peakdiag ${[...holders].join(",")} pu ${peakUnit} last ${line.notes[li].midi === top} rungs ${a.rungs.join(",")} max ${unitMax.join(",")} top ${top}`); }
     if (holders.size === 1) return check(line, a) ? { line, moves, plain } : null;
     // The one peak: the holder with the highest planned anchor keeps it, the others are realised lower.
     peakUnit = [...holders].sort((x, y) => a.rungs[y] - a.rungs[x] || x - y)[0];
     ceiling = top;
   }
-  return fail("peak");
+  return null;
+}
+
+/**
+ * The one peak's last resort (4.6): where a unit other than the peak's still reaches the peak pitch after being
+ * realised lower (its window too narrow to lower it whole), each such tone not resolving a figure moves down its
+ * chord's ladder, a rung at a time (at most two), and each such figure becomes the neighbour below the tone it
+ * resolves to, keeping every move a fifth at most.
+ */
+function lowerPeaks(notes: RealizedNote[], us: number, peakUnit: number, ceiling: number, a: BuildArgs): void {
+  notes.forEach((n, i) => {
+    if (Math.floor(n.at / us) === peakUnit || n.midi < ceiling) return;
+    const st = stair(a.ctx);
+    const next = notes[i + 1];
+    if (n.role !== "tone") {
+      // A figure on the peak pitch becomes the neighbour below the tone it resolves to.
+      const below = next ? st[st.indexOf(next.midi) - 1] : undefined;
+      if (below !== undefined && below < ceiling && (!notes[i - 1] || Math.abs(below - notes[i - 1].midi) <= MAX_LEAP)) notes[i] = { ...n, role: "neighbour", midi: below };
+      return;
+    }
+    if (notes[i - 1] && notes[i - 1].role !== "tone") return;
+    const l = ladder(a.input.chordAt(n.at), a.ctx);
+    for (const m of l.filter((x) => x < ceiling).reverse().slice(0, 2)) {
+      if ((!notes[i - 1] || Math.abs(m - notes[i - 1].midi) <= MAX_LEAP) && (!notes[i + 1] || Math.abs(m - notes[i + 1].midi) <= MAX_LEAP)) {
+        notes[i] = { ...n, midi: m };
+        return;
+      }
+    }
+  });
 }
 
 const lastOf = (ns: readonly LineNote[], u: number, us: number): number => ns.map((n, i) => (Math.floor(n.at / us) === u ? i : -1)).filter((i) => i >= 0).pop() ?? -1;
@@ -1002,7 +1028,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   const third = chord[1] !== undefined ? near(chord[1]) : [];
   const high = melody.closed === "high" ? [...near(chord[0]), ...(chord[2] !== undefined ? near(chord[2]) : [])].filter(inStride).sort((x, y) => y - x) : [];
   const close = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0])].find((m) => m !== openMidi);
-  if (close === undefined) return fail("close");
+  if (close === undefined) return null;
   notes[last] = { ...notes[last], midi: close, role: "tone" };
   // Approached by one stair step from the side opposite the move before, through a weak onset (a passing figure).
   if (last >= 2) {
@@ -1021,10 +1047,10 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
 /** The phrase's rules (Done-when of M3): no outside, wide or ending break; the last note rests and is its half's longest. */
 function check(line: Line, a: BuildArgs): boolean {
   const b = lineBreaks(line, a.ctx);
-  if (b.outside || b.wide || b.ending) return !fail(`check ${b.outside} ${b.wide} ${b.ending}`);
+  if (b.outside || b.wide || b.ending) return false;
   const ns = line.notes;
   const last = ns[ns.length - 1];
-  if (last.at + last.len > a.steps - a.minRest) return !fail("rest");
+  if (last.at + last.len > a.steps - a.minRest) return false;
   const half = a.units >= 2 ? a.steps / 2 : 0;
-  return ns.slice(0, -1).every((n) => n.at < half || n.len < last.len || (ns.length === 1)) || !fail("longest");
+  return ns.slice(0, -1).every((n) => n.at < half || n.len < last.len || (ns.length === 1)) || false;
 }
