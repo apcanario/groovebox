@@ -40,9 +40,10 @@ export default {
   // placed by version 4's planner (N1, `placeBigLeaps` in leadMotif.ts), then steps back as `lineBreaks` counts it
   // (a scale step on 22 of 64 seeds, else a chord tone a fourth away at most). Unit starts are tried first (B's
   // first); over 64 seeds it sits at a unit start on 25, inside a developed unit on 32, inside a stated A on 7
-  // (docs/reviews/N1-review.md, "Fix"). cadencePair's band is the share of the 8 seeds. `accented` true (N3 slice b,
-  // past section 5's "weak", for Pedro's veto): one appoggiatura above Tension 0.66, so Tension's ends differ.
+  // (docs/reviews/N1-review.md, "Fix"). cadencePair's band is the share of the 8 seeds.
   melody: {
+    // `accented` true (N3 slice b, past section 5's "weak", for Pedro's veto): one appoggiatura above Tension 0.66, so
+    // Tension's ends differ.
     motifBars: 2,
     pitches: [3, 4],
     moves: { tail: 1, answer: 1 },

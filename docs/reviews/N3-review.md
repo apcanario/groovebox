@@ -24,3 +24,13 @@ Reviewer, 30 Nov 2026, `git diff 5a31f9b..c7da823` (f838438 to c7da823 and their
 **N3. NOTE. Comment lines outside the `melody:` object changed** (`src/styles/drumAndBass.ts:43-44`, `progressive.ts:36-37`, `synthwave.ts:36-37`): the N3 notes were added to the comment block above `melody: {`. No behaviour; the hash cannot see comments. The row's "the `melody` block only" holds in substance. No fix needed beyond accepting it; a fixer may move the sentences inside the block.
 
 **N4. NOTE. A remaining `it.fails` comment carries an old number** (`src/music/m6Profiles.test.ts:65`, `loFi:direction`): "direction +2 to +3.25 on all 8 seeds" (pre-N3 text); the style file's numbers now are +2.00 .. +3.67 (`M7-after.md` Lo-fi row, `N3.md` slice b own lines). Fix: "+2.00 to +3.67 on all 8 seeds (N3)". Also, `N3-after.md`'s knob cell for Melodic techno reads plain "met" while every unmet cell says "(of 4 seeds)"; consider "met (of 4 seeds)" in `n3After.test.ts` and regenerating, since at 64 seeds Variation is the same on 6.
+
+## Fixes applied
+
+Fixer, 30 Nov 2026, on `f4ca0a4`. `npm run check` passes; no smoke part (tests, comments and docs only). No band, threshold or `it.fails` mark changed; `LEAD_VERSION` 3.
+
+- **F1 (FIX):** `nctStrong` and `density` dropped from Ambient's `MISSED` (`src/music/m7Profiles.test.ts`). Cause fixed in all three files (`m5`, `m6`, `m7Profiles.test.ts`): "no band misses beyond the ones ... records" now also fails when a `MISSED` entry is missed by none of the 8 seeds at L0 or L4. Passes for every list; bites (putting `nctStrong` back turns Ambient's test red). `N3.md` slice c's "Removed from `MISSED`: none" corrected; a "(review F1)" bullet added to the handoff's "From N3".
+- **N1:** handoff "12 of 13" now "11 of the 12 vibes with the line (met on Melodic techno, on 4 seeds; Ambient has none)". `N3.md` did not carry the phrase.
+- **N2:** `N3.md` Done-when status now "kept range on Minimal techno (L0 and L4) and Dub techno (L4)"; the handoff's slice c Done-when bullet records it the same way. The recorded-miss comment in `m5Profiles.test.ts` does not say L4 only, so it was left.
+- **N3:** the N3 sentences moved from above `melody: {` into the block in `drumAndBass.ts`, `progressive.ts`, `synthwave.ts`; outside the block each file is byte-identical to `5a31f9b` (`git diff 5a31f9b` shows only lines inside `melody`).
+- **N4:** `loFi:direction` comment now "+2.00 to +3.67 on all 8 seeds (N3)". Also taken: the knob cell reads "met (of 4 seeds)" (`n3After.test.ts`, `N3-after.md` Melodic techno row; the test passes against the table).

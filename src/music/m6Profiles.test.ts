@@ -62,7 +62,7 @@ const UNMET = new Set<string>([
   // 7 of 8 (all but 214686028) would leave Shape's ends the same on seed 1 (docs/reviews/N1.md, "Slice b"). After the
   // N1 review's fix (unit starts first): still 1 of 8 (827372443); 22 of 64 seeds (23 before the fix).
   "drumAndBass:bigLeap",
-  // Lo-fi: direction +2 to +3.25 on all 8 seeds at the style file's Shape valley. The rise comes from restating the
+  // Lo-fi: direction +2.00 to +3.67 on all 8 seeds (N3) at the style file's Shape valley. The rise comes from restating the
   // motif over the chords under it (IV, V, i, i), not from the anchors (valley over 2 units is flat). No melody-block
   // value turns it (15 tried, at most 2 of 8 negative). N2 (MELODY-SPEC 5): the band is judged at Shape fall and the
   // style file's Shape becomes fall, an edit left to N3 ("loFi:shape-fall"). Measured at N2 on c6ea8f9,
@@ -74,7 +74,7 @@ const UNMET = new Set<string>([
   // below keeps that count).
 ]);
 
-/** The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M6-after.md, "Misses"); a new miss turns red. */
+/** The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M6-after.md, "Misses"); a new miss, or an entry no seed misses any more, turns red. */
 const MISSED: Record<string, string[]> = {
   progressive: ["motifShape", "direction", "nctShare", "syncopation", "steps (kept)"],
   // N3 slice b removed entries that miss on none of the 8 seeds at L0 or L4: Drum and bass distinct and range (kept),
@@ -190,11 +190,15 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         expect(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop: 4 * everyOf(id) }), STYLES[id])).toEqual([]);
       });
 
-      it("no band misses beyond the ones M6-after records, at L0 and L4", () => {
+      it("no band misses beyond the ones M6-after records, at L0 and L4, and every recorded miss still misses", () => {
+        const seen = new Set<string>();
         for (const loop of [0, 4 * everyOf(id)]) {
           const names = missedNames(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop }), STYLES[id]));
           for (const n of names) expect(MISSED[id], `${id} L${loop / everyOf(id)}`).toContain(n);
+          for (const n of names) seen.add(n);
         }
+        // N3 review F1: a recorded miss that none of the 8 seeds misses at L0 or L4 is stale and turns this red.
+        for (const n of MISSED[id]) expect([...seen], `${id}: "${n}" in MISSED no longer misses`).toContain(n);
       });
 
       test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {

@@ -54,13 +54,14 @@ const UNMET = new Set<string>([
   // version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
 ]);
 
-/** The bands each vibe misses at 8 seeds, L0 and L4 (docs/reviews/M7-after.md, "Misses"); a new miss turns red. */
+/** The bands each vibe misses at 8 seeds, L0 and L4 (docs/reviews/M7-after.md, "Misses"); a new miss, or an entry no seed misses any more, turns red. */
 const MISSED: Record<string, string[]> = {
   dubTechno: ["steps (kept)", "distinct", "range (kept)"],
   // endLong: row N1 slice d (the chain, 4.9) plays version 3's chain lengths, whose closing note is 0.875 of the longest
   // before it on seed 1975980065 (floor 1; version 3 gives the same 0.875 there; 8 of 64 seeds under 1 on both versions). Before the
   // chain: 1.1 .. 2.4 on the 8 seeds, 0 of 64 under. A measured miss, no band moved (docs/reviews/N1.md, slice d).
-  ambient: ["nctShare", "nctStrong", "density", "steps (kept)", "endLong"],
+  // N3 review F1: nctStrong and density no longer miss on any of the 8 seeds (row N1's chain) and leave the list.
+  ambient: ["nctShare", "steps (kept)", "endLong"],
   // motifShape left with N2: its low end is judged on the units that can restate and A, B has none (7.1).
   downtempo: ["distinct", "nctShare", "steps (kept)"],
 };
@@ -144,11 +145,15 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
           expect(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop: 4 * everyOf(id) }), STYLES[id])).toEqual([]);
         });
 
-      it("no band misses beyond the ones M7-after records, at L0 and L4", () => {
+      it("no band misses beyond the ones M7-after records, at L0 and L4, and every recorded miss still misses", () => {
+        const seen = new Set<string>();
         for (const loop of [0, 4 * everyOf(id)]) {
           const names = missedNames(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop }), STYLES[id]));
           for (const n of names) expect(MISSED[id], `${id} L${loop / everyOf(id)}`).toContain(n);
+          for (const n of names) seen.add(n);
         }
+        // N3 review F1: a recorded miss that none of the 8 seeds misses at L0 or L4 is stale and turns this red.
+        for (const n of MISSED[id]) expect([...seen], `${id}: "${n}" in MISSED no longer misses`).toContain(n);
       });
 
       test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {

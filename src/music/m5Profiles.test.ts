@@ -63,7 +63,7 @@ const UNMET = new Set<string>([
 
 /**
  * The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M5-after.md, "Misses"). While a vibe's `bands`
- * line is `it.fails`, a new miss would not turn it red; this set does.
+ * line is `it.fails`, a new miss would not turn it red; this set does, and an entry no seed misses any more turns red too.
  */
 const MISSED: Record<string, string[]> = {
   deepTechno: ["motifShape", "nctShare", "density", "endLong"],
@@ -132,11 +132,15 @@ describe("version 4 profiles, M5 (MELODY-SPEC 5, 7)", () => {
         expect(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop: 4 * everyOf(id) }), STYLES[id])).toEqual([]);
       });
 
-      it("no band misses beyond the ones M5-after records, at L0 and L4", () => {
+      it("no band misses beyond the ones M5-after records, at L0 and L4, and every recorded miss still misses", () => {
+        const seen = new Set<string>();
         for (const loop of [0, 4 * everyOf(id)]) {
           const names = missedNames(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop }), STYLES[id]));
           for (const n of names) expect(MISSED[id], `${id} L${loop / everyOf(id)}`).toContain(n);
+          for (const n of names) seen.add(n);
         }
+        // N3 review F1: a recorded miss that none of the 8 seeds misses at L0 or L4 is stale and turns this red.
+        for (const n of MISSED[id]) expect([...seen], `${id}: "${n}" in MISSED no longer misses`).toContain(n);
       });
 
       test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {

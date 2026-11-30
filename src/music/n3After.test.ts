@@ -160,7 +160,7 @@ function row(id: string): string {
       const what = [same ? `same ${same}` : "", fa || fz ? `fb ${fa}/${fz}` : ""].filter(Boolean).join(", ");
       if (what) misses.push(`${k} ${what}`);
     }
-    ck = misses.length ? `unmet (of 4 seeds): ${misses.join("; ")}; keys \`${id}:knob:<knob>\` (${f})` : "met";
+    ck = misses.length ? `unmet (of 4 seeds): ${misses.join("; ")}; keys \`${id}:knob:<knob>\` (${f})` : "met (of 4 seeds)";
   }
   return `| ${def.name} | ${c0} | ${c4} | ${cv3} | ${cfl} | ${cfb} | ${ck} | ${hash} | ${NOTE[id] ?? ""} |`;
 }
