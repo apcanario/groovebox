@@ -914,16 +914,24 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       d = { move: next.move === "repeat" ? d.move : next.move, motif: next.motif, shift: d.shift + next.shift };
       if (next.move !== "repeat") used.push(next.move);
     }
-    // Where the move drawn breaks a rule of 4.3, the slot's other moves (and `sequence` the other way) are tried
-    // before the unit falls back to `repeat` (4.4), so Variation stays audible. Drawn once, before the passes.
+    // Where the move drawn breaks a rule of 4.3, or leaves the unit as stated, the slot's other moves (and `sequence`
+    // the other way) are tried before the unit falls back to `repeat` (4.4), so Variation stays audible: a pair
+    // (Hook's tail and displace) one move at a time, then the other moves, then each drawing move drawn again (cap
+    // MOTIF_DRAWS in all), `displace` last. Drawn once, before the passes.
     const alts: Developed[] = [];
     if (d.move !== "repeat") {
+      const seen = new Set<string>([JSON.stringify(d.motif.notes)]);
+      const add = (x: Developed): void => {
+        const key = JSON.stringify(x.motif.notes) + (x.move === "sequence" ? x.shift : "");
+        if (x.move !== "repeat" && !seen.has(key)) alts.push(x), seen.add(key);
+      };
+      const lastDisplace = (xs: Move[]): Move[] => [...xs].sort((x, y) => (x === "displace" ? 1 : 0) - (y === "displace" ? 1 : 0));
+      if (a.drawn[u].length > 1) for (const mv of lastDisplace(a.drawn[u])) add(applyMove(mv, motif, melody, a.rng));
       if (d.move === "sequence" && a.drawn[u].length === 1) alts.push({ ...d, shift: -d.shift });
-      for (const mv of slotMoves(a.style, form[u].slot))
-        if (mv !== a.drawn[u][0] && (melody.moves[mv] ?? 0) > 0) {
-          const x = applyMove(mv, motif, melody, a.rng);
-          if (x.move !== "repeat") alts.push(x);
-        }
+      const others = slotMoves(a.style, form[u].slot).filter((mv) => mv !== a.drawn[u][0] && (melody.moves[mv] ?? 0) > 0);
+      for (const mv of others) add(applyMove(mv, motif, melody, a.rng));
+      const redraw = lastDisplace([...new Set([...a.drawn[u], ...others])]).filter((mv) => mv !== "sequence" && mv !== "repeat");
+      for (let t = 1; t < MOTIF_DRAWS; t++) for (const mv of redraw) add(applyMove(mv, motif, melody, a.rng));
     }
     return { d, used: used.length ? used : (["repeat"] as Move[]), alts };
   });
@@ -954,16 +962,33 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           const mm = u === units - 1 ? endNotes(dm) : dm;
           return realizeFrom(mm, a.ref[r], cAt, ctx, prev, isStated(form[u].slot) && dm === motif);
         };
+        // A developed unit whose notes are the statement's is not developed (4.5: Variation is heard), so it is
+        // treated as a move that broke a rule: the slot's other moves are tried before `repeat`.
+        // A unit that ends a half has its last pitch set by the ending (4.7), and a figure into it follows it, so
+        // neither pitch is counted.
+        const stated = devs[u].d.move === "repeat" ? null : realiseWith(motif, 0, 0).notes;
+        const setByEnd = (i: number, n: number): boolean => form[u].cad !== null && (i === n - 1 || (i === n - 2 && stated![i].role !== "tone"));
+        const asStated = (x: RealizedUnit): boolean =>
+          stated !== null &&
+          x.notes.length === stated.length &&
+          x.notes.every((n, i) => n.at === stated[i].at && n.len === stated[i].len && (n.midi === stated[i].midi || setByEnd(i, stated.length)));
         let g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
         let dev: { d: Developed; used: Move[] } = devs[u];
-        if (g.dev.move === "repeat" && devs[u].d.move !== "repeat") {
-          dev = { d: g.dev, used: ["repeat"] };
-          for (const alt of devs[u].alts) {
-            const h = guardMove(alt, motif, (m, shift) => realiseWith(m, shift, 0));
-            if (h.dev.move === "repeat") continue;
-            g = h;
-            dev = { d: alt, used: [alt.move] };
-            break;
+        if (devs[u].d.move !== "repeat" && (g.dev.move === "repeat" || asStated(g.unit))) {
+          // First a move heard as developed; where none is, a move that keeps 4.3 (as before), else what was drawn.
+          const reverted = g.dev.move === "repeat";
+          if (reverted) dev = { d: g.dev, used: ["repeat"] };
+          let found = false;
+          for (const heard of reverted ? [true, false] : [true]) {
+            for (const alt of devs[u].alts) {
+              const h = guardMove(alt, motif, (m, shift) => realiseWith(m, shift, 0));
+              if (h.dev.move === "repeat" || (heard && asStated(h.unit))) continue;
+              g = h;
+              dev = { d: alt, used: [alt.move] };
+              found = true;
+              break;
+            }
+            if (found) break;
           }
         }
         let unit = g.unit;
