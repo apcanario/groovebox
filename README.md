@@ -103,7 +103,8 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | M4 | Lead version 4 wired in: `planMotifPhrase` plans at version 4, Lock, `melody: "v3"` (`LEAD_VERSION` stays 3, nothing plays it) | Done, two things carried (C50, C51); nothing plays differently |
 | M5 | Lead version 4 profiles: Deep techno, Melodic techno, Minimal techno, Deep house, 2-step (a `melody` block each) | Done, most Done-when lines unmet and carried (C52); nothing plays differently |
 | M6 | Lead version 4 profiles: Progressive, Drum and bass, Breakbeat, Lo-fi, Synthwave (a `melody` block each) | Done, most Done-when lines unmet and carried (C53); nothing plays differently |
-| M7, M8 | Lead version 4: Dub techno, Ambient, Downtempo, Drone; the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
+| M7 | Lead version 4 profiles: Dub techno, Ambient, Downtempo; Drone stays on version 3; all fourteen style files validate | Done, most Done-when lines unmet and carried (C54); nothing plays differently |
+| M8 | Lead version 4: the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
 | G7 | Retouch from Pedro's notes | Always open |
 | M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9) |
