@@ -36,16 +36,17 @@ const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phras
 const UNMET = new Set<string>([
   ...["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
   // Breakbeat fell back on 2 of 64 seeds at default knobs; 0 since N1 slice a (released).
-  // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars. Notes the same at both ends (seeds of 4):
-  // Progressive Shape 4, Tension 4; Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4;
-  // Lo-fi Tension 1, Variation 2; Synthwave Shape 4 (M4's Hook lean leaves the notes the same: rise, arch, fall and
-  // free identical on 4 of 4 seeds; background C49b), Tension 3.
+  // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars. Notes the same at both ends (seeds of 4),
+  // N3 slice b (64 seeds, 1 + 7919 i, in brackets): Progressive Shape 4 (64); Drum and bass Variation 1 (12); Breakbeat
+  // Shape 2 (35), Variation 4 (45); Lo-fi Tension 1 (6), Variation 2 (49); Synthwave Shape 2 (53), Tension 2 (36) (Hook: its
+  // units hold one height, C49b). Released by N3 slice b (`accented` true, docs/reviews/N3.md): Progressive Tension
+  // (64: 0 the same) and Drum and bass Tension (64: 0 the same, but Tension 1 falls back on 4 of 64).
   // Progressive's Shape (N2, MELODY-SPEC 5: Shape acts on the anchors only and Free keeps the profile's rise): its ends
   // (rise, free) give the same notes on 4 of 4 seeds by the spec, so 4.10's line cannot hold here until V1 rules on
   // 4.10 (docs/reviews/11e-fable-handoff.md, "From N2"). Rise against Fall differ on 4 of 4 ("Progressive: Shape Rise
   // and Fall give different notes", below).
-  "progressive:knob:shape", "progressive:knob:tension",
-  "drumAndBass:knob:tension", "drumAndBass:knob:variation",
+  "progressive:knob:shape",
+  "drumAndBass:knob:variation",
   // Breakbeat Tension released by N1 slice c (its figures before a half bar, with no anticipation in the profile).
   "breakbeat:knob:shape", "breakbeat:knob:variation",
   "loFi:knob:tension", "loFi:knob:variation",
@@ -76,10 +77,12 @@ const UNMET = new Set<string>([
 /** The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M6-after.md, "Misses"); a new miss turns red. */
 const MISSED: Record<string, string[]> = {
   progressive: ["motifShape", "direction", "nctShare", "syncopation", "steps (kept)"],
-  drumAndBass: ["motifShape", "distinct", "peakCount", "nctShare", "steps (kept)", "range (kept)"],
-  breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "syncopation", "steps (kept)"],
+  // N3 slice b removed entries that miss on none of the 8 seeds at L0 or L4: Drum and bass distinct and range (kept),
+  // Breakbeat steps (kept), Lo-fi nctResolved.
+  drumAndBass: ["motifShape", "peakCount", "nctShare", "steps (kept)"],
+  breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "syncopation"],
   // Lo-fi's motifShape left with N2: its low end is judged on the units that can restate and A, B has none (7.1).
-  loFi: ["direction", "nctShare", "nctResolved", "steps (kept)"],
+  loFi: ["direction", "nctShare", "steps (kept)"],
   synthwave: ["nctShare", "syncopation", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];

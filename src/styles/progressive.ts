@@ -33,7 +33,8 @@ export default {
   // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 5
   // long notes, A, A′ (sequence), A, B, each unit higher on the rise; weak passing figures; the highest note once, in
   // the last quarter; the closed ending high (upper root or fifth). Heard only in the lab (C41). Reach 1 and net 0 or
-  // +1: chosen at M6 for the rise (docs/reviews/M6-after.md).
+  // +1: chosen at M6 for the rise (docs/reviews/M6-after.md). `accented` true (N3 slice b, past section 5's "weak",
+  // for Pedro's veto): one appoggiatura above Tension 0.66, so Tension's ends differ (docs/reviews/N3.md).
   melody: {
     motifBars: 2,
     pitches: [3, 5],
@@ -43,7 +44,7 @@ export default {
     contours: { rise: 1 },
     peak: "once",
     figures: { passing: 1, neighbour: 0, anticipation: 0 },
-    accented: false,
+    accented: true,
     closed: "high",
     bands4: {
       motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], nctStrong: [0, 0.34],

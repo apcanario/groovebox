@@ -33,10 +33,12 @@ export default {
   },
   // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Hook over 4 bars: a one-bar motif of eighths,
   // 5 to 7 pitches, a, a, a, a′ with the last unit's tail drawn again; arch inside the motif; weak neighbour and passing
-  // figures; closed on the root at bar 4. cadencePair's band is the share of the 8 seeds.
+  // figures; closed on the root at bar 4. cadencePair's band is the share of the 8 seeds. Reach 3 (N3 slice b; section
+  // 5 names none): the motif is drawn, not the fallback shape 0, +1, 0, on 23 of 64 seeds (9 at reach 2).
   melody: {
     motifBars: 1,
     pitches: [5, 7],
+    reach: 3,
     moves: { tail: 1 },
     contours: { arch: 1 },
     peak: "any",
