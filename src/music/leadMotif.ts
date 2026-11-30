@@ -925,6 +925,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
     const moves: Move[][] = [];
     let plain = 0;
     let prev: number | undefined;
+    const copied: number[] = [];
     for (let u = 0; u < units; u++) {
       const top = u * us;
       const cAt = (s: number): readonly number[] => input.chordAt(top + s);
@@ -971,7 +972,8 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
         for (let s = 0; s < us; s++) if (!sameChord(input.chordAt(s), cAt(s))) return null;
         const first = notes.filter((n) => n.at < us);
         if (!first.length || (prev !== undefined && Math.abs(first[0].midi - prev) > MAX_LEAP)) return null;
-        if (form[u].cad === "open" || (ceiling !== undefined && u !== peakUnit && Math.max(...first.map((n) => n.midi)) >= ceiling)) return null;
+        if (form[u].cad === "open") return null;
+        copied.push(u);
         return { unit: { notes: first, anchor: 0, tries: 0, plain: 0, breaks: 0 }, dev: devs[u], out: first.map((n) => ({ ...n, at: n.at + top })) };
       };
       let got = copy() ?? one(0);
@@ -995,7 +997,15 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       moves.push(dev.used);
       prev = notes[notes.length - 1]?.midi;
     }
-    if (ceiling !== undefined) lowerPeaks(notes, us, peakUnit, ceiling, a);
+    if (ceiling !== undefined) {
+      lowerPeaks(notes, us, peakUnit, ceiling, a);
+      // A copied restatement follows its first statement note for note, as the peak left it.
+      const first = notes.filter((n) => n.at < us);
+      for (const u of copied) {
+        const at = notes.findIndex((n) => Math.floor(n.at / us) === u);
+        first.forEach((n, j) => (notes[at + j] = { ...n, at: n.at + u * us }));
+      }
+    }
     const line = endings(notes, form, us, a, ceiling !== undefined ? { unit: peakUnit, below: ceiling } : undefined);
     if (!line) return null;
     const h = form.findIndex((f) => f.cad === "open");
@@ -1005,9 +1015,15 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
     const holders = new Set(line.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us)));
     if (holders.size === 1) return check(line, a) ? { line, moves, plain, ...extra } : null;
     // The one peak: the holder with the highest planned anchor keeps it, the others are realised lower.
-    // A stated unit (A) is heard again as itself, so it keeps the peak only where no developed unit reaches it.
+    // A stated unit (A) is heard again as itself, so it keeps the peak only where no other unit can.
     const dev = [...holders].filter((u) => !isStated(form[u].slot));
-    peakUnit = (dev.length ? dev : [...holders]).sort((x, y) => a.rungs[y] - a.rungs[x] || x - y)[0];
+    // Where only stated units reach it, they all go lower and the developed unit that sounds highest takes the peak.
+    const others = form.flatMap((f, u) => (isStated(f.slot) ? [] : [u]));
+    peakUnit = dev.length
+      ? dev.sort((x, y) => a.rungs[y] - a.rungs[x] || x - y)[0]
+      : allowCopy && others.length && holders.size > 1
+        ? others.sort((x, y) => unitMax[y] - unitMax[x] || x - y)[0]
+        : [...holders].sort((x, y) => a.rungs[y] - a.rungs[x] || x - y)[0];
     ceiling = top;
   }
   return null;
@@ -1030,11 +1046,16 @@ function lowerPeaks(notes: RealizedNote[], us: number, peakUnit: number, ceiling
       if (below !== undefined && below < ceiling && (!notes[i - 1] || Math.abs(below - notes[i - 1].midi) <= MAX_LEAP)) notes[i] = { ...n, role: "neighbour", midi: below };
       return;
     }
-    if (notes[i - 1] && notes[i - 1].role !== "tone") return;
+    const fig = notes[i - 1] && notes[i - 1].role !== "tone" ? i - 1 : -1;
     const l = ladder(a.input.chordAt(n.at), a.ctx);
     for (const m of l.filter((x) => x < ceiling).reverse().slice(0, 2)) {
-      if ((!notes[i - 1] || Math.abs(m - notes[i - 1].midi) <= MAX_LEAP) && (!notes[i + 1] || Math.abs(m - notes[i + 1].midi) <= MAX_LEAP)) {
+      // A figure resolving into the tone moves with it: the neighbour below its new pitch.
+      const f = fig >= 0 ? st[st.indexOf(m) - 1] : undefined;
+      if (fig >= 0 && (f === undefined || (notes[fig - 1] && Math.abs(f - notes[fig - 1].midi) > MAX_LEAP))) continue;
+      const before = fig >= 0 ? (f as number) : notes[i - 1]?.midi;
+      if ((before === undefined || Math.abs(m - before) <= MAX_LEAP) && (!notes[i + 1] || Math.abs(m - notes[i + 1].midi) <= MAX_LEAP)) {
         notes[i] = { ...n, midi: m };
+        if (fig >= 0) notes[fig] = { ...notes[fig], role: "neighbour", midi: f as number };
         return;
       }
     }
