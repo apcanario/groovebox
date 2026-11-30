@@ -98,7 +98,8 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line unmet and Drone's steps met in part (decisions D2, D3); for the ear (H8) |
 | K1 | Housekeeping and the list of decisions for Pedro | Done |
 | M1 | Lead version 4: the melody measures and the before table (`src/music/melodyMeasure.ts`, `npm run melody-audit`) | Done; nothing plays differently |
-| M2 to M8 | Lead version 4: the motif, the phrase, the wiring, the fourteen profiles, the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
+| M2 | Lead version 4: the motif and its realisation (`src/music/leadMotif.ts`, not called by any lead yet) | Done, one line carried (C48); nothing plays differently |
+| M3 to M8 | Lead version 4: the phrase, the wiring, the fourteen profiles, the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
 | G7 | Retouch from Pedro's notes | Always open |
 | M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9) |
