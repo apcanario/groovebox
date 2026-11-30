@@ -1,0 +1,487 @@
+{
+ "commit": "b2d8fc6",
+ "note": "Taken from b2d8fc6, before row M8: labSeeds for the fourteen top vibes, and a stored round 1 result with tallyLine on it.",
+ "labSeeds": {
+  "deepTechno": [
+   {
+    "seed": 2123099052,
+    "newSide": "B"
+   },
+   {
+    "seed": 1370819960,
+    "newSide": "A"
+   },
+   {
+    "seed": 985758393,
+    "newSide": "B"
+   },
+   {
+    "seed": 2123004871,
+    "newSide": "A"
+   },
+   {
+    "seed": 518597585,
+    "newSide": "A"
+   },
+   {
+    "seed": 1643572338,
+    "newSide": "A"
+   },
+   {
+    "seed": 1910236952,
+    "newSide": "A"
+   },
+   {
+    "seed": 1309699870,
+    "newSide": "B"
+   }
+  ],
+  "melodicTechno": [
+   {
+    "seed": 1751797302,
+    "newSide": "B"
+   },
+   {
+    "seed": 1766134135,
+    "newSide": "B"
+   },
+   {
+    "seed": 1700325125,
+    "newSide": "A"
+   },
+   {
+    "seed": 441290018,
+    "newSide": "B"
+   },
+   {
+    "seed": 1849892853,
+    "newSide": "B"
+   },
+   {
+    "seed": 1451043025,
+    "newSide": "B"
+   },
+   {
+    "seed": 1425436354,
+    "newSide": "A"
+   },
+   {
+    "seed": 625937721,
+    "newSide": "A"
+   }
+  ],
+  "minimalTechno": [
+   {
+    "seed": 1498213752,
+    "newSide": "B"
+   },
+   {
+    "seed": 729789496,
+    "newSide": "A"
+   },
+   {
+    "seed": 44954685,
+    "newSide": "A"
+   },
+   {
+    "seed": 894222131,
+    "newSide": "B"
+   },
+   {
+    "seed": 1636705913,
+    "newSide": "A"
+   },
+   {
+    "seed": 640337257,
+    "newSide": "B"
+   },
+   {
+    "seed": 1534202410,
+    "newSide": "B"
+   },
+   {
+    "seed": 1805422558,
+    "newSide": "A"
+   }
+  ],
+  "dubTechno": [
+   {
+    "seed": 1203442804,
+    "newSide": "A"
+   },
+   {
+    "seed": 558886301,
+    "newSide": "B"
+   },
+   {
+    "seed": 597789352,
+    "newSide": "A"
+   },
+   {
+    "seed": 585261188,
+    "newSide": "A"
+   },
+   {
+    "seed": 1585733960,
+    "newSide": "A"
+   },
+   {
+    "seed": 2079404421,
+    "newSide": "B"
+   },
+   {
+    "seed": 1760657534,
+    "newSide": "B"
+   },
+   {
+    "seed": 1693136939,
+    "newSide": "B"
+   }
+  ],
+  "deepHouse": [
+   {
+    "seed": 621666153,
+    "newSide": "B"
+   },
+   {
+    "seed": 1665549179,
+    "newSide": "A"
+   },
+   {
+    "seed": 1785330701,
+    "newSide": "A"
+   },
+   {
+    "seed": 689893459,
+    "newSide": "B"
+   },
+   {
+    "seed": 1357391689,
+    "newSide": "B"
+   },
+   {
+    "seed": 360100031,
+    "newSide": "B"
+   },
+   {
+    "seed": 1755609302,
+    "newSide": "B"
+   },
+   {
+    "seed": 1080917537,
+    "newSide": "B"
+   }
+  ],
+  "progressive": [
+   {
+    "seed": 1863545660,
+    "newSide": "A"
+   },
+   {
+    "seed": 1983940027,
+    "newSide": "B"
+   },
+   {
+    "seed": 1273886477,
+    "newSide": "B"
+   },
+   {
+    "seed": 1164154294,
+    "newSide": "B"
+   },
+   {
+    "seed": 2013169775,
+    "newSide": "B"
+   },
+   {
+    "seed": 1424904439,
+    "newSide": "A"
+   },
+   {
+    "seed": 1831676874,
+    "newSide": "A"
+   },
+   {
+    "seed": 2048613647,
+    "newSide": "B"
+   }
+  ],
+  "drumAndBass": [
+   {
+    "seed": 1834322796,
+    "newSide": "B"
+   },
+   {
+    "seed": 1100742202,
+    "newSide": "B"
+   },
+   {
+    "seed": 1058856642,
+    "newSide": "A"
+   },
+   {
+    "seed": 481275320,
+    "newSide": "B"
+   },
+   {
+    "seed": 985362675,
+    "newSide": "B"
+   },
+   {
+    "seed": 525891265,
+    "newSide": "A"
+   },
+   {
+    "seed": 844314501,
+    "newSide": "A"
+   },
+   {
+    "seed": 697786400,
+    "newSide": "B"
+   }
+  ],
+  "twoStep": [
+   {
+    "seed": 1354313317,
+    "newSide": "B"
+   },
+   {
+    "seed": 1415132062,
+    "newSide": "A"
+   },
+   {
+    "seed": 2120119266,
+    "newSide": "A"
+   },
+   {
+    "seed": 1312230647,
+    "newSide": "A"
+   },
+   {
+    "seed": 767591474,
+    "newSide": "A"
+   },
+   {
+    "seed": 1790017757,
+    "newSide": "A"
+   },
+   {
+    "seed": 819971300,
+    "newSide": "B"
+   },
+   {
+    "seed": 1775104518,
+    "newSide": "A"
+   }
+  ],
+  "breakbeat": [
+   {
+    "seed": 1973351710,
+    "newSide": "A"
+   },
+   {
+    "seed": 1057766491,
+    "newSide": "B"
+   },
+   {
+    "seed": 1223901383,
+    "newSide": "B"
+   },
+   {
+    "seed": 1815511604,
+    "newSide": "A"
+   },
+   {
+    "seed": 256760034,
+    "newSide": "A"
+   },
+   {
+    "seed": 2084542532,
+    "newSide": "A"
+   },
+   {
+    "seed": 1243679075,
+    "newSide": "B"
+   },
+   {
+    "seed": 327053510,
+    "newSide": "A"
+   }
+  ],
+  "loFi": [
+   {
+    "seed": 2016967261,
+    "newSide": "B"
+   },
+   {
+    "seed": 1412640278,
+    "newSide": "B"
+   },
+   {
+    "seed": 1326975522,
+    "newSide": "A"
+   },
+   {
+    "seed": 1011832592,
+    "newSide": "B"
+   },
+   {
+    "seed": 1999447138,
+    "newSide": "A"
+   },
+   {
+    "seed": 95084029,
+    "newSide": "B"
+   },
+   {
+    "seed": 109879888,
+    "newSide": "B"
+   },
+   {
+    "seed": 1493789856,
+    "newSide": "B"
+   }
+  ],
+  "ambient": [
+   {
+    "seed": 1144749919,
+    "newSide": "B"
+   },
+   {
+    "seed": 1462178210,
+    "newSide": "A"
+   },
+   {
+    "seed": 1651709379,
+    "newSide": "A"
+   },
+   {
+    "seed": 874957987,
+    "newSide": "B"
+   },
+   {
+    "seed": 892296129,
+    "newSide": "B"
+   },
+   {
+    "seed": 1142290494,
+    "newSide": "A"
+   },
+   {
+    "seed": 1501220196,
+    "newSide": "B"
+   },
+   {
+    "seed": 1983009048,
+    "newSide": "B"
+   }
+  ],
+  "drone": [
+   {
+    "seed": 1431620384,
+    "newSide": "A"
+   },
+   {
+    "seed": 150936163,
+    "newSide": "A"
+   },
+   {
+    "seed": 566069515,
+    "newSide": "A"
+   },
+   {
+    "seed": 37234695,
+    "newSide": "B"
+   },
+   {
+    "seed": 1858875914,
+    "newSide": "B"
+   },
+   {
+    "seed": 1027248267,
+    "newSide": "A"
+   },
+   {
+    "seed": 1506719858,
+    "newSide": "A"
+   },
+   {
+    "seed": 1890711125,
+    "newSide": "B"
+   }
+  ],
+  "downtempo": [
+   {
+    "seed": 1714462826,
+    "newSide": "A"
+   },
+   {
+    "seed": 6838115,
+    "newSide": "A"
+   },
+   {
+    "seed": 1311536797,
+    "newSide": "B"
+   },
+   {
+    "seed": 904558351,
+    "newSide": "A"
+   },
+   {
+    "seed": 2018606212,
+    "newSide": "B"
+   },
+   {
+    "seed": 1835125220,
+    "newSide": "B"
+   },
+   {
+    "seed": 190031365,
+    "newSide": "B"
+   },
+   {
+    "seed": 605722028,
+    "newSide": "A"
+   }
+  ],
+  "synthwave": [
+   {
+    "seed": 687019530,
+    "newSide": "B"
+   },
+   {
+    "seed": 1989075782,
+    "newSide": "A"
+   },
+   {
+    "seed": 397213785,
+    "newSide": "B"
+   },
+   {
+    "seed": 186780152,
+    "newSide": "A"
+   },
+   {
+    "seed": 1931134496,
+    "newSide": "B"
+   },
+   {
+    "seed": 630121867,
+    "newSide": "B"
+   },
+   {
+    "seed": 2050397438,
+    "newSide": "B"
+   },
+   {
+    "seed": 2101232474,
+    "newSide": "A"
+   }
+  ]
+ },
+ "round1": {
+  "raw": "{\"deepTechno:1\":{\"newSide\":\"A\",\"A\":\"keep\"},\"deepTechno:2\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"deepTechno:3\":{\"newSide\":\"A\",\"A\":\"kill\"},\"deepTechno:4\":{\"newSide\":\"A\",\"B\":\"kill\"},\"deepTechno:5\":{\"newSide\":\"A\",\"A\":\"keep\"},\"deepTechno:6\":{\"newSide\":\"A\",\"B\":\"keep\"},\"melodicTechno:0\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"melodicTechno:1\":{\"newSide\":\"B\",\"B\":\"kill\"},\"melodicTechno:2\":{\"newSide\":\"A\",\"B\":\"kill\"},\"melodicTechno:3\":{\"newSide\":\"B\",\"A\":\"keep\"},\"melodicTechno:4\":{\"newSide\":\"B\",\"A\":\"keep\"},\"melodicTechno:6\":{\"newSide\":\"A\",\"A\":\"keep\"},\"melodicTechno:7\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"minimalTechno:0\":{\"newSide\":\"B\",\"A\":\"kill\"},\"minimalTechno:1\":{\"newSide\":\"A\",\"A\":\"keep\"},\"minimalTechno:2\":{\"newSide\":\"A\",\"B\":\"keep\"},\"minimalTechno:4\":{\"newSide\":\"A\",\"A\":\"keep\"},\"minimalTechno:5\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"minimalTechno:6\":{\"newSide\":\"B\",\"B\":\"kill\"},\"minimalTechno:7\":{\"newSide\":\"A\",\"B\":\"kill\"},\"dubTechno:0\":{\"newSide\":\"A\",\"B\":\"keep\"},\"dubTechno:2\":{\"newSide\":\"A\",\"A\":\"keep\"},\"dubTechno:3\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"dubTechno:4\":{\"newSide\":\"A\",\"A\":\"kill\"},\"dubTechno:5\":{\"newSide\":\"B\",\"A\":\"kill\"},\"dubTechno:6\":{\"newSide\":\"B\",\"A\":\"keep\"},\"dubTechno:7\":{\"newSide\":\"B\",\"A\":\"keep\"},\"deepHouse:0\":{\"newSide\":\"B\",\"B\":\"keep\"},\"deepHouse:1\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"deepHouse:2\":{\"newSide\":\"A\",\"A\":\"kill\"},\"deepHouse:3\":{\"newSide\":\"B\",\"A\":\"kill\"},\"deepHouse:4\":{\"newSide\":\"B\",\"A\":\"keep\"},\"deepHouse:5\":{\"newSide\":\"B\",\"A\":\"keep\"},\"deepHouse:7\":{\"newSide\":\"B\",\"B\":\"keep\"},\"progressive:0\":{\"newSide\":\"A\",\"A\":\"kill\"},\"progressive:1\":{\"newSide\":\"B\",\"A\":\"kill\"},\"progressive:2\":{\"newSide\":\"B\",\"A\":\"keep\"},\"progressive:3\":{\"newSide\":\"B\",\"A\":\"keep\"},\"progressive:5\":{\"newSide\":\"A\",\"A\":\"keep\"},\"progressive:6\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"progressive:7\":{\"newSide\":\"B\",\"B\":\"kill\"},\"drumAndBass:0\":{\"newSide\":\"B\",\"A\":\"keep\"},\"drumAndBass:1\":{\"newSide\":\"B\",\"A\":\"keep\"},\"drumAndBass:3\":{\"newSide\":\"B\",\"B\":\"keep\"},\"drumAndBass:4\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"drumAndBass:5\":{\"newSide\":\"A\",\"A\":\"kill\"},\"drumAndBass:6\":{\"newSide\":\"A\",\"B\":\"kill\"},\"drumAndBass:7\":{\"newSide\":\"B\",\"A\":\"keep\"},\"twoStep:1\":{\"newSide\":\"A\",\"A\":\"keep\"},\"twoStep:2\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"twoStep:3\":{\"newSide\":\"A\",\"A\":\"kill\"},\"twoStep:4\":{\"newSide\":\"A\",\"B\":\"kill\"},\"twoStep:5\":{\"newSide\":\"A\",\"A\":\"keep\"},\"twoStep:6\":{\"newSide\":\"B\",\"A\":\"keep\"},\"breakbeat:0\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"breakbeat:1\":{\"newSide\":\"B\",\"B\":\"kill\"},\"breakbeat:2\":{\"newSide\":\"B\",\"A\":\"kill\"},\"breakbeat:3\":{\"newSide\":\"A\",\"A\":\"keep\"},\"breakbeat:4\":{\"newSide\":\"A\",\"B\":\"keep\"},\"breakbeat:6\":{\"newSide\":\"B\",\"B\":\"keep\"},\"breakbeat:7\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"loFi:0\":{\"newSide\":\"B\",\"A\":\"kill\"},\"loFi:1\":{\"newSide\":\"B\",\"A\":\"keep\"},\"loFi:2\":{\"newSide\":\"A\",\"B\":\"keep\"},\"loFi:4\":{\"newSide\":\"A\",\"A\":\"keep\"},\"loFi:5\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"loFi:6\":{\"newSide\":\"B\",\"B\":\"kill\"},\"loFi:7\":{\"newSide\":\"B\",\"A\":\"kill\"},\"ambient:0\":{\"newSide\":\"B\",\"A\":\"keep\"},\"ambient:2\":{\"newSide\":\"A\",\"A\":\"keep\"},\"ambient:3\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"ambient:4\":{\"newSide\":\"B\",\"B\":\"kill\"},\"ambient:5\":{\"newSide\":\"A\",\"B\":\"kill\"},\"ambient:6\":{\"newSide\":\"B\",\"A\":\"keep\"},\"ambient:7\":{\"newSide\":\"B\",\"A\":\"keep\"},\"drone:0\":{\"newSide\":\"A\",\"A\":\"keep\"},\"drone:1\":{\"newSide\":\"A\",\"A\":\"kill\",\"B\":\"keep\"},\"drone:2\":{\"newSide\":\"A\",\"A\":\"kill\"},\"drone:3\":{\"newSide\":\"B\",\"A\":\"kill\"},\"drone:4\":{\"newSide\":\"B\",\"A\":\"keep\"},\"drone:5\":{\"newSide\":\"A\",\"B\":\"keep\"},\"drone:7\":{\"newSide\":\"B\",\"B\":\"keep\"},\"downtempo:0\":{\"newSide\":\"A\",\"A\":\"kill\"},\"downtempo:1\":{\"newSide\":\"A\",\"B\":\"kill\"},\"downtempo:2\":{\"newSide\":\"B\",\"A\":\"keep\"},\"downtempo:3\":{\"newSide\":\"A\",\"B\":\"keep\"},\"downtempo:5\":{\"newSide\":\"B\",\"B\":\"keep\"},\"downtempo:6\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"downtempo:7\":{\"newSide\":\"A\",\"A\":\"kill\"},\"synthwave:0\":{\"newSide\":\"B\",\"A\":\"keep\"},\"synthwave:1\":{\"newSide\":\"A\",\"B\":\"keep\"},\"synthwave:3\":{\"newSide\":\"A\",\"A\":\"keep\"},\"synthwave:4\":{\"newSide\":\"B\",\"B\":\"kill\",\"A\":\"keep\"},\"synthwave:5\":{\"newSide\":\"B\",\"B\":\"kill\"},\"synthwave:6\":{\"newSide\":\"B\",\"A\":\"kill\"},\"synthwave:7\":{\"newSide\":\"A\",\"A\":\"keep\"},\"deepTechno:0\":{\"newSide\":\"A\",\"A\":\"keep\",\"B\":\"kill\"}}",
+  "tallyLineIds": "deepTechno: new 3 kept 2 killed, old 2 kept 2 killed; melodicTechno: new 1 kept 3 killed, old 4 kept 1 killed; minimalTechno: new 2 kept 2 killed, old 2 kept 2 killed; dubTechno: new 1 kept 2 killed, old 4 kept 1 killed; deepHouse: new 2 kept 2 killed, old 3 kept 1 killed; progressive: new 1 kept 3 killed, old 3 kept 1 killed; drumAndBass: new 1 kept 2 killed, old 4 kept 1 killed; twoStep: new 2 kept 2 killed, old 2 kept 1 killed; breakbeat: new 2 kept 3 killed, old 3 kept 1 killed; loFi: new 1 kept 2 killed, old 3 kept 2 killed; ambient: new 1 kept 2 killed, old 4 kept 1 killed; drone: new 2 kept 2 killed, old 3 kept 1 killed; downtempo: new 1 kept 3 killed, old 3 kept 1 killed; synthwave: new 2 kept 2 killed, old 3 kept 1 killed; Total: new 22 kept 32 killed, old 43 kept 17 killed",
+  "tallyLineNames": "Deep techno: new 3 kept 2 killed, old 2 kept 2 killed; Melodic techno: new 1 kept 3 killed, old 4 kept 1 killed; Minimal techno: new 2 kept 2 killed, old 2 kept 2 killed; Dub techno: new 1 kept 2 killed, old 4 kept 1 killed; Deep house: new 2 kept 2 killed, old 3 kept 1 killed; Progressive: new 1 kept 3 killed, old 3 kept 1 killed; Drum and bass: new 1 kept 2 killed, old 4 kept 1 killed; 2-step: new 2 kept 2 killed, old 2 kept 1 killed; Breakbeat: new 2 kept 3 killed, old 3 kept 1 killed; Lo-fi: new 1 kept 2 killed, old 3 kept 2 killed; Ambient: new 1 kept 2 killed, old 4 kept 1 killed; Drone: new 2 kept 2 killed, old 3 kept 1 killed; Downtempo: new 1 kept 3 killed, old 3 kept 1 killed; Synthwave: new 2 kept 2 killed, old 3 kept 1 killed; Total: new 22 kept 32 killed, old 43 kept 17 killed"
+ }
+}
