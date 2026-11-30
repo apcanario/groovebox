@@ -36,6 +36,8 @@ Process problems:
 - (review) **The 7.1 exemption is also applied to version 3** (N2-review m3): the "version 3 must fail" tests run through the wrapper with `version: 3` and drop the last unit of a version 3 phrase, which is not a B. This weakens 7.1's "version 3 must fail" on Phrase vibes.
 - (review) **N2.md's 64-seed counts are wrong** (N2-review m1): re-measured, motifShape misses go 35 to 14 on Drum and bass (L4 37 to 15) and 8 to 5 on Melodic techno, not 35 to 22 and 8 to 6. Any table V1 regenerates should use measured numbers, not N2.md's.
 - (review) **N2's row asks for the old spec texts in the changelog** (N2-review S2): they are only in `docs/reviews/N2.md`, so the close must add the changelog line. Separately, the wrapper's copies in three test files mean every fix to it (S1, m3) lands three times.
+- (fix) **4.10 against Progressive's pick is open for V1** (N2-review E1, applied): section 5's Progressive line now says only the pick ("Shape acts on the anchors only (4.6) and Free keeps this rise"). The knob test is back at 4.10's ends (rise, free) as `it.fails` (`progressive:knob:shape`: the same notes on 4 of 4 seeds); Rise against Fall is its own test (different notes on 4 of 4). V1 decides whether 4.10 names this exception; if it does, the knob test moves with it.
+- (fix) **The 7.1 wrapper lives once, test-only** (`src/music/profiles4.testkit.ts`, imported by the three profile tests): a null `floorShape` is a miss unless the form is a two-unit Phrase, and version 3's rows are judged on the whole phrase (S1, m3). It is still not in `melodyAudit.ts`, so the audit tables still read motifShape over every unit.
 
 ## From N3
 

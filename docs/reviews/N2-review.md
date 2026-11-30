@@ -43,3 +43,17 @@ Five "(review)" bullets were added to `docs/reviews/11e-fable-handoff.md` under 
 ## Verdict
 
 **Fix.** 1 error, 2 should-fix, 6 minor. E1 and S1 go to a fixer in this row; S2 goes to the main chat at close.
+
+## Fix
+
+Fixer, on `5032fd6`. `npm run check` passes. No `src/` file but tests (and the new test-only `src/music/profiles4.testkit.ts`), no style file, no band; `LEAD_VERSION` 3.
+
+- **E1.** Cut ", so the knob is judged Rise against Fall" from section 5's Progressive line; the spec diff against `c6ea8f9` now carries only the pick there. `m6Profiles.test.ts`: the knob loop is back to `c6ea8f9`'s (4.10's ends, rise and free, for every vibe); `progressive:knob:shape` is back in `UNMET` (`it.fails`) with its numbers (same notes on 4 of 4 seeds) and the reason (open until V1 rules on 4.10); the UNMET comment is corrected. New `it`: "Progressive: Shape Rise and Fall give different notes, both planned by version 4" (4 of 4, no fallback). The handoff's "From N2" gets a "(fix)" bullet recording the open question.
+- **S1.** Rows carry `floorJudged`, false only on a version 4 Phrase of two units (A, B); `outside4` reports a null `floorShape` as a miss ("motifShape none ... (restating units)") wherever `floorJudged` is true. New `it` in `m6`: Drum and bass's rows with one seed's `floorShape` set to null must name that seed; Lo-fi's rows are `floorJudged` false and name no restating-unit miss. With the old condition (`f !== null && f < low`) the test goes red (checked).
+- **S2.** Not applied: the changelog is the main chat's.
+- **m1.** Re-measured with the wrapper (64 seeds): Drum and bass 35 to 14 (L4 37 to 15), Melodic techno 8 to 5 (L4 8 to 5), as the review says; `N2.md` corrected.
+- **m2.** Drum and bass's wrapper test now asserts four units and `floorJudged`, that `floorShape` equals the phrase measured on its notes before the last unit on every seed, and that leaving out A instead would read another value on some seed. With the wrapper dropping A, the test goes red (checked).
+- **m3.** The wrapper judges version 3's rows (`opts.version` not 4) on the whole phrase (`floorShape` the whole value, `floorJudged` true). New `it`: Drum and bass's and Lo-fi's version 3 rows have `floorShape` equal to the whole and are judged. Every "version 3 must fail" test still passes.
+- **m4.** `M6-after.md`: one paragraph under its Misses heading says the motifShape counts are stale under 7.1 and why (Lo-fi out; Drum and bass 7 to 3 of 8, 35 to 14 of 64); table not regenerated.
+- **m5.** The wrapper and `outside4` (identical in the three files) are in `src/music/profiles4.testkit.ts`, imported by `m5`, `m6` and `m7Profiles.test.ts`; the copies are removed. No band moved, no test loosened (same tests pass and fail as before, plus the new ones). It is a test-only file outside the `*.test.ts` pattern so its code is not collected as tests three times.
+- **m6.** New `it`: Synthwave at the style file's Slide (0.15, asserted) has bars 1 to 3's played lengths differ on 4 of 8 seeds, no fallback; the UNMET comment points to it.

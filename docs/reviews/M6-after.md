@@ -38,6 +38,8 @@ Bold: outside its band on at least one seed (a dash or an unbolded column with n
 
 ## Misses (seeds outside, per band)
 
+Row N2 (MELODY-SPEC 7.1) judges `motifShape`'s low end on the units that can restate the motif, so this table's motifShape counts (measured over every unit) are stale: Lo-fi's A, B has no such unit and its motifShape misses left the row; on the code at N2, Drum and bass's motifShape misses are 7 of 8 seeds over every unit and 3 of 8 on the restating units (64 seeds: 35 to 14; `docs/reviews/N2.md`). Not regenerated here; a row that moves the rule into `melodyAudit.ts` regenerates it.
+
 | Vibe | 8 L0 (L4 the same) | 64 L0 | 64 L4, where it differs |
 |---|---|---|---|
 | Progressive | nctShare 8, direction 6, syncopation 2, motifShape 1; kept steps 8 | nctShare 63, direction 34, motifRhythm 6, motifShape 4, peakCount 4, syncopation 4, peakAt 1; kept steps 63 | direction 35, motifShape 3 |
