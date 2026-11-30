@@ -226,6 +226,7 @@ Not scheduled. Each becomes a row when Pedro asks for it.
 - **L11.** Take one part from another style (only its drums, only its chords, only its sounds).
 - **K2. Timing flakes and weak checks** (29 Nov 2026, from K1; `docs/reviews/K1-checks.md`). Each needs a diagnosis run, which K1 could not run. No threshold loosened in any.
   - **The kick sweep's late onsets** (C38, C39, C41): kick 10 or 12 read 5 to 7 ms late against `ONSET_LATE_S` 3 ms, though scheduled 43 to 58 ms ahead; `t0` or the onset finder may be off. One run with `KICK_DEBUG=1` that catches a late hit and prints its profile.
+  - **P9 ring Follow, a click on layer1** (N1 close, 30 Nov 2026): failed the N1 close twice (2.5, 3.0, 0.8 times the steady sound's, line 2.5); the check alone on 9c3970b, the commit before N1: 0.94, 0.71, 2.52; 0.93, 0.71, 2.57; pass at 2.00; on HEAD 2.52. About two runs in three at or over the line on the old build too, so it is no longer "one in three": a third failure at a close stops the chat (RUN.md 3). Still undiagnosed: which note of Ring's Follow turn clicks.
   - **drop-3, twoStep's drop width** 0.256 to 0.292 once at the F3 close, no output kept (C40).
   - **drop-3, the drop's last bar not as wide as the drop** (0.252, C41): a dropped Draw bar line may merge two bars; `judge_wind` now prints it. Put the bar reads on the audio clock, as `wind_controls` does.
   - **drop-4, Lo-fi's wind-down last bar** 51 % against `WIND_LAST_SHARE` 50 % (C37).
