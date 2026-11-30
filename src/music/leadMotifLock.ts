@@ -132,7 +132,7 @@ export function changeMotifOne(line: Line, input: LockInput, rng: Rng, kinds: re
         cands.ending.push(() => withNote(i, m));
   };
   if (plan.units === 1 || unitOf(ns[last].at) >= 1) endCands(last, [0, 1, 2]);
-  if (openAt > 0) endCands(openAt, [1, 2]);
+  if (openAt > 0 && unitOf(ns[openAt].at) >= 1) endCands(openAt, [1, 2]);
   for (const kind of shuffled<LineChange>(["note", "onset", "ending"], rng)) {
     if (!kinds.includes(kind)) continue;
     for (const f of shuffled(cands[kind], rng).slice(0, LOCK_TRIES)) {
