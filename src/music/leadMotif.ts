@@ -13,8 +13,8 @@ import { createRng, deriveSeed, type Rng } from "./random.ts";
 
 /**
  * Version 4's seed streams (MELODY-SPEC 3.1): 41 to 49, none shared with versions 1 to 3 (which use up to 37 and
- * 5000 plus the loop). M2 draws from `cell` and `motif`; M3 from `moves`, `form` and `contour`; the rest are
- * reserved. Version 4's Lock draws from 6000 plus the loop (MELODY-SPEC 3.1, leadMotifLock.ts), not from `lock`.
+ * 5000 plus the loop). M2 draws from `cell` and `motif`; M3 from `moves`, `form` and `contour`; N1 from `realize`
+ * (Roll's sequence on a chord change); the rest are reserved. Version 4's Lock draws from 6000 plus the loop (MELODY-SPEC 3.1, leadMotifLock.ts), not from `lock`.
  */
 export const MOTIF_STREAMS = { cell: 41, motif: 42, moves: 43, form: 44, contour: 45, cadence: 46, realize: 47, fallback: 48, lock: 49 } as const;
 
@@ -727,6 +727,21 @@ export function formMoves(style: PlannedStyle, form: readonly FormUnit[], variat
   });
 }
 
+/**
+ * Roll's `sequence` on every chord change (MELODY-SPEC 4.5, Roll: "`sequence` on every chord change"; 4.4: the motif
+ * unchanged, the unit's anchor a rung up or down): for each stated slot (`a`) after the first whose chord at its top is
+ * not the chord at the top of the unit before, a shift of one rung, up or down as `rng` draws, else 0; where the
+ * profile weights `sequence` above 0. Other styles: all 0. The slot stays `a` (the motif as stated, at a new height),
+ * so its move is recorded as `repeat`.
+ */
+export function rollSequence(style: PlannedStyle, form: readonly FormUnit[], melody: MelodyDef, us: number, input: Pick<PlanInput, "chordAt">, rng: Rng): number[] {
+  return form.map((f, u) => {
+    const draw = rng.next();
+    if (style !== "roll" || !((melody.moves.sequence ?? 0) > 0) || u === 0 || !isStated(f.slot)) return 0;
+    return sameChord(input.chordAt(u * us), input.chordAt((u - 1) * us)) ? 0 : draw < 0.5 ? -1 : 1;
+  });
+}
+
 // ---- 4.6: contour ---------------------------------------------------------------------------------------------------
 
 /**
@@ -804,6 +819,8 @@ export interface MotifPlan {
   shape: LeadShape;
   anchors: number[];
   rungs: number[];
+  /** Roll's `sequence` on a chord change (4.5): each unit's anchor shift in rungs from `rungs`, 0 where none. */
+  sequenced: number[];
   /** Units in sixteenths, and how many. */
   unitSteps: number;
   units: number;
@@ -891,6 +908,9 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   const pinned = style === "phrase" ? form.map((f) => isStated(f.slot)) : undefined;
   const rungs = anchorPath(style === "hook" ? "flat" : shape, units, ref.length, stride, reach, pinned).rungs;
   const anchors = rungs.map((r) => ref[r]);
+  // Roll: `sequence` on every chord change (4.5), a rung from the contour's anchor for that unit.
+  const sequenced = rollSequence(style, form, melody, us, input, createRng(deriveSeed(seed, MOTIF_STREAMS.realize)));
+  const played = rungs.map((r, u) => Math.max(0, Math.min(ref.length - 1, r + sequenced[u])));
   const minRest = profile.endRest ?? Math.max(2, Math.round(steps / 16));
   const moveRng = createRng(deriveSeed(seed, MOTIF_STREAMS.moves));
   const cap = Math.max(0, Math.min(PLAN_TRIES, opts.tries ?? PLAN_TRIES));
@@ -900,7 +920,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   type Got = { got: NonNullable<ReturnType<typeof buildPhrase>>; attempt: number; drawn: Move[][] };
   const done = (line: Line, g: Got): MotifPhrase => {
     const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
-    return { line, ctx: out, fallback: g.attempt === cap - 1 ? 1 : 0, plan: { motif, form, drawn: g.drawn, moves: g.got.moves, shape, anchors, rungs, unitSteps: us, units, plain: g.got.plain, attempt: g.attempt, beforeEnd: g.got.beforeEnd, openMidi: g.got.openMidi } };
+    return { line, ctx: out, fallback: g.attempt === cap - 1 ? 1 : 0, plan: { motif, form, drawn: g.drawn, moves: g.got.moves, shape, anchors, rungs, sequenced, unitSteps: us, units, plain: g.got.plain, attempt: g.attempt, beforeEnd: g.got.beforeEnd, openMidi: g.got.openMidi } };
   };
   const gots: Got[] = [];
   for (let attempt = 0; attempt < cap; attempt++) {
@@ -908,7 +928,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     const allRepeat = attempt === cap - 1;
     const drawn = allRepeat ? form.map((): Move[] => ["repeat"]) : formMoves(style, form, k.variation, melody, moveRng);
     const devRng = createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form));
-    const args: BuildArgs = { k, melody, style, motif, form, drawn, rungs, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng };
+    const args: BuildArgs = { k, melody, style, motif, form, drawn, rungs: played, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng };
     // A restatement is copied from the first statement where it can be; where that keeps the one peak from holding,
     // the phrase is realised unit by unit instead (the peak first).
     const got = buildPhrase(args) ?? buildPhrase({ ...args, rng: createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form)) }, false);

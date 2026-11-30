@@ -5,7 +5,11 @@
 import { describe, expect, it } from "vitest";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
+import { motifFallbacks, planMotifPhrase, resetMotifFallbacks, type MotifPhrase } from "./leadMotif.ts";
+import { buildChord } from "./chords.ts";
+import { scalePitchClasses } from "./scales.ts";
+import { GENERIC_PROFILES, type PlanInput } from "./leadPlanned.ts";
+import { leadKnobs } from "./leadKit.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { melodyAudit4 } from "./melodyAudit.ts";
@@ -42,5 +46,39 @@ describe("lead version 4 planner, N1 slice b", () => {
         expect(Math.abs(back), `seed ${seed}: a fourth at most`).toBeLessThanOrEqual(BACK_MAX);
       }
     }
+  });
+});
+
+describe("lead version 4 planner, N1 slice b: Roll's sequence (MELODY-SPEC 4.5, C49h)", () => {
+  // One chord a bar (F, a four-chord loop) or one chord for the whole phrase.
+  const input = (mood: "dark" | "major", moving: boolean): PlanInput => {
+    const chords = (moving ? [0, 5, 2, 6] : [0]).map((d) => buildChord("F", mood, d).tones);
+    return { scale: scalePitchClasses("F", mood), tonic: 5, chordAt: (s) => chords[Math.floor(s / 16) % chords.length] };
+  };
+  const plan = (seed: number, inp: PlanInput, bars: number): MotifPhrase =>
+    planMotifPhrase(leadKnobs({ style: "roll", seed, phrase: bars } as never), GENERIC_PROFILES.roll, inp, seed);
+  const SEEDS = Array.from({ length: 32 }, (_, i) => 3001 + i * 7919);
+
+  it("an a unit after a chord change is restated a rung up or down; one on the chord before, as stated (0 before: Roll's a slots were repeat)", () => {
+    let shifted = 0;
+    for (const mood of ["dark", "major"] as const)
+      for (const bars of [4, 8])
+        for (const seed of SEEDS) {
+          for (const moving of [true, false]) {
+            const r = plan(seed, input(mood, moving), bars);
+            const p = r.plan!;
+            const tag = `${mood} ${bars} ${seed} ${moving}`;
+            expect(p.sequenced, tag).toHaveLength(p.units);
+            p.form.forEach((f, u) => {
+              const change = moving && u > 0 && f.slot === "a";
+              if (change) expect([-1, 1], `${tag} unit ${u}`).toContain(p.sequenced[u]);
+              else expect(p.sequenced[u], `${tag} unit ${u}`).toBe(0);
+              if (change) shifted++;
+            });
+            // The slot stays a: the motif as stated, at a new height (4.4), so its move is recorded as repeat.
+            p.form.forEach((f, u) => f.slot === "a" && expect(p.moves[u], `${tag} unit ${u}`).toEqual(["repeat"]));
+          }
+        }
+    expect(shifted).toBeGreaterThan(0);
   });
 });
