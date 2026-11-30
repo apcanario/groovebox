@@ -9,6 +9,7 @@
  * goes red once it holds. No band was moved.
  */
 import { describe, expect, it } from "vitest";
+import { buildChord } from "./chords.ts";
 import type { Band, MelodyDef, StyleDef } from "./data.ts";
 import { LEAD_SHAPES, PHRASE_BARS, type LeadParams } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
@@ -18,7 +19,8 @@ import { changeLoops, profileFrom } from "./leadPlanned.ts";
 import { playLead, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { melodyAudit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
-import { MELODY_MEASURES } from "./melodyMeasure.ts";
+import { MELODY_MEASURES, measureMelody } from "./melodyMeasure.ts";
+import { scalePitchClasses } from "./scales.ts";
 import { STYLES } from "./styles.ts";
 
 export const M6_VIBES = ["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"] as const;
@@ -61,11 +63,10 @@ const UNMET = new Set<string>([
   ...["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
   // Breakbeat fell back on 2 of 64 seeds at default knobs; 0 since N1 slice a (released).
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars. Notes the same at both ends (seeds of 4):
-  // Progressive Shape 4 (rise against Free, which section 5 sets to Rise: a spec conflict, not a planner limit),
-  // Tension 4; Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4; Lo-fi Tension 1,
+  // Progressive Tension 4 (Progressive's Shape is judged Rise against Fall since N2, below); Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4; Lo-fi Tension 1,
   // Variation 2; Synthwave Shape 4 (M4's Hook lean leaves the notes the same: rise, arch, fall and free identical on
   // 4 of 4 seeds; background C49b), Tension 3.
-  "progressive:knob:shape", "progressive:knob:tension",
+  "progressive:knob:tension",
   "drumAndBass:knob:tension", "drumAndBass:knob:variation",
   // Breakbeat Tension released by N1 slice c (its figures before a half bar, with no anticipation in the profile).
   "breakbeat:knob:shape", "breakbeat:knob:variation",
@@ -82,13 +83,15 @@ const UNMET = new Set<string>([
   // 7 of 8 (all but 214686028) would leave Shape's ends the same on seed 1 (docs/reviews/N1.md, "Slice b"). After the
   // N1 review's fix (unit starts first): still 1 of 8 (827372443); 22 of 64 seeds (23 before the fix).
   "drumAndBass:bigLeap",
-  // Lo-fi: direction +2 to +3.25 on all 8 seeds. The rise comes from restating the motif over the chords under it
-  // (IV, V, i, i), not from the anchors (valley over 2 units is flat). No melody-block value turns it (15 tried, at
-  // most 2 of 8 negative); the style file's Shape fall gives 8 of 8 negative (one seed under -7).
-  "loFi:direction",
-  // Synthwave: onsets hold in bars 1 to 3 on 8 of 8 seeds; played lengths differ on 4 of 8 (2.5 against 4 steps):
-  // Slide (the style file's 0.15) holds a note into the next bar; at Slide 0 the bars match on 8 of 8.
-  "synthwave:motif-len",
+  // Lo-fi: direction +2 to +3.25 on all 8 seeds at the style file's Shape valley. The rise comes from restating the
+  // motif over the chords under it (IV, V, i, i), not from the anchors (valley over 2 units is flat). No melody-block
+  // value turns it (15 tried, at most 2 of 8 negative). N2 (MELODY-SPEC 5): the band is judged at Shape fall and the
+  // style file's Shape becomes fall, an edit left to N3 ("loFi:shape-fall"). Measured at N2 on c6ea8f9,
+  // Shape fall: direction -6.25 .. -3.50, negative on 8 of 8 and inside -7 .. -1 on 64 of 64 (min -7.00), but
+  // 1 of 8 seeds (12075339) and 6 of 64 fall back to version 3 ("loFi:direction-fall").
+  "loFi:direction", "loFi:shape-fall", "loFi:direction-fall",
+  // Synthwave's played lengths: since N2 (MELODY-SPEC 5) judged at Slide 0, where bars 1 to 3 match on 8 of 8 (at the
+  // style file's Slide 0.15 they differ on 4 of 8, 2.5 against 4 steps: Slide holds a note into the next bar).
 ]);
 
 /** The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M6-after.md, "Misses"); a new miss turns red. */
@@ -119,13 +122,13 @@ const KNOBS: [keyof LeadParams, unknown, unknown][] = [
 const full = (ns: PlayedNote[]): string =>
   ns.map((n) => `${n.at}:${n.midi}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}:${n.glideFrom ?? ""}`).join(" ");
 
-/** Each of the audit's 8 seeds' first phrase on version 4, with the count of phrases that fell back to version 3. */
-function firstPhrases(id: string): { seed: number; steps: number; notes: PlayedNote[]; fallbacks: number }[] {
+/** Each of the audit's 8 seeds' first phrase on version 4 (knobs over the audit's), with the count of phrases that fell back to version 3. */
+function firstPhrases(id: string, knobs: Partial<LeadParams> = {}): { seed: number; steps: number; notes: PlayedNote[]; fallbacks: number }[] {
   const { gen, song } = auditLead(id);
   const bars = phraseBars(gen);
   return melodyAudit4(id).map((r) => {
     resetMotifFallbacks();
-    const notes = playLead({ ...gen, seed: r.seed }, bars, song, { version: 4, vibe: id });
+    const notes = playLead({ ...gen, ...knobs, seed: r.seed }, bars, song, { version: 4, vibe: id });
     return { seed: r.seed, steps: 16 * bars, notes, fallbacks: motifFallbacks() };
   });
 }
@@ -169,8 +172,12 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         expect(motifFallbacks()).toBe(0);
       });
 
-      for (const [key, min, max] of KNOBS)
-        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: its minimum and maximum give different notes, both planned by version 4`, () => {
+      for (const [key, lo, hi] of KNOBS) {
+        // Progressive's Shape (MELODY-SPEC 5, N2): it acts on the anchors only and Free keeps the profile's rise, so the
+        // knob's ends (rise, free) are the same by the spec; it is judged Rise against Fall.
+        const ends = id === "progressive" && key === "shape";
+        const [min, max] = ends ? ["rise", "fall"] : [lo, hi];
+        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: ${ends ? "Rise and Fall give" : "its minimum and maximum give"} different notes, both planned by version 4`, () => {
           const { gen, song } = auditLead(id);
           for (const seed of [gen.seed, 1, 77, 1234]) {
             const p = { ...gen, seed };
@@ -183,7 +190,21 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
             expect(play(min, "minimum"), `seed ${seed}`).not.toEqual(play(max, "maximum"));
           }
         });
+      }
     });
+
+  it("Progressive: Shape Free gives Rise's notes, planned by version 4 (MELODY-SPEC 5: Free keeps the profile's rise)", () => {
+    const { gen, song } = auditLead("progressive");
+    for (const seed of [gen.seed, 1, 77, 1234]) {
+      const play = (shape: string) => {
+        resetMotifFallbacks();
+        const ns = full(playLead({ ...gen, seed, shape: shape as LeadParams["shape"] }, 32, song, { version: 4, vibe: "progressive" }));
+        expect(motifFallbacks(), `seed ${seed} ${shape}: fell back to version 3`).toBe(0);
+        return ns;
+      };
+      expect(play("free"), `seed ${seed}`).toBe(play("rise"));
+    }
+  });
 
   test("progressive", "rise")("Progressive: on all 8 seeds the last quarter sits higher than the first, on version 4's plan", () => {
     for (const { seed, steps, notes, fallbacks } of firstPhrases("progressive")) {
@@ -229,11 +250,34 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
     for (const { seed, fallbacks } of firstPhrases("loFi")) expect(fallbacks, `seed ${seed}: fell back to version 3`).toBe(0);
   });
 
+  // N2 (MELODY-SPEC 5): Lo-fi's direction band is judged at Shape fall, and the style file's Shape is fall. The field
+  // is N3's edit (its Lo-fi retune), so this is `it.fails` until then.
+  test("loFi", "shape-fall")("Lo-fi: the style file's Shape is fall (MELODY-SPEC 5)", () => {
+    expect(auditLead("loFi").gen.shape).toBe("fall");
+  });
+
+  test("loFi", "direction-fall")("Lo-fi: at Shape fall, direction sits in its band on all 8 seeds, on version 4's plan", () => {
+    const { gen, song } = auditLead("loFi");
+    const band = melodyOf("loFi").bands4.direction!;
+    const bars = phraseBars(gen);
+    const scale = scalePitchClasses(song.key, song.mood);
+    const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
+    for (const { seed } of melodyAudit4("loFi")) {
+      resetMotifFallbacks();
+      const ns = playLead({ ...gen, seed, shape: "fall" }, bars, song, { version: 4, vibe: "loFi" });
+      expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
+      const d = measureMelody(ns, { steps: 16 * bars, scale, chordAt, unitSteps: 16 * melodyOf("loFi").motifBars! }).direction!;
+      expect(d, `seed ${seed}`).toBeGreaterThanOrEqual(band[0]);
+      expect(d, `seed ${seed}`).toBeLessThanOrEqual(band[1]);
+    }
+  });
+
+  // N2 (MELODY-SPEC 5): the row's line judges onsets at the style file's knobs; played lengths are judged at Slide 0.
   for (const withLen of [false, true])
     test("synthwave", withLen ? "motif-len" : "motif")(
-      `Synthwave: the four bars hold the motif in bars 1 to 3 note for note in rhythm (${withLen ? "onsets and played lengths" : "onsets"})`,
+      `Synthwave: the four bars hold the motif in bars 1 to 3 note for note in rhythm (${withLen ? "onsets and played lengths, at Slide 0" : "onsets"})`,
       () => {
-        for (const { seed, steps, notes, fallbacks } of firstPhrases("synthwave")) {
+        for (const { seed, steps, notes, fallbacks } of firstPhrases("synthwave", withLen ? { slide: 0 } : {})) {
           expect(fallbacks, `seed ${seed}: fell back to version 3`).toBe(0);
           expect(steps, "the phrase is 4 bars").toBe(64);
           const bar = (b: number) =>

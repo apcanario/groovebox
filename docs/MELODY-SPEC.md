@@ -166,7 +166,7 @@ The form assigns a move slot to each unit. `cad` marks the unit that ends a half
 
 | Lead style (spec 8.5) | U = 1 | U = 2 | U = 4 | U = 8 |
 |---|---|---|---|---|
-| **Hook:** a motif, repeated; it changes only at the end of a phrase | a cad | a, a cad | a, a, a, a′ cad (half ends open by its last note only) | as U = 4, twice; the second time closes |
+| **Hook:** a motif, repeated; it changes only at the end of a phrase | a cad | a, a′ cad | a, a, a, a′ cad (half ends open by its last note only) | as U = 4, twice; the second time closes |
 | **Phrase:** A, A varied, A, B | a cad | A, B cad | A, A′ cad-open, A, B cad-closed | (A, A′, v, v cad-open), (A, A′, v, B cad-closed) |
 | **Roll:** driving sixteenths | a | a, a′ | a, a, a, a′ | as U = 4, twice |
 | **Drift:** sparse long notes moving by step | a | a, a′ | a, v, a, v | a, v, a, v, a, v, a, v |
@@ -259,7 +259,7 @@ melody?: "v3" | {
 }
 ```
 
-The lead style, cells, pool, phrase, `changeBars` and `changes` are the profile's existing fields, unchanged, as are the style files' knob settings. Spec 10.3's directions column is the brief for each row; the mismatches F4 recorded (C41) stay as they are.
+The lead style, cells, pool, phrase, `changeBars` and `changes` are the profile's existing fields, unchanged, as are the style files' knob settings (but Lo-fi's Shape, which is `fall`). Spec 10.3's directions column is the brief for each row; the mismatches F4 recorded (C41) stay as they are.
 
 | Vibe | Style, phrase | Motif | Form and moves | Contour (Free) | Figures | Ending |
 |---|---|---|---|---|---|---|
@@ -268,15 +268,15 @@ The lead style, cells, pool, phrase, `changeBars` and `changes` are the profile'
 | Minimal techno | Hook, 4 | 1 bar, 2 to 3 pitches on root, flat third, fifth | a, a, a, a′. Last unit: `displace` | Flat | None by design; a pool tone outside the chord resolves by the next tone | Closed on root; Lock: note or ending (as set) |
 | Dub techno | Drift, 8 | 2 bars, 2 notes | a, a′ (`sequence` one rung), a, a″ | Fall | The held tone over a chord change, stepping down | Closed on root or third; heard only in the lab |
 | Deep house | Hook, 4 | 2 bars: a call bar and an answer bar, 4 to 6 pitches, minor pentatonic | a, a′. Last unit: `tail` on the answer bar | Arch inside the motif | Passing, weak | The answer is open at bar 2, closed at bar 4 |
-| Progressive | Phrase, 8 | 2 bars, 3 to 5 long notes | A, A′, A, B, each unit one rung higher (`sequence`) | Rise (as set), peak in the last quarter | Passing, weak | `closed: "high"`; heard only in the lab |
+| Progressive | Phrase, 8 | 2 bars, 3 to 5 long notes | A, A′, A, B, each unit one rung higher (`sequence`) | Rise (as set), peak in the last quarter; Shape acts on the anchors only (4.6) and Free keeps this rise, so the knob is judged Rise against Fall | Passing, weak | `closed: "high"`; heard only in the lab |
 | Drum and bass | Phrase, 8 | 2 bars, 3 to 4 half-time notes | A, A′ (`tail`), A, B (`answer`); the one big leap of a sixth or octave opens B, then steps back | Arch, peak once | Passing and neighbour, weak | Open at bar 4, closed on root at bar 8 |
 | 2-step | Hook, 4 | 2 bars, short and off the beat, 3 to 5 pitches | a, a′. Last unit: `displace` by a sixteenth | Zigzag inside the motif | Neighbour, weak | Closed on root or third |
 | Breakbeat | Hook, 4 | 2 bars: call and response on the pentatonic, 4 to 6 pitches | a, a′. Last unit: `fragment` of the call | Arch inside the motif | Passing, weak | Open at bar 2, closed at bar 4 |
-| Lo-fi | Phrase, 4 | 2 bars, behind the beat, pentatonic, 4 to 6 pitches | A, B (`answer`, then cadence) | Fall | Neighbour, weak | Closed on root or third by step down |
+| Lo-fi | Phrase, 4 | 2 bars, behind the beat, pentatonic, 4 to 6 pitches | A, B (`answer`, then cadence) | Fall; the style file's Shape is `fall` and the direction band is judged at it | Neighbour, weak | Closed on root or third by step down |
 | Ambient | Drift, 8 | A chain cell's 2 to 3 notes | `sequence` one rung, `augment`; the chain as built | Arch, slow | The held tone over a chord change | One ending; heard only in the lab |
 | Drone | Drift, 8 | `melody: "v3"` | Version 3's planner | | | |
-| Downtempo | Phrase, 4 | 2 bars, 3 to 4 notes | A, B (`answer` or `rest`) | Arch | Passing, weak | Closed on root; Lock: note or ending (as set) |
-| Synthwave | Hook, 4 | 1 bar of eighths, 5 to 7 pitches | a, a, a, a′. Last unit: `tail` | Arch inside the motif | Neighbour and passing, weak | Closed on root at bar 4 |
+| Downtempo | Phrase, 4 | 2 bars, 3 to 4 notes | A, B (`answer` or `fragment`) | Arch | Passing, weak | Closed on root; Lock: note or ending (as set) |
+| Synthwave | Hook, 4 | 1 bar of eighths, 5 to 7 pitches | a, a, a, a′: bars 1 to 3 the same onsets, their played lengths judged at Slide 0. Last unit: `tail` | Arch inside the motif | Neighbour and passing, weak | Closed on root at bar 4 |
 
 - **2-step.** F4's close narrowed its lead (Range 0.05, Note length 0.65, commit `a3b40e8`) so its drop measures wider. Version 4 keeps those knob values. Any row that makes version 4 the default for 2-step runs smoke part drop-3 on it (row M9).
 - **Progressive, Dub techno, Ambient and Drone** play no layer in Lead mode in any section (C41). Their profiles are heard only in `#lab`, as today.

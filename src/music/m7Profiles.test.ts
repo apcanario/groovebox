@@ -72,6 +72,9 @@ const UNMET = new Set<string>([
   // 4 of 4 seeds on Downtempo and 3 of 4 on Dub techno (the figure limit of C51 and C52: at the style file's Tension
   // nctShare is 0 on 8 of 8 seeds on both); no end falls back.
   "dubTechno:knob:tension", "downtempo:knob:tension",
+  // N2 (MELODY-SPEC 5): Downtempo's B is `answer` or `fragment`, `rest` dropped from its profile. The style file still
+  // weighs answer 1, rest 1 (fragment none): its `melody` block is N3's to retune, so this line is open until then.
+  "downtempo:b-moves",
   // Ambient's chain (4.9): released by row N1 slice d (onChain in leadMotif.ts); before it the onsets differed from
   // version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
 ]);
@@ -203,6 +206,12 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
         playLead({ ...gen, seed, phrase }, 32, song, { version: 4, vibe: "ambient" });
         expect(motifFallbacks(), `seed ${seed} phrase ${phrase}`).toBe(0);
       }
+  });
+
+  test("downtempo", "b-moves")("Downtempo's B weighs `answer` or `fragment` and gives `rest` none (MELODY-SPEC 5)", () => {
+    const { moves } = melodyOf("downtempo");
+    expect((moves.answer ?? 0) + (moves.fragment ?? 0), "answer or fragment").toBeGreaterThan(0);
+    expect(moves.rest ?? 0, "rest").toBe(0);
   });
 
   test("downtempo", "lock")("Downtempo's Lock never changes an onset, on version 4's plan (4.8)", () => {
