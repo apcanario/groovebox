@@ -109,7 +109,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | N1 to N3 | Melody fixes: the planner's missing features, the spec's conflicts, the fourteen profiles retuned (C48 to C54) | Planned, bundle 11e, not started |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
 | G7 | Retouch from Pedro's notes | Always open |
-| M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9) |
+| M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9, deferred until after bundle 11e) |
 
 `docs/BACKLOG.md` is the live version of this table.
 

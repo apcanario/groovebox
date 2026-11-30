@@ -57,7 +57,7 @@ Fixes waiting for the next chat. The first builder of the next bundle clears the
 - **H5. Reach test on the Y700** (27 Nov 2026). After bundle 11 lands, open `https://apcanario.github.io/groovebox/#lab` on the tablet in landscape, run the reach test and put the four numbers it shows (viewport width and height, left reach, right reach) in the `Notes:` line of bundle 12. Without them F6 assumes 1280 x 800 and 65 mm.
 - **H6. Reference tracks for Signature** (27 Nov 2026). One track each by Natascha Polké, Jon Hopkins and Lane 8, named in the `Notes:` line of bundle 12. Optional: without them F7 builds from spec 10.2.
 
-- **H9. The lab, round 2** (29 Nov 2026). After bundle 11d lands, open `#lab`, go through round 2 (versions 1, 3 and 4 as A, B and C) for the vibes you care about: Keep or Kill each side, tap Best on one, tap Same where you cannot tell them apart; try Lead forward where the lead is too quiet to judge. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it.
+- **H9. The lab, round 2** (29 Nov 2026; deferred by Pedro, 30 Nov 2026: not this round, run it once bundle 11e lands and the differences are easy to hear; M9 waits for it). After bundle 11d lands, open `#lab`, go through round 2 (versions 1, 3 and 4 as A, B and C) for the vibes you care about: Keep or Kill each side, tap Best on one, tap Same where you cannot tell them apart; try Lead forward where the lead is too quiet to judge. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it.
 
 ## Decisions for Pedro
 
