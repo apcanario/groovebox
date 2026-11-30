@@ -24,6 +24,14 @@ Process problems:
 
 (appended by N2's agents)
 
+- **Lo-fi at Shape `fall` falls back** (`m6Profiles.test.ts`, "Lo-fi: at Shape fall, direction sits in its band"): the pick meets the direction band (-6.25 .. -3.50 on 8 of 8, -7.00 .. -2.50 on 64 of 64; -7.00 is on the band's edge), but version 4 falls back to version 3 on 1 of 8 seeds (12075339) and 6 of 64 (12075339, 1595290369, 752856902, 1310190966, 534295633, 1812661448). When N3 sets the style file's Shape to `fall`, `loFi:fallback` (0 of 64) goes red. Blocks N3's Lo-fi retune; needs a planner fix or a decision.
+- **Lo-fi's spec line runs ahead of the code:** section 5 now says Lo-fi's Shape is `fall`; `src/styles/loFi.ts` still sets `valley` until N3 (`loFi:shape-fall` is `it.fails`). Lo-fi's drop group (drop-4) has not been run at `fall`.
+- **4.10 against Progressive's pick:** 4.10 says every knob's minimum and maximum give different notes; with Free keeping the profile's rise, Progressive's Shape ends (rise, free) give the same notes by the spec. The test judges Rise against Fall instead (section 5's Progressive line says so); 4.10 is unedited. Decide whether 4.10 names this exception.
+- **motifShape's floor no longer applies to two vibes:** under 7.1's new line a two-unit Phrase (Lo-fi, Downtempo: A, B) has no unit that can restate, so neither has its motifShape low end judged; only the high end (on every unit) remains. The floor 7.1 calls Pedro's words in numbers now says nothing for them. Decide whether a two-unit Phrase should restate (A, A′?) or keep the exemption.
+- **Where the 7.1 rule lives:** only in the tests (a `melodyAudit4` wrapper copied in `m5`, `m6` and `m7Profiles.test.ts`); `melodyAudit4`, `melodyAudit4Table` and `M7-after.md`'s table still report motifShape over every unit, and `M6-after.md`'s Misses table (not test-checked) still carries motifShape counts measured the old way (Lo-fi, Drum and bass). If V1 keeps the rule, a row should move it into `src/music/melodyAudit.ts` and regenerate the tables.
+- **Synthwave's lengths are proven only at a knob it does not play:** `synthwave:motif-len` passes at Slide 0; at the style file's Slide 0.15, what Pedro hears, bars 1 to 3 differ in played length on 4 of 8 seeds.
+- **Downtempo's block still weighs `rest`** (answer 1, rest 1): `downtempo:b-moves` is `it.fails` until N3; `M7-after.md`'s profile row (line 13) still explains `rest` as kept "because section 5 names it", now untrue.
+
 ## From N3
 
 (appended by N3's agents)
