@@ -11,12 +11,13 @@
 import { CELL_LIST } from "./cells.ts";
 import type { CellDef, LeadProfileDef } from "./data.ts";
 import { onsets } from "./data.ts";
-import { PHRASE_BARS, type LeadStyle } from "./lead.ts";
+import { LEAD_SHAPES, PHRASE_BARS, type LeadStyle } from "./lead.ts";
 import { BIG_LEAPS, changeOne, contour, endPhrase, lineBreaks, mayChange, noWorse, pitchLine, busyCell, cellSteps, strongOnsets, tileCell, leadWindow, windowNotes, type LeadKnobs, type LineChange, type Line, type LineContext, type Onset } from "./leadKit.ts";
 import { MEASURES } from "./leadMeasure.ts";
 import { phraseStyleBars } from "./leadPhrase.ts";
 import { createRng, deriveSeed } from "./random.ts";
-import type { MelodyDef, MelodyProfileDef } from "./data.ts";
+import { MELODY_MOVES, type MelodyDef, type MelodyProfileDef } from "./data.ts";
+import { MELODY_MEASURES } from "./melodyMeasure.ts";
 import { GENERIC_MELODY } from "./melodyGeneric.ts";
 
 /**
@@ -172,9 +173,9 @@ export function changeLoops(profile: Pick<LeadProfile, "changeEvery" | "changeBa
   return profile.changeBars ? Math.max(1, Math.round(profile.changeBars / bars)) : Math.max(1, profile.changeEvery);
 }
 
-/** What is wrong with a style file's lead profile. */
-export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] = CELL_LIST): string[] {
-  const out: string[] = [];
+/** What is wrong with a style file's lead profile, and with its version 4 `melody` block where one is given (M7). */
+export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] = CELL_LIST, melody?: MelodyProfileDef): string[] {
+  const out: string[] = melody === undefined ? [] : checkMelodyBlock(melody);
   if (!(["hook", "phrase", "roll", "drift"] as readonly string[]).includes(def.style)) return ["lead.style: Hook, Phrase, Roll or Drift"];
   if (!Array.isArray(def.cells) || def.cells.length === 0) out.push("lead.cells: at least one tag");
   else if (profileCells(def, cells).length < 6) out.push("lead.cells: at least six cells for its style");
@@ -190,6 +191,45 @@ export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] 
     else if (!(Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] <= b[1])) out.push(`lead.bands.${m}: low and high, low first`);
   }
   if (!def.bands || Object.keys(def.bands).length === 0) out.push("lead.bands: at least one");
+  return out;
+}
+
+const band = (b: unknown): boolean => Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] <= b[1];
+const wholeIn = (x: unknown, lo: number, hi: number): boolean => Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
+
+/** What is wrong with a style file's `melody` block (MELODY-SPEC 5): "v3", or a version 4 profile. */
+export function checkMelodyBlock(m: MelodyProfileDef): string[] {
+  if (m === "v3") return [];
+  if (typeof m !== "object" || m === null) return ['melody: "v3" or a version 4 profile'];
+  const out: string[] = [];
+  if (m.motifBars !== undefined && m.motifBars !== 1 && m.motifBars !== 2) out.push("melody.motifBars: 1 or 2");
+  if (!(Array.isArray(m.pitches) && m.pitches.length === 2 && m.pitches.every((p) => wholeIn(p, 1, 12)) && m.pitches[0] <= m.pitches[1]))
+    out.push("melody.pitches: least and most, whole numbers 1..12, least first");
+  if (m.reach !== undefined && !wholeIn(m.reach, 0, 12)) out.push("melody.reach: a whole number of rungs 0..12");
+  if (m.net !== undefined && !(Array.isArray(m.net) && m.net.length > 0 && m.net.every((n) => wholeIn(n, -12, 12)))) out.push("melody.net: at least one whole number of rungs");
+  const moves = Object.entries(m.moves ?? {});
+  for (const [k, w] of moves) {
+    if (!(MELODY_MOVES as readonly string[]).includes(k)) out.push(`melody.moves.${k}: not a move`);
+    else if (!(Number.isFinite(w) && (w as number) >= 0)) out.push(`melody.moves.${k}: a weight of 0 or more`);
+  }
+  if (!m.moves || typeof m.moves !== "object") out.push("melody.moves: a weight per move");
+  for (const [k, w] of Object.entries(m.contours ?? {})) {
+    if (!(LEAD_SHAPES as readonly string[]).includes(k)) out.push(`melody.contours.${k}: not a shape`);
+    else if (!(Number.isFinite(w) && (w as number) >= 0)) out.push(`melody.contours.${k}: a weight of 0 or more`);
+  }
+  if (m.stride !== undefined && !wholeIn(m.stride, 1, 12)) out.push("melody.stride: a whole number of rungs 1..12");
+  if (m.peak !== undefined && m.peak !== "once" && m.peak !== "any") out.push('melody.peak: "once" or "any"');
+  const f = m.figures;
+  if (!f || !(["passing", "neighbour", "anticipation"] as const).every((k) => Number.isFinite(f[k]) && f[k] >= 0 && f[k] <= 1))
+    out.push("melody.figures: passing, neighbour and anticipation, each a chance 0..1");
+  if (m.accented !== undefined && typeof m.accented !== "boolean") out.push("melody.accented: true or false");
+  if (m.closed !== undefined && m.closed !== "root" && m.closed !== "high") out.push('melody.closed: "root" or "high"');
+  if (!m.bands4 || typeof m.bands4 !== "object") out.push("melody.bands4: the version 4 bands");
+  else
+    for (const [k, b] of Object.entries(m.bands4)) {
+      if (!(MELODY_MEASURES as readonly string[]).includes(k) && !(MEASURES as readonly string[]).includes(k)) out.push(`melody.bands4.${k}: not a measure`);
+      else if (!band(b)) out.push(`melody.bands4.${k}: low and high, low first`);
+    }
   return out;
 }
 

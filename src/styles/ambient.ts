@@ -40,6 +40,20 @@ export default {
     chain: true,
     bands: { steps: [0.4, 1], chordTones: [0.4, 1], range: [1, 6], rest: [0.1, 0.5] },
   },
+  // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Drift over the chain cell's 2 to 3 notes,
+  // sequence one rung and augment; Free a slow arch; the held tone over a chord change; one ending. The rhythm stays
+  // version 3's chain (4.9); D2 is not touched.
+  melody: {
+    pitches: [2, 3],
+    moves: { sequence: 2, augment: 1 },
+    contours: { arch: 1 },
+    stride: 1,
+    peak: "any",
+    figures: { passing: 0, neighbour: 0, anticipation: 1 },
+    accented: false,
+    closed: "root",
+    bands4: { distinct: [3, 6], nctShare: [0.15, 0.5], nctResolved: [0.8, 1], nctStrong: [0, 0.34], density: [0.75, 1.5], endLong: [1, 4] },
+  },
   // P9: long echoes on the keys and the lead, the pad chorused and slowly talking.
   fx: {
     drums: [{ effect: "echo" }, { effect: "gate" }],

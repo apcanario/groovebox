@@ -38,6 +38,8 @@ export default {
     endRest: 4,
     bands: { steps: [0.9, 1], chordTones: [0.5, 1], range: [1, 2], rest: [0, 0.2] },
   },
+  // M7 (MELODY-SPEC 4.9, 5): version 4 plays version 3's planner here; no bands4.
+  melody: "v3",
   // Spec 8.10: Shifter, Vowel and Echo; the drone shifts and talks, the pad echoes long.
   fx: {
     drums: [{ effect: "echo" }, { effect: "gate" }],

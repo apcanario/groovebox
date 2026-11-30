@@ -34,6 +34,23 @@ export default {
     endRest: 4,
     bands: { steps: [0.4, 1], chordTones: [0.6, 1], barReuse: [0.4, 1], range: [1, 5], rest: [0.4, 0.7] },
   },
+  // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Drift, a 2-bar motif of two notes, a, a′
+  // (sequence one rung), a, a″; Free falls; the held tone over a chord change steps down; closed on root or third.
+  melody: {
+    motifBars: 2,
+    pitches: [2, 3],
+    moves: { sequence: 2, augment: 1 },
+    contours: { fall: 1 },
+    stride: 1,
+    peak: "any",
+    figures: { passing: 0, neighbour: 0, anticipation: 1 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.7, 1], motifShape: [0.6, 1], distinct: [3, 5], nctShare: [0, 0.3], nctResolved: [0.8, 1], nctStrong: [0, 0.34],
+      density: [0.75, 1.25], endLong: [1, 4],
+    },
+  },
   // Spec 8.8's example: Echo on the chords, here with a slow phaser; the pad chorused, the drift layer echoed.
   fx: {
     drums: [{ effect: "echo" }, { effect: "pan" }],

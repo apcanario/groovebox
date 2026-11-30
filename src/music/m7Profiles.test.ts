@@ -1,0 +1,274 @@
+/**
+ * Row M7 (MELODY-SPEC 4.9, 5, 6.1, 7, 7.1): version 4's profiles for Dub techno, Ambient and Downtempo in their style
+ * files, and `melody: "v3"` on Drone. As m5Profiles.test.ts and m6Profiles.test.ts: each vibe's lead as the audit plays
+ * it (auditLead: its seed, then New idea), first phrase and the phrase after four change points at the style file's
+ * Lock, against its `bands4` and the kept spec 10.3 bands (steps, chord tones, range, rest) of its `lead` profile; then
+ * the vibe-specific lines of M7's Done-when, `checkLeadProfile` on the `melody` block, and the table of all fourteen
+ * top vibes at version 4 that docs/reviews/M7-after.md holds.
+ *
+ * A Done-when line version 4 does not meet is `it.fails` with its numbers (UNMET below, for Carried), so it goes red
+ * once it holds. No band was moved.
+ */
+import { describe, expect, it } from "vitest";
+import type { Band, MelodyDef, StyleDef } from "./data.ts";
+import { LEAD_SHAPES, PHRASE_BARS, type LeadParams } from "./lead.ts";
+import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
+import { lineDiff, type Line } from "./leadKit.ts";
+import { MEASURES } from "./leadMeasure.ts";
+import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
+import { changeLoops, checkLeadProfile, profileFrom } from "./leadPlanned.ts";
+import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
+import { phraseBars } from "./leadStyles.ts";
+import { melodyAudit4, melodyAudit4Table, type MelodyPhraseAudit } from "./melodyAudit.ts";
+import { MELODY_MEASURES } from "./melodyMeasure.ts";
+import { STYLES, TOP_IDS, checkStyle } from "./styles.ts";
+import after from "../../docs/reviews/M7-after.md?raw";
+
+export const M7_VIBES = ["dubTechno", "ambient", "downtempo"] as const;
+/** The two whose Done-when is M5's first six lines. */
+const FULL = ["dubTechno", "downtempo"] as const;
+const COUNTED = ["cadencePair", "endClosed"];
+
+const melodyOf = (id: string): MelodyDef => {
+  const m = STYLES[id].melody;
+  if (!m || m === "v3") throw new Error(`${id}: no melody block`);
+  return m;
+};
+
+/** The bands a vibe's seeds break (none when inside them all): bands4, then the kept bands of its lead profile (as M5). */
+function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): string[] {
+  const out: string[] = [];
+  const m = def.melody as MelodyDef;
+  const check = (name: string, x: number | null, b: Band, who: string) => {
+    if (x === null || x < b[0] - 1e-9 || x > b[1] + 1e-9) out.push(`${name} ${x === null ? "none" : x.toFixed(2)} not in ${b[0]}..${b[1]}${who}`);
+  };
+  for (const k of MELODY_MEASURES) {
+    const b = m.bands4[k];
+    if (!b) continue;
+    if (COUNTED.includes(k)) {
+      check(k, rows.filter((r) => r.melody[k] === 1).length / rows.length, b, " (share of seeds)");
+      continue;
+    }
+    for (const r of rows) if (r.melody[k] !== null || !["nctResolved", "nctStrong"].includes(k)) check(k, r.melody[k], b, ` seed ${r.seed}`);
+  }
+  for (const k of MEASURES) {
+    const b = def.lead!.bands[k];
+    if (!b || k === "barReuse") continue; // replaced by motifRhythm and motifShape at version 4 (MELODY-SPEC 6.1)
+    for (const r of rows) check(k, r.lead[k], b, ` seed ${r.seed} (kept)`);
+  }
+  return out;
+}
+
+const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phraseBars(auditLead(id).gen));
+
+/** Lines version 4 does not meet, measured at M7 (docs/reviews/M7-after.md). Each goes red once it holds. */
+const UNMET = new Set<string>([]);
+
+/** The bands each vibe misses at 8 seeds, L0 and L4 (docs/reviews/M7-after.md, "Misses"); a new miss turns red. */
+const MISSED: Record<string, string[]> = {
+  dubTechno: [],
+  ambient: [],
+  downtempo: [],
+};
+const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
+const test = (id: string, key: string) => (UNMET.has(`${id}:${key}`) ? it.fails : it);
+
+const KNOBS: [keyof LeadParams, unknown, unknown][] = [
+  ["density", 0, 1],
+  ["lock", 0, 1],
+  ["shape", LEAD_SHAPES[0], LEAD_SHAPES[LEAD_SHAPES.length - 1]],
+  ["range", 0, 1],
+  ["register", 0, 1],
+  ["tension", 0, 1],
+  ["noteLength", 0, 1],
+  ["phrase", PHRASE_BARS[0], PHRASE_BARS[PHRASE_BARS.length - 1]],
+  ["variation", 0, 1],
+  ["repeats", 0, 1],
+  ["slide", 0, 1],
+  ["accent", 0, 1],
+];
+const full = (ns: PlayedNote[]): string =>
+  ns.map((n) => `${n.at}:${n.midi}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}:${n.glideFrom ?? ""}`).join(" ");
+/** A note with its pitch left out (and the glide, which only says where the pitch came from). */
+const rhythm = (ns: PlayedNote[]): string => ns.map((n) => `${n.at}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}`).join(" ");
+function loopLine(ns: PlayedNote[], steps: number, l: number): Line {
+  return { steps, notes: ns.filter((n) => Math.floor(n.at / steps) === l).map((n) => ({ at: n.at % steps, len: Math.round(n.len), accent: false, midi: n.midi })) };
+}
+function looped(id: string): { gen: LeadParams; loop: Playback; steps: number } {
+  const { gen, song } = auditLead(id);
+  const steps = 16 * phraseBars(gen);
+  return { gen, loop: { ...song, degrees: song.degrees.slice(0, steps / 16) }, steps };
+}
+const seedsOf = (id: string): number[] => melodyAudit4(id, AUDIT_SEEDS, { version: 3 }).map((r) => r.seed);
+
+describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
+  it("the floors hold on the style files: motifShape from 0.6 up where banded, distinct from 3 up (7.1)", () => {
+    for (const id of M7_VIBES) {
+      const b = melodyOf(id).bands4;
+      if (id !== "ambient") expect(b.motifShape![0], id).toBeGreaterThanOrEqual(0.6);
+      else expect(b.motifShape, "Ambient: motifShape not banded (section 7)").toBeUndefined();
+      expect(b.distinct![0], id).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  for (const id of M7_VIBES)
+    describe(id, () => {
+      test(id, "bands")(`${AUDIT_SEEDS} seeds' first phrase sit inside every bands4 band and the kept bands`, () => {
+        expect(outside4(melodyAudit4(id), STYLES[id])).toEqual([]);
+      });
+
+      if (id !== "ambient")
+        test(id, "bands-lock")("the phrase after four change points at the style file's Lock sits inside them too", () => {
+          expect(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop: 4 * everyOf(id) }), STYLES[id])).toEqual([]);
+        });
+
+      it("no band misses beyond the ones M7-after records, at L0 and L4", () => {
+        for (const loop of [0, 4 * everyOf(id)]) {
+          const names = missedNames(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop }), STYLES[id]));
+          for (const n of names) expect(MISSED[id], `${id} L${loop / everyOf(id)}`).toContain(n);
+        }
+      });
+
+      test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {
+        const rows = melodyAudit4(id, AUDIT_SEEDS, { version: 3 });
+        const def = { ...STYLES[id], lead: { ...STYLES[id].lead!, bands: {} } };
+        expect(outside4(rows, def).length).toBeGreaterThan(0);
+      });
+
+      test(id, "fallback")("the fallback to version 3's planner is used on 0 of 64 seeds", () => {
+        resetMotifFallbacks();
+        melodyAudit4(id, 64);
+        expect(motifFallbacks()).toBe(0);
+      });
+    });
+
+  for (const id of FULL)
+    describe(`${id}: every knob`, () => {
+      for (const [key, min, max] of KNOBS)
+        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: its minimum and maximum give different notes, both planned by version 4`, () => {
+          const { gen, song } = auditLead(id);
+          for (const seed of [gen.seed, 1, 77, 1234]) {
+            const p = { ...gen, seed };
+            const play = (v: unknown, end: string) => {
+              resetMotifFallbacks();
+              const ns = full(playLead({ ...p, [key]: v }, 32, song, { version: 4, vibe: id }));
+              expect(motifFallbacks(), `seed ${seed} ${end}: fell back to version 3`).toBe(0);
+              return ns;
+            };
+            expect(play(min, "minimum"), `seed ${seed}`).not.toEqual(play(max, "maximum"));
+          }
+        });
+    });
+
+  test("downtempo", "lock")("Downtempo's Lock never changes an onset, on version 4's plan (4.8)", () => {
+    const id = "downtempo";
+    const { gen, loop, steps } = looped(id);
+    const every = everyOf(id);
+    let points = 0;
+    for (const seed of melodyAudit4(id).map((r) => r.seed)) {
+      resetMotifFallbacks();
+      const ns = playLead({ ...gen, seed, lock: 0, slide: 0, repeats: 0 }, ((1 + 8 * every) * steps) / 16, loop, { version: 4, vibe: id });
+      expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
+      for (let l = 1; l <= 8 * every; l++) {
+        const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
+        expect(d.onsets, `seed ${seed} loop ${l}`).toBe(0);
+        if (d.notes || d.ending) points++;
+      }
+    }
+    expect(points, "Lock changed something").toBeGreaterThan(0);
+  });
+
+  test("ambient", "chain")("Ambient: its onsets are version 3's on the same seeds, step for step; only pitches differ (4.9)", () => {
+    const { gen, song } = auditLead("ambient");
+    const bars = 4 * phraseBars(gen);
+    let differ = 0;
+    for (const seed of seedsOf("ambient")) {
+      resetMotifFallbacks();
+      const v4 = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "ambient" });
+      expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
+      const v3 = playLead({ ...gen, seed }, bars, song, { version: 3, vibe: "ambient" });
+      expect(rhythm(v4), `seed ${seed}`).toBe(rhythm(v3));
+      if (full(v4) !== full(v3)) differ++;
+    }
+    expect(differ, "version 4 changes the pitches on some seed").toBeGreaterThan(0);
+  });
+
+  it("Drone: melody is \"v3\", with no bands4", () => {
+    expect(STYLES.drone.melody).toBe("v3");
+  });
+
+  it("Drone at version 4 plays version 3's notes, note for note (8 seeds, four phrases, Lock and knob ends)", () => {
+    const { gen, song } = auditLead("drone");
+    const bars = 4 * phraseBars(gen);
+    for (const seed of seedsOf("drone"))
+      for (const over of [{}, { lock: 0 }, { lock: 1 }, { tension: 1 }, { density: 1 }, { shape: "free" as const }, { phrase: 4 as const }]) {
+        const p = { ...gen, seed, ...over };
+        resetMotifFallbacks();
+        const v4 = playLead(p, bars, song, { version: 4, vibe: "drone" });
+        expect(motifFallbacks(), "Drone does not go through the motif planner").toBe(0);
+        expect(full(v4), `seed ${seed} ${JSON.stringify(over)}`).toBe(full(playLead(p, bars, song, { version: 3, vibe: "drone" })));
+      }
+  });
+
+  describe("checkLeadProfile reads the melody block", () => {
+    it("all fourteen top vibes' style files validate, melody blocks included", () => {
+      expect(TOP_IDS.length).toBe(14);
+      for (const id of TOP_IDS) {
+        expect(checkStyle(STYLES[id], id), id).toEqual([]);
+        expect(checkLeadProfile(STYLES[id].lead!, undefined, STYLES[id].melody), id).toEqual([]);
+      }
+    });
+
+    it("a broken block is caught, field by field", () => {
+      const lead = STYLES.downtempo.lead!;
+      const good = melodyOf("downtempo");
+      expect(checkLeadProfile(lead, undefined, "v3")).toEqual([]);
+      expect(checkLeadProfile(lead, undefined, good)).toEqual([]);
+      const broken = {
+        ...good,
+        motifBars: 3,
+        pitches: [5, 3],
+        reach: -1,
+        net: [],
+        moves: { answer: 1, leap: 2, rest: -1 },
+        contours: { arch: 1, spiral: 1 },
+        stride: 0,
+        peak: "twice",
+        figures: { passing: 1.5, neighbour: 0, anticipation: 0 },
+        accented: "yes",
+        closed: "low",
+        bands4: { motifShape: [0.9, 0.6], loudness: [0, 1] },
+      } as unknown as MelodyDef;
+      const out = checkLeadProfile(lead, undefined, broken);
+      for (const f of [
+        "motifBars", "pitches", "reach", "net", "moves.leap", "moves.rest", "contours.spiral", "stride", "peak", "figures", "accented", "closed",
+        "bands4.motifShape", "bands4.loudness",
+      ])
+        expect(out.some((s) => s.startsWith(`melody.${f}:`)), f).toBe(true);
+      expect(checkLeadProfile(lead, undefined, "v4" as unknown as MelodyDef)).toEqual(['melody: "v3" or a version 4 profile']);
+      // Through the style file's own check too.
+      expect(checkStyle({ ...STYLES.downtempo, melody: broken }, "downtempo").some((s) => s.startsWith("melody."))).toBe(true);
+    });
+  });
+
+  describe("the table of all fourteen at version 4 (docs/reviews/M7-after.md)", () => {
+    it("M7-after.md holds the table version 4 gives over the fourteen style files", () => {
+      const table = melodyAudit4Table();
+      expect(table.split("\n").length).toBe(2 + TOP_IDS.length);
+      const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+      if (env?.MELODY_AUDIT) console.log("\n" + table);
+      else expect(after.replace(/\r/g, "")).toContain(table);
+    });
+
+    it("the check fails when a profile changes the table", () => {
+      const m = STYLES.downtempo.melody as MelodyDef;
+      const keep = m.pitches;
+      try {
+        (m as { pitches: [number, number] }).pitches = [4, 4];
+        expect(after.replace(/\r/g, "")).not.toContain(melodyAudit4Table());
+      } finally {
+        (m as { pitches: [number, number] }).pitches = keep;
+      }
+    });
+  });
+});

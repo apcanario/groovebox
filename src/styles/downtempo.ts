@@ -33,6 +33,22 @@ export default {
     changes: ["note", "ending"],
     bands: { steps: [0.45, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [1, 9], rest: [0.45, 0.85] },
   },
+  // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase, a 2-bar motif of 3 to 4 notes, A, B
+  // (answer or rest); Free an arch; passing figures, weak; closed on root.
+  melody: {
+    motifBars: 2,
+    pitches: [3, 4],
+    moves: { answer: 1, rest: 1 },
+    contours: { arch: 1 },
+    peak: "once",
+    figures: { passing: 1, neighbour: 0, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.5, 1], motifShape: [0.6, 1], distinct: [4, 7], nctShare: [0.05, 0.3], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [1.5, 3], syncopation: [0, 0.5], endLong: [1, 4], endClosed: [0.75, 1],
+    },
+  },
   // Crushed drums, chorused keys, an echo on the line.
   fx: {
     drums: [{ effect: "crush", on: true, knobs: [0.5, 0.55, 0.35] }, { effect: "echo" }],

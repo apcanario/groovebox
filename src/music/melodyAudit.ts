@@ -16,6 +16,7 @@ import { nextSeed } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
 import { cellSteps, leadKnobs } from "./leadKit.ts";
 import { chainPick, leadProfile, type PlannedStyle } from "./leadPlanned.ts";
+import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { measurePhrase, type LeadMeasures } from "./leadMeasure.ts";
@@ -154,4 +155,29 @@ export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: num
     const unit = mb ? 16 * mb : vibeUnit(id, style, seed).steps;
     return { seed, melody: measureMelody(ns, { ...ctx, unitSteps: unit }), lead: measurePhrase(ns, ctx) };
   });
+}
+
+/**
+ * M7: the table of all fourteen top vibes at version 4 (docs/reviews/M7-after.md, kept true by m7Profiles.test.ts):
+ * each vibe's 8 seeds' first phrase as `melodyAudit4` measures it, each measure as mean (low..high), and `fb`, the
+ * phrases that fell back to version 3's planner. Drone's row is version 3's planner (`melody: "v3"`).
+ */
+export function melodyAudit4Table(ids: readonly string[] = TOP_IDS, seeds = AUDIT_SEEDS): string {
+  const lines = [
+    `| Vibe | Lead | Phrase | Unit | fb | ${MELODY_MEASURES.map((m) => HEAD[m]).join(" | ")} |`,
+    `|---|---|---|---|---|${MELODY_MEASURES.map(() => "---").join("|")}|`,
+  ];
+  for (const id of ids) {
+    const def = STYLES[id];
+    const { gen } = auditLead(id, def);
+    const style = leadKnobs(gen).style;
+    const mb = def.melody && def.melody !== "v3" ? def.melody.motifBars : undefined;
+    const unit = def.melody === "v3" ? "v3" : mb ? String(mb) : vibeUnit(id, style, gen.seed).label;
+    resetMotifFallbacks();
+    const rows = melodyAudit4(id, seeds);
+    const fb = motifFallbacks();
+    const ms = rows.map((r) => r.melody);
+    lines.push(`| ${def.name} | ${style} | ${phraseBars(gen)} | ${unit} | ${fb} | ${MELODY_MEASURES.map((m) => cell(ms, m)).join(" | ")} |`);
+  }
+  return lines.join("\n");
 }
