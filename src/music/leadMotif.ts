@@ -854,7 +854,10 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     const allRepeat = attempt === PLAN_TRIES - 1;
     const drawn = allRepeat ? form.map((): Move[] => ["repeat"]) : formMoves(style, form, k.variation, melody, moveRng);
     const devRng = createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form));
-    const got = buildPhrase({ k, melody, style, motif, form, drawn, rungs, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng });
+    const args: BuildArgs = { k, melody, style, motif, form, drawn, rungs, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng };
+    // A restatement is copied from the first statement where it can be; where that keeps the one peak from holding,
+    // the phrase is realised unit by unit instead (the peak first).
+    const got = buildPhrase(args) ?? buildPhrase({ ...args, rng: createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form)) }, false);
     if (!got) continue;
     const line = got.line;
     const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
@@ -895,7 +898,7 @@ function realizeFrom(motif: Motif, anchor: number, chordAt: (s: number) => reado
   return realizeUnit(motif, anchor, chordAt, ctx, prev);
 }
 
-function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number } | null {
+function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number } | null {
   const { melody, motif, form, ctx, input, us, units, steps } = a;
   // Each unit's motif under its moves, then the closed ending's rhythm on the last unit.
   const devs = form.map((_, u) => {
@@ -916,7 +919,7 @@ function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number
   const endAt = (units - 1) * us + (lastNotes[lastNotes.length - 1]?.at ?? 0);
   let ceiling: number | undefined;
   let peakUnit = -1;
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < 6; pass++) {
     const notes: RealizedNote[] = [];
     const unitMax: number[] = [];
     const moves: Move[][] = [];
@@ -925,42 +928,71 @@ function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number
     for (let u = 0; u < units; u++) {
       const top = u * us;
       const cAt = (s: number): readonly number[] => input.chordAt(top + s);
-      const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
-        const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + shift - lower));
-        const mm = u === units - 1 ? endNotes(dm) : dm;
-        return realizeFrom(mm, a.ref[r], cAt, ctx, prev, isStated(form[u].slot) && dm === motif);
+      // Where the motif is stated next, this unit's last note lies a fifth at most from its first note, so it is heard
+      // as stated: a developed unit is realised up to two rungs toward it where it would not.
+      const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
+      const one = (extra: number) => {
+        const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
+          const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + shift + extra - lower));
+          const mm = u === units - 1 ? endNotes(dm) : dm;
+          return realizeFrom(mm, a.ref[r], cAt, ctx, prev, isStated(form[u].slot) && dm === motif);
+        };
+        const g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
+        const dev = g.dev.move === "repeat" && devs[u].d.move !== "repeat" ? { d: g.dev, used: ["repeat"] as Move[] } : devs[u];
+        let unit = g.unit;
+        if (ceiling !== undefined && u !== peakUnit) {
+          const c = ceiling;
+          const high = (x: RealizedUnit): boolean => Math.max(...x.notes.map((n) => n.midi)) >= c;
+          for (let lower = 1; lower <= PEAK_TRIES && high(unit); lower++) {
+            const x = realiseWith(dev.d.motif, dev.d.shift, lower);
+            if (!high(x)) unit = x;
+            else {
+              // The redo toward the note before can climb back: the unit as it lies at the lower anchor, where the
+              // move into it is no wider than a fifth.
+              const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + dev.d.shift + extra - lower));
+              const y = realizeUnit(u === units - 1 ? endNotes(dev.d.motif) : dev.d.motif, a.ref[r], cAt, ctx);
+              if (!high(y) && !y.breaks && (prev === undefined || Math.abs(y.notes[0].midi - prev) <= MAX_LEAP)) unit = y;
+            }
+          }
+        }
+        const out = unit.notes.map((n) => ({ ...n, at: n.at + top }));
+        if (form[u].cad === "open" && out.length) {
+          const i = out.length - 1;
+          const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q);
+          if (open === undefined) return null;
+          out[i] = { ...out[i], midi: open, role: "tone" };
+        }
+        return { unit, dev, out };
       };
-      const g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
-      const dev = g.dev.move === "repeat" && devs[u].d.move !== "repeat" ? { d: g.dev, used: ["repeat"] as Move[] } : devs[u];
-      let unit = g.unit;
-      if (ceiling !== undefined && u !== peakUnit) {
-        const c = ceiling;
-        const high = (x: RealizedUnit): boolean => Math.max(...x.notes.map((n) => n.midi)) >= c;
-        for (let lower = 1; lower <= PEAK_TRIES && high(unit); lower++) {
-          const x = realiseWith(dev.d.motif, dev.d.shift, lower);
-          if (!high(x)) unit = x;
-          else {
-            // The redo toward the note before can climb back: the unit as it lies at the lower anchor, where the move
-            // into it is no wider than a fifth.
-            const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + dev.d.shift - lower));
-            const y = realizeUnit(u === units - 1 ? endNotes(dev.d.motif) : dev.d.motif, a.ref[r], cAt, ctx);
-            if (!high(y) && !y.breaks && (prev === undefined || Math.abs(y.notes[0].midi - prev) <= MAX_LEAP)) unit = y;
+      // A restatement on the same chords as the first statement is the first statement's notes, where the move into
+      // it is a fifth at most: A is heard again as A (4.5), at whatever height the one peak left it.
+      const copy = (): ReturnType<typeof one> => {
+        if (!allowCopy || u === 0 || !isStated(form[u].slot) || devs[u].d.motif !== motif || u === units - 1 || form[0].cad) return null;
+        for (let s = 0; s < us; s++) if (!sameChord(input.chordAt(s), cAt(s))) return null;
+        const first = notes.filter((n) => n.at < us);
+        if (!first.length || (prev !== undefined && Math.abs(first[0].midi - prev) > MAX_LEAP)) return null;
+        if (form[u].cad === "open" || (ceiling !== undefined && u !== peakUnit && Math.max(...first.map((n) => n.midi)) >= ceiling)) return null;
+        return { unit: { notes: first, anchor: 0, tries: 0, plain: 0, breaks: 0 }, dev: devs[u], out: first.map((n) => ({ ...n, at: n.at + top })) };
+      };
+      let got = copy() ?? one(0);
+      const far = (x: typeof got): boolean => !!x && q !== undefined && Math.abs(x.out[x.out.length - 1].midi - q) > MAX_LEAP;
+      if (far(got) && !isStated(form[u].slot)) {
+        const dir = sign((q as number) - (got as NonNullable<typeof got>).out[(got as NonNullable<typeof got>).out.length - 1].midi);
+        for (const extra of [dir, 2 * dir]) {
+          const x = one(extra);
+          if (x && !x.unit.breaks && !far(x)) {
+            got = x;
+            break;
           }
         }
       }
+      if (!got) return null;
+      const { unit, dev } = got;
       if (unit.plain) plain++;
       if (unit.breaks) return null;
-      for (const n of unit.notes) notes.push({ ...n, at: n.at + top });
+      notes.push(...got.out);
       unitMax.push(Math.max(...unit.notes.map((n) => n.midi)));
       moves.push(dev.used);
-      if (form[u].cad === "open") {
-        const i = notes.length - 1;
-        // Where the motif is stated next, the open ending lies a fifth at most from its first note, so it is heard as stated.
-        const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
-        const open = openPitch(notes[i], notes[i - 1]?.midi, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q);
-        if (open === undefined) return null;
-        notes[i] = { ...notes[i], midi: open, role: "tone" };
-      }
       prev = notes[notes.length - 1]?.midi;
     }
     if (ceiling !== undefined) lowerPeaks(notes, us, peakUnit, ceiling, a);
