@@ -71,16 +71,17 @@ const UNMET = new Set<string>([
   // 4 of 4 seeds on Downtempo and 3 of 4 on Dub techno (the figure limit of C51 and C52: at the style file's Tension
   // nctShare is 0 on 8 of 8 seeds on both); no end falls back.
   "dubTechno:knob:tension", "downtempo:knob:tension",
-  // Ambient: version 4 plans one cell for the unit and ignores the profile's chain (planMotifPhrase has no chain): the
-  // onsets differ from version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
-  // A planner feature (MELODY-SPEC 4.9, last bullet), not a profile value.
-  "ambient:chain",
+  // Ambient's chain (4.9): released by row N1 slice d (onChain in leadMotif.ts); before it the onsets differed from
+  // version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
 ]);
 
 /** The bands each vibe misses at 8 seeds, L0 and L4 (docs/reviews/M7-after.md, "Misses"); a new miss turns red. */
 const MISSED: Record<string, string[]> = {
   dubTechno: ["steps (kept)", "distinct", "range (kept)"],
-  ambient: ["nctShare", "nctStrong", "density", "steps (kept)"],
+  // endLong: row N1 slice d (the chain, 4.9) plays version 3's chain lengths, whose closing note is 0.875 of the longest
+  // before it on seed 1975980065 (floor 1; version 3 gives the same 0.875 there; 8 of 64 seeds under 1 on both versions). Before the
+  // chain: 1.1 .. 2.4 on the 8 seeds, 0 of 64 under. A measured miss, no band moved (docs/reviews/N1.md, slice d).
+  ambient: ["nctShare", "nctStrong", "density", "steps (kept)", "endLong"],
   downtempo: ["motifShape", "distinct", "nctShare", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];

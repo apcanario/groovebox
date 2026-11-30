@@ -973,6 +973,9 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     return { line, ctx: out, fallback: g.attempt === cap - 1 ? 1 : 0, plan: { motif, form, drawn: g.drawn, moves: g.got.moves, shape, anchors, rungs, sequenced, unitSteps: us, units, plain: g.got.plain, attempt: g.attempt, beforeEnd: g.got.beforeEnd, openMidi: g.got.openMidi } };
   };
   const gots: Got[] = [];
+  // Version 3's rhythm where the profile lays a chain of cells (4.9): the onsets of version 3's phrase for the seed, its
+  // Variation pass included (that pass splits a note where it moves no pitch, so the bare chain is not enough).
+  const chain = profile.chain && fit.length ? planPhrase(k, profile, input, seed).line.notes : null;
   for (let attempt = 0; attempt < cap; attempt++) {
     // The cap's last attempt (8, or `opts.tries`) is the all-repeat form, the ladder's level 1.
     const allRepeat = attempt === cap - 1;
@@ -985,6 +988,13 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     if (!got) continue;
     // Row N1 slice c: a figure an ending or a later unit left unresolved is resolved (4.3), or becomes a chord tone.
     got.line = resolveFigures(got.line, ctx);
+    // Row N1 slice d (4.9, C54c): Ambient keeps version 3's chain for its rhythm; the planned line gives the pitches.
+    if (chain) {
+      const on = onChain(got.line, chain, ctx);
+      const b = lineBreaks(on, ctx);
+      if (b.outside || b.wide || b.ending) continue;
+      got.line = on;
+    }
     if (!profile.bigLeapBars) return done(got.line, { got, attempt, drawn });
     gots.push({ got, attempt, drawn });
   }
@@ -1002,6 +1012,43 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   v3Fallbacks++;
   const v3 = planPhrase(k, profile, input, seed);
   return { ...v3, plan: null, fallback: 2 };
+}
+
+/**
+ * Row N1 slice d (MELODY-SPEC 4.9, C54c): a planned line laid on a chain's onsets (Ambient: version 3's rhythm, the
+ * unit the chain cell). Each onset takes the pitch the planned line sounds at its step (the first note's before it);
+ * a strong onset whose pitch is not a tone of its chord takes the nearest note of the chord's ladder; the last onset
+ * takes the planned closed ending's pitch, or the nearest of its chord's root, third or fifth where that is not one.
+ * Every move is kept within a fifth: a pitch further from the note before takes the nearest candidate within a fifth.
+ * Lengths, accents and onsets are the chain's. Deterministic: no draw.
+ */
+export function onChain(line: Line, chain: readonly Onset[], ctx: LineContext): Line {
+  const ns = line.notes;
+  if (!ns.length || !chain.length) return line;
+  const strong = strongOnsets(chain.map((o) => o.at));
+  const st = stair(ctx);
+  const out: LineNote[] = [];
+  chain.forEach((o, i) => {
+    let j = 0;
+    while (j + 1 < ns.length && ns[j + 1].at <= o.at) j++;
+    const last = i === chain.length - 1;
+    const chord = ctx.chordAt(o.at);
+    const tones = (last ? chord.slice(0, 3) : chord).map(pc);
+    let want = last ? ns[ns.length - 1].midi : ns[j].midi;
+    let cands = st;
+    if (last || strong[i]) {
+      const lad = ladder(last ? chord.slice(0, 3) : chord, ctx).filter((m) => tones.includes(pc(m)));
+      if (lad.length) cands = lad;
+      if (!tones.includes(pc(want)) && lad.length) want = lad[nearestIndex(lad, want)];
+    }
+    const prev = out.length ? out[out.length - 1].midi : undefined;
+    if (prev !== undefined && Math.abs(want - prev) > MAX_LEAP) {
+      const near = cands.filter((m) => Math.abs(m - prev) <= MAX_LEAP);
+      if (near.length) want = near[nearestIndex(near, want)];
+    }
+    out.push({ at: o.at, len: o.len, accent: o.accent, midi: want });
+  });
+  return { steps: line.steps, notes: out };
 }
 
 /**

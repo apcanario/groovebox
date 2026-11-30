@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { drawMotif, figureRoles, GENERIC_MELODY, motifFallbacks, motifRng, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import { drawMotif, figureRoles, GENERIC_MELODY, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
 import { createRng } from "./random.ts";
 import type { CellDef, MelodyDef } from "./data.ts";
 import type { LineContext } from "./leadKit.ts";
@@ -168,5 +168,54 @@ describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 s
     // Not on the unit's last tone, whose pitch an ending may move.
     const last: Motif = { ...m, notes: m.notes.slice(0, 2) };
     expect(suspendMotif(last, 1, melody, createRng(1)).notes).toEqual(last.notes);
+  });
+});
+
+describe("lead version 4 planner, N1 slice d: Ambient's chain (MELODY-SPEC 4.9, C54c)", () => {
+  const rhythmOf = (ns: { at: number; len: number; accent?: boolean }[]): string => ns.map((n) => `${n.at}:${n.len.toFixed(4)}:${n.accent ?? ""}`).join(" ");
+
+  it("Ambient's version 4 onsets are version 3's, step for step, on the first phrase of 64 seeds, with no fallback (onsets differed on 8 of 8 audit seeds before)", () => {
+    const { gen, song } = auditLead("ambient");
+    const bars = phraseBars(gen);
+    let differ = 0;
+    const bad: number[] = [];
+    for (const { seed } of melodyAudit4("ambient", 64, { version: 3 })) {
+      resetMotifFallbacks();
+      const v4 = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "ambient" });
+      expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
+      const v3 = playLead({ ...gen, seed }, bars, song, { version: 3, vibe: "ambient" });
+      if (rhythmOf(v4) !== rhythmOf(v3)) bad.push(seed);
+      if (v4.map((n) => n.midi).join() !== v3.map((n) => n.midi).join()) differ++;
+    }
+    expect(bad).toEqual([]);
+    expect(differ, "the pitches are version 4's on some seed").toBeGreaterThan(0);
+  });
+
+  it("onChain lays a planned line's pitches on a chain's onsets: the pitch sounding at each step, a strong onset on its chord, the closed ending last, moves within a fifth", () => {
+    const scale = [0, 2, 4, 5, 7, 9, 11];
+    const ctx = { scale, pool: scale, lo: 55, hi: 84, chordAt: () => [0, 4, 7] } as unknown as LineContext;
+    const line = { steps: 32, notes: [
+      { at: 0, len: 4, accent: false, midi: 64 },
+      { at: 8, len: 4, accent: false, midi: 65 },
+      { at: 16, len: 4, accent: false, midi: 79 },
+      { at: 24, len: 4, accent: false, midi: 72 },
+    ] };
+    const chain = [
+      { at: 0, len: 6, accent: true },
+      { at: 6, len: 3, accent: false },
+      { at: 9, len: 5, accent: false },
+      { at: 14, len: 3, accent: false },
+      { at: 17, len: 5, accent: false },
+      { at: 22, len: 6, accent: false },
+    ];
+    const out = onChain(line, chain, ctx);
+    expect(out.notes.map((n) => [n.at, n.len, n.accent])).toEqual(chain.map((o) => [o.at, o.len, o.accent]));
+    expect(out.notes[0].midi).toBe(64); // strong, E on C major
+    expect(out.notes[1].midi).toBe(64); // weak: the planned line still sounds E at step 6
+    expect(out.notes[2].midi).toBe(65); // weak: F sounds at step 9
+    expect(out.notes[out.notes.length - 1].midi).toBe(72); // the closed ending
+    for (let i = 1; i < out.notes.length; i++) expect(Math.abs(out.notes[i].midi - out.notes[i - 1].midi)).toBeLessThanOrEqual(7);
+    // 79 sounds at step 17 but is more than a fifth above the note before: a nearer note is taken.
+    expect(out.notes[4].midi).toBeLessThan(79);
   });
 });
