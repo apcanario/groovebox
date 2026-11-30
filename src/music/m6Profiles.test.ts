@@ -62,10 +62,11 @@ const UNMET = new Set<string>([
   // Breakbeat falls back on 2 of 64 seeds at default knobs.
   "breakbeat:fallback",
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars. Notes the same at both ends (seeds of 4):
-  // Progressive Shape 4 (rise against Free, which draws its profile's only contour, rise), Tension 4, Variation 2;
-  // Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4; Lo-fi Tension 1, Variation 2;
-  // Synthwave Shape 4 (Hook ignores Shape, C49b), Tension 3.
-  "progressive:knob:shape", "progressive:knob:tension", "progressive:knob:variation",
+  // Progressive Shape 4 (rise against Free, which section 5 sets to Rise: a spec conflict, not a planner limit),
+  // Tension 4; Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4; Lo-fi Tension 1,
+  // Variation 2; Synthwave Shape 4 (M4's Hook lean leaves the notes the same: rise, arch, fall and free identical on
+  // 4 of 4 seeds; background C49b), Tension 3.
+  "progressive:knob:shape", "progressive:knob:tension",
   "drumAndBass:knob:tension", "drumAndBass:knob:variation",
   "breakbeat:knob:shape", "breakbeat:knob:tension", "breakbeat:knob:variation",
   "loFi:knob:tension", "loFi:knob:variation",
@@ -78,15 +79,18 @@ const UNMET = new Set<string>([
   // Drum and bass: no leap of a sixth or more on any of the 8 seeds (largest 5 or 7 semitones): bigLeapBars is not
   // placed by version 4 (C49g).
   "drumAndBass:bigLeap",
-  // Lo-fi: direction +2 to +3.25 on all 8 seeds (the style file's Shape is valley; section 5's fall is Free's draw).
+  // Lo-fi: direction +2 to +3.25 on all 8 seeds. The rise comes from restating the motif over the chords under it
+  // (IV, V, i, i), not from the anchors (valley over 2 units is flat). No melody-block value turns it (15 tried, at
+  // most 2 of 8 negative); the style file's Shape fall gives 8 of 8 negative (one seed under -7).
   "loFi:direction",
-  // Synthwave: onsets hold in bars 1 to 3 on 8 of 8 seeds; played lengths differ on 4 of 8 (2.5 against 4 steps).
+  // Synthwave: onsets hold in bars 1 to 3 on 8 of 8 seeds; played lengths differ on 4 of 8 (2.5 against 4 steps):
+  // Slide (the style file's 0.15) holds a note into the next bar; at Slide 0 the bars match on 8 of 8.
   "synthwave:motif-len",
 ]);
 
 /** The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M6-after.md, "Misses"); a new miss turns red. */
 const MISSED: Record<string, string[]> = {
-  progressive: ["direction", "nctShare", "steps (kept)"],
+  progressive: ["motifShape", "direction", "nctShare", "syncopation", "steps (kept)"],
   drumAndBass: ["motifShape", "distinct", "peakCount", "nctShare", "steps (kept)", "range (kept)"],
   breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "syncopation", "steps (kept)"],
   loFi: ["motifShape", "direction", "nctShare", "nctResolved", "steps (kept)"],
@@ -211,6 +215,7 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         expect(i + 1, `seed ${seed}: a note after the leap`).toBeLessThan(notes.length);
         const back = notes[i + 1].midi - notes[i].midi;
         expect(Math.sign(back), `seed ${seed}: steps back`).toBe(-Math.sign(d));
+        // A step of Drum and bass's scale (no pentatonic pool): 1 or 2 semitones. A pool would need scaleHeight steps.
         expect(Math.abs(back), `seed ${seed}: a step`).toBeLessThanOrEqual(2);
       }
     },

@@ -32,14 +32,14 @@ export default {
   },
   // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 5
   // long notes, A, A′ (sequence), A, B, each unit higher on the rise; weak passing figures; the highest note once, in
-  // the last quarter; the closed ending high (upper root or fifth). Heard only in the lab (C41). Reach 1, net 0 or +1
-  // and `sequence` alone (B plays `repeat`): chosen at M6 for the rise (docs/reviews/M6-after.md).
+  // the last quarter; the closed ending high (upper root or fifth). Heard only in the lab (C41). Reach 1 and net 0 or
+  // +1: chosen at M6 for the rise (docs/reviews/M6-after.md).
   melody: {
     motifBars: 2,
     pitches: [3, 5],
     reach: 1,
     net: [0, 1],
-    moves: { sequence: 1 },
+    moves: { sequence: 1, answer: 1, fragment: 1 },
     contours: { rise: 1 },
     peak: "once",
     figures: { passing: 1, neighbour: 0, anticipation: 0 },
