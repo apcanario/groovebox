@@ -1218,8 +1218,37 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   // Where the ladder holds neither the root nor the third in reach (a pool that leaves them out, Minimal techno's
   // [0, 3, 7] over a chord on another degree), the fifth: spec 10.3's ending is the root, third or fifth (row N1, C52b).
   const fifth = chord[2] !== undefined ? near(chord[2]) : [];
-  const all = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0]), ...fifth];
-  const close = all.find((m) => m !== openMidi) ?? all[0];
+  const pref = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0])];
+  const all = [...pref, ...fifth];
+  // The closed ending set on `ns`: its last note, the approach by one stair step through a weak onset, and the figure
+  // before it following it (4.7, 4.3).
+  const closeOn = (ns: RealizedNote[], m: number): void => {
+    ns[last] = { ...ns[last], midi: m, role: "tone" };
+    // Approached by one stair step from the side opposite the move before, through a weak onset (a passing figure).
+    if (last >= 2) {
+      const strong = strongOnsets(ns.map((n) => n.at));
+      const j = st.indexOf(m);
+      const pen = ns[last - 1].midi;
+      if (!strong[last - 1] && j >= 0 && Math.abs(st.indexOf(pen) - j) !== 1) {
+        const d = sign(pen - ns[last - 2].midi) || 1;
+        const cand = st[j + d] ?? st[j - d];
+        if (cand !== undefined && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: "passing" };
+      }
+    }
+    followEnding(ns, last, st);
+  };
+  // Where the note before the ending is not a chord tone, an ending it resolves into by step (or holds into) comes
+  // first: a closing pitch the figure cannot follow within a fifth would leave it unresolved (row N1, C51: Roll's
+  // seed 42596 left B over F major a tritone from the closing F).
+  const resolves = (m: number): boolean => {
+    const ns = notes.map((n) => ({ ...n }));
+    closeOn(ns, m);
+    const f = ns[last - 1];
+    if (!f || input.chordAt(f.at).map(pc).includes(pc(f.midi))) return true;
+    const k = st.indexOf(f.midi);
+    return f.midi === m || (k >= 0 && Math.abs(st.indexOf(m) - k) === 1);
+  };
+  const close = pref.find((m) => m !== openMidi && resolves(m)) ?? all.find((m) => m !== openMidi) ?? all[0];
   if (close === undefined) return null;
   if (close === openMidi) {
     // The only ending in reach is the open ending's pitch: the open ending moves to its chord's other tone (4.7).
@@ -1233,19 +1262,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
     if (other === undefined) return null;
     notes[openAt] = { ...notes[openAt], midi: other };
   }
-  notes[last] = { ...notes[last], midi: close, role: "tone" };
-  // Approached by one stair step from the side opposite the move before, through a weak onset (a passing figure).
-  if (last >= 2) {
-    const strong = strongOnsets(notes.map((n) => n.at));
-    const j = st.indexOf(close);
-    const pen = notes[last - 1].midi;
-    if (!strong[last - 1] && j >= 0 && Math.abs(st.indexOf(pen) - j) !== 1) {
-      const d = sign(pen - notes[last - 2].midi) || 1;
-      const cand = st[j + d] ?? st[j - d];
-      if (cand !== undefined && Math.abs(cand - notes[last - 2].midi) <= MAX_LEAP && under(cand, notes[last - 1].at)) notes[last - 1] = { ...notes[last - 1], midi: cand, role: "passing" };
-    }
-  }
-  followEnding(notes, last, st);
+  closeOn(notes, close);
   if (openAt > 0) followEnding(notes, openAt, st);
   return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })) };
 }

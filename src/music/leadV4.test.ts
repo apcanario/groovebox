@@ -282,8 +282,8 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
       // MELODY-SPEC 4.3 ("its resolution is always there") and 4.7 on the whole planned line, before any Lock change
       // (bundle 11c player pass S1). Measured over 64 seeds at Tension 0.35, 0.5 and 1: 0 unresolved for Hook, Phrase
       // and Drift; Roll 1 of 64 at each tension (seed 42596: B over F major leaps a tritone to the closing F), so Roll's
-      // case is `it.fails` (C51) and goes red once the planner resolves it.
-      (style === "roll" ? it.fails : it)("the planned phrase itself holds no unresolved figure, 64 seeds, three tensions (4.3, 4.7)", () => {
+      // case was `it.fails` (C51); released by N1 slice a, whose closed ending prefers a pitch the figure resolves into.
+      it("the planned phrase itself holds no unresolved figure, 64 seeds, three tensions (4.3, 4.7)", () => {
         const bad: string[] = [];
         for (const tension of [BASE.tension, 0.5, 1])
           for (const seed of SEEDS64) {
