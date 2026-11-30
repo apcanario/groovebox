@@ -556,7 +556,8 @@ const setTones = (ns: readonly MotifNote[], t: readonly number[]): MotifNote[] =
 
 /**
  * Apply one move (MELODY-SPEC 4.4) to a motif: one change each, nothing else. A move that cannot be made, or whose
- * result breaks `motifOk`, comes back as `repeat`. Every draw from `rng`.
+ * result breaks `motifOk`, comes back as `repeat`. Every draw from `rng`. `displace` moves an onset, as 4.4 names, and
+ * also shortens the moved note where it moves later, so it ends by the next onset (4.4 names the onset only).
  */
 export function applyMove(move: Move, motif: Motif, melody: MelodyDef, rng: Rng): Developed {
   const ns = motif.notes;
@@ -815,7 +816,10 @@ export interface MotifPhrase {
 }
 
 let v3Fallbacks = 0;
-/** How many phrases fell back to version 3's planPhrase since the last reset (the audit's count, 3.1). */
+/**
+ * How many phrases fell back to version 3's planPhrase since the last reset (the audit's count, 3.1). Module state;
+ * counts the ladder's level 2 only: level 1 (the all-repeat form) is reported in `MotifPhrase.fallback`, not here.
+ */
 export function motifFallbacks(): number {
   return v3Fallbacks;
 }
@@ -876,7 +880,8 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   const moveRng = createRng(deriveSeed(seed, MOTIF_STREAMS.moves));
   const cap = Math.max(0, Math.min(PLAN_TRIES, opts.tries ?? PLAN_TRIES));
   for (let attempt = 0; attempt < cap; attempt++) {
-    const allRepeat = attempt === PLAN_TRIES - 1;
+    // The cap's last attempt (8, or `opts.tries`) is the all-repeat form, the ladder's level 1.
+    const allRepeat = attempt === cap - 1;
     const drawn = allRepeat ? form.map((): Move[] => ["repeat"]) : formMoves(style, form, k.variation, melody, moveRng);
     const devRng = createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form));
     const args: BuildArgs = { k, melody, style, motif, form, drawn, rungs, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng };
@@ -1177,7 +1182,11 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })) };
 }
 
-/** The phrase's rules (Done-when of M3): no outside, wide or ending break; the last note rests and is its half's longest. */
+/**
+ * The phrase's rules (Done-when of M3), checked on the finished line: no outside, wide or ending break (the
+ * realisation already keeps out wide and ending; this is a check, not the guard), and the last note rests and is the
+ * longest of its half.
+ */
 function check(line: Line, a: BuildArgs): boolean {
   const b = lineBreaks(line, a.ctx);
   if (b.outside || b.wide || b.ending) return false;
@@ -1185,5 +1194,5 @@ function check(line: Line, a: BuildArgs): boolean {
   const last = ns[ns.length - 1];
   if (last.at + last.len > a.steps - a.minRest) return false;
   const half = a.units >= 2 ? a.steps / 2 : 0;
-  return ns.slice(0, -1).every((n) => n.at < half || n.len < last.len || (ns.length === 1)) || false;
+  return ns.slice(0, -1).every((n) => n.at < half || n.len < last.len);
 }
