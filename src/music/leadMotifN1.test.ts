@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { drawMotif, figureRoles, GENERIC_MELODY, motifFallbacks, motifRng, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import { drawMotif, figureRoles, GENERIC_MELODY, motifFallbacks, motifRng, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import { createRng } from "./random.ts";
 import type { CellDef, MelodyDef } from "./data.ts";
 import type { LineContext } from "./leadKit.ts";
 import { buildChord } from "./chords.ts";
@@ -157,5 +158,15 @@ describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 s
     expect([0, 4, 7].includes(out.notes[1].midi % 12) || Math.abs(out.notes[1].midi - 79) <= 2).toBe(true);
     expect(out.notes.slice(-2)).toEqual(line.notes.slice(-2));
     expect(lineBreaks(out, ctx).back).toBeLessThanOrEqual(lineBreaks(line, ctx).back);
+  });
+  it("Drift's held tone: a tone that reaches no bar line but sounds over a half bar takes the step above there (C51, Drift Tension; 59 of 64 knob seeds the same before, 48 after)", () => {
+    // The Hold cell's motif: two tones inside one bar, the first not the last; no bar line to hold over.
+    const melody: MelodyDef = { ...GENERIC_MELODY.drift, figures: { passing: 0, neighbour: 0, anticipation: 1 } };
+    const m: Motif = { steps: 32, draws: 1, fallback: false, notes: [{ ...note(0, "tone", 0), len: 4 }, { ...note(4, "tone", 1), len: 8 }, { ...note(20, "tone", 0), len: 8 }] };
+    const out = suspendMotif(m, 1, melody, createRng(1));
+    expect(out.notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/6a", "10/2t", "20/8t"]);
+    // Not on the unit's last tone, whose pitch an ending may move.
+    const last: Motif = { ...m, notes: m.notes.slice(0, 2) };
+    expect(suspendMotif(last, 1, melody, createRng(1)).notes).toEqual(last.notes);
   });
 });

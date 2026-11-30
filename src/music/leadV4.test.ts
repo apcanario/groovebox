@@ -182,8 +182,9 @@ const KNOBS: [keyof LeadParams, unknown, unknown][] = [
  * - Drift, Busy: 30 of 64 (1, 77, 1234) until N1 slice c, 0 of 64 since (released): the one-onset cells (Hold, Late
  *   hold) were split in two at Busy 0 (4.2 step 2's two structural onsets) and by busyCell's one fill at Busy 1, the
  *   same two notes; under Busy 0.5 the split now holds the first note longer (three quarters at Busy 0).
- * - Drift, Tension: 59 of 64 (all four). The held-over tone that steps down (4.5, `suspendMotif`) needs a tone that starts
- *   on or sounds over a bar line; the Hold and Late-hold cells hold none, and no Drift unit has a weak onset for 4.2.
+ * - Drift, Tension: 59 of 64 (all four) until N1 slice c, 48 of 64 since (1, 77, 1234). The held-over tone that steps
+ *   down (4.5, `suspendMotif`) needs a tone that starts on or sounds over a bar line, or since N1 slice c a half bar
+ *   (not the unit's last tone); the Hold cell's last tone reaches neither, and no Drift unit has a weak onset for 4.2.
  * Released at M4's fix: Hook Shape (lean at every U; same on 28 of 64), Hook, Roll and Drift Variation (a developed
  * unit heard as its statement tries the slot's other moves; same on 0, 0 and 23 of 64).
  * Other cases off the test seeds (not marked): Phrase Shape 14, Tension 1, Variation 2, Drift Shape 11, Range 16 of 64.
