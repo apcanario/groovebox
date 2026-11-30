@@ -26,6 +26,7 @@ const PLANNED: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
 const BASE: LeadParams = { ...PRINT_BASE, variation: 0.5 };
 const SONG: Playback = { key: "A", mood: "house", degrees: [0, 5, 3, 4] };
 const SEEDS = [1, 77, 1234, 90210];
+const SEEDS64 = [...SEEDS, ...Array.from({ length: 60 }, (_, i) => 3001 + i * 7919)];
 const V4 = { version: 4 };
 const play = (p: LeadParams, bars: number, song: Playback = SONG, vibe?: string): PlayedNote[] => playLead(p, bars, song, { ...V4, vibe });
 const full = (ns: PlayedNote[]): string =>
@@ -237,23 +238,31 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
         expect(checked).toBeGreaterThan(0);
       });
 
-      it("after a Lock change every figure is still resolved, the peak sounds in no more units, no rule breaks more", () => {
-        for (const seed of [...SEEDS, 3, 4, 5, 6]) {
-          const { ph } = plan4(style, seed);
+      it("after a Lock change every figure is still resolved, the peak sounds in one unit (Phrase) or no more units, no rule breaks more", () => {
+        // At the default Tension and at 0.5 and 1, where the plans hold figures, 64 seeds, 16 change points at Lock 0.
+        let figured = 0;
+        for (const tension of [BASE.tension, 0.5, 1])
+        for (const seed of SEEDS64) {
+          const { ph, song } = plan4(style, seed, { tension });
           if (!ph.plan) continue;
           const input = { plan: ph.plan, ctx: ph.ctx };
           const unres = unresolvedFigures(ph.line, ph.ctx);
           const peaks = peakUnits(ph.line, ph.plan.unitSteps);
+          const once = GENERIC_MELODY[style].peak === "once" && ph.plan.units >= 2 && peaks === 1;
+          const pc = (m: number) => ((m % 12) + 12) % 12;
+          if (ph.line.notes.some((n) => !tonesAt(song, n.at).map(pc).includes(pc(n.midi)))) figured++;
           let line = ph.line;
           for (let loop = 1; loop <= 16; loop++) {
             line = lockChangeMotif(line, input, 0, seed, loop);
-            expect(unresolvedFigures(line, ph.ctx), `seed ${seed} loop ${loop}`).toBeLessThanOrEqual(unres);
+            expect(unresolvedFigures(line, ph.ctx), `T${tension} seed ${seed} loop ${loop}`).toBeLessThanOrEqual(unres);
+            if (once) expect(peakUnits(line, ph.plan.unitSteps), `T${tension} seed ${seed} loop ${loop}`).toBe(1);
             expect(peakUnits(line, ph.plan.unitSteps), `seed ${seed} loop ${loop}`).toBeLessThanOrEqual(peaks);
             const b = lineBreaks(line, ph.ctx);
             const a = lineBreaks(ph.line, ph.ctx);
             for (const k of Object.keys(a) as (keyof typeof a)[]) expect(b[k], `${k} seed ${seed} loop ${loop}`).toBeLessThanOrEqual(a[k]);
           }
         }
+        expect(figured, "plans holding a non-chord tone").toBeGreaterThan(0);
       });
 
       it("clones and a rewind keep a version 4 lead's line", () => {

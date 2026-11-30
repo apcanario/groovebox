@@ -1045,6 +1045,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q);
           if (open === undefined) return null;
           out[i] = { ...out[i], midi: open, role: "tone" };
+          followEnding(out, i, stair(ctx), prev);
         }
         return { unit, dev, out };
       };
@@ -1166,6 +1167,27 @@ function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: 
 }
 
 /** The endings (4.7) set on a realised phrase: the closed one on its last note, the open one at the first half's end. */
+/**
+ * A figure whose tone an ending moved (4.7) follows it, so it still resolves by step (4.2 step 4, 4.3: "its resolution
+ * is therefore always there"): an anticipation takes the new pitch; an appoggiatura or neighbour the stair step above
+ * (else below) it; a passing figure the stair step before it on the side of the note before. Kept a fifth at most from
+ * the note before; where no pitch is, the figure is left as it was.
+ */
+function followEnding(notes: RealizedNote[], i: number, st: readonly number[], prev?: number): void {
+  const f = notes[i - 1];
+  if (!f || f.role === "tone") return;
+  const to = notes[i].midi;
+  const j = st.indexOf(to);
+  if (j < 0) return;
+  const k = st.indexOf(f.midi);
+  if (f.midi === to || (k >= 0 && Math.abs(k - j) === 1)) return;
+  const b = notes[i - 2]?.midi ?? prev;
+  const d = b === undefined ? 1 : sign(b - to) || 1;
+  const cands = f.role === "anticipation" ? [to] : f.role === "passing" ? [st[j + d], st[j - d]] : [st[j + 1], st[j - 1]];
+  const m = cands.find((x) => x !== undefined && (b === undefined || Math.abs(x - b) <= MAX_LEAP));
+  if (m !== undefined) notes[i - 1] = { ...f, midi: m };
+}
+
 function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): (Line & { roles: MotifRole[] }) | null {
   const under = (m: number, at: number): boolean => !peak || Math.floor(at / us) === peak.unit || m < peak.below;
   const { ctx, input, stride, melody } = a;
@@ -1211,6 +1233,8 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
       if (cand !== undefined && Math.abs(cand - notes[last - 2].midi) <= MAX_LEAP && under(cand, notes[last - 1].at)) notes[last - 1] = { ...notes[last - 1], midi: cand, role: "passing" };
     }
   }
+  followEnding(notes, last, st);
+  if (openAt > 0) followEnding(notes, openAt, st);
   return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })), roles: notes.map((n) => n.role) };
 }
 
