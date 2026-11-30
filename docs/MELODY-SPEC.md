@@ -345,7 +345,7 @@ Also for every banded vibe: `nctStrong` 0 .. 0.34 at the style file's Tension; `
 
 Bands written before the thing they judge can be bent to fit it. So:
 
-- **Floors that hold.** `motifShape`'s low end is never under 0.6 and `distinct`'s never under 3 (2 for Minimal techno) for a banded vibe. These two say in numbers what Pedro said in words. Moving either is a spec change, for a Fable chat, not a builder's.
+- **Floors that hold.** `motifShape`'s low end is never under 0.6 and `distinct`'s never under 3 (2 for Minimal techno) for a banded vibe. These two say in numbers what Pedro said in words. Moving either is a spec change, for a Fable chat, not a builder's. `motifShape`'s low end is judged on the units that can restate the motif: a Phrase's `B` (`answer` or `fragment`, 4.5) redraws the shape by design and is left out, so a two-unit Phrase (A, B: Lo-fi, Downtempo) has no unit to judge it on; the high end is judged on every unit (section 6).
 - **Version 3 must fail.** For each banded vibe a test asserts that version 3, on the same seeds and style file, falls outside at least one `bands4` band (as F3 did for version 1). A profile whose bands version 3 passes says nothing new.
 - **A band may move only inside its row.** The builder of M5 to M7 may move a starting value, within the floors, before the row closes; each move is listed with the measured table in the row's review file and under Choices. After the row closes a band is a threshold like any other and is never loosened.
 - **64 seeds.** The rerun's misses are listed for Carried; no band is widened to take one in (as F3 and F4).

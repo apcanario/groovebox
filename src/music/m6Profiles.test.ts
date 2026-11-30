@@ -13,12 +13,13 @@ import { buildChord } from "./chords.ts";
 import type { Band, MelodyDef, StyleDef } from "./data.ts";
 import { LEAD_SHAPES, PHRASE_BARS, type LeadParams } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
+import { leadKnobs } from "./leadKit.ts";
 import { MEASURES } from "./leadMeasure.ts";
 import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { changeLoops, profileFrom } from "./leadPlanned.ts";
 import { playLead, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { melodyAudit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
+import { melodyAudit4 as audit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
 import { MELODY_MEASURES, measureMelody } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { STYLES } from "./styles.ts";
@@ -31,6 +32,35 @@ const melodyOf = (id: string): MelodyDef => {
   if (!m || m === "v3") throw new Error(`${id}: no melody block`);
   return m;
 };
+
+/**
+ * MELODY-SPEC 7.1 (N2): `motifShape`'s low end is judged on the units that can restate the motif. A Phrase's `B` (its
+ * last unit, 4.5: `answer` or `fragment`) redraws the shape by design and is left out, so a two-unit Phrase (A, B) has
+ * no unit to judge and `floorShape` is null; the high end is judged on every unit (`melody.motifShape`, section 6).
+ * Each row is the audit's (`audit4`), its phrase played again as the audit plays it (the whole-phrase motifShape must
+ * match, so the notes are the same) and measured without the B unit. Other styles have no B: `floorShape` is the whole.
+ */
+type FloorRow = MelodyPhraseAudit & { floorShape: number | null };
+function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number } = {}): FloorRow[] {
+  const rows = audit4(id, seeds, opts);
+  const { gen, song } = auditLead(id);
+  if (leadKnobs(gen).style !== "phrase") return rows.map((r) => ({ ...r, floorShape: r.melody.motifShape }));
+  const steps = 16 * phraseBars(gen);
+  const loop = Math.max(0, Math.floor(opts.loop ?? 0));
+  const from = steps * loop;
+  const unit = 16 * (STYLES[id].melody as MelodyDef).motifBars!;
+  const scale = scalePitchClasses(song.key, song.mood);
+  const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor((step + from) / 16) % song.degrees.length]).tones;
+  return rows.map((r) => {
+    const ns = playLead({ ...gen, seed: r.seed }, (steps / 16) * (loop + 1), song, { version: opts.version ?? 4, vibe: id })
+      .filter((n) => n.at >= from)
+      .map((n) => ({ ...n, at: n.at - from }));
+    const whole = measureMelody(ns, { steps, scale, chordAt, unitSteps: unit }).motifShape;
+    if (whole !== r.melody.motifShape) throw new Error(`${id} seed ${r.seed}: not the audit's phrase`);
+    const floorShape = measureMelody(ns.filter((n) => n.at < steps - unit), { steps: steps - unit, scale, chordAt, unitSteps: unit }).motifShape;
+    return { ...r, floorShape };
+  });
+}
 
 /** The bands a vibe's seeds break (none when inside them all): bands4, then the kept bands of its lead profile (as M5). */
 function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): string[] {
@@ -46,7 +76,16 @@ function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): string[] {
       check(k, rows.filter((r) => r.melody[k] === 1).length / rows.length, b, " (share of seeds)");
       continue;
     }
-    for (const r of rows) if (r.melody[k] !== null || !["nctResolved", "nctStrong"].includes(k)) check(k, r.melody[k], b, ` seed ${r.seed}`);
+    for (const r of rows) {
+      // 7.1 (N2): motifShape's low end on the units that can restate (floorShape, null: not judged), its high end on all.
+      if (k === "motifShape" && "floorShape" in r) {
+        const f = (r as FloorRow).floorShape;
+        if (f !== null && f < b[0] - 1e-9) check(k, f, b, ` seed ${r.seed} (restating units)`);
+        else if (r.melody[k] === null || r.melody[k]! > b[1] + 1e-9) check(k, r.melody[k], b, ` seed ${r.seed}`);
+        continue;
+      }
+      if (r.melody[k] !== null || !["nctResolved", "nctStrong"].includes(k)) check(k, r.melody[k], b, ` seed ${r.seed}`);
+    }
   }
   for (const k of MEASURES) {
     const b = def.lead!.bands[k];
@@ -99,7 +138,8 @@ const MISSED: Record<string, string[]> = {
   progressive: ["motifShape", "direction", "nctShare", "syncopation", "steps (kept)"],
   drumAndBass: ["motifShape", "distinct", "peakCount", "nctShare", "steps (kept)", "range (kept)"],
   breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "syncopation", "steps (kept)"],
-  loFi: ["motifShape", "direction", "nctShare", "nctResolved", "steps (kept)"],
+  // Lo-fi's motifShape left with N2: its low end is judged on the units that can restate and A, B has none (7.1).
+  loFi: ["direction", "nctShare", "nctResolved", "steps (kept)"],
   synthwave: ["nctShare", "syncopation", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
@@ -135,6 +175,16 @@ function firstPhrases(id: string, knobs: Partial<LeadParams> = {}): { seed: numb
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
+  it("motifShape's low end is judged on the units that can restate: a Phrase's B is left out (7.1, N2)", () => {
+    // Lo-fi is A, B: no unit can restate, so the low end is not judged on any seed.
+    for (const r of melodyAudit4("loFi")) expect(r.floorShape, `seed ${r.seed}`).toBeNull();
+    // Drum and bass is A, A', A, B: judged without B, the low end reads another value on some seed (counting B would
+    // change the judgement), and every seed still has a unit to judge.
+    const rows = melodyAudit4("drumAndBass");
+    expect(rows.every((r) => r.floorShape !== null)).toBe(true);
+    expect(rows.some((r) => r.floorShape !== r.melody.motifShape)).toBe(true);
+  });
+
   it("the floors hold on the style files: motifShape from 0.6 up, distinct from 3 up (7.1)", () => {
     for (const id of M6_VIBES) {
       const b = melodyOf(id).bands4;
