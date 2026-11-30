@@ -12,6 +12,7 @@ import { GENERIC_MELODY, planMotifPhrase, type MotifPhrase } from "./leadMotif.t
 import { changeMotifOne, lockChangeMotif, LOCK_STREAM, peakUnits, unresolvedFigures } from "./leadMotifLock.ts";
 import { LEAD_VERSION, LEAD_VERSIONS, changeLoops, leadProfile, plannedBars, type PlannedStyle } from "./leadPlanned.ts";
 import { PRINT_BASE, playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
+import { auditVibe } from "./leadAudit.ts";
 import { Lead } from "./leadStyles.ts";
 import { createRng, deriveSeed } from "./random.ts";
 import { scalePitchClasses } from "./scales.ts";
@@ -122,6 +123,13 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
       if (was === undefined) delete def.melody;
       else def.melody = was;
     }
+  });
+
+  it("the audit takes version 4", () => {
+    const v3 = auditVibe("deepHouse", 2, { version: 3 });
+    const v4 = auditVibe("deepHouse", 2, { version: 4 });
+    expect(v4.notes.every((n) => n > 0)).toBe(true);
+    expect(JSON.stringify(v4.measures)).not.toEqual(JSON.stringify(v3.measures));
   });
 
   it("plays planMotifPhrase's line at version 4", () => {

@@ -2,7 +2,7 @@
  * Lead version 4 (docs/MELODY-SPEC.md): the motif and its realisation (row M2, sections 4.1 to 4.3); the moves, forms,
  * contour, endings and `planMotifPhrase` (row M3, 4.4 to 4.7, 3.1). A motif is the cell's first unit given a pitch
  * shape, stored as offsets and roles, never as notes; `realizeUnit` restates it on the chords under a unit, at an
- * anchor pitch. Not called by any lead yet. Pure and seeded: every draw comes from random.ts, streams 41 to 49 (version
+ * anchor pitch. A lead plays it at lead version 4 (leadStyles.ts, row M4); Lock is in leadMotifLock.ts. Pure and seeded: every draw comes from random.ts, streams 41 to 49 (version
  * 3's fallback keeps its own). No audio dependency.
  */
 import { MELODY_MOVES, type CellDef, type MelodyDef, type MelodyMove } from "./data.ts";
@@ -14,7 +14,7 @@ import { createRng, deriveSeed, type Rng } from "./random.ts";
 /**
  * Version 4's seed streams (MELODY-SPEC 3.1): 41 to 49, none shared with versions 1 to 3 (which use up to 37 and
  * 5000 plus the loop). M2 draws from `cell` and `motif`; M3 from `moves`, `form` and `contour`; the rest are
- * reserved for row M4.
+ * reserved. Version 4's Lock draws from 6000 plus the loop (MELODY-SPEC 3.1, leadMotifLock.ts), not from `lock`.
  */
 export const MOTIF_STREAMS = { cell: 41, motif: 42, moves: 43, form: 44, contour: 45, cadence: 46, realize: 47, fallback: 48, lock: 49 } as const;
 
