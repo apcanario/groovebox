@@ -44,12 +44,12 @@ const UNMET = new Set<string>([
   // 2); its motifShape 7 left with N2 (7.1: A, B has no unit that can restate). docs/reviews/M7-after.md, "Misses" (checked against the code below).
   "dubTechno:bands", "dubTechno:bands-lock", "ambient:bands", "downtempo:bands", "downtempo:bands-lock",
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: Tension gives the same notes at both ends on
-  // 4 of 4 seeds on Downtempo and 3 of 4 on Dub techno (the figure limit of C51 and C52: at the style file's Tension
-  // nctShare is 0 on 8 of 8 seeds on both); no end falls back.
+  // 4 of 4 seeds on Downtempo (57 of 64 seeds 1 + 7919 i) and 3 of 4 on Dub techno (40 of 64) (the figure limit of C51
+  // and C52: at the style file's Tension nctShare is 0 on 8 of 8 seeds on both); no end falls back. N3 slice c: no
+  // figure, accented, reach, net, stride, pitches or peak value released either without a new band miss
+  // (docs/reviews/N3.md, slice c).
   "dubTechno:knob:tension", "downtempo:knob:tension",
-  // N2 (MELODY-SPEC 5): Downtempo's B is `answer` or `fragment`, `rest` dropped from its profile. The style file still
-  // weighs answer 1, rest 1 (fragment none): its `melody` block is N3's to retune, so this line is open until then.
-  "downtempo:b-moves",
+  // Downtempo's B moves (N2, MELODY-SPEC 5): released by N3 slice c (`moves` answer 1, `rest` dropped).
   // Ambient's chain (4.9): released by row N1 slice d (onChain in leadMotif.ts); before it the onsets differed from
   // version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
 ]);

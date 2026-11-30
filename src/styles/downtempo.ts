@@ -38,8 +38,8 @@ export default {
   melody: {
     motifBars: 2,
     pitches: [3, 4],
-    // rest has no slot in Phrase's B (4.5, `slotMoves`); B plays answer.
-    moves: { answer: 1, rest: 1 },
+    // B is `answer` (MELODY-SPEC 5 after N2: `answer` or `fragment`; `rest` dropped by N3).
+    moves: { answer: 1 },
     contours: { arch: 1 },
     peak: "once",
     figures: { passing: 1, neighbour: 0, anticipation: 0 },
