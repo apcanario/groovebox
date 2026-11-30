@@ -803,8 +803,6 @@ export interface MotifPlan {
   /** The note before the closed ending as realised, which the ending's reach is measured from (4.7), and the open ending's pitch. */
   beforeEnd: number;
   openMidi?: number;
-  /** Each note's role in the line as planned (a tone, or the figure it is), for Lock (4.8). */
-  roles: MotifRole[];
 }
 
 /** A planned phrase: the line and its context (leadKit.ts), the plan, and the fallback level used (0 none, 1 an all-repeat form, 2 version 3). */
@@ -897,7 +895,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     if (!got) continue;
     const line = got.line;
     const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
-    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt, beforeEnd: got.beforeEnd, openMidi: got.openMidi, roles: got.roles } };
+    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt, beforeEnd: got.beforeEnd, openMidi: got.openMidi } };
   }
   v3Fallbacks++;
   const v3 = planPhrase(k, profile, input, seed);
@@ -934,7 +932,7 @@ function realizeFrom(motif: Motif, anchor: number, chordAt: (s: number) => reado
   return realizeUnit(motif, anchor, chordAt, ctx, prev);
 }
 
-function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number; roles: MotifRole[] } | null {
+function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number } | null {
   const { melody, motif, form, ctx, input, us, units, steps } = a;
   // Each unit's motif under its moves, then the closed ending's rhythm on the last unit.
   const devs = form.map((_, u) => {
@@ -1093,9 +1091,9 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
     }
     const ended = endings(notes, form, us, a, ceiling !== undefined ? { unit: peakUnit, below: ceiling } : undefined);
     if (!ended) return null;
-    const { roles, ...line } = ended;
+    const line = ended;
     const h = form.findIndex((f) => f.cad === "open");
-    const extra = { beforeEnd: notes[notes.length - 2]?.midi ?? notes[notes.length - 1].midi, openMidi: h >= 0 ? line.notes[lastOf(line.notes, h, us)]?.midi : undefined, roles };
+    const extra = { beforeEnd: notes[notes.length - 2]?.midi ?? notes[notes.length - 1].midi, openMidi: h >= 0 ? line.notes[lastOf(line.notes, h, us)]?.midi : undefined };
     if (!peakOnce) return check(line, a) ? { line, moves, plain, ...extra } : null;
     const top = Math.max(...line.notes.map((n) => n.midi));
     const holders = new Set(line.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us)));
@@ -1188,7 +1186,7 @@ function followEnding(notes: RealizedNote[], i: number, st: readonly number[], p
   if (m !== undefined) notes[i - 1] = { ...f, midi: m };
 }
 
-function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): (Line & { roles: MotifRole[] }) | null {
+function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): Line | null {
   const under = (m: number, at: number): boolean => !peak || Math.floor(at / us) === peak.unit || m < peak.below;
   const { ctx, input, stride, melody } = a;
   const notes = ns.map((n) => ({ ...n }));
@@ -1235,7 +1233,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   }
   followEnding(notes, last, st);
   if (openAt > 0) followEnding(notes, openAt, st);
-  return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })), roles: notes.map((n) => n.role) };
+  return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })) };
 }
 
 /**

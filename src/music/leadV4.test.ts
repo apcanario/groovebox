@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { buildChord } from "./chords.ts";
 import { LEAD_SHAPES, PHRASE_BARS, nextSeed, type LeadParams } from "./lead.ts";
 import { leadKnobs, lineBreaks, lineDiff, type Line } from "./leadKit.ts";
-import { GENERIC_MELODY, planMotifPhrase, type MotifPhrase } from "./leadMotif.ts";
+import { GENERIC_MELODY, lastOf, planMotifPhrase, type MotifPhrase } from "./leadMotif.ts";
 import { changeMotifOne, lockChangeMotif, LOCK_STREAM, peakUnits, unresolvedFigures } from "./leadMotifLock.ts";
 import { LEAD_VERSION, LEAD_VERSIONS, changeLoops, leadProfile, plannedBars, type PlannedStyle } from "./leadPlanned.ts";
 import { PRINT_BASE, playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
@@ -48,9 +48,22 @@ function plan4(style: PlannedStyle, seed: number, over: Partial<LeadParams> = {}
   return { ph, song };
 }
 
-/** One onset change as lineDiff counts it: one added or dropped (split, merge), or one moved (displace: one out, one in). */
-const oneChange = (d: { notes: number; onsets: number; ending: number }): boolean =>
-  (d.notes === 1 && d.onsets === 0 && d.ending === 0) || (d.notes === 0 && d.ending === 0 && (d.onsets === 1 || d.onsets === 2)) || (d.notes === 0 && d.onsets === 0 && d.ending === 1);
+/**
+ * One change as lineDiff counts it, between loops a and b: one note, the ending, or one onset added or dropped (split,
+ * merge), or one moved (displace): then the two onset differences are one out of a and one into b, at most two
+ * sixteenths apart, at the same pitch (so a split beside a merge does not pass as a displace).
+ */
+function oneChange(d: { notes: number; onsets: number; ending: number }, a: Line, b: Line): boolean {
+  if (d.notes === 1 && d.onsets === 0 && d.ending === 0) return true;
+  if (d.notes === 0 && d.onsets === 0 && d.ending === 1) return true;
+  if (d.notes !== 0 || d.ending !== 0) return false;
+  if (d.onsets === 1) return true;
+  if (d.onsets !== 2) return false;
+  const body = (l: Line) => l.notes.slice(0, -1);
+  const out = body(a).filter((n) => !body(b).some((x) => x.at === n.at));
+  const inn = body(b).filter((n) => !body(a).some((x) => x.at === n.at));
+  return out.length === 1 && inn.length === 1 && Math.abs(out[0].at - inn[0].at) <= 2 && out[0].midi === inn[0].midi;
+}
 
 describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
   it("LEAD_VERSIONS holds 4; a new jam and every vibe song still store 3", async () => {
@@ -86,9 +99,9 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
     expect(validateSong({ ...s, leadVersion: 3 })).toEqual([]);
   });
 
-  // Unmet (M4, Carried): leadV2.test.ts line 271, which M4 keeps unedited, asserts validateSong refuses a song storing
-  // 4 ("leadVersion: one of 1, 2, 3"), so a saved song keeps SAVED_LEAD_VERSIONS (1 to 3) and a song storing 4 does
-  // not validate or load. Goes red when it does.
+  // Unmet (M4, Carried C50): leadV2.test.ts line 271, which M4 keeps unedited, asserts validateSong refuses a song
+  // storing 4 ("leadVersion: one of 1, 2, 3"), so a saved song keeps SAVED_LEAD_VERSIONS (1 to 3) and a song storing 4
+  // does not validate or load. Goes red when it does.
   it.fails("a song storing 4 validates and survives a save and a load", () => {
     const s = vibeSong("deepHouse")!;
     expect(SAVED_LEAD_VERSIONS).toContain(4);
@@ -164,19 +177,18 @@ const KNOBS: [keyof LeadParams, unknown, unknown][] = [
 /**
  * Knob cases version 4 does not make audible on the four test seeds within the spec's rules (M4 report, Carried), each
  * `it.fails`, so it goes red once the knob is heard. Seeds of 64 (the four below and 3001 + i x 7919, i < 60) where the
- * minimum and maximum play the same 32 bars, measured at M4:
- * - Hook, Shape: 64 of 64. Hook's units hold one height (spec 8.5) and 4.6 leans the motif's walk only at U = 1; the
- *   lean at every U (MELODY-SPEC 5, "inside the motif") turns M3's Hook `it.fails` green, which M4 may not edit.
- * - Hook, Tension: 40 of 64 (test seeds 77, 1234). Figures fall only on a weak onset before a tone (4.2 step 4), with
- *   GENERIC_MELODY.hook's chances; Hook allows no accented figure.
- * - Hook, Variation: 13 of 64 (1, 77, 90210): the last unit's `tail` (and `displace`) redraws to the same notes.
- * - Roll, Tension: 25 of 64 (90210). Roll, Variation: 13 of 64 (90210): `sequence` of the last unit clamps to the same notes.
- * - Drift, Busy: 30 of 64 (1, 77, 1234): its cells hold one or two long notes, which busyCell leaves as they are.
- * - Drift, Tension: 64 of 64. A Drift unit has no weak onset between two tones, and the held-over tone that steps down
- *   (4.5, Drift) is not built.
- * - Drift, Variation: 41 of 64 (1).
- * Other cases off the test seeds (not marked): Hook Range 1, Phrase Shape 14, Tension 1, Variation 3, Drift Shape 11,
- * Range 28 of 64.
+ * minimum and maximum play the same 32 bars, measured at M4's fix:
+ * - Hook, Tension: 43 of 64 (test seeds 77, 1234, 90210). Figures fall only on a weak onset before a tone (4.2 step 4),
+ *   with GENERIC_MELODY.hook's chances, and Hook allows no accented figure: the generic profile's values (M5 to M7).
+ * - Roll, Tension: 24 of 64 (90210): the same cause, GENERIC_MELODY.roll's chances.
+ * - Drift, Busy: 30 of 64 (1, 77, 1234). The one-onset cells (Hold, Late hold) are split in two at Busy 0 (4.2 step 2's
+ *   two structural onsets) and by busyCell's one fill at Busy 1: the same two notes. Splitting before Busy acts moves
+ *   Drift at the default Busy and breaks seven of M3's tests; letting one onset stand breaks M2's motif test.
+ * - Drift, Tension: 59 of 64 (all four). The held-over tone that steps down (4.5, `suspendMotif`) needs a tone that starts
+ *   on or sounds over a bar line; the Hold and Late-hold cells hold none, and no Drift unit has a weak onset for 4.2.
+ * Released at M4's fix: Hook Shape (lean at every U; same on 28 of 64), Hook, Roll and Drift Variation (a developed
+ * unit heard as its statement tries the slot's other moves; same on 0, 0 and 23 of 64).
+ * Other cases off the test seeds (not marked): Phrase Shape 14, Tension 1, Variation 2, Drift Shape 11, Range 16 of 64.
  */
 const UNMET = new Set<string>(["hook:tension", "roll:tension", "drift:density", "drift:tension"]);
 
@@ -211,8 +223,10 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
         for (const seed of SEEDS) {
           const ns = play({ ...p, seed, lock: 0 }, (9 * steps) / 16, LOOP);
           for (let l = 1; l < 9; l++) {
-            const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
-            expect(oneChange(d), `seed ${seed} loop ${l}: ${JSON.stringify(d)}`).toBe(true);
+            const a = loopLine(ns, steps, l - 1);
+            const b = loopLine(ns, steps, l);
+            const d = lineDiff(a, b);
+            expect(oneChange(d, a, b), `seed ${seed} loop ${l}: ${JSON.stringify(d)}`).toBe(true);
           }
         }
       });
@@ -263,6 +277,25 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
           }
         }
         expect(figured, "plans holding a non-chord tone").toBeGreaterThan(0);
+      });
+
+      it("Lock never moves the open ending onto the pitch the phrase closes on, nor the closed one onto the open's (4.7)", () => {
+        let open = 0;
+        for (const phrase of [4, 8] as const)
+          for (const seed of SEEDS64) {
+            const { ph } = plan4(style, seed, { phrase, lock: 0 });
+            if (!ph.plan) continue;
+            const h = ph.plan.form.findIndex((f) => f.cad === "open");
+            if (h < 0 || ph.plan.units < 2) continue;
+            open++;
+            let line = ph.line;
+            for (let loop = 1; loop <= 16; loop++) {
+              line = lockChangeMotif(line, { plan: ph.plan, ctx: ph.ctx }, 0, seed, loop);
+              const o = line.notes[lastOf(line.notes, h, ph.plan.unitSteps)];
+              expect(o.midi, `${phrase} bars seed ${seed} loop ${loop}`).not.toBe(line.notes[line.notes.length - 1].midi);
+            }
+          }
+        expect(open).toBeGreaterThan(64);
       });
 
       it("clones and a rewind keep a version 4 lead's line", () => {

@@ -4,13 +4,6 @@ import { checkMorphSettings, type MorphSettings } from "../music/morph.ts";
 import { ARP_DIRECTIONS, type ArpParams } from "../music/arp.ts";
 import { LEAD_SHAPES, LEAD_STYLES, PHRASE_BARS, type LeadParams } from "../music/lead.ts";
 import { LEAD_VERSIONS, type LeadVersion } from "../music/leadPlanned.ts";
-
-/**
- * The lead versions a saved song may store. M4 adds 4 to LEAD_VERSIONS (what a lead plays), but leadV2.test.ts, which
- * row M4 keeps unedited, asserts that a song storing 4 is refused; so a saved song stays at 1 to 3 until that line is
- * released (M4 report, Carried). Every one of them is in LEAD_VERSIONS.
- */
-export const SAVED_LEAD_VERSIONS: readonly LeadVersion[] = LEAD_VERSIONS.filter((v) => v !== 4);
 import {
   BASS_PRESETS,
   DRUM_PATTERNS,
@@ -30,6 +23,13 @@ import { checkEvents, type LogEvent } from "./eventlog.ts";
 import { MACRO_KEYS } from "../music/macros.ts";
 import { KICK_KEYS, type KickKey } from "../music/kick.ts";
 import { FX_SLOTS, checkFxSlot, defaultRack, type FxRack } from "../music/effects.ts";
+
+/**
+ * The lead versions a saved song may store. M4 adds 4 to LEAD_VERSIONS (what a lead plays), but leadV2.test.ts, which
+ * row M4 keeps unedited, asserts that a song storing 4 is refused; so a saved song stays at 1 to 3 until that line is
+ * released (C50). Every one of them is in LEAD_VERSIONS.
+ */
+export const SAVED_LEAD_VERSIONS: readonly LeadVersion[] = LEAD_VERSIONS.filter((v) => v !== 4);
 
 export const INSTRUMENTS = ["drums", "bass", "synth", "layer1", "layer2"] as const;
 export type InstrumentId = (typeof INSTRUMENTS)[number];

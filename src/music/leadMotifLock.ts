@@ -10,7 +10,6 @@ import { createRng, deriveSeed, type Rng } from "./random.ts";
 
 const pc = (m: number): number => ((m % 12) + 12) % 12;
 
-
 /** Version 4's Lock stream: 6000 plus the loop (MELODY-SPEC 3.1), none shared with version 3's 5000 plus the loop. */
 export const LOCK_STREAM = 6000;
 /** Candidates tried per kind of change before Lock leaves the line as it was (3.1: every retry loop capped). */
@@ -123,16 +122,18 @@ export function changeMotifOne(line: Line, input: LockInput, rng: Rng, kinds: re
     if (i + 1 < last && unitOf(ns[i + 1].at) === u && i !== openAt && i + 1 !== openAt)
       cands.onset.push(() => [...ns.slice(0, i), { ...n, len: ns[i + 1].at + ns[i + 1].len - n.at }, ...ns.slice(i + 2)]);
   }
-  const endCands = (i: number, which: number[]): void => {
+  // The open ending is never the pitch the phrase closes on (4.7), so neither ending moves onto the other's pitch.
+  const endCands = (i: number, which: number[], not?: number): void => {
     const chord = ctx.chordAt(ns[i].at);
     const p = ns[i - 1]?.midi;
     const want = which.map((w) => chord[w]).filter((x) => x !== undefined).map(pc);
     for (const m of ladder(chord, ctx))
-      if (m !== ns[i].midi && want.includes(pc(m)) && (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (ns[i + 1] === undefined || Math.abs(m - ns[i + 1].midi) <= MAX_LEAP))
+      if (m !== ns[i].midi && m !== not && want.includes(pc(m)) && (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (ns[i + 1] === undefined || Math.abs(m - ns[i + 1].midi) <= MAX_LEAP))
         cands.ending.push(() => withNote(i, m));
   };
-  if (plan.units === 1 || unitOf(ns[last].at) >= 1) endCands(last, [0, 1, 2]);
-  if (openAt > 0 && unitOf(ns[openAt].at) >= 1) endCands(openAt, [1, 2]);
+  const openMidi = openAt >= 0 ? ns[openAt].midi : undefined;
+  if (plan.units === 1 || unitOf(ns[last].at) >= 1) endCands(last, [0, 1, 2], openMidi);
+  if (openAt > 0 && unitOf(ns[openAt].at) >= 1) endCands(openAt, [1, 2], ns[last].midi);
   for (const kind of shuffled<LineChange>(["note", "onset", "ending"], rng)) {
     if (!kinds.includes(kind)) continue;
     for (const f of shuffled(cands[kind], rng).slice(0, LOCK_TRIES)) {
