@@ -7,7 +7,7 @@
  */
 import { MELODY_MOVES, type CellDef, type MelodyDef, type MelodyMove } from "./data.ts";
 import type { LeadShape } from "./lead.ts";
-import { BACK_MAX, BIG_LEAPS, busyCell, cellSteps, contour, LEAP_OVER, MAX_LEAP, OCTAVE, lineBreaks, strongOnsets, tileCell, windowNotes, type LeadKnobs, type Line, type LineContext, type LineNote, type Onset } from "./leadKit.ts";
+import { BACK_MAX, BIG_LEAPS, busyCell, noWorse, cellSteps, contour, LEAP_OVER, MAX_LEAP, OCTAVE, lineBreaks, strongOnsets, tileCell, windowNotes, type LeadKnobs, type Line, type LineContext, type LineNote, type Onset } from "./leadKit.ts";
 import { countBig, GENERIC_CELLS, lineContext, planPhrase, plannedBars, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
 import { createRng, deriveSeed, type Rng } from "./random.ts";
 
@@ -185,6 +185,30 @@ function weighted(cands: readonly number[], w: (c: number) => number, rng: Rng):
   return cands[cands.length - 1];
 }
 
+/**
+ * The figures a weak onset may become (4.2 step 4), best first, by the tones on either side of it (rungs `a` and `b`):
+ * before a tone where a chord may change (a half bar), an anticipation; between equal tones, a neighbour; between tones
+ * one rung apart, passing. Row N1 slice c (C52a): until then only the first was tried, so a profile with no
+ * anticipation (most of the fourteen) placed no figure before a half bar. Two rungs apart (root to fifth) stays an
+ * arpeggio note: a passing figure there follows a fourth with a step the same way, a `back` break (measured: M3's plain
+ * restatement share and C49e's owed counts rose past their tests).
+ */
+export function figureRoles(nextAt: number, a: number, b: number): Exclude<FigureRole, "appoggiatura">[] {
+  const out: Exclude<FigureRole, "appoggiatura">[] = [];
+  if (nextAt % 8 === 0) out.push("anticipation");
+  if (a === b) out.push("neighbour");
+  else if (Math.abs(a - b) === 1) out.push("passing");
+  return out;
+}
+
+/**
+ * How a figure's chance rises with Tension (4.2 step 4): 0 at 0, the profile's chance at 1, linear as built. Row N1
+ * slice c measured a square root here (Melodic techno nctShare 0.07 to 0.12, Synthwave 0.02 to 0.16 over 16 phrases)
+ * and kept the line: it added misses of motifShape's hard floor (Melodic techno, Synthwave), nctResolved (Deep techno),
+ * nctStrong (Breakbeat) and a Range-end fallback (Lo-fi).
+ */
+export const figureChance = (t: number): number => Math.max(0, Math.min(1, t));
+
 /** One draw of 4.2 steps 3 to 5 over the unit's onsets; null when it breaks a rule. */
 function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape): MotifNote[] | null {
   const n = ons.length;
@@ -225,16 +249,16 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
   const ok = (): boolean => walkOk(toneOffsets(notes), reach, net, true) && triadFeasible(toneOffsets(notes));
   if (!ok()) return null;
   const t = Math.max(0, Math.min(1, tension));
-  // Step 4: a weak onset just before a tone becomes one figure, by the tones on either side of it.
+  // Step 4: a weak onset just before a tone becomes one figure, by the tones on either side of it: the first of
+  // figureRoles the profile allows (row N1 slice c, C52a), with the chance figureChance(Tension) x the profile's.
   for (let i = 1; i < n - 1; i++) {
     if (strong[i] || !strong[i + 1]) continue;
     const a = o[i - 1];
     const b = o[i + 1];
-    // Before a tone where a chord may change (a half bar), an anticipation; else by the two tones' rungs.
-    const role: Exclude<FigureRole, "appoggiatura"> | null = ons[i + 1].at % 8 === 0 ? "anticipation" : a === b ? "neighbour" : Math.abs(a - b) === 1 ? "passing" : null;
+    const role = figureRoles(ons[i + 1].at, a, b).find((r) => melody.figures[r] > 0) ?? null;
     const draw = rng.next();
     const side = rng.next() < 0.5 ? -1 : 1;
-    if (!role || draw >= t * melody.figures[role]) continue;
+    if (!role || draw >= figureChance(t) * melody.figures[role]) continue;
     const keep = { ...notes[i] };
     notes[i] = { ...keep, role, offset: role === "neighbour" ? side : 0 };
     if (!ok()) notes[i] = keep;
@@ -368,6 +392,11 @@ function place(notes: readonly MotifNote[], anchor: number, chordAt: (step: numb
     const j = st.indexOf(b);
     return st[j + d] ?? st[j - d] ?? b;
   };
+  const scale = [...ctx.scale].map(pc).sort((x, y) => x - y);
+  const height = (m: number): number => Math.floor(m / 12) * scale.length + scale.filter((p) => p < pc(m)).length;
+  const scaleSteps = (x: number, y: number): number => Math.abs(height(x) - height(y));
+  // A figure is heard as one where it is no tone of the chord sounding and one scale step from the tone it resolves to.
+  const heard = (m: number, b: number, at: number): boolean => m !== b && scaleSteps(m, b) === 1 && !chordAt(at).map(pc).includes(pc(m));
   out.forEach((n, i) => {
     if (n.role === "tone") return;
     const next = out[i + 1];
@@ -380,8 +409,14 @@ function place(notes: readonly MotifNote[], anchor: number, chordAt: (step: numb
         n.role = "neighbour";
         n.midi = step(b, 1);
       } else n.midi = b;
-    } else if (n.role === "neighbour") n.midi = step(b, notes[i].offset >= 0 ? 1 : -1);
-    else {
+    } else if (n.role === "neighbour") {
+      // Row N1 slice c (C52a): the drawn side, unless it is a tone of the chord sounding (no figure is heard) or more
+      // than one scale step from the tone it resolves to (a pentatonic stair) and the other side is neither.
+      const d = notes[i].offset >= 0 ? 1 : -1;
+      n.midi = step(b, d);
+      const other = step(b, -d);
+      if (!heard(n.midi, b, n.at) && heard(other, b, n.at)) n.midi = other;
+    } else {
       // Passing: the stair note before the tone, on the side of the tone before. Where the two tones are one stair step
       // apart (or the same pitch) there is no note between: the figure is a neighbour of the tone after it.
       const a = out[i - 1].midi;
@@ -391,6 +426,13 @@ function place(notes: readonly MotifNote[], anchor: number, chordAt: (step: numb
         n.role = "neighbour";
         n.midi = a === b ? near : step(b, d);
       } else n.midi = near;
+    }
+    // Row N1 slice c: a figure off the chord and more than one scale step from the tone after it (a pentatonic stair)
+    // would not resolve (4.3, nctResolved); it sounds that tone early instead, a tone (an anticipation where the chord
+    // changes under it). One on a tone of its chord is no non-chord tone and stays.
+    if (n.role !== "appoggiatura" && n.midi !== b && scaleSteps(n.midi, b) !== 1 && !chordAt(n.at).map(pc).includes(pc(n.midi))) {
+      n.role = "tone";
+      n.midi = b;
     }
   });
   return out;
@@ -933,6 +975,8 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     // the phrase is realised unit by unit instead (the peak first).
     const got = buildPhrase(args) ?? buildPhrase({ ...args, rng: createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form)) }, false);
     if (!got) continue;
+    // Row N1 slice c: a figure an ending or a later unit left unresolved is resolved (4.3), or becomes a chord tone.
+    got.line = resolveFigures(got.line, ctx);
     if (!profile.bigLeapBars) return done(got.line, { got, attempt, drawn });
     gots.push({ got, attempt, drawn });
   }
@@ -950,6 +994,53 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   v3Fallbacks++;
   const v3 = planPhrase(k, profile, input, seed);
   return { ...v3, plan: null, fallback: 2 };
+}
+
+/**
+ * Row N1 slice c (C51, C52a; MELODY-SPEC 4.3: a figure's "resolution is therefore always there"): every non-chord tone
+ * of a planned line whose next onset is not a chord tone one scale step away (or the same pitch, a chord tone of its
+ * own chord), as `nctResolved` counts it, is moved, from the last back: to a stair note off its chord one scale step
+ * from that next note (still a figure), else to the next note's pitch, else to the nearest tone of its own chord. Each a
+ * fifth at most from the note before; the first that leaves lineBreaks no worse, the top pitch no higher and sounding
+ * in no more bars is kept; where none does, the note stays. The last two notes are the closed ending's and stay. Such a figure is left by an ending that moved the tone it
+ * resolved into (4.7), or by a pool whose stair steps are wider than a scale step. Deterministic: no draw.
+ */
+export function resolveFigures(line: Line, ctx: LineContext): Line {
+  const scale = [...ctx.scale].map(pc).sort((x, y) => x - y);
+  const height = (m: number): number => Math.floor(m / 12) * scale.length + scale.filter((p) => p < pc(m)).length;
+  const inScale = (m: number): boolean => scale.includes(pc(m));
+  const tone = (m: number, at: number): boolean => ctx.chordAt(at).map(pc).includes(pc(m));
+  const resolved = (ns: readonly LineNote[], i: number): boolean => {
+    const n = ns[i];
+    if (tone(n.midi, n.at)) return true;
+    const next = ns[i + 1];
+    if (!next || !tone(next.midi, next.at)) return false;
+    return (inScale(n.midi) && inScale(next.midi) && Math.abs(height(next.midi) - height(n.midi)) === 1) || (next.midi === n.midi && inScale(n.midi));
+  };
+  let notes = line.notes.map((n) => ({ ...n }));
+  if (notes.every((_, i) => resolved(notes, i))) return line;
+  const top = (ns: readonly LineNote[]): number => Math.max(...ns.map((n) => n.midi));
+  const peakUnits = (ns: readonly LineNote[]): number => new Set(ns.filter((n) => n.midi === top(ns)).map((n) => Math.floor(n.at / 16))).size;
+  const st = stair(ctx);
+  // The closed ending and the note before it are the endings' own (4.7, `endings`): left as they are.
+  for (let i = notes.length - 3; i >= 0; i--) {
+    if (resolved(notes, i)) continue;
+    const n = notes[i];
+    const next = notes[i + 1];
+    const prev = notes[i - 1]?.midi;
+    const chordTones = ladder(ctx.chordAt(n.at), ctx).filter((m) => tone(m, n.at)).sort((x, y) => Math.abs(x - n.midi) - Math.abs(y - n.midi));
+    const figs = next && tone(next.midi, next.at) ? st.filter((m) => !tone(m, n.at) && Math.abs(height(m) - height(next.midi)) === 1).sort((x, y) => Math.abs(x - n.midi) - Math.abs(y - n.midi)) : [];
+    const cands = [...figs, ...(next && tone(next.midi, next.at) ? [next.midi] : []), ...chordTones].filter((m) => prev === undefined || Math.abs(m - prev) <= MAX_LEAP);
+    const before = lineBreaks({ steps: line.steps, notes }, ctx);
+    for (const m of cands) {
+      const trial = notes.map((x, j) => (j === i ? { ...x, midi: m } : x));
+      if (!resolved(trial, i) || top(trial) > top(notes) || (top(trial) === top(notes) && peakUnits(trial) > peakUnits(notes))) continue;
+      if (!noWorse(before, lineBreaks({ steps: line.steps, notes: trial }, ctx))) continue;
+      notes = trial;
+      break;
+    }
+  }
+  return { ...line, notes };
 }
 
 /**

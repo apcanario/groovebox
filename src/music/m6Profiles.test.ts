@@ -67,14 +67,14 @@ const UNMET = new Set<string>([
   // 4 of 4 seeds; background C49b), Tension 3.
   "progressive:knob:shape", "progressive:knob:tension",
   "drumAndBass:knob:tension", "drumAndBass:knob:variation",
-  "breakbeat:knob:shape", "breakbeat:knob:tension", "breakbeat:knob:variation",
+  // Breakbeat Tension released by N1 slice c (its figures before a half bar, with no anticipation in the profile).
+  "breakbeat:knob:shape", "breakbeat:knob:variation",
   "loFi:knob:tension", "loFi:knob:variation",
   "synthwave:knob:shape", "synthwave:knob:tension",
   // An end falls back to version 3 (seeds of 4 at the minimum / maximum), after N1 slice a: Range 3 / 0 on
-  // Progressive and Drum and bass (C49d); Breakbeat Phrase 0 / 2; Lo-fi Shape 0 / 1. (Breakbeat Busy 0 / 2, Range 0 / 1
-  // and Register 1 / 1 are 0 / 0 since N1 slice a and released.)
+  // Progressive and Drum and bass (C49d); Lo-fi Shape 0 / 1. (Breakbeat Busy 0 / 2, Range 0 / 1 and Register 1 / 1
+  // are 0 / 0 since N1 slice a and released; Breakbeat Phrase 0 / 2 is 0 / 0 since N1 slice c and released.)
   "progressive:knob:range", "drumAndBass:knob:range",
-  "breakbeat:knob:phrase",
   "loFi:knob:shape",
   // Drum and bass: since N1 slice b every one of the 8 seeds holds exactly one leap of a sixth or an octave (0 of 8
   // before: bigLeapBars was not placed, C49g), with spec 10.3's step back (lineBreaks), but the step back is a scale

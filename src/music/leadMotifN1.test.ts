@@ -1,11 +1,13 @@
 /**
- * Row N1 (bundle 11e, Carried C49, C51, C52, C53, C54): the planner's missing features, slices a and b. Each test fails
+ * Row N1 (bundle 11e, Carried C49, C51, C52, C53, C54): the planner's missing features, slices a, b and c. Each test fails
  * on the planner before its fix (measured counts in docs/reviews/N1.md, "Slice a" and "Slice b").
  */
 import { describe, expect, it } from "vitest";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { motifFallbacks, planMotifPhrase, resetMotifFallbacks, type MotifPhrase } from "./leadMotif.ts";
+import { drawMotif, figureRoles, GENERIC_MELODY, motifFallbacks, motifRng, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import type { CellDef, MelodyDef } from "./data.ts";
+import type { LineContext } from "./leadKit.ts";
 import { buildChord } from "./chords.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { GENERIC_PROFILES, type PlanInput } from "./leadPlanned.ts";
@@ -107,5 +109,53 @@ describe("lead version 4 planner, N1 slice b: the step back into the closed endi
     expect(owed("hook")).toBeLessThanOrEqual(37);
     expect(owed("phrase")).toBeLessThanOrEqual(14);
     expect(owed("drift")).toBeLessThanOrEqual(8);
+  });
+});
+
+describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 step 4, 4.3; C52a, C51)", () => {
+  const C_MINOR = [0, 2, 3, 5, 7, 8, 10];
+  const C_MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  const ctxOf = (scale: readonly number[], over: Partial<LineContext> = {}): LineContext => ({ scale, chordAt: () => [], lo: 52, hi: 88, end: false, ...over });
+  const note = (at: number, role: MotifNote["role"], offset: number): MotifNote => ({ at, len: 2, accent: false, role, offset });
+
+  it("a weak onset before a half bar becomes a passing or neighbour figure where the profile allows no anticipation (none before)", () => {
+    expect(figureRoles(8, 0, 1)).toEqual(["anticipation", "passing"]);
+    expect(figureRoles(8, 1, 1)).toEqual(["anticipation", "neighbour"]);
+    expect(figureRoles(4, 0, 2)).toEqual([]);
+    // A cell whose weak onsets all fall just before a half bar (6 before 8, 14 before 16): with no anticipation the
+    // motif held no figure at any Tension before slice c.
+    const cell: CellDef = { id: "t", beats: 4, styles: ["hook"], onsets: [0, 4, 6, 8, 12, 14].map((at) => ({ at, len: 2 })) } as unknown as CellDef;
+    const melody: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [2, 6], figures: { passing: 1, neighbour: 1, anticipation: 0 } };
+    let figs = 0;
+    for (let seed = 1; seed <= 64; seed++) figs += drawMotif(cell, { busy: 0.5, tension: 1 }, melody, motifRng(seed)).notes.filter((n) => n.role !== "tone").length;
+    expect(figs).toBeGreaterThan(0);
+  });
+
+  it("a neighbour takes the side that is off the chord and one scale step away where its drawn side is a chord tone", () => {
+    // C minor pentatonic over C minor: above C5 (72) the stair holds E flat (75), a chord tone; below it B flat (70).
+    const ctx = ctxOf(C_MINOR, { pool: [0, 3, 5, 7, 10], lo: 60, hi: 84 });
+    const motif = { notes: [note(0, "tone", 0), note(6, "neighbour", 1), note(8, "tone", 0)] };
+    const u = realizeUnit(motif, 72, () => [0, 3, 7], ctx);
+    expect(u.notes.map((n) => n.midi)).toEqual([72, 70, 72]);
+    expect(u.notes[1].role).toBe("neighbour");
+  });
+
+  it("a figure off the chord more than one scale step from its tone sounds the tone early instead (it would not resolve)", () => {
+    // Pool C and F over C major: the stair's neighbours of C5 (72) are F (65, 77), off the chord and 3 or 4 scale steps away.
+    const ctx = ctxOf(C_MAJOR, { pool: [0, 5], lo: 60, hi: 84 });
+    const motif = { notes: [note(0, "tone", 0), note(6, "neighbour", 1), note(8, "tone", 0)] };
+    const u = realizeUnit(motif, 72, () => [0, 4, 7], ctx);
+    expect(u.notes[1]).toMatchObject({ role: "tone", midi: 72 });
+  });
+
+  it("resolveFigures moves a non-chord tone that does not resolve, keeping the line's rules; the closed ending stays", () => {
+    const ctx = ctxOf(C_MAJOR, { chordAt: () => [0, 4, 7], lo: 60, hi: 84 });
+    // D (74), off the chord, goes on to G (79), three scale steps away: unresolved.
+    const line = { steps: 32, notes: [72, 74, 79, 76, 74, 72].map((midi, i) => ({ at: 4 * i, len: 2, accent: false, midi })) };
+    const out = resolveFigures(line, ctx);
+    expect(out.notes[1].midi).not.toBe(74);
+    expect([0, 4, 7].includes(out.notes[1].midi % 12) || Math.abs(out.notes[1].midi - 79) <= 2).toBe(true);
+    expect(out.notes.slice(-2)).toEqual(line.notes.slice(-2));
+    expect(lineBreaks(out, ctx).back).toBeLessThanOrEqual(lineBreaks(line, ctx).back);
   });
 });
