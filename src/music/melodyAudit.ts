@@ -22,7 +22,6 @@ import { measurePhrase, type LeadMeasures } from "./leadMeasure.ts";
 import { MELODY_MEASURES, measureMelody, type MelodyMeasure, type MelodyMeasures } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { STYLES, TOP_IDS } from "./styles.ts";
-import type { StyleDef } from "./data.ts";
 
 export const MELODY_AUDIT_VERSIONS = [1, 3] as const;
 
@@ -133,10 +132,10 @@ export interface MelodyPhraseAudit {
  * M5 (MELODY-SPEC 7): a vibe's lead as the audit plays it (auditLead: its seed, then New idea), each seed's phrase at
  * loop `loop` (0, the first; the style file's Lock decides what changed by then), on `version` (4 unless given), with
  * both sets of measures. The unit is the vibe's `melody.motifBars` where its style file sets one, else the cell's
- * length (vibeUnit). `def` swaps in another style file (the test that proves a band bites).
+ * length (vibeUnit). The profile planned is always `STYLES[id]`'s (playLead reads it), so no other style file is taken.
  */
-export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number; def?: StyleDef } = {}): MelodyPhraseAudit[] {
-  const def = opts.def ?? STYLES[id];
+export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number } = {}): MelodyPhraseAudit[] {
+  const def = STYLES[id];
   const { gen, song } = auditLead(id, def);
   const bars = phraseBars(gen);
   const style = leadKnobs(gen).style;

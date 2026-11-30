@@ -68,12 +68,42 @@ const UNMET = new Set<string>([
   "minimalTechno:bands", "minimalTechno:bands-lock", "minimalTechno:fallback",
   "deepHouse:bands", "deepHouse:bands-lock",
   "twoStep:bands", "twoStep:bands-lock",
-  // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars:
+  // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: notes the same at both ends.
   "deepTechno:knob:lock", "deepTechno:knob:shape", "deepTechno:knob:tension",
   "melodicTechno:knob:variation",
   "deepHouse:knob:shape",
   "twoStep:knob:shape", "twoStep:knob:tension",
+  // Knobs where an end falls back to version 3's planner (seeds of 4 that fall back at the minimum / maximum):
+  // Deep techno Range 4 / 3, Phrase 1 / 4; Shape 1 / 1 on two seeds; one seed of 4 at both ends of Lock, Note
+  // length, Variation, Repeats, Slide, Accent, and at Tension 0 (Busy and Register: 0 / 0).
+  "deepTechno:knob:range", "deepTechno:knob:phrase", "deepTechno:knob:noteLength", "deepTechno:knob:variation",
+  "deepTechno:knob:repeats", "deepTechno:knob:slide", "deepTechno:knob:accent",
+  // Range 0 falls back on 4 of 4 seeds on all five (C49d); Range 1 on 0 of 4 but Deep techno and Minimal techno.
+  "melodicTechno:knob:range",
+  // Minimal techno: every knob, 4 of 4 seeds at both ends (its default phrase falls back on 64 of 64 seeds).
+  "minimalTechno:knob:density", "minimalTechno:knob:lock", "minimalTechno:knob:shape", "minimalTechno:knob:range",
+  "minimalTechno:knob:register", "minimalTechno:knob:tension", "minimalTechno:knob:noteLength", "minimalTechno:knob:phrase",
+  "minimalTechno:knob:variation", "minimalTechno:knob:repeats", "minimalTechno:knob:slide", "minimalTechno:knob:accent",
+  // Deep house Range 4 / 0, Register 3 / 3. 2-step Range 4 / 0, Phrase 4 / 0.
+  "deepHouse:knob:range", "deepHouse:knob:register",
+  "twoStep:knob:range", "twoStep:knob:phrase",
+  // Minimal techno's Lock rule is not tested on version 4: the 8 audit seeds fall back on 8 of 8, so version 3's
+  // lockChange runs, not lockChangeMotif.
+  "minimalTechno:lock",
 ]);
+
+/**
+ * The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M5-after.md, "Misses"). While a vibe's `bands`
+ * line is `it.fails`, a new miss would not turn it red; this set does.
+ */
+const MISSED: Record<string, string[]> = {
+  deepTechno: ["motifShape", "nctShare", "density", "endLong"],
+  melodicTechno: ["nctShare", "peakAt", "syncopation", "steps (kept)"],
+  minimalTechno: ["motifShape", "nctResolved", "nctStrong", "syncopation", "motifRhythm", "endClosed"],
+  deepHouse: ["nctShare", "motifShape", "syncopation", "steps (kept)"],
+  twoStep: ["motifShape", "nctShare", "motifRhythm", "density", "syncopation", "nctResolved", "steps (kept)"],
+};
+const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = (id: string, key: string) => (UNMET.has(`${id}:${key}`) ? it.fails : it);
 
 const KNOBS: [keyof LeadParams, unknown, unknown][] = [
@@ -128,6 +158,13 @@ describe("version 4 profiles, M5 (MELODY-SPEC 5, 7)", () => {
         expect(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop: 4 * everyOf(id) }), STYLES[id])).toEqual([]);
       });
 
+      it("no band misses beyond the ones M5-after records, at L0 and L4", () => {
+        for (const loop of [0, 4 * everyOf(id)]) {
+          const names = missedNames(outside4(melodyAudit4(id, AUDIT_SEEDS, { loop }), STYLES[id]));
+          for (const n of names) expect(MISSED[id], `${id} L${loop / everyOf(id)}`).toContain(n);
+        }
+      });
+
       test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {
         const rows = melodyAudit4(id, AUDIT_SEEDS, { version: 3 });
         const def = { ...STYLES[id], lead: { ...STYLES[id].lead!, bands: {} } };
@@ -141,34 +178,44 @@ describe("version 4 profiles, M5 (MELODY-SPEC 5, 7)", () => {
       });
 
       for (const [key, min, max] of KNOBS)
-        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: its minimum and maximum give different notes under the profile`, () => {
+        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: its minimum and maximum give different notes, both planned by version 4`, () => {
           const { gen, song } = auditLead(id);
           for (const seed of [gen.seed, 1, 77, 1234]) {
             const p = { ...gen, seed };
-            const a = full(playLead({ ...p, [key]: min }, 32, song, { version: 4, vibe: id }));
-            const b = full(playLead({ ...p, [key]: max }, 32, song, { version: 4, vibe: id }));
-            expect(a, `seed ${seed}`).not.toEqual(b);
+            const play = (v: unknown, end: string) => {
+              resetMotifFallbacks();
+              const ns = full(playLead({ ...p, [key]: v }, 32, song, { version: 4, vibe: id }));
+              expect(motifFallbacks(), `seed ${seed} ${end}: fell back to version 3`).toBe(0);
+              return ns;
+            };
+            expect(play(min, "minimum"), `seed ${seed}`).not.toEqual(play(max, "maximum"));
           }
         });
     });
 
-  it("Deep techno's Lock changes notes only; Minimal techno's never an onset (4.8)", () => {
-    for (const id of ["deepTechno", "minimalTechno"]) {
-      const { gen, loop, steps } = looped(id);
-      const every = everyOf(id);
-      let points = 0;
-      for (const seed of melodyAudit4(id).map((r) => r.seed)) {
-        const ns = playLead({ ...gen, seed, lock: 0, slide: 0, repeats: 0 }, ((1 + 8 * every) * steps) / 16, loop, { version: 4, vibe: id });
-        for (let l = 1; l <= 8 * every; l++) {
-          const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
-          expect(d.onsets, `${id} seed ${seed} loop ${l}`).toBe(0);
-          if (id === "deepTechno") expect(d.ending, `${id} seed ${seed} loop ${l}`).toBe(0);
-          if (d.notes || d.ending) points++;
+  for (const id of ["deepTechno", "minimalTechno"])
+    test(id, "lock")(
+      id === "deepTechno"
+        ? "Deep techno's Lock changes notes only, on version 4's plan (4.8)"
+        : "Minimal techno's Lock never changes an onset, on version 4's plan (4.8; falls back on 8 of 8 seeds)",
+      () => {
+        const { gen, loop, steps } = looped(id);
+        const every = everyOf(id);
+        let points = 0;
+        for (const seed of melodyAudit4(id).map((r) => r.seed)) {
+          resetMotifFallbacks();
+          const ns = playLead({ ...gen, seed, lock: 0, slide: 0, repeats: 0 }, ((1 + 8 * every) * steps) / 16, loop, { version: 4, vibe: id });
+          expect(motifFallbacks(), `${id} seed ${seed}: fell back to version 3`).toBe(0);
+          for (let l = 1; l <= 8 * every; l++) {
+            const d = lineDiff(loopLine(ns, steps, l - 1), loopLine(ns, steps, l));
+            expect(d.onsets, `${id} seed ${seed} loop ${l}`).toBe(0);
+            if (id === "deepTechno") expect(d.ending, `${id} seed ${seed} loop ${l}`).toBe(0);
+            if (d.notes || d.ending) points++;
+          }
         }
-      }
-      expect(points, id).toBeGreaterThan(0);
-    }
-  });
+        expect(points, id).toBeGreaterThan(0);
+      },
+    );
 
   test("melodicTechno", "peak")("Melodic techno's highest note first sounds between bar 4 and bar 8, and in one unit", () => {
     const { gen, song } = auditLead("melodicTechno");

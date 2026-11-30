@@ -32,7 +32,19 @@ Bold: outside its band on at least one seed. 64-seed L4 equals L0 to two decimal
 | Deep house | nctShare 8, motifShape 4, syncopation 3; kept steps 6 | nctShare 62, motifShape 30, syncopation 26, nctResolved 4, distinct 3; kept steps 35 |
 | 2-step | motifShape 7, nctShare 7, motifRhythm 2, density 2, syncopation 2, nctResolved 1; kept steps 8 | nctShare 62, motifShape 55, motifRhythm 27, density 17, syncopation 10, nctResolved 5; kept steps 63, kept rest 3 |
 
-Causes, as far as read: (1) **nctShare** sits under its floor on every vibe that has one: figures fall only on weak onsets between tones (4.2 step 4) and the chance is scaled by the leads' Tension 0.35, so a chance of 1 gives 0.01 to 0.05. The data cannot raise it; the planner or the leads' Tension (a knob, not this row) would. (2) **motifShape** under 0.7/0.65 on the Hooks (Deep techno, Minimal techno, Deep house, 2-step): on a 3- to 5-rung ladder a reach-2 motif clamps and the tonal restatement on the other chord changes its moves (C49a's cause). Reach 1 for Deep techno raised fallbacks to 3 of 8 and did not lift motifShape (tried, not kept). (3) **Minimal techno** falls back to version 3 on every seed at default knobs, so its v4 numbers are version 3's. (4) **Kept Steps** (spec 10.3's floor 0.5 or 0.6) is under its floor on Melodic techno, Deep house and 2-step: version 4 moves by chord-tone rungs, which leadMeasure counts as leaps (C49e is the related `back` count). (5) **Melodic techno's peak** sits in bars 1 to 3 on 7 of 8 seeds (peakAt 0.05..0.44): the arch's top unit and the one-peak rule do not put it after bar 4.
+Causes, as far as read:
+
+1. **nctShare** sits under its floor on every vibe that has one. Figures fall only on a weak onset just before a strong one with a passing or neighbour relation (`src/music/leadMotif.ts` 228-241, 4.2 step 4), and the chance is scaled by the leads' Tension 0.35, so a chance of 1 gives 0.01 to 0.05. The data raises it, but not to the floor. Figure chances of 3 (saturated at Tension 0.35; reviewer's numbers, 8 seeds): Deep techno 0.021 to 0.089 (4 of 8 still under), Melodic techno 0.028 to 0.091 (6 of 8), Deep house 0.008 to 0.053 (6 of 8), 2-step 0.015 to 0.069 (6 of 8). It also costs `motifShape` (Deep techno 0.33 to 0.21, Deep house 0.61 to 0.52) and adds `nctResolved` misses. A chance above 1 stretches section 5's "chance at Tension 1", so 1 is kept. A planner limit.
+2. **motifShape** under 0.7/0.65 on the Hooks (Deep techno, Minimal techno, Deep house, 2-step): on a 3- to 5-rung ladder a reach-2 motif clamps and the tonal restatement on the other chord changes its moves (C49a's cause). Tried, not kept:
+   - Deep techno `reach: 1`: fallbacks 3 of 8, `motifShape` not lifted.
+   - Deep house `reach: 1, net: [0]` (reviewer): `motifShape` 0.73 (min 0.67) at 8 seeds, inside its band, but the row still fails there (`nctShare` 8, syncopation 3, kept Steps 6 to 8), and at 64 seeds it trades one miss for wider ones: `motifShape` misses 30 to 8, kept Steps 35 to 57, `nctResolved` 4 to 8, `distinct` 3 to 5. Kept Steps is a kept band 6.1 does not let move, so the profile stays.
+   - Melodic techno `reach: 1` (reviewer): `motifShape` 0.95, but `peakCount` breaks on 6 of 8 seeds.
+   - `stride` 1 or 3 changes nothing on any of the five (reviewer).
+3. **Minimal techno** falls back to version 3 on every seed at default knobs, so its v4 numbers are version 3's. Cause (reviewer, `buildPhrase` instrumented, 8 audit seeds, 128 attempts): `endings(...)` returns null on 96 attempts (`src/music/leadMotif.ts` 1093); on the other 32 a unit still breaks after its redos (`src/music/leadMotif.ts` 1077). No melody-block value changes this: moves `repeat`, `tail` or `displace`; `pitches` [3, 3]; `reach` 1 or 3; wide `net`; `stride` 3; `motifBars` 2. The likely cause is pool [0, 3, 7] with Range 0.4: the closed root and the open ending find no pitch. For a planner row (closed and open endings on a three-note pool), not a profile.
+4. **Kept Steps** (spec 10.3's floor 0.5 or 0.6) is under its floor on Melodic techno, Deep house and 2-step: version 4 moves by chord-tone rungs, which leadMeasure counts as leaps (C49e is the related `back` count).
+5. **Melodic techno's peak** sits in bars 1 to 3 on 7 of 8 seeds (peakAt 0.05..0.44): the arch's top unit and the one-peak rule do not put it after bar 4. `reach` 1 and 3, `pitches` [6, 8], `net` [1] and `stride` move nothing into bar 4 (reviewer).
+
+Each vibe's `bands` line is one `it.fails`; a plain `it` per vibe checks that the bands missed at L0 and L4 are a subset of the table above, so a new miss turns red.
 
 ## Kept spec 10.3 bands beside version 4 (8 seeds, L0)
 
@@ -52,14 +64,19 @@ The kept Steps band is not moved (6.1): carried with these numbers.
 - Version 3 outside at least one `bands4` band: met for all five (tested).
 - Floors on the style files: met (tested).
 - Fallback 0 of 64: met for Melodic techno, Deep house, 2-step; **unmet** Deep techno 1 of 64, Minimal techno 64 of 64 (`it.fails`).
-- Every knob audible under each profile (audit lead, seeds own, 1, 77, 1234, 32 bars): met but for **Deep techno Lock, Shape, Tension; Melodic techno Variation; Deep house Shape; 2-step Shape, Tension** (`it.fails`).
-- Deep techno's Lock notes only, Minimal techno's never an onset: met (tested, 8 change points, 8 seeds).
+- Every knob audible under each profile, planned by version 4 at both ends (audit lead, seeds own, 1, 77, 1234, 32 bars; the test now fails a pair whose minimum or maximum falls back to version 3). Notes the same at both ends: **Deep techno Lock, Shape, Tension; Melodic techno Variation; Deep house Shape; 2-step Shape, Tension**. An end falls back (seeds of 4 at the minimum / maximum):
+  - **Minimal techno:** all twelve knobs, 4 / 4 (its "audible" knobs were version 3's).
+  - **Range:** 4 / 0 on Melodic techno, Deep house, 2-step; 4 / 4 on Minimal techno; 4 / 3 on Deep techno (C49d).
+  - **Deep techno:** Phrase 1 / 4; Shape 1 / 1 on two different seeds; one seed of 4 at both ends of Lock, Note length, Variation, Repeats, Slide, Accent, and at Tension 0. Met: Busy, Register.
+  - **Deep house:** Register 3 / 3. **2-step:** Phrase 4 / 0.
+  - Met on version 4: Melodic techno all but Range and Variation; Deep house Busy, Lock, Tension, Note length, Phrase, Variation, Repeats, Slide, Accent; 2-step Busy, Lock, Register, Note length, Variation, Repeats, Slide, Accent. Every case above is `it.fails`.
+- Deep techno's Lock notes only: met on version 4 (8 change points, 8 seeds, 0 fallbacks; tested). Minimal techno's never an onset: **not tested on version 4**: the 8 audit seeds fall back on 8 of 8, so version 3's `lockChange` runs, not `lockChangeMotif` (`it.fails`).
 - Melodic techno's highest note first sounds in bars 4 to 8 and in one unit: **unmet** (7 of 8 seeds peak earlier; `it.fails`).
 - 2-step Range 0.05 and Note length 0.65: met (tested).
 - Fixtures of versions 1 to 3 replay (`m4fixtures.test.ts`, unedited): met. `git diff` of the five style files: only the `melody` block and its comment.
 
 ## Carried items read
 
-- C49 (d): Range-0 fallbacks were not measured per profile in this row's budget. (e): read through the kept Steps miss above. (g) `bigLeapBars` and (h) Roll's sequence: no profile here uses them (no Drum and bass, no Roll); untouched.
-- C51: the generic profiles are unchanged, so `leadV4.test.ts`'s `it.fails` marks (Hook and Roll Tension, Drift Busy and Tension, Roll's unresolved figure) stay; none became true. Per-vibe figure values are set, but Tension is still not audible on Deep techno and 2-step (above).
-- C48 (b): plain restatements were not recounted per profile. (c): Busy 0 on the profiles is covered by the knob test (Busy audible on all five).
+- C49 (d): Range-0 fallbacks per profile (knob test, 4 seeds): 4 of 4 on all five; Range 1 also on Deep techno 3 of 4 and Minimal techno 4 of 4. (e): read through the kept Steps miss above. (g) `bigLeapBars` and (h) Roll's sequence: no profile here uses them (no Drum and bass, no Roll); untouched.
+- C51: the generic profiles are unchanged, so `leadV4.test.ts`'s `it.fails` marks (Hook and Roll Tension, Drift Busy and Tension, Roll's unresolved figure) stay; none became true. Per-vibe figure values are set, but Tension is still not audible on Deep techno and 2-step, and Minimal techno's knobs are version 3's (above).
+- C48 (b): plain restatements were not recounted per profile. (c): Busy 0 on the profiles is covered by the knob test (Busy audible on version 4 on all but Minimal techno, which falls back).
