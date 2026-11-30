@@ -131,13 +131,20 @@ const keyOf = (p: PlayKey) => (p.round === 1 ? `${p.vibe}:${p.index}:${p.side}` 
 function CopyResults() {
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState<string | null>(null);
+  // Bumped on every refusal, so a second refused copy selects the box again (M8 M2).
+  const [refused, setRefused] = useState(0);
   const box = useRef<HTMLTextAreaElement>(null);
+  // One "Copied" timer at a time, so a second tap within 2 s keeps the label its full 2 s (M8 M3).
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
   useEffect(() => {
     if (manual !== null && box.current) {
       box.current.focus();
       box.current.select();
     }
-  }, [manual]);
+  }, [manual, refused]);
   const copy = async () => {
     const text = copyText(storage());
     try {
@@ -145,10 +152,17 @@ function CopyResults() {
       await navigator.clipboard.writeText(text);
       setManual(null);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        setCopied(false);
+      }, 2000);
     } catch {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
       setCopied(false);
       setManual(text);
+      setRefused((n) => n + 1);
     }
   };
   return (

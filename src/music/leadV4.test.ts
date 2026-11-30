@@ -74,7 +74,7 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
     expect((await lib.fresh()).doc.leadVersion).toBe(3);
   });
 
-  it("a lead accepts 4 where its caller plays LEAD_VERSIONS; the sequencer plays a song storing 4 on version 4", () => {
+  it("a lead accepts 4; the sequencer plays a song storing 4 on version 4", () => {
     expect(new Lead(1, 0, { version: 4 }).leadVersion).toBe(4);
     const lead = new Lead(1, 0, { version: 4 });
     lead.reset();

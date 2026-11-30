@@ -3314,6 +3314,18 @@ LAB_SMALL = ("[...document.querySelectorAll('.lab button, .lab textarea')].filte
              " return r.width > 0 && (r.width < 48 || r.height < 48) }).map(b => b.textContent.trim() || b.className)")
 
 
+# M8 S2 (SPEC 8.6, text always fits its tile): a lab button whose label overflows its box or wraps to a second line,
+# and a document wider than the viewport.
+LAB_FIT = ("(() => { const bad = []; for (const b of document.querySelectorAll('.lab button')) {"
+           " const r = b.getBoundingClientRect(); if (r.width === 0) continue;"
+           " const t = b.textContent.trim(); if (b.scrollWidth > b.clientWidth) { bad.push(`${t}: overflows`); continue; }"
+           " const g = document.createRange(); g.selectNodeContents(b);"
+           " const tops = new Set([...g.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top)));"
+           " if (tops.size > 1) bad.push(`${t}: wraps to ${tops.size} lines`); }"
+           " const w = document.documentElement.scrollWidth; if (w > innerWidth) bad.push(`document ${w} px wide in ${innerWidth}`);"
+           " return bad })()")
+
+
 def walk_lab(browser, failures: list) -> None:
     """F3 (spec 10.3) and M8 (MELODY-SPEC 8.4), in a fresh browser context at 1280 x 800: `#lab` lists the fourteen top
     vibes with 8 seeds each, a viewport readout and the reach test. Round 1 (pinned to version 3): both sides of Deep
@@ -3321,7 +3333,8 @@ def walk_lab(browser, failures: list) -> None:
     it. Round 2 (the default): versions 1, 3 and 4 each sound on Deep techno's first seed; Best and Same are stored and
     survive a reload; Drone offers round 1 only. Copy results puts the stored string on the clipboard, and the fallback
     box appears, selected, when the clipboard refuses. The lab writes nothing but its own key: no song store. No control
-    is under 48 px at 1280 x 800 and at 360 x 640."""
+    is under 48 px at 1280 x 800 and at 360 x 640; at 360 x 640 no button label overflows or wraps and the document is
+    no wider than the viewport, in both rounds and with the fallback box (M8 S2)."""
     E = "window.__lab"
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
     try:
@@ -3470,13 +3483,29 @@ def walk_lab(browser, failures: list) -> None:
         dbs = page.evaluate("indexedDB.databases ? indexedDB.databases().then(l => l.map(d => d.name)) : []")
         if dbs:
             failures.append(f"lab: opened a song store ({dbs})")
-        # The phone: no control under 48 px at 360 x 640, in both rounds.
+        # The phone: no control under 48 px and no label cut off or wrapped at 360 x 640, in both rounds and with the
+        # fallback box.
         page.set_viewport_size({"width": 360, "height": 640})
         for r in ["1", "2"]:
             page.click(f'[data-lab-round="{r}"]')
             small = page.evaluate(LAB_SMALL)
             if small:
                 failures.append(f"lab: {len(small)} controls under 48 px at 360 x 640 (round {r}): {small[:6]}")
+            unfit = page.evaluate(LAB_FIT)
+            if unfit:
+                failures.append(f"lab: {len(unfit)} labels that do not fit at 360 x 640 (round {r}): {unfit[:6]}")
+        page.evaluate("() => { Object.defineProperty(navigator.clipboard, 'writeText',"
+                      " { configurable: true, value: () => Promise.reject(new Error('refused')) }) }")
+        page.click("[data-lab-copy]")
+        if not wait_for(page, "!!document.querySelector('[data-lab-manual]')", 3.0):
+            failures.append("lab: no fallback box at 360 x 640 when the clipboard refused")
+        else:
+            small = page.evaluate(LAB_SMALL)
+            if small:
+                failures.append(f"lab: {len(small)} controls under 48 px at 360 x 640 with the fallback box: {small[:6]}")
+            unfit = page.evaluate(LAB_FIT)
+            if unfit:
+                failures.append(f"lab: {len(unfit)} labels that do not fit at 360 x 640 with the fallback box: {unfit[:6]}")
     finally:
         for e in errors:
             failures.append(f"lab: page error: {e}")

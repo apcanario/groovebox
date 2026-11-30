@@ -3389,6 +3389,16 @@ button:disabled {
 .lab-best {
   flex-basis: 100%;
 }
+/* M8 S1: Lead forward takes its own row, so its label is never cut off at 360 px. */
+.lab-bar [data-lab-forward] {
+  flex-basis: 100%;
+}
+/* M8 M1: on a phone, round 2's sides each take their own row, so a Keep reads with its side. */
+@media (max-width: 599px) {
+  .lab-seed:has(.lab-best) .lab-side {
+    flex-basis: 100%;
+  }
+}
 .lab-manual {
   display: flex;
   flex-direction: column;
