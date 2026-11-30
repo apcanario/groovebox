@@ -9,7 +9,7 @@ import { motifFallbacks, planMotifPhrase, resetMotifFallbacks, type MotifPhrase 
 import { buildChord } from "./chords.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { GENERIC_PROFILES, type PlanInput } from "./leadPlanned.ts";
-import { leadKnobs } from "./leadKit.ts";
+import { leadKnobs, lineBreaks } from "./leadKit.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { melodyAudit4 } from "./melodyAudit.ts";
@@ -80,5 +80,32 @@ describe("lead version 4 planner, N1 slice b: Roll's sequence (MELODY-SPEC 4.5, 
           }
         }
     expect(shifted).toBeGreaterThan(0);
+  });
+});
+
+describe("lead version 4 planner, N1 slice b: the step back into the closed ending (MELODY-SPEC 4.3, 4.7; C49e)", () => {
+  it("of the root's (or the third's) pitches in reach, the closed ending takes one that leaves no step back owed after a leap where one does: Roll 21 of 192 phrases still owe one (26 before)", () => {
+    // Counted with lineBreaks' `back` at the last note: the line's count less the count without its last note. Generic
+    // profiles, default knobs, 64 seeds, three moods, one chord a bar. Hook 37, Phrase 14 and Drift 8 are unchanged:
+    // their only root in reach leaves the step back owed (docs/reviews/N1.md, "Slice b").
+    const SEEDS = Array.from({ length: 64 }, (_, i) => 3001 + i * 7919);
+    const owed = (style: "hook" | "phrase" | "roll" | "drift"): number => {
+      let n = 0;
+      for (const mood of ["dark", "major", "deep"] as const)
+        for (const seed of SEEDS) {
+          const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
+          const input: PlanInput = { scale: scalePitchClasses("F", mood), tonic: 5, chordAt: (s) => chords[Math.floor(s / 16) % 4] };
+          const r = planMotifPhrase(leadKnobs({ style, seed } as never), GENERIC_PROFILES[style], input, seed);
+          const ctx = { ...r.ctx, end: false };
+          const all = lineBreaks(r.line, ctx).back;
+          const but = lineBreaks({ ...r.line, notes: r.line.notes.slice(0, -1) }, ctx).back;
+          n += all - but;
+        }
+      return n;
+    };
+    expect(owed("roll")).toBeLessThanOrEqual(21);
+    expect(owed("hook")).toBeLessThanOrEqual(37);
+    expect(owed("phrase")).toBeLessThanOrEqual(14);
+    expect(owed("drift")).toBeLessThanOrEqual(8);
   });
 });

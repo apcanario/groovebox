@@ -1382,7 +1382,17 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
     const k = st.indexOf(f.midi);
     return f.midi === m || (k >= 0 && Math.abs(st.indexOf(m) - k) === 1);
   };
-  const close = pref.find((m) => m !== openMidi && resolves(m)) ?? all.find((m) => m !== openMidi) ?? all[0];
+  // Of the first's pitch class (the root, or the third where it comes first), the one that leaves the fewest steps back
+  // owed after a leap (4.3, spec 10.3: "then a step back"), the first where they tie.
+  const backs = (m: number): number => {
+    const ns = notes.map((n) => ({ ...n }));
+    closeOn(ns, m);
+    return lineBreaks({ steps: a.steps, notes: ns }, { ...ctx, end: false }).back;
+  };
+  const ok = pref.filter((m) => m !== openMidi && resolves(m));
+  const tier = ok.filter((m) => pc(m) === pc(ok[0]));
+  const least = tier.length ? Math.min(...tier.map(backs)) : 0;
+  const close = tier.find((m) => backs(m) === least) ?? all.find((m) => m !== openMidi) ?? all[0];
   if (close === undefined) return null;
   if (close === openMidi) {
     // The only ending in reach is the open ending's pitch: the open ending moves to its chord's other tone (4.7).
