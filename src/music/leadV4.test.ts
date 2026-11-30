@@ -177,7 +177,7 @@ const KNOBS: [keyof LeadParams, unknown, unknown][] = [
  * Other cases off the test seeds (not marked): Hook Range 1, Phrase Shape 14, Tension 1, Variation 3, Drift Shape 11,
  * Range 28 of 64.
  */
-const UNMET = new Set<string>(["hook:shape", "hook:tension", "hook:variation", "roll:tension", "roll:variation", "drift:density", "drift:tension", "drift:variation"]);
+const UNMET = new Set<string>(["hook:tension", "hook:variation", "roll:tension", "roll:variation", "drift:density", "drift:tension", "drift:variation"]);
 
 describe("every knob is audible on version 4's generic profiles (spec 8.5, MELODY-SPEC 4.10)", () => {
   for (const style of PLANNED)

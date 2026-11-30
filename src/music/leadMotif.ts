@@ -835,9 +835,9 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   const us = full > steps ? steps : full;
   const units = Math.max(1, Math.floor(steps / us));
   const shape = k.shape === "free" ? freeShape(melody, seed) : k.shape;
-  // Shape shapes the motif itself where the phrase is one unit (4.6, last bullet). Hook's longer phrases hold one
-  // height (spec 8.5) and no rule of the spec leans their motif, so Shape is not heard there (M4 report, C49b).
-  const lean = units === 1 ? shape : undefined;
+  // Shape shapes the motif itself where the phrase is one unit (4.6, last bullet), and in Hook at every U: its units
+  // hold one height (spec 8.5) and its contour sits "inside the motif" (MELODY-SPEC 5, every Hook profile).
+  const lean = units === 1 || style === "hook" ? shape : undefined;
   const m = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, motifRng(seed), lean);
   const motif: Motif = { ...m, steps: us, notes: m.notes.filter((n) => n.at < us).map((n) => ({ ...n, len: Math.min(n.len, us - n.at) })) };
   const base = lineContext(k, profile, input, 0.5);

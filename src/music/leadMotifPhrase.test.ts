@@ -259,14 +259,9 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
         }
   });
 
-  // Expected failure (M3, Carried for Pedro): over 64 seeds x 3 moods x 2, 4 and 8 bars, 8 of 192 same-chord
-  // comparisons differ: dark 5, major 3, deep 0; six at U = 8 (unit 4 against unit 0) and two at U = 4 (seed 414789,
-  // unit 2). The units sink: a reach-2 motif clamps at the top of Hook's 4-rung ladder (offsets 0 and +1 on one
-  // pitch), each later unit is realised again toward the note before (4.3) and ends lower, and no third or fifth of
-  // the half's last chord lies within a fifth of both the note before it and the restatement's first note, in any
-  // octave. A spec question (reach against the window, or the redo's direction), not the open ending's. Goes red if
-  // all 192 hold.
-  it.fails("in Hook only the last unit differs from the first, beyond the half's ending note", () => {
+  // Was an expected failure at M3 (8 of 192, C49a): released at M4's fix, where Hook's motif leans on Shape at every
+  // U (MELODY-SPEC 5, "inside the motif") and all 192 same-chord comparisons hold.
+  it("in Hook only the last unit differs from the first, beyond the half's ending note", () => {
     let checked = 0;
     for (const mood of MOODS)
       for (const bars of [2, 4, 8])
