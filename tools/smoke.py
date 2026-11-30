@@ -61,7 +61,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -3294,9 +3294,17 @@ def walk_rotate(page, failures: list) -> None:
     print(f"rotation: {len(ROTATE_SIZES)} sizes in both modes while playing, level floor {floor:.1f} dB, transport running")
 
 
-def lab_level(page, seconds: float, settle: float) -> float:
-    """read_level for the lab page, whose engine is window.__lab.engine()."""
-    expr = "(() => { const e = window.__lab.engine(); return e ? e.level() : null })()"
+# C55c (N1 slice d): the lab's lead layer, the one in Lead mode (generative) and on in the section playing (labSection
+# in src/lab/lab.ts: layer1 before layer2).
+LAB_LEAD = ("(() => { const e = window.__lab.engine(); if (!e) return null; const s = e.getSong();"
+            " const sec = s.sections[e.position().section] || s.sections[0];"
+            " return ['layer1', 'layer2'].find(l => sec.on[l] && sec[l].mode === 'generative') || null })()")
+
+
+def lab_level(page, seconds: float, settle: float, layer: str | None = None) -> float:
+    """read_level for the lab page, whose engine is window.__lab.engine(): the master, or one layer's own level."""
+    what = f"e.instrumentLevel({layer!r})" if layer else "e.level()"
+    expr = f"(() => {{ const e = window.__lab.engine(); return e ? {what} : null }})()"
     end = time.time() + settle
     while time.time() < end:
         page.evaluate(expr)
@@ -3310,27 +3318,11 @@ def lab_level(page, seconds: float, settle: float) -> float:
     return peak
 
 
-LAB_SMALL = ("[...document.querySelectorAll('.lab button, .lab textarea')].filter(b => { const r = b.getBoundingClientRect();"
-             " return r.width > 0 && (r.width < 48 || r.height < 48) }).map(b => b.textContent.trim() || b.className)")
-
-
-# M8 S2 (SPEC 8.6, text always fits its tile): a lab button whose label overflows its box or wraps to a second line,
-# and a document wider than the viewport.
-LAB_FIT = ("(() => { const bad = []; for (const b of document.querySelectorAll('.lab button')) {"
-           " const r = b.getBoundingClientRect(); if (r.width === 0) continue;"
-           " const t = b.textContent.trim(); if (b.scrollWidth > b.clientWidth) { bad.push(`${t}: overflows`); continue; }"
-           " const g = document.createRange(); g.selectNodeContents(b);"
-           " const tops = new Set([...g.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top)));"
-           " if (tops.size > 1) bad.push(`${t}: wraps to ${tops.size} lines`); }"
-           " const w = document.documentElement.scrollWidth; if (w > innerWidth) bad.push(`document ${w} px wide in ${innerWidth}`);"
-           " return bad })()")
-
-
 def walk_lab(browser, failures: list) -> None:
     """F3 (spec 10.3) and M8 (MELODY-SPEC 8.4), in a fresh browser context at 1280 x 800: `#lab` lists the fourteen top
     vibes with 8 seeds each, a viewport readout and the reach test. Round 1 (pinned to version 3): both sides of Deep
     techno's first seed play (versions 1 and 3), Keep on A is stored, and after a reload the round 1 tally still counts
-    it. Round 2 (the default): versions 1, 3 and 4 each sound on Deep techno's first seed; Best and Same are stored and
+    it. Round 2 (the default): versions 1, 3 and 4 each sound on Deep techno's first seed, read on the lead layer (C55c); Best and Same are stored and
     survive a reload; Drone offers round 1 only. Copy results puts the stored string on the clipboard, and the fallback
     box appears, selected, when the clipboard refuses. The lab writes nothing but its own key: no song store. No control
     is under 48 px at 1280 x 800 and at 360 x 640; at 360 x 640 no button label overflows or wraps and the document is
@@ -3380,12 +3372,17 @@ def walk_lab(browser, failures: list) -> None:
             if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {key!r}", 5.0):
                 failures.append(f"lab: Play {label} did not start")
                 return None
-            level = lab_level(page, 3.0, 0.3)
+            # C55c: the lead layer's own level, not the whole mix (the drums and bass sound whatever the lead does).
+            lead = page.evaluate(LAB_LEAD)
+            if lead is None:
+                failures.append(f"lab: Play {label}: no lead layer in Lead mode in the section playing")
+                return None
+            level = lab_level(page, 3.0, 0.3, lead)
             hits = page.evaluate(f"{E}.engine().attacks()") - before
             version = page.evaluate(f"{E}.engine().getSong().leadVersion")
-            print(f"lab: Deep techno seed 1 {label} (leadVersion {version}): {level:.1f} dB, {hits} attacks")
+            print(f"lab: Deep techno seed 1 {label} (leadVersion {version}): {lead} {level:.1f} dB, {hits} attacks")
             if level < -60:
-                failures.append(f"lab: Play {label} made no sound ({level:.1f} dB)")
+                failures.append(f"lab: Play {label}: the lead ({lead}) made no sound ({level:.1f} dB)")
             if hits <= 0:
                 failures.append(f"lab: Play {label} started no notes")
             return version

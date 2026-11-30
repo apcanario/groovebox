@@ -29,7 +29,10 @@ tools/smoke.py runs the same walk (without screenshots) while the transport play
 F1 review E1: the launch bag is seeded (bag_seed), and the walks run on the default song opened from Songs, so a run
 is the same every time. SHOTS_LAUNCH=<vibe id> runs them on that vibe's launch jam instead.
 
-Usage: python3 tools/shots.py [dist] [out_dir]    (builds first: npm run build)
+C55b (N1 slice d): last, the lab walk (walk_lab_shots): `#lab` at 360 x 640, both rounds, top, first vibe and end, and Copy
+results' fallback box; no control under 48 px, no lab label overflowing or wrapped. `--lab` runs it alone.
+
+Usage: python3 tools/shots.py [dist] [out_dir] [--lab]    (builds first: npm run build)
 Exits 1 on any failure.
 """
 import os
@@ -1641,11 +1644,105 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     return w.count
 
 
+# The lab's own checks, shared with tools/smoke.py's walk_lab (M8 S2).
+LAB_SMALL = ("[...document.querySelectorAll('.lab button, .lab textarea')].filter(b => { const r = b.getBoundingClientRect();"
+             " return r.width > 0 && (r.width < 48 || r.height < 48) }).map(b => b.textContent.trim() || b.className)")
+
+
+# M8 S2 (SPEC 8.6, text always fits its tile): a lab button whose label overflows its box or wraps to a second line,
+# and a document wider than the viewport.
+LAB_FIT = ("(() => { const bad = []; for (const b of document.querySelectorAll('.lab button')) {"
+           " const r = b.getBoundingClientRect(); if (r.width === 0) continue;"
+           " const t = b.textContent.trim(); if (b.scrollWidth > b.clientWidth) { bad.push(`${t}: overflows`); continue; }"
+           " const g = document.createRange(); g.selectNodeContents(b);"
+           " const tops = new Set([...g.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top)));"
+           " if (tops.size > 1) bad.push(`${t}: wraps to ${tops.size} lines`); }"
+           " const w = document.documentElement.scrollWidth; if (w > innerWidth) bad.push(`document ${w} px wide in ${innerWidth}`);"
+           " return bad })()")
+
+
+# C55b (N1 slice d): the lab (`#lab`, MELODY-SPEC 8) at the phone's least size, in a fresh browser context so its own
+# storage key starts empty: both rounds, at the top, at the first vibe's seeds and at the end of the list, and with Copy results' fallback box.
+LAB_SIZE = (360, 640)
+LAB_SCREENS = [f"lab-round{r}-{at}" for r in (2, 1) for at in ("top", "vibe", "end")] + ["lab-copy-fallback"]
+
+
+def walk_lab_shots(browser, base: str, failures: list, out_dir: str | None) -> int:
+    """`#lab` at 360 x 640: no control under 48 px (SMALL and LAB_SMALL, as the frame walk and the smoke's walk_lab), no
+    lab label that overflows or wraps and a document no wider than the viewport (LAB_FIT), in round 2 (the default) and
+    round 1, at the top, at the first vibe and scrolled to the end, and with the fallback box Copy results shows when the clipboard refuses.
+    Each screen is saved; a missing one fails the run. Returns the number of screens checked."""
+    w, h = LAB_SIZE
+    ctx = browser.new_context(viewport={"width": w, "height": h})
+    page = ctx.new_page()
+    errors: list = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    count = 0
+    try:
+        page.goto(f"{base}/index.html#lab")
+        opened = "!!window.__lab && !!document.querySelector('[data-lab-tally]') && !!document.querySelector('[data-lab-tally2]')"
+        if not _wait(page, opened, 8.0):
+            failures.append("lab walk: the page did not open")
+            return 0
+
+        def screen(label: str) -> None:
+            nonlocal count
+            where = f"{w}x{h} {label}"
+            time.sleep(0.15)
+            for b in page.evaluate(SMALL):
+                failures.append(f"{where}: under 48 px: {b}")
+            for b in page.evaluate(LAB_SMALL):
+                failures.append(f"{where}: lab control under 48 px: {b}")
+            for b in page.evaluate(LAB_FIT):
+                failures.append(f"{where}: {b}")
+            if out_dir:
+                page.screenshot(path=os.path.join(out_dir, f"{w}x{h}-{label}.png"))
+            count += 1
+
+        for r in ("2", "1"):
+            page.click(f'[data-lab-round="{r}"]')
+            if page.evaluate("window.__lab.round()") != int(r):
+                failures.append(f"lab walk: round {r} did not open")
+            # The lab scrolls inside `.lab` (overflow-y auto), not the document.
+            page.evaluate("document.querySelector('.lab').scrollTop = 0")
+            screen(f"lab-round{r}-top")
+            page.evaluate("document.querySelector('[data-lab-vibe]').scrollIntoView({block: 'start'})")
+            screen(f"lab-round{r}-vibe")
+            page.evaluate("(() => { const l = document.querySelector('.lab'); l.scrollTop = l.scrollHeight })()")
+            if page.evaluate("document.querySelector('.lab').scrollTop") <= 0:
+                failures.append(f"lab walk: round {r}: the list did not scroll to its end")
+            screen(f"lab-round{r}-end")
+        page.evaluate("() => { Object.defineProperty(navigator.clipboard, 'writeText',"
+                      " { configurable: true, value: () => Promise.reject(new Error('refused')) }) }")
+        page.click("[data-lab-copy]")
+        if not _wait(page, "!!document.querySelector('[data-lab-manual]')", 3.0):
+            failures.append("lab walk: no fallback box when the clipboard refused")
+        else:
+            page.evaluate("document.querySelector('[data-lab-manual]').scrollIntoView({block: 'center'})")
+            screen("lab-copy-fallback")
+    finally:
+        failures.extend(f"lab walk: page error: {e}" for e in errors)
+        ctx.close()
+    if out_dir:
+        for label in LAB_SCREENS:
+            f = f"{w}x{h}-{label}.png"
+            if not os.path.exists(os.path.join(out_dir, f)):
+                failures.append(f"lab walk: no screenshot {f}")
+    print(f"lab walk: {count} screens at {w} x {h}")
+    return count
+
+
+class _Done(Exception):
+    """Ends a --lab run early, inside the browser's context manager."""
+
+
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
-    root = sys.argv[1] if len(sys.argv) > 1 else "dist"
-    out = sys.argv[2] if len(sys.argv) > 2 else "shots"
+    args = [a for a in sys.argv[1:] if a != "--lab"]
+    lab_only = "--lab" in sys.argv[1:]
+    root = args[0] if len(args) > 0 else "dist"
+    out = args[1] if len(args) > 1 else "shots"
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):  # stale screens of earlier rows must not pass for the current build
         if f.endswith(".png"):
@@ -1663,6 +1760,10 @@ def main() -> int:
             chrome = "/usr/bin/google-chrome"
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
+            if lab_only:  # C55b: the lab walk alone (--lab)
+                n = walk_lab_shots(browser, f"http://localhost:{port}", failures, out)
+                browser.close()
+                raise _Done
             page = browser.new_page(viewport={"width": 390, "height": 844})
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -1705,7 +1806,11 @@ def main() -> int:
             _wait(page, f"!{E}.playing", 3.0)
             walk_punch(page, failures, False)
             failures += [f"page error: {e}" for e in errors]
+            # C55b: the lab at 360 x 640, in its own context.
+            n += walk_lab_shots(browser, f"http://localhost:{port}", failures, out)
             browser.close()
+    except _Done:
+        pass
     finally:
         server.terminate()
     print(f"{n} screens saved to {out}/")
