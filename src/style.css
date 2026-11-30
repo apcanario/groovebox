@@ -3378,6 +3378,32 @@ button:disabled {
   background: var(--text);
   color: var(--bg);
 }
+/* M8 (MELODY-SPEC 8.2, 8.3): the round switch, Lead forward, Copy results and its fallback box. */
+.lab-bar,
+.lab-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.lab-best {
+  flex-basis: 100%;
+}
+.lab-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.lab-manual-box {
+  min-height: 96px;
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font: inherit;
+}
 .lab-reach-box {
   position: relative;
   height: 60vh;

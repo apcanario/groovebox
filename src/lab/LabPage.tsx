@@ -1,14 +1,20 @@
 /**
- * F3 (spec 10.3, 10.6): the lab at `#lab`, a plain page not linked from the UI. It plays through an Engine of its own
+ * F3 (spec 10.3, 10.6), M8 (MELODY-SPEC 8): the lab at `#lab`, a plain page not linked from the UI. It plays through an Engine of its own
  * (src/engine/, never Tone.js here), opens no song store and writes only LAB_KEY, so it has no effect on the app or on
  * saved jams.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
 import { STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
-import { LEAD_VERSION } from "../music/leadPlanned.ts";
 import {
+  LAB_KEY,
   LAB_SEEDS,
+  ROUND1_NEW,
+  SIDES3,
+  copyText,
+  hasRound2,
+  isRound2,
+  labOrders,
   labSeeds,
   labSong,
   loadStore,
@@ -16,11 +22,20 @@ import {
   reachFrom,
   saveStore,
   seedKey,
+  seedKey2,
+  setBest,
+  setSame,
   setVerdict,
+  setVerdict2,
   sideVersion,
+  sideVersion2,
   tallyLine,
+  tallyLine2,
   type LabStore,
+  type Round2Verdicts,
+  type SeedVerdicts,
   type Side,
+  type Side3,
   type Verdict,
 } from "./lab.ts";
 
@@ -108,71 +123,152 @@ function Reach() {
   );
 }
 
+/** What a Play button plays: round 1's side A or B, or round 2's A, B or C. */
+type PlayKey = { vibe: string; index: number; round: 1 | 2; side: Side | Side3 };
+const keyOf = (p: PlayKey) => (p.round === 1 ? `${p.vibe}:${p.index}:${p.side}` : `${p.vibe}:${p.index}:r2:${p.side}`);
+
+/** Copy results (MELODY-SPEC 8.3): the clipboard where it takes the text, else a selected read-only box. */
+function CopyResults() {
+  const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState<string | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (manual !== null && box.current) {
+      box.current.focus();
+      box.current.select();
+    }
+  }, [manual]);
+  const copy = async () => {
+    const text = copyText(storage());
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("no clipboard");
+      await navigator.clipboard.writeText(text);
+      setManual(null);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setManual(text);
+    }
+  };
+  return (
+    <div class="lab-copy">
+      <button class={`lab-btn${copied ? " on" : ""}`} data-lab-copy onClick={() => void copy()}>
+        {copied ? "Copied" : "Copy results"}
+      </button>
+      {manual !== null && (
+        <label class="lab-manual">
+          Copy this by hand
+          <textarea ref={box} class="lab-manual-box" data-lab-manual readOnly value={manual} />
+        </label>
+      )}
+    </div>
+  );
+}
+
 export function LabPage() {
   const engine = useRef<Engine | null>(null);
   const [store, setStore] = useState<LabStore>(() => loadStore(storage()));
   const [kept, setKept] = useState(true);
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<PlayKey | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [round, setRound] = useState<1 | 2>(2);
+  const [forward, setForward] = useState(false);
   const line = tallyLine(store, LAB_VIBES, vibeName);
+  const line2 = tallyLine2(store, LAB_VIBES, vibeName);
+  const playingKey = playing ? keyOf(playing) : null;
 
   useEffect(() => {
     const w = window as unknown as { __lab: unknown };
-    w.__lab = { engine: () => engine.current, playing: () => playing, store: () => store };
+    w.__lab = { engine: () => engine.current, playing: () => playingKey, store: () => store, key: LAB_KEY, round: () => round, forward: () => forward };
   });
 
-  const play = async (vibe: string, index: number, side: Side) => {
-    const key = `${vibe}:${index}:${side}`;
+  const versionOf = (p: PlayKey) =>
+    p.round === 1 ? sideVersion(labSeeds(p.vibe)[p.index], p.side as Side) : sideVersion2(labOrders(p.vibe)[p.index], p.side as Side3);
+
+  const start = async (p: PlayKey, fwd: boolean) => {
+    if (!engine.current) {
+      const e = new Engine();
+      await e.init();
+      engine.current = e;
+    }
+    const e = engine.current;
+    e.stop();
+    const base = vibeSong(p.vibe);
+    if (!base) return;
+    const s = labSeeds(p.vibe)[p.index];
+    const { song, section } = labSong(base, vibeStart(p.vibe), s.seed, versionOf(p), fwd);
+    e.loadSong(song, section);
+    e.play();
+    setPlaying(p);
+    setError(null);
+  };
+
+  const play = async (p: PlayKey) => {
     try {
-      if (!engine.current) {
-        const e = new Engine();
-        await e.init();
-        engine.current = e;
-      }
-      const e = engine.current;
-      e.stop();
-      if (playing === key) {
+      if (playingKey === keyOf(p)) {
+        engine.current?.stop();
         setPlaying(null);
         return;
       }
-      const base = vibeSong(vibe);
-      if (!base) return;
-      const s = labSeeds(vibe)[index];
-      const { song, section } = labSong(base, vibeStart(vibe), s.seed, sideVersion(s, side));
-      e.loadSong(song, section);
-      e.play();
-      setPlaying(key);
-      setError(null);
+      await start(p, forward);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
 
-  const judge = (vibe: string, index: number, side: Side, v: Verdict) => {
-    const next = setVerdict(store, vibe, index, labSeeds(vibe)[index], side, v);
+  const toggleForward = () => {
+    const next = !forward;
+    setForward(next);
+    // The side playing now is heard with the switch at once.
+    if (playing) start(playing, next).catch((err) => setError(err instanceof Error ? err.message : String(err)));
+  };
+
+  const keep = (next: LabStore) => {
     setStore(next);
     setKept(saveStore(storage(), next));
   };
+
+  const judge = (vibe: string, index: number, side: Side, v: Verdict) => keep(setVerdict(store, vibe, index, labSeeds(vibe)[index], side, v));
 
   return (
     <div class="lab">
       <h1>Lab</h1>
       <p>
-        Each vibe, {LAB_SEEDS} seeds. A and B are the old and the new lead planner on the same patch, in an order drawn
-        per seed. Play each, then Keep or Kill it (tap again to clear). Only your ears say whether a line is good.
+        Each vibe, {LAB_SEEDS} seeds. Round 1: A and B are the old planner and version 3 on the same patch. Round 2: A, B
+        and C are versions 1, 3 and 4 on the same patch and seeds, in an order drawn per seed. Play each, then Keep or Kill
+        it (tap again to clear); in round 2 also pick the Best, or Same if you cannot tell them apart. Only your ears say
+        whether a line is good.
       </p>
+      <div class="lab-bar">
+        <button class={`lab-btn${round === 1 ? " on" : ""}`} data-lab-round="1" aria-pressed={round === 1} onClick={() => setRound(1)}>
+          Round 1
+        </button>
+        <button class={`lab-btn${round === 2 ? " on" : ""}`} data-lab-round="2" aria-pressed={round === 2} onClick={() => setRound(2)}>
+          Round 2
+        </button>
+        <button class={`lab-btn${forward ? " on" : ""}`} data-lab-forward aria-pressed={forward} onClick={toggleForward}>
+          Lead forward {forward ? "on" : "off"}
+        </button>
+      </div>
       <Viewport />
       <p class="lab-tally" data-lab-tally>
-        {line}
+        Round 1: {line}
       </p>
+      <p class="lab-tally" data-lab-tally2>
+        Round 2: {line2}
+      </p>
+      <CopyResults />
       {!kept && <p class="lab-warn">Verdicts could not be stored on this device; they last until a reload.</p>}
       {error && <p class="lab-warn">{error}</p>}
       {LAB_VIBES.map((vibe) => {
         const def = STYLES[vibe];
         const seeds = labSeeds(vibe);
         const base = vibeSong(vibe);
-        const probe = base ? labSong(base, vibeStart(vibe), 0, LEAD_VERSION) : null;
+        const probe = base ? labSong(base, vibeStart(vibe), 0, ROUND1_NEW) : null;
         const lead = probe ? probe.song.sections[probe.section][probe.layer] : null;
+        const r2 = hasRound2(def);
+        const orders = labOrders(vibe);
         return (
           <section class="lab-vibe" data-lab-vibe={vibe} key={vibe}>
             <h2>{def.name}</h2>
@@ -181,31 +277,82 @@ export function LabPage() {
               {probe?.forced ? "; its sections have no lead in Lead mode, so the lab switches Layer 1 to it" : ""}
               {(lead?.gen.style ?? "pulse") === "pulse" ? "; F3 leaves Pulse as it was, so A and B can sound the same" : ""}.
             </p>
-            {seeds.map((s, i) => {
-              const v = store[seedKey(vibe, i)];
-              const given = v && v.newSide === s.newSide ? v : undefined;
-              return (
-                <div class="lab-seed" key={i}>
-                  <span class="lab-seed-n">Seed {i + 1}</span>
-                  {(["A", "B"] as const).map((side) => {
-                    const key = `${vibe}:${i}:${side}`;
-                    return (
-                      <div class="lab-side" key={side}>
-                        <button class={`lab-btn${playing === key ? " on" : ""}`} data-lab-play={key} onClick={() => void play(vibe, i, side)}>
-                          {playing === key ? `Stop ${side}` : `Play ${side}`}
+            {!r2 && (
+              <p class="lab-note" data-lab-only1>
+                Versions 3 and 4 are the same planner here, so this vibe has round 1 only.
+              </p>
+            )}
+            {(round === 1 || !r2) &&
+              seeds.map((s, i) => {
+                const v = store[seedKey(vibe, i)] as SeedVerdicts | undefined;
+                const given = v && v.newSide === s.newSide ? v : undefined;
+                return (
+                  <div class="lab-seed" key={i}>
+                    <span class="lab-seed-n">Seed {i + 1}</span>
+                    {(["A", "B"] as const).map((side) => {
+                      const key = `${vibe}:${i}:${side}`;
+                      return (
+                        <div class="lab-side" key={side}>
+                          <button class={`lab-btn${playingKey === key ? " on" : ""}`} data-lab-play={key} onClick={() => void play({ vibe, index: i, round: 1, side })}>
+                            {playingKey === key ? `Stop ${side}` : `Play ${side}`}
+                          </button>
+                          <button class={`lab-btn${given?.[side] === "keep" ? " on" : ""}`} data-lab-keep={key} onClick={() => judge(vibe, i, side, "keep")}>
+                            Keep
+                          </button>
+                          <button class={`lab-btn${given?.[side] === "kill" ? " on" : ""}`} data-lab-kill={key} onClick={() => judge(vibe, i, side, "kill")}>
+                            Kill
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            {round === 2 &&
+              r2 &&
+              seeds.map((_s, i) => {
+                const order = orders[i];
+                const v = store[seedKey2(vibe, i)] as Round2Verdicts | undefined;
+                const given = v && isRound2(v) && v.order.every((x, j) => x === order[j]) ? v : undefined;
+                const base2 = `${vibe}:${i}:r2`;
+                return (
+                  <div class="lab-seed" key={i}>
+                    <span class="lab-seed-n">Seed {i + 1}</span>
+                    {SIDES3.map((side) => {
+                      const key = `${base2}:${side}`;
+                      return (
+                        <div class="lab-side" key={side}>
+                          <button class={`lab-btn${playingKey === key ? " on" : ""}`} data-lab-play={key} onClick={() => void play({ vibe, index: i, round: 2, side })}>
+                            {playingKey === key ? `Stop ${side}` : `Play ${side}`}
+                          </button>
+                          <button class={`lab-btn${given?.[side] === "keep" ? " on" : ""}`} data-lab-keep={key} onClick={() => keep(setVerdict2(store, vibe, i, order, side, "keep"))}>
+                            Keep
+                          </button>
+                          <button class={`lab-btn${given?.[side] === "kill" ? " on" : ""}`} data-lab-kill={key} onClick={() => keep(setVerdict2(store, vibe, i, order, side, "kill"))}>
+                            Kill
+                          </button>
+                        </div>
+                      );
+                    })}
+                    <div class="lab-side lab-best">
+                      {SIDES3.map((side) => (
+                        <button
+                          key={side}
+                          class={`lab-btn${given?.best === side ? " on" : ""}`}
+                          data-lab-best={`${base2}:${side}`}
+                          aria-pressed={given?.best === side}
+                          onClick={() => keep(setBest(store, vibe, i, order, side))}
+                        >
+                          Best {side}
                         </button>
-                        <button class={`lab-btn${given?.[side] === "keep" ? " on" : ""}`} data-lab-keep={key} onClick={() => judge(vibe, i, side, "keep")}>
-                          Keep
-                        </button>
-                        <button class={`lab-btn${given?.[side] === "kill" ? " on" : ""}`} data-lab-kill={key} onClick={() => judge(vibe, i, side, "kill")}>
-                          Kill
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                      ))}
+                      <button class={`lab-btn${given?.same ? " on" : ""}`} data-lab-same={base2} aria-pressed={!!given?.same} onClick={() => keep(setSame(store, vibe, i, order))}>
+                        Same
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
           </section>
         );
       })}
