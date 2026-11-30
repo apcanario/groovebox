@@ -10,90 +10,25 @@
  */
 import { describe, expect, it } from "vitest";
 import { buildChord } from "./chords.ts";
-import type { Band, MelodyDef, StyleDef } from "./data.ts";
+import type { MelodyDef } from "./data.ts";
 import { LEAD_SHAPES, PHRASE_BARS, type LeadParams } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
-import { leadKnobs } from "./leadKit.ts";
-import { MEASURES } from "./leadMeasure.ts";
 import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { changeLoops, profileFrom } from "./leadPlanned.ts";
 import { playLead, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { melodyAudit4 as audit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
-import { MELODY_MEASURES, measureMelody } from "./melodyMeasure.ts";
+import { measureMelody } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
+import { melodyAudit4, outside4, type FloorRow } from "./profiles4.testkit.ts";
 import { STYLES } from "./styles.ts";
 
 export const M6_VIBES = ["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"] as const;
-const COUNTED = ["cadencePair", "endClosed"];
 
 const melodyOf = (id: string): MelodyDef => {
   const m = STYLES[id].melody;
   if (!m || m === "v3") throw new Error(`${id}: no melody block`);
   return m;
 };
-
-/**
- * MELODY-SPEC 7.1 (N2): `motifShape`'s low end is judged on the units that can restate the motif. A Phrase's `B` (its
- * last unit, 4.5: `answer` or `fragment`) redraws the shape by design and is left out, so a two-unit Phrase (A, B) has
- * no unit to judge and `floorShape` is null; the high end is judged on every unit (`melody.motifShape`, section 6).
- * Each row is the audit's (`audit4`), its phrase played again as the audit plays it (the whole-phrase motifShape must
- * match, so the notes are the same) and measured without the B unit. Other styles have no B: `floorShape` is the whole.
- */
-type FloorRow = MelodyPhraseAudit & { floorShape: number | null };
-function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number } = {}): FloorRow[] {
-  const rows = audit4(id, seeds, opts);
-  const { gen, song } = auditLead(id);
-  if (leadKnobs(gen).style !== "phrase") return rows.map((r) => ({ ...r, floorShape: r.melody.motifShape }));
-  const steps = 16 * phraseBars(gen);
-  const loop = Math.max(0, Math.floor(opts.loop ?? 0));
-  const from = steps * loop;
-  const unit = 16 * (STYLES[id].melody as MelodyDef).motifBars!;
-  const scale = scalePitchClasses(song.key, song.mood);
-  const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor((step + from) / 16) % song.degrees.length]).tones;
-  return rows.map((r) => {
-    const ns = playLead({ ...gen, seed: r.seed }, (steps / 16) * (loop + 1), song, { version: opts.version ?? 4, vibe: id })
-      .filter((n) => n.at >= from)
-      .map((n) => ({ ...n, at: n.at - from }));
-    const whole = measureMelody(ns, { steps, scale, chordAt, unitSteps: unit }).motifShape;
-    if (whole !== r.melody.motifShape) throw new Error(`${id} seed ${r.seed}: not the audit's phrase`);
-    const floorShape = measureMelody(ns.filter((n) => n.at < steps - unit), { steps: steps - unit, scale, chordAt, unitSteps: unit }).motifShape;
-    return { ...r, floorShape };
-  });
-}
-
-/** The bands a vibe's seeds break (none when inside them all): bands4, then the kept bands of its lead profile (as M5). */
-function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): string[] {
-  const out: string[] = [];
-  const m = def.melody as MelodyDef;
-  const check = (name: string, x: number | null, b: Band, who: string) => {
-    if (x === null || x < b[0] - 1e-9 || x > b[1] + 1e-9) out.push(`${name} ${x === null ? "none" : x.toFixed(2)} not in ${b[0]}..${b[1]}${who}`);
-  };
-  for (const k of MELODY_MEASURES) {
-    const b = m.bands4[k];
-    if (!b) continue;
-    if (COUNTED.includes(k)) {
-      check(k, rows.filter((r) => r.melody[k] === 1).length / rows.length, b, " (share of seeds)");
-      continue;
-    }
-    for (const r of rows) {
-      // 7.1 (N2): motifShape's low end on the units that can restate (floorShape, null: not judged), its high end on all.
-      if (k === "motifShape" && "floorShape" in r) {
-        const f = (r as FloorRow).floorShape;
-        if (f !== null && f < b[0] - 1e-9) check(k, f, b, ` seed ${r.seed} (restating units)`);
-        else if (r.melody[k] === null || r.melody[k]! > b[1] + 1e-9) check(k, r.melody[k], b, ` seed ${r.seed}`);
-        continue;
-      }
-      if (r.melody[k] !== null || !["nctResolved", "nctStrong"].includes(k)) check(k, r.melody[k], b, ` seed ${r.seed}`);
-    }
-  }
-  for (const k of MEASURES) {
-    const b = def.lead!.bands[k];
-    if (!b || k === "barReuse") continue; // replaced by motifRhythm and motifShape at version 4 (MELODY-SPEC 6.1)
-    for (const r of rows) check(k, r.lead[k], b, ` seed ${r.seed} (kept)`);
-  }
-  return out;
-}
 
 const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phraseBars(auditLead(id).gen));
 
@@ -102,10 +37,14 @@ const UNMET = new Set<string>([
   ...["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
   // Breakbeat fell back on 2 of 64 seeds at default knobs; 0 since N1 slice a (released).
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars. Notes the same at both ends (seeds of 4):
-  // Progressive Tension 4 (Progressive's Shape is judged Rise against Fall since N2, below); Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4; Lo-fi Tension 1,
-  // Variation 2; Synthwave Shape 4 (M4's Hook lean leaves the notes the same: rise, arch, fall and free identical on
-  // 4 of 4 seeds; background C49b), Tension 3.
-  "progressive:knob:tension",
+  // Progressive Shape 4, Tension 4; Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4;
+  // Lo-fi Tension 1, Variation 2; Synthwave Shape 4 (M4's Hook lean leaves the notes the same: rise, arch, fall and
+  // free identical on 4 of 4 seeds; background C49b), Tension 3.
+  // Progressive's Shape (N2, MELODY-SPEC 5: Shape acts on the anchors only and Free keeps the profile's rise): its ends
+  // (rise, free) give the same notes on 4 of 4 seeds by the spec, so 4.10's line cannot hold here until V1 rules on
+  // 4.10 (docs/reviews/11e-fable-handoff.md, "From N2"). Rise against Fall differ on 4 of 4 ("Progressive: Shape Rise
+  // and Fall give different notes", below).
+  "progressive:knob:shape", "progressive:knob:tension",
   "drumAndBass:knob:tension", "drumAndBass:knob:variation",
   // Breakbeat Tension released by N1 slice c (its figures before a half bar, with no anticipation in the profile).
   "breakbeat:knob:shape", "breakbeat:knob:variation",
@@ -130,7 +69,8 @@ const UNMET = new Set<string>([
   // 1 of 8 seeds (12075339) and 6 of 64 fall back to version 3 ("loFi:direction-fall").
   "loFi:direction", "loFi:shape-fall", "loFi:direction-fall",
   // Synthwave's played lengths: since N2 (MELODY-SPEC 5) judged at Slide 0, where bars 1 to 3 match on 8 of 8 (at the
-  // style file's Slide 0.15 they differ on 4 of 8, 2.5 against 4 steps: Slide holds a note into the next bar).
+  // style file's Slide 0.15 they differ on 4 of 8, 2.5 against 4 steps: Slide holds a note into the next bar; a test
+  // below keeps that count).
 ]);
 
 /** The bands each vibe misses at 8 seeds, L0 and L4 alike (docs/reviews/M6-after.md, "Misses"); a new miss turns red. */
@@ -183,6 +123,50 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
     const rows = melodyAudit4("drumAndBass");
     expect(rows.every((r) => r.floorShape !== null)).toBe(true);
     expect(rows.some((r) => r.floorShape !== r.melody.motifShape)).toBe(true);
+    // The unit left out is B, the last (N2-review m2): on every seed floorShape is the phrase measured on its notes
+    // before the last unit, and on some seed it is not the phrase measured without the first unit (A).
+    const { gen, song } = auditLead("drumAndBass");
+    const steps = 16 * phraseBars(gen);
+    const unit = 16 * melodyOf("drumAndBass").motifBars!;
+    expect(steps / unit, "Drum and bass is four units").toBe(4);
+    const scale = scalePitchClasses(song.key, song.mood);
+    const chordAt = (from: number) => (step: number) =>
+      buildChord(song.key, song.mood, song.degrees[Math.floor((step + from) / 16) % song.degrees.length]).tones;
+    let notA = 0;
+    for (const r of rows) {
+      expect(r.floorJudged, `seed ${r.seed}`).toBe(true);
+      const ns = playLead({ ...gen, seed: r.seed }, steps / 16, song, { version: 4, vibe: "drumAndBass" });
+      const withoutB = measureMelody(ns.filter((n) => n.at < steps - unit), { steps: steps - unit, scale, chordAt: chordAt(0), unitSteps: unit });
+      expect(r.floorShape, `seed ${r.seed}: B left out`).toBe(withoutB.motifShape);
+      const withoutA = measureMelody(
+        ns.filter((n) => n.at >= unit).map((n) => ({ ...n, at: n.at - unit })),
+        { steps: steps - unit, scale, chordAt: chordAt(unit), unitSteps: unit },
+      );
+      if (withoutA.motifShape !== r.floorShape) notA++;
+    }
+    expect(notA, "seeds where leaving out A would read another value").toBeGreaterThan(0);
+  });
+
+  it("a null floorShape is a miss on a form that restates; only a two-unit Phrase leaves the low end unjudged (7.1, N2-review S1)", () => {
+    // Drum and bass (A, A', A, B: A' and A can restate) with one seed's floorShape made null: outside4 names it.
+    const rows = melodyAudit4("drumAndBass");
+    const blanked: FloorRow[] = rows.map((r, i) => (i === 0 ? { ...r, floorShape: null } : r));
+    expect(outside4(blanked, STYLES.drumAndBass)).toContain(
+      `motifShape none not in ${melodyOf("drumAndBass").bands4.motifShape!.join("..")} seed ${rows[0].seed} (restating units)`,
+    );
+    // Lo-fi (A, B): no unit can restate, so a null floorShape is not judged.
+    const lofi = melodyAudit4("loFi");
+    for (const r of lofi) expect(r.floorJudged, `seed ${r.seed}`).toBe(false);
+    expect(outside4(lofi, STYLES.loFi).filter((s) => s.includes("(restating units)"))).toEqual([]);
+  });
+
+  it("version 3's rows are judged on the whole phrase: the B exemption is version 4's form only (N2-review m3)", () => {
+    for (const id of ["drumAndBass", "loFi"]) {
+      for (const r of melodyAudit4(id, AUDIT_SEEDS, { version: 3 })) {
+        expect(r.floorShape, `${id} seed ${r.seed}`).toBe(r.melody.motifShape);
+        expect(r.floorJudged, `${id} seed ${r.seed}`).toBe(true);
+      }
+    }
   });
 
   it("the floors hold on the style files: motifShape from 0.6 up, distinct from 3 up (7.1)", () => {
@@ -222,12 +206,8 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         expect(motifFallbacks()).toBe(0);
       });
 
-      for (const [key, lo, hi] of KNOBS) {
-        // Progressive's Shape (MELODY-SPEC 5, N2): it acts on the anchors only and Free keeps the profile's rise, so the
-        // knob's ends (rise, free) are the same by the spec; it is judged Rise against Fall.
-        const ends = id === "progressive" && key === "shape";
-        const [min, max] = ends ? ["rise", "fall"] : [lo, hi];
-        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: ${ends ? "Rise and Fall give" : "its minimum and maximum give"} different notes, both planned by version 4`, () => {
+      for (const [key, min, max] of KNOBS)
+        test(id, `knob:${key}`)(`${key === "density" ? "Busy" : key}: its minimum and maximum give different notes, both planned by version 4`, () => {
           const { gen, song } = auditLead(id);
           for (const seed of [gen.seed, 1, 77, 1234]) {
             const p = { ...gen, seed };
@@ -240,7 +220,6 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
             expect(play(min, "minimum"), `seed ${seed}`).not.toEqual(play(max, "maximum"));
           }
         });
-      }
     });
 
   it("Progressive: Shape Free gives Rise's notes, planned by version 4 (MELODY-SPEC 5: Free keeps the profile's rise)", () => {
@@ -253,6 +232,19 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         return ns;
       };
       expect(play("free"), `seed ${seed}`).toBe(play("rise"));
+    }
+  });
+
+  it("Progressive: Shape Rise and Fall give different notes, both planned by version 4 (Shape acts on the anchors, 4.6)", () => {
+    const { gen, song } = auditLead("progressive");
+    for (const seed of [gen.seed, 1, 77, 1234]) {
+      const play = (shape: string) => {
+        resetMotifFallbacks();
+        const ns = full(playLead({ ...gen, seed, shape: shape as LeadParams["shape"] }, 32, song, { version: 4, vibe: "progressive" }));
+        expect(motifFallbacks(), `seed ${seed} ${shape}: fell back to version 3`).toBe(0);
+        return ns;
+      };
+      expect(play("fall"), `seed ${seed}`).not.toEqual(play("rise"));
     }
   });
 
@@ -338,4 +330,15 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         }
       },
     );
+
+  it("Synthwave at the style file's Slide: bars 1 to 3's played lengths differ on 4 of 8 seeds (the onsets hold; N2-review m6)", () => {
+    let differ = 0;
+    for (const { seed, notes, fallbacks } of firstPhrases("synthwave")) {
+      expect(fallbacks, `seed ${seed}: fell back to version 3`).toBe(0);
+      const bar = (b: number) => notes.filter((n) => Math.floor(n.at / 16) === b).map((n) => `${n.at % 16}:${n.len.toFixed(3)}`).join(" ");
+      if (bar(1) !== bar(0) || bar(2) !== bar(0)) differ++;
+    }
+    expect(auditLead("synthwave").gen.slide, "the style file's Slide").toBeCloseTo(0.15, 6);
+    expect(differ).toBe(4);
+  });
 });
