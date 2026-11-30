@@ -76,8 +76,10 @@ const UNMET = new Set<string>([
   "progressive:knob:range", "drumAndBass:knob:range",
   "breakbeat:knob:phrase",
   "loFi:knob:shape",
-  // Drum and bass: no leap of a sixth or more on any of the 8 seeds (largest 5 or 7 semitones): bigLeapBars is not
-  // placed by version 4 (C49g).
+  // Drum and bass: since N1 slice b every one of the 8 seeds holds exactly one leap of a sixth or an octave (0 of 8
+  // before: bigLeapBars was not placed, C49g), with spec 10.3's step back (lineBreaks), but the step back is a scale
+  // step (2 semitones at most) on 1 of 8 (827372443); on 7 it is a chord tone 3 to 5 semitones away. A scale step on
+  // 7 of 8 (all but 214686028) would leave Shape's ends the same on seed 1 (docs/reviews/N1.md, "Slice b").
   "drumAndBass:bigLeap",
   // Lo-fi: direction +2 to +3.25 on all 8 seeds. The rise comes from restating the motif over the chords under it
   // (IV, V, i, i), not from the anchors (valley over 2 units is flat). No melody-block value turns it (15 tried, at

@@ -35,9 +35,11 @@ export default {
     bands: { steps: [0.4, 0.9], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [6, 12], rest: [0, 0.3] },
   },
   // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 4
-  // half-time notes, A, A′ (tail), A, B (answer); the one big leap of a sixth or an octave opens B, then steps back
-  // (bigLeapBars, in `lead`); arch, peak once; weak passing and neighbour figures; open at bar 4, closed on the root
-  // at bar 8. cadencePair's band is the share of the 8 seeds.
+  // half-time notes, A, A′ (tail), A, B (answer); arch, peak once; weak passing and neighbour figures; open at bar 4,
+  // closed on the root at bar 8. The one big leap of a sixth or an octave per 8 bars (bigLeapBars, in `lead`) is
+  // placed by version 4's planner (N1, `placeBigLeaps` in leadMotif.ts), then steps back: B's start is tried first,
+  // but on the audit's seeds it lands in another unit (docs/reviews/N1.md, "Slice b"). cadencePair's band is the
+  // share of the 8 seeds.
   melody: {
     motifBars: 2,
     pitches: [3, 4],

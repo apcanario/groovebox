@@ -7,7 +7,7 @@
  */
 import { MELODY_MOVES, type CellDef, type MelodyDef, type MelodyMove } from "./data.ts";
 import type { LeadShape } from "./lead.ts";
-import { BACK_MAX, busyCell, cellSteps, contour, LEAP_OVER, MAX_LEAP, OCTAVE, lineBreaks, strongOnsets, tileCell, windowNotes, type LeadKnobs, type Line, type LineContext, type LineNote, type Onset } from "./leadKit.ts";
+import { BACK_MAX, BIG_LEAPS, busyCell, cellSteps, contour, LEAP_OVER, MAX_LEAP, OCTAVE, lineBreaks, strongOnsets, tileCell, windowNotes, type LeadKnobs, type Line, type LineContext, type LineNote, type Onset } from "./leadKit.ts";
 import { countBig, GENERIC_CELLS, lineContext, planPhrase, plannedBars, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
 import { createRng, deriveSeed, type Rng } from "./random.ts";
 
@@ -894,6 +894,15 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   const minRest = profile.endRest ?? Math.max(2, Math.round(steps / 16));
   const moveRng = createRng(deriveSeed(seed, MOTIF_STREAMS.moves));
   const cap = Math.max(0, Math.min(PLAN_TRIES, opts.tries ?? PLAN_TRIES));
+  // The leap's direction toward the contour: the slope of the shape the anchors follow (Hook's flat holds none).
+  const aimShape: LeadShape = style === "hook" ? "flat" : shape;
+  const aimAt = (x: number): number => sign(contour(aimShape, Math.min(1, x + 0.01), 0.5) - contour(aimShape, Math.max(0, x - 0.01), 0.5));
+  type Got = { got: NonNullable<ReturnType<typeof buildPhrase>>; attempt: number; drawn: Move[][] };
+  const done = (line: Line, g: Got): MotifPhrase => {
+    const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
+    return { line, ctx: out, fallback: g.attempt === cap - 1 ? 1 : 0, plan: { motif, form, drawn: g.drawn, moves: g.got.moves, shape, anchors, rungs, unitSteps: us, units, plain: g.got.plain, attempt: g.attempt, beforeEnd: g.got.beforeEnd, openMidi: g.got.openMidi } };
+  };
+  const gots: Got[] = [];
   for (let attempt = 0; attempt < cap; attempt++) {
     // The cap's last attempt (8, or `opts.tries`) is the all-repeat form, the ladder's level 1.
     const allRepeat = attempt === cap - 1;
@@ -904,14 +913,119 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     // the phrase is realised unit by unit instead (the peak first).
     const got = buildPhrase(args) ?? buildPhrase({ ...args, rng: createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form)) }, false);
     if (!got) continue;
-    const line = got.line;
-    const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
-    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt, beforeEnd: got.beforeEnd, openMidi: got.openMidi } };
+    if (!profile.bigLeapBars) return done(got.line, { got, attempt, drawn });
+    gots.push({ got, attempt, drawn });
+  }
+  if (profile.bigLeapBars && gots.length) {
+    // The profile's big leap (4.3, last bullet; Drum and bass): one sixth or octave per `bigLeapBars`, then a step
+    // back. Every attempt's phrase is planned; the first that holds it in the best way of BIG_TRIES keeps it; where
+    // none does, the first phrase is kept without it.
+    for (const mode of BIG_TRIES)
+      for (const g of gots) {
+        const big = placeBigLeaps(g.got.line, profile.bigLeapBars, form, us, melody, ctx, input, aimAt, [mode]);
+        if (big) return done(big, g);
+      }
+    return done(gots[0].got.line, gots[0]);
   }
   v3Fallbacks++;
   const v3 = planPhrase(k, profile, input, seed);
   return { ...v3, plan: null, fallback: 2 };
 }
+
+/**
+ * The profile's big leap (MELODY-SPEC 4.3, last bullet; section 5, Drum and bass: "the one big leap of a sixth or
+ * octave opens B, then steps back"), placed on a planned line: in each stretch of `every` bars, one move of a sixth or
+ * an octave (BIG_LEAPS) from a chord tone onto a tone of the chord sounding there, and the next note stepping back the
+ * other way: one stair step (two semitones at most), or where `modes` allow it, a chord tone a fourth away at most
+ * (spec 10.3's step back, as lineBreaks counts it). Onsets are tried at the start of a B unit, then of any developed
+ * unit, then nearest the stretch's middle (a developed unit's before a stated one's). Each mode is [toward the contour
+ * (`aimAt`, the shape's slope where the leap sounds; 0 takes either way), a chord-tone step back allowed, developed
+ * units only]; for each onset the pitches nearest the note as planned. Neither ending is moved (one may be the step back
+ * as it stands). Kept only where the line keeps every rule it kept (lineBreaks' outside, wide, ending, no worse back,
+ * the big leaps counted exactly), a step back on a strong onset is a chord tone, one that is not resolves by a stair
+ * step into the next note, and the one peak still holds. Deterministic: no draw. Null where a stretch finds none.
+ */
+export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit[], us: number, melody: MelodyDef, ctx: LineContext, input: PlanInput, aimAt: (x: number) => number, modes: readonly (readonly [boolean, boolean, boolean])[]): Line | null {
+  const count = Math.max(1, Math.floor(line.steps / (16 * every)));
+  const st = stair(ctx);
+  const isTone = (m: number, at: number): boolean => input.chordAt(at).map(pc).includes(pc(m));
+  const breaks = (l: Line, n: number) => lineBreaks(l, { ...ctx, end: true, bigAt: undefined, bigLeaps: n });
+  const units = form.length;
+  const h = form.findIndex((f) => f.cad === "open");
+  const fixed = new Set([line.notes.length - 1, h >= 0 ? lastOf(line.notes, h, us) : -1]);
+  const peakOk = (l: Line): boolean => {
+    if (melody.peak !== "once" || units < 2) return true;
+    const top = Math.max(...l.notes.map((n) => n.midi));
+    return new Set(l.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us))).size === 1;
+  };
+  let cur = line;
+  for (let b = 0; b < count; b++) {
+    const from = (b * line.steps) / count;
+    const to = ((b + 1) * line.steps) / count;
+    const ns = cur.notes;
+    const backBefore = breaks(cur, b).back;
+    const strong = strongOnsets(ns.map((n) => n.at));
+    const starts = (want: (u: number) => boolean): number[] =>
+      form.flatMap((_, u) => {
+        const i = ns.findIndex((n) => n.at >= u * us && n.at < (u + 1) * us);
+        return want(u) && i >= 0 && ns[i].at >= from && ns[i].at < to ? [i] : [];
+      });
+    const mid = (from + to) / 2;
+    const rest = ns.map((_, i) => i).filter((i) => ns[i].at >= from && ns[i].at < to).sort((x, y) => Math.abs(ns[x].at - mid) - Math.abs(ns[y].at - mid) || x - y);
+    // A stated unit (a, A) is heard again as stated (4.5): its onsets come last.
+    const inDev = (i: number): boolean => !isStated(form[Math.min(units - 1, Math.floor(ns[i].at / us))].slot);
+    const order = [...new Set([...starts((u) => form[u].slot === "B"), ...starts((u) => !isStated(form[u].slot)), ...rest.filter(inDev), ...rest])];
+    let placed: Line | null = null;
+    // First a leap toward the contour (up where the unit's anchor sits above the one before, down where below), at
+    // any onset in the order; then a leap either way.
+    for (const [pass, chordBack, devOnly] of modes) {
+      for (const i of devOnly ? order.filter(inDev) : order) {
+        // An ending is not moved: it may be the step back only as it stands.
+        if (i < 1 || i + 1 >= ns.length || fixed.has(i)) continue;
+        const p = ns[i - 1].midi;
+        if (!isTone(p, ns[i - 1].at)) continue;
+        const aim = aimAt(ns[i].at / line.steps);
+        const cands = ladder(input.chordAt(ns[i].at), ctx)
+          .filter((m) => BIG_LEAPS.includes(Math.abs(m - p)) && (!pass || aim === 0 || sign(m - p) === aim))
+          .sort((x, y) => Math.abs(x - ns[i].midi) - Math.abs(y - ns[i].midi) || x - y);
+        for (const m of cands) {
+          // The step back: one stair step (two semitones at most); with `chordBack`, else a chord tone a fourth away at
+          // most, as lineBreaks counts it (spec 10.3).
+          const step = st[st.indexOf(m) - sign(m - p)];
+          const tone = ladder(input.chordAt(ns[i + 1].at), ctx).filter((x) => sign(x - m) === -sign(m - p) && Math.abs(x - m) <= BACK_MAX).sort((x, y) => Math.abs(x - m) - Math.abs(y - m))[0];
+          const back = step !== undefined && Math.abs(step - m) <= 2 && (!chordBack || !strong[i + 1] || isTone(step, ns[i + 1].at)) ? step : chordBack ? tone : undefined;
+          if (back === undefined) continue;
+          if (fixed.has(i + 1) && back !== ns[i + 1].midi) continue;
+          if (strong[i + 1] && !isTone(back, ns[i + 1].at)) continue;
+          const after = ns[i + 2];
+          // The note after the step back is a chord tone, or the step back resolves into it by one stair step (or holds).
+          if (!isTone(back, ns[i + 1].at) && !(after && isTone(after.midi, after.at) && (after.midi === back || Math.abs(st.indexOf(after.midi) - st.indexOf(back)) === 1))) continue;
+          const next: Line = { ...cur, notes: ns.map((n, j) => (j === i ? { ...n, midi: m } : j === i + 1 ? { ...n, midi: back } : n)) };
+          const x = breaks(next, b + 1);
+          if (x.outside || x.wide || x.ending || x.big || x.back > backBefore || !peakOk(next)) continue;
+          placed = next;
+          break;
+        }
+        if (placed) break;
+      }
+      if (placed) break;
+    }
+    if (!placed) return null;
+    cur = placed;
+  }
+  return cur;
+}
+
+/**
+ * The big leap's ways, best first, each tried on every attempt's phrase before the next: [toward the contour, a chord
+ * tone a fourth away at most may be the step back, in a developed unit only]. A stair step back comes before any
+ * chord-tone step back, a developed unit (B, A′) before a stated one (A is heard again as A, 4.5), the contour's way
+ * before the other.
+ */
+const BIG_TRIES: readonly (readonly [boolean, boolean, boolean])[] = [
+  [true, false, true], [true, false, false], [true, true, true], [true, true, false],
+  [false, false, true], [false, false, false], [false, true, true], [false, true, false],
+];
 
 interface BuildArgs {
   k: LeadKnobs;
