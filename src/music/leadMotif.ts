@@ -1002,11 +1002,14 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     // The profile's big leap (4.3, last bullet; Drum and bass): one sixth or octave per `bigLeapBars`, then a step
     // back. Every attempt's phrase is planned; the first that holds it in the best way of BIG_TRIES keeps it; where
     // none does, the first phrase is kept without it.
-    for (const mode of BIG_TRIES)
-      for (const g of gots) {
-        const big = placeBigLeaps(g.got.line, profile.bigLeapBars, form, us, melody, ctx, input, aimAt, [mode]);
-        if (big) return done(big, g);
-      }
+    // A unit boundary first (4.3: "at a unit boundary"), in every way and attempt; then a developed unit's onsets; a
+    // stated unit's last, only where nothing else keeps the rules (docs/reviews/N1-review.md, E3: carried).
+    for (const inner of [0, 1, 2] as const)
+      for (const mode of BIG_TRIES)
+        for (const g of gots) {
+          const big = placeBigLeaps(g.got.line, profile.bigLeapBars, form, us, melody, ctx, input, aimAt, [mode], inner);
+          if (big) return done(big, g);
+        }
     return done(gots[0].got.line, gots[0]);
   }
   v3Fallbacks++;
@@ -1104,14 +1107,15 @@ export function resolveFigures(line: Line, ctx: LineContext): Line {
  * an octave (BIG_LEAPS) from a chord tone onto a tone of the chord sounding there, and the next note stepping back the
  * other way: one stair step (two semitones at most), or where `modes` allow it, a chord tone a fourth away at most
  * (spec 10.3's step back, as lineBreaks counts it). Onsets are tried at the start of a B unit, then of any developed
- * unit, then nearest the stretch's middle (a developed unit's before a stated one's). Each mode is [toward the contour
+ * unit, then of any unit (4.3: "at a unit boundary"); with `inner` 1 then a developed unit's other onsets nearest the
+ * stretch's middle, with 2 a stated unit's too (the last resort: A is heard again as A, 4.5). Each mode is [toward the contour
  * (`aimAt`, the shape's slope where the leap sounds; 0 takes either way), a chord-tone step back allowed, developed
  * units only]; for each onset the pitches nearest the note as planned. Neither ending is moved (one may be the step back
  * as it stands). Kept only where the line keeps every rule it kept (lineBreaks' outside, wide, ending, no worse back,
  * the big leaps counted exactly), a step back on a strong onset is a chord tone, one that is not resolves by a stair
  * step into the next note, and the one peak still holds. Deterministic: no draw. Null where a stretch finds none.
  */
-export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit[], us: number, melody: MelodyDef, ctx: LineContext, input: PlanInput, aimAt: (x: number) => number, modes: readonly (readonly [boolean, boolean, boolean])[]): Line | null {
+export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit[], us: number, melody: MelodyDef, ctx: LineContext, input: PlanInput, aimAt: (x: number) => number, modes: readonly (readonly [boolean, boolean, boolean])[], inner: 0 | 1 | 2 = 2): Line | null {
   const count = Math.max(1, Math.floor(line.steps / (16 * every)));
   const st = stair(ctx);
   const isTone = (m: number, at: number): boolean => input.chordAt(at).map(pc).includes(pc(m));
@@ -1140,7 +1144,9 @@ export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit
     const rest = ns.map((_, i) => i).filter((i) => ns[i].at >= from && ns[i].at < to).sort((x, y) => Math.abs(ns[x].at - mid) - Math.abs(ns[y].at - mid) || x - y);
     // A stated unit (a, A) is heard again as stated (4.5): its onsets come last.
     const inDev = (i: number): boolean => !isStated(form[Math.min(units - 1, Math.floor(ns[i].at / us))].slot);
-    const order = [...new Set([...starts((u) => form[u].slot === "B"), ...starts((u) => !isStated(form[u].slot)), ...rest.filter(inDev), ...rest])];
+    // Unit starts first (4.3: "at a unit boundary"; B's, then a developed unit's, then any); with `inner` 1 a developed
+    // unit's other onsets, with 2 a stated unit's too (A is heard again as A, 4.5: the last resort).
+    const order = [...new Set([...starts((u) => form[u].slot === "B"), ...starts((u) => !isStated(form[u].slot)), ...starts(() => true), ...(inner >= 1 ? rest.filter(inDev) : []), ...(inner >= 2 ? rest : [])])];
     let placed: Line | null = null;
     // First a leap toward the contour (up where the unit's anchor sits above the one before, down where below), at
     // any onset in the order; then a leap either way.

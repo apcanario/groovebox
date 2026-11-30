@@ -1,17 +1,19 @@
 /**
- * Row N1 (bundle 11e, Carried C49, C51, C52, C53, C54): the planner's missing features, slices a, b and c. Each test fails
- * on the planner before its fix (measured counts in docs/reviews/N1.md, "Slice a" and "Slice b").
+ * Row N1 (bundle 11e, Carried C49, C51, C52, C53, C54): the planner's missing features, slices a to d and the review's
+ * fix. Each test fails on the planner before its fix (measured counts in docs/reviews/N1.md, slices a to d, and
+ * docs/reviews/N1-review.md, "Fix").
  */
 import { describe, expect, it } from "vitest";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { drawMotif, figureRoles, GENERIC_MELODY, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import { drawMotif, figureRoles, formOf, GENERIC_MELODY, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
 import { createRng } from "./random.ts";
 import type { CellDef, MelodyDef } from "./data.ts";
 import type { LineContext } from "./leadKit.ts";
 import { buildChord } from "./chords.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { GENERIC_PROFILES, type PlanInput } from "./leadPlanned.ts";
+import { changeLoops, GENERIC_PROFILES, profileFrom, type PlanInput } from "./leadPlanned.ts";
+import { STYLES } from "./styles.ts";
 import { leadKnobs, lineBreaks } from "./leadKit.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
@@ -28,27 +30,80 @@ describe("lead version 4 planner, N1 slice a", () => {
 });
 
 describe("lead version 4 planner, N1 slice b", () => {
-  it("Drum and bass: each 8 bars of the first phrase hold exactly one leap of a sixth or an octave, and the next move steps back (64 seeds; 0 of 64 before, C49g, C53d)", () => {
+  const bigLeapCheck = (loop: number): void => {
     const { gen, song } = auditLead("drumAndBass");
     const bars = phraseBars(gen);
+    const from = 16 * bars * loop;
+    const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
     for (const { seed } of melodyAudit4("drumAndBass", 64)) {
       resetMotifFallbacks();
-      const notes = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "drumAndBass" });
+      const notes = playLead({ ...gen, seed }, bars * (loop + 1), song, { version: 4, vibe: "drumAndBass" }).filter((n) => n.at >= from);
       expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
       for (let b = 0; b < bars; b += 8) {
-        const ns = notes.filter((n) => n.at >= 16 * b && n.at < 16 * (b + 8));
+        const ns = notes.filter((n) => n.at >= from + 16 * b && n.at < from + 16 * (b + 8));
         const big = ns.flatMap((n, i) => (i > 0 && Math.abs(n.midi - ns[i - 1].midi) >= 8 ? [i] : []));
-        expect(big.length, `seed ${seed} bars ${b + 1} to ${b + 8}: leaps of a sixth or more`).toBe(1);
+        expect(big.length, `seed ${seed} L${loop} bars ${b + 1} to ${b + 8}: leaps of a sixth or more`).toBe(1);
         const i = big[0];
         const d = ns[i].midi - ns[i - 1].midi;
         expect([8, 9, 12], `seed ${seed}: leap ${d}`).toContain(Math.abs(d));
         expect(i + 1, `seed ${seed}: a note after the leap`).toBeLessThan(ns.length);
         const back = ns[i + 1].midi - ns[i].midi;
-        // Spec 10.3's step back, as lineBreaks counts it: the other way, a step or a chord tone a fourth away at most.
-        expect(Math.sign(back), `seed ${seed}: steps back`).toBe(-Math.sign(d));
+        // Spec 10.3's step back, as lineBreaks counts it: the other way, a scale step (2 semitones at most) or a tone of
+        // the chord sounding there a fourth away at most. A move of 3 to 5 semitones off the chord fails.
+        expect(Math.sign(back), `seed ${seed}: goes back`).toBe(-Math.sign(d));
         expect(Math.abs(back), `seed ${seed}: a fourth at most`).toBeLessThanOrEqual(BACK_MAX);
+        const onChord = chordAt(ns[i + 1].at).map((t) => ((t % 12) + 12) % 12).includes(((ns[i + 1].midi % 12) + 12) % 12);
+        expect(Math.abs(back) <= 2 || onChord, `seed ${seed}: back ${back}, a scale step or onto a chord tone`).toBe(true);
       }
     }
+  };
+
+  // What these check: one leap of a sixth or an octave per 8 bars, and a step back of at most 5 semitones as lineBreaks
+  // counts it. They do not meet the row's "(tested)" step-back line: M6's reading (a scale step back, 2 semitones at
+  // most) judges that line and stays it.fails (m6Profiles.test.ts drumAndBass:bigLeap; 22 of 64 seeds meet it).
+  it("Drum and bass: each 8 bars of the first phrase hold exactly one leap of a sixth or an octave, and the next move goes back the other way by a scale step or onto a chord tone a fourth away at most (lineBreaks' step back; 64 seeds; 0 of 64 before, C49g, C53d)", () => {
+    bigLeapCheck(0);
+  });
+
+  it("Drum and bass: the same after four change points at the style file's Lock (Lock keeps the leap, ctx.bigLeaps; N1 review S3)", () => {
+    const { gen } = auditLead("drumAndBass");
+    bigLeapCheck(4 * changeLoops(profileFrom(STYLES.drumAndBass.lead!), phraseBars(gen)));
+  });
+
+});
+
+describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary (MELODY-SPEC 4.3, 4.5)", () => {
+  // Where Drum and bass's leap sits in the first phrase over 64 seeds: at a unit's first onset, or inside a stated A
+  // (A no longer heard as A, 4.5). Its form is A, A′, A, B in 2-bar units.
+  const where = (): { start: number; insideA: number } => {
+    const { gen, song } = auditLead("drumAndBass");
+    const bars = phraseBars(gen);
+    const us = 16 * (STYLES.drumAndBass.melody as MelodyDef).motifBars!;
+    const form = formOf("phrase", bars * 16 / us);
+    let start = 0;
+    let insideA = 0;
+    for (const { seed } of melodyAudit4("drumAndBass", 64)) {
+      const ns = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "drumAndBass" });
+      const i = ns.findIndex((n, j) => j > 0 && Math.abs(n.midi - ns[j - 1].midi) >= 8);
+      const u = Math.floor(ns[i].at / us);
+      const first = ns.findIndex((n) => Math.floor(n.at / us) === u) === i;
+      if (first) start++;
+      else if (form[u].slot === "A") insideA++;
+    }
+    return { start, insideA };
+  };
+
+  it("unit starts are tried before any inner onset, a stated A's inner onsets last: at a unit start on 25 of 64, inside a stated A on 7 (18 and 9 before)", () => {
+    const w = where();
+    expect(w.start).toBeGreaterThanOrEqual(25);
+    expect(w.insideA).toBeLessThanOrEqual(7);
+  });
+
+  // 4.3: "placed as built, at a unit boundary". Unmet, carried: at a unit start on 25 of 64 (B's 10, A's 10, A′'s 5),
+  // inside A′ 24, inside B 8, inside a stated A 7 (only there the rules hold; restricted to unit starts and developed
+  // units, 7 of 64 phrases keep no leap and the one-leap tests above fail). docs/reviews/N1-review.md, "Fix".
+  it.fails("the leap sits at a unit boundary on 64 of 64 seeds (4.3)", () => {
+    expect(where().start).toBe(64);
   });
 });
 

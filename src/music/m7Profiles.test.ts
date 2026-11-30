@@ -64,8 +64,9 @@ const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phras
 /** Lines version 4 does not meet, measured at M7 (docs/reviews/M7-after.md). Each goes red once it holds. */
 const UNMET = new Set<string>([
   // Bands at 8 seeds (L0; L4 where the vibe has it): Dub techno kept Steps 0.20 to 0.25 on 8 of 8 (band 0.4 .. 1; at
-  // L4 also distinct 1, kept Range 1); Ambient nctShare 7, density 3, nctStrong 1, kept Steps 7; Downtempo motifShape
-  // 8, nctShare 8, kept Steps 6, distinct 1 (L4: 2). docs/reviews/M7-after.md, "Misses".
+  // L4 also distinct 1, kept Range 1); Ambient (after row N1's chain) nctShare 8, kept Steps 8, endLong 1 (seed
+  // 1975980065, 0.875), density and nctStrong 0; Downtempo (after N1 slice c) motifShape 7, nctShare 8, kept Steps 5,
+  // distinct 1 (L4: 2). docs/reviews/M7-after.md, "Misses" (checked against the code below).
   "dubTechno:bands", "dubTechno:bands-lock", "ambient:bands", "downtempo:bands", "downtempo:bands-lock",
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: Tension gives the same notes at both ends on
   // 4 of 4 seeds on Downtempo and 3 of 4 on Dub techno (the figure limit of C51 and C52: at the style file's Tension
@@ -113,6 +114,23 @@ function looped(id: string): { gen: LeadParams; loop: Playback; steps: number } 
   const steps = 16 * phraseBars(gen);
   return { gen, loop: { ...song, degrees: song.degrees.slice(0, steps / 16) }, steps };
 }
+/**
+ * One vibe's row of M7-after's "Misses" table as the code gives it: per band, the seeds outside it (a kept band as
+ * "kept <band>"), at 8 and 64 seeds, first phrase (L0) and after four change points (L4); "as L0" where L4 is the same.
+ */
+function missesRow(id: string): string {
+  const cell = (seeds: number, loop: number): string => {
+    const n = new Map<string, number>();
+    for (const r of melodyAudit4(id, seeds, { loop }))
+      for (const m of missedNames(outside4([r], STYLES[id])).filter((x) => !COUNTED.includes(x)))
+        n.set(m, (n.get(m) ?? 0) + 1);
+    return [...n].map(([m, c]) => `${m.endsWith(" (kept)") ? "kept " + m.replace(" (kept)", "").toLowerCase() : m} ${c}`).join(", ") || "none";
+  };
+  const l4 = 4 * everyOf(id);
+  const [a, b, c, d] = [cell(AUDIT_SEEDS, 0), cell(AUDIT_SEEDS, l4), cell(64, 0), cell(64, l4)];
+  return `| ${STYLES[id].name} | ${a} | ${b === a ? "as L0" : b} | ${c} | ${d === c ? "as L0" : d} |`;
+}
+
 const seedsOf = (id: string): number[] => melodyAudit4(id, AUDIT_SEEDS, { version: 3 }).map((r) => r.seed);
 
 describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
@@ -321,6 +339,24 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
       const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
       if (env?.MELODY_AUDIT) console.log("\n" + table);
       expect(after.replace(/\r/g, "")).toContain(table);
+    });
+
+    it("M7-after.md's Misses rows are the seeds version 4 puts outside each band (row N1 review, S1)", () => {
+      const rows = M7_VIBES.map(missesRow);
+      const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+      if (env?.MELODY_AUDIT) console.log("\n" + rows.join("\n"));
+      for (const r of rows) expect(after.replace(/\r/g, "")).toContain(r);
+    });
+
+    it("the Misses check fails when a profile changes a row", () => {
+      const m = STYLES.downtempo.melody as MelodyDef;
+      const keep = m.pitches;
+      try {
+        (m as { pitches: [number, number] }).pitches = [4, 4];
+        expect(after.replace(/\r/g, "")).not.toContain(missesRow("downtempo"));
+      } finally {
+        (m as { pitches: [number, number] }).pitches = keep;
+      }
     });
 
     it("the check fails when a profile changes the table", () => {
