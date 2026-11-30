@@ -16,13 +16,16 @@ import { BIG_LEAPS, changeOne, contour, endPhrase, lineBreaks, mayChange, noWors
 import { MEASURES } from "./leadMeasure.ts";
 import { phraseStyleBars } from "./leadPhrase.ts";
 import { createRng, deriveSeed } from "./random.ts";
+import type { MelodyDef, MelodyProfileDef } from "./data.ts";
+import { GENERIC_MELODY } from "./melodyGeneric.ts";
 
 /**
  * The planner a song's leads use: 1 the old (P5) planner, 2 F3's, 3 F4's. A song without one is 1. Versions 2 and 3
  * are the same planner; 2 reads only the profiles and cells F3 wrote (F3_PROFILED), so a jam saved under F3 keeps its
- * notes when F4 gives more vibes a profile and cells. 3 reads every style file's profile and every cell.
+ * notes when F4 gives more vibes a profile and cells. 3 reads every style file's profile and every cell. 4 is the motif
+ * planner (MELODY-SPEC, leadMotif.ts), over version 3's profile and its `melody` block; nothing stores it yet (row M9).
  */
-export const LEAD_VERSIONS = [1, 2, 3] as const;
+export const LEAD_VERSIONS = [1, 2, 3, 4] as const;
 export type LeadVersion = (typeof LEAD_VERSIONS)[number];
 /** The version a new jam stores. */
 export const LEAD_VERSION: LeadVersion = 3;
@@ -61,6 +64,11 @@ export interface LeadProfile {
   octave: boolean;
   /** Rest after the phrase's last note, at least, in sixteenths; endPhrase's default when absent. */
   endRest?: number;
+  /**
+   * Version 4 only (MELODY-SPEC 4.9): the vibe's `melody` block where its profile is for this style, else
+   * GENERIC_MELODY for the style; "v3" plays version 3's planner. Absent below version 4.
+   */
+  melody?: MelodyDef | "v3";
 }
 
 const cell = (name: string, styles: PlannedStyle[], beats: number, list: Parameters<typeof onsets>[0]): CellDef => ({
@@ -137,7 +145,20 @@ export function profileFrom(def: LeadProfileDef, cells: readonly CellDef[] = CEL
  * The profile a vibe's lead plays in a style: the vibe's own (`def`, from its style file) when it is for this style;
  * else the generic profile, with the vibe's own cells for the style where `src/data/cells/` has them.
  */
-export function leadProfile(vibe: string | undefined, style: PlannedStyle, cells: readonly CellDef[] = CELL_LIST, def?: LeadProfileDef, version: number = LEAD_VERSION): LeadProfile {
+export function leadProfile(
+  vibe: string | undefined,
+  style: PlannedStyle,
+  cells: readonly CellDef[] = CELL_LIST,
+  def?: LeadProfileDef,
+  version: number = LEAD_VERSION,
+  melody?: MelodyProfileDef,
+): LeadProfile {
+  // Version 4 reads version 3's profile and adds the melody block (the vibe's own only with its own profile).
+  if (version === 4) {
+    const p = leadProfile(vibe, style, cells, def, 3);
+    const own = def && def.style === style ? melody : undefined;
+    return { ...p, melody: own ?? GENERIC_MELODY[style] };
+  }
   // Version 2 plays what F3 played: a vibe F3 gave no profile plans from the generic one.
   if (version === 2 && !(vibe !== undefined && F3_PROFILED.includes(vibe))) return GENERIC_PROFILES[style];
   if (def && def.style === style) return profileFrom(def, cells);

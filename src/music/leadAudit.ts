@@ -34,7 +34,7 @@ export interface VibeAudit {
 }
 
 /**
- * What an audit plays: the planner (1, the old one, unless given) and the vibe's style file (as it stands, unless
+ * What an audit plays: the planner (1, the old one, unless given; 2, 3 or 4) and the vibe's style file (as it stands, unless
  * given: F3-before.md is taken from the style files as they stood before F3, pinned in a fixture).
  */
 export interface AuditOptions {
@@ -67,7 +67,7 @@ export function auditVibe(id: string, seeds = AUDIT_SEEDS, opts: AuditOptions = 
   const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
   const list: number[] = [];
   for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
-  const version = opts.version === 2 || opts.version === 3 ? opts.version : 1;
+  const version = opts.version === 2 || opts.version === 3 || opts.version === 4 ? opts.version : 1;
   const loop = Math.max(0, Math.floor(opts.loop ?? 0));
   const from = 16 * bars * loop;
   const played = list.map((seed) =>

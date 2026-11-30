@@ -20,6 +20,8 @@ import { phrasePlan, phraseStyleBars } from "./leadPhrase.ts";
 import { rollPlan } from "./leadRoll.ts";
 import { driftPlan } from "./leadDrift.ts";
 import { changeLoops, leadProfile, lockChange, planPhrase, plannedBars, strongSteps, type LeadVersion, type PlannedStyle } from "./leadPlanned.ts";
+import { planMotifPhrase, type MotifPlan } from "./leadMotif.ts";
+import { lockChangeMotif } from "./leadMotifLock.ts";
 import { CELL_LIST } from "./cells.ts";
 import { STYLES } from "./styles.ts";
 import type { Line, LineContext, LineNote } from "./leadKit.ts";
@@ -86,8 +88,16 @@ function lockEvery(k: LeadKnobs): number {
 
 /** Which planner a lead plays and the vibe whose profile it plans from (version 2). */
 export interface LeadOptions {
-  /** 1 (or missing): the old planner; 2: F3's; 3: F4's (the same planner over every vibe's profile). */
+  /**
+   * 1 (or missing): the old planner; 2: F3's; 3: F4's (the same planner over every vibe's profile); 4: the motif
+   * planner (MELODY-SPEC), where `versions` lists it. A version this lead does not play is 1.
+   */
   version?: number;
+  /**
+   * The versions this lead plays (M4): [1, 2, 3] when absent, as before M4, so a bare `{ version: 4 }` still plays
+   * version 1 (f4v2.test.ts); what plays a song (the sequencer, playLead) passes LEAD_VERSIONS, which holds 4.
+   */
+  versions?: readonly number[];
   /** The song's vibe (style id). */
   vibe?: string;
 }
@@ -98,7 +108,7 @@ interface Planned {
   steps: number;
   loop: number;
   /** By the chords under the phrase; `loop` counts that run's own loops (0: planned or picked up after a rewind). */
-  lines: Map<string, { line: Line; ctx: LineContext; loop: number }>;
+  lines: Map<string, PlannedLine>;
   sig: string;
   byStep: Map<number, { n: LineNote; i: number }>;
   strong: Set<number>;
@@ -110,6 +120,17 @@ interface Planned {
 }
 
 const pcOf = (m: number): number => ((m % 12) + 12) % 12;
+
+/** One run's line: version 4 keeps its plan (units, form) for Lock (4.8); null where it fell back to version 3. */
+interface PlannedLine {
+  line: Line;
+  ctx: LineContext;
+  loop: number;
+  plan?: MotifPlan | null;
+}
+
+/** The versions a lead plays when its caller names none: those before M4. */
+const PRE_M4: readonly number[] = [1, 2, 3];
 
 export class Lead {
   private seed: number;
@@ -135,7 +156,8 @@ export class Lead {
   /** `barStep`: where in the bar the lead starts, as GenerativeLead. */
   constructor(seed: number, barStep = 0, opts: LeadOptions = {}) {
     this.seed = seed;
-    this.version = opts.version === 2 || opts.version === 3 ? opts.version : 1;
+    const plays = opts.versions ?? PRE_M4;
+    this.version = (opts.version === 2 || opts.version === 3 || opts.version === 4) && plays.includes(opts.version) ? opts.version : 1;
     this.vibe = opts.vibe;
     this.pulse = new GenerativeLead(seed, barStep);
     this.counter = Math.max(0, Math.min(15, Math.round(barStep)));
@@ -158,14 +180,14 @@ export class Lead {
     return c;
   }
 
-  /** The planner this lead plays (1 old, 2 F3's, 3 F4's). */
+  /** The planner this lead plays (1 old, 2 F3's, 3 F4's, 4 the motif planner). */
   get leadVersion(): LeadVersion {
     return this.version;
   }
 
   /** Back to the state right after construction. */
   reset(): void {
-    Object.assign(this, new Lead(this.seed, 0, { version: this.version, vibe: this.vibe }));
+    Object.assign(this, new Lead(this.seed, 0, { version: this.version, vibe: this.vibe, versions: [this.version] }));
   }
 
   /** Back to the top of the phrase, keeping the notes Lock has written so far. */
@@ -243,7 +265,10 @@ export class Lead {
    */
   private stepPlanned(c: number, k: LeadKnobs, ctx: LeadContext): LeadEvent | null {
     const style = k.style as PlannedStyle;
-    const profile = leadProfile(this.vibe, style, CELL_LIST, this.vibe ? STYLES[this.vibe]?.lead : undefined, this.version);
+    const def = this.vibe ? STYLES[this.vibe] : undefined;
+    const profile = leadProfile(this.vibe, style, CELL_LIST, def?.lead, this.version, def?.melody);
+    // Version 4 plans motifs (MELODY-SPEC 4.9), but where the vibe's block is "v3" (Drone): version 3's planner.
+    const motif = this.version === 4 && profile.melody !== "v3";
     const steps = 16 * plannedBars(k, profile);
     const pos = c % steps;
     const key = [style, k.busy, k.shape, k.range, k.register, k.tension, k.phrase, k.variation, steps, ctx.scale.join(",")].join(":");
@@ -256,18 +281,28 @@ export class Lead {
       // Each run of chords counts its own loops, so each changes at its own change points (S1). A rewind starts
       // every run on its first loop again, its line kept.
       const lines = fresh
-        ? new Map<string, { line: Line; ctx: LineContext; loop: number }>()
+        ? new Map<string, PlannedLine>()
         : pl!.rewound
           ? new Map([...pl!.lines].map(([s, e]) => [s, { ...e, loop: -1 }]))
           : new Map(pl!.lines);
       const byChord = chords.map((t) => t.split(",").filter((x) => x !== "").map(Number));
       let got = lines.get(sig);
       if (!got) {
-        got = { ...planPhrase(k, profile, { scale: ctx.scale, tonic: ctx.scale[0], chordAt: (s) => byChord[Math.max(0, Math.min(steps - 1, s))] }, this.seed), loop: 0 };
+        const input = { scale: ctx.scale, tonic: ctx.scale[0], chordAt: (s: number) => byChord[Math.max(0, Math.min(steps - 1, s))] };
+        if (motif) {
+          const ph = planMotifPhrase(k, profile, input, this.seed);
+          got = { line: ph.line, ctx: ph.ctx, loop: 0, plan: ph.plan };
+        } else got = { ...planPhrase(k, profile, input, this.seed), loop: 0 };
       } else {
         const loop = got.loop + 1;
-        const line = loop > 0 && loop % changeLoops(profile, steps / 16) === 0 ? lockChange(got.line, got.ctx, k.lock, this.seed, loop, profile.changes) : got.line;
-        got = { line, ctx: got.ctx, loop };
+        const at = loop > 0 && loop % changeLoops(profile, steps / 16) === 0;
+        const plan = got.plan;
+        const line = !at
+          ? got.line
+          : plan
+            ? lockChangeMotif(got.line, { plan, ctx: got.ctx }, k.lock, this.seed, loop, profile.changes)
+            : lockChange(got.line, got.ctx, k.lock, this.seed, loop, profile.changes);
+        got = { ...got, line, loop };
       }
       lines.set(sig, got);
       const loop = got.loop;

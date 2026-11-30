@@ -54,55 +54,8 @@ export interface Motif {
   fallback: boolean;
 }
 
-/**
- * The version 4 profile a lead style plays where its vibe has no `melody` block (MELODY-SPEC 4.9). Starting values,
- * not tested by ear. Drift's cells hold one or two long notes a unit (two or three after Busy), so two pitches.
- */
-export const GENERIC_MELODY: Readonly<Record<PlannedStyle, MelodyDef>> = {
-  hook: {
-    pitches: [3, 5],
-    moves: { repeat: 1, tail: 2, displace: 1 },
-    contours: { arch: 3, fall: 2, rise: 1 },
-    peak: "any",
-    figures: { passing: 0.5, neighbour: 0.5, anticipation: 0.3 },
-    accented: false,
-    closed: "root",
-    bands4: {},
-  },
-  phrase: {
-    pitches: [4, 8],
-    moves: { repeat: 1, sequence: 2, tail: 2, answer: 2, fragment: 1 },
-    contours: { arch: 3, fall: 2, rise: 1 },
-    peak: "once",
-    figures: { passing: 0.6, neighbour: 0.4, anticipation: 0.3 },
-    accented: true,
-    closed: "root",
-    bands4: {},
-  },
-  roll: {
-    motifBars: 1,
-    pitches: [3, 6],
-    moves: { repeat: 1, sequence: 3 },
-    contours: { zigzag: 3, arch: 1 },
-    peak: "any",
-    figures: { passing: 0.3, neighbour: 0.7, anticipation: 0.2 },
-    accented: false,
-    closed: "root",
-    bands4: {},
-  },
-  drift: {
-    pitches: [2, 3],
-    reach: 1,
-    moves: { repeat: 1, sequence: 2, augment: 1 },
-    contours: { arch: 3, fall: 2, rise: 1 },
-    stride: 1,
-    peak: "any",
-    figures: { passing: 0.3, neighbour: 0, anticipation: 0.5 },
-    accented: false,
-    closed: "root",
-    bands4: {},
-  },
-};
+export { GENERIC_MELODY } from "./melodyGeneric.ts";
+import { GENERIC_MELODY } from "./melodyGeneric.ts";
 
 const pc = (m: number): number => ((m % 12) + 12) % 12;
 
@@ -206,6 +159,19 @@ export function triadFeasible(t: readonly number[]): boolean {
   return false;
 }
 
+/** How much a rung one away from the lean's target weighs less than the target (4.6: the walk leans toward the contour). */
+export const LEAN_WEIGHT = 3;
+
+/**
+ * The lean's targets (4.6, last bullet): for each of `n` onsets, the rung offset the contour asks for, measured from the
+ * motif's first onset (which stays 0), scaled to `reach` and clamped to it. Flat asks for 0 throughout.
+ */
+export function leanTargets(shape: LeadShape, n: number, reach: number): number[] {
+  const s = shape === "free" ? "arch" : shape;
+  const c0 = contour(s, 0, 0.5);
+  return Array.from({ length: n }, (_, i) => Math.max(-reach, Math.min(reach, Math.round(2 * reach * (contour(s, n > 1 ? i / (n - 1) : 0.5, 0.5) - c0)))));
+}
+
 /** How much more a rung not yet used weighs in the walk, so a motif reaches its pitches. */
 const UNUSED_WEIGHT = 4;
 
@@ -220,7 +186,7 @@ function weighted(cands: readonly number[], w: (c: number) => number, rng: Rng):
 }
 
 /** One draw of 4.2 steps 3 to 5 over the unit's onsets; null when it breaks a rule. */
-function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng): MotifNote[] | null {
+function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape): MotifNote[] | null {
   const n = ons.length;
   const reach = Math.max(0, Math.floor(melody.reach ?? 2));
   const net = melody.net ?? [-1, 0, 1];
@@ -228,6 +194,8 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
   // A dead end steps back one onset and draws it again, at most 2n times a draw.
   const o: number[] = [0];
   const tried: number[][] = [[]];
+  // Shape's lean (4.6): each onset's target offset, the contour from the motif's first onset, over `reach` rungs.
+  const aim = lean ? leanTargets(lean, n, reach) : null;
   let backs = 0;
   while (o.length < n) {
     const i = o.length;
@@ -249,7 +217,7 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
       continue;
     }
     // A rung not yet used weighs more (UNUSED_WEIGHT), so the motif reaches its pitches without wide moves.
-    const c = weighted(cands, (c) => MOVE_WEIGHT(c - o[i - 1]) * (o.includes(c) ? 1 : UNUSED_WEIGHT), rng);
+    const c = weighted(cands, (c) => MOVE_WEIGHT(c - o[i - 1]) * (o.includes(c) ? 1 : UNUSED_WEIGHT) * (aim ? LEAN_WEIGHT ** -Math.abs(c - aim[i]) : 1), rng);
     o.push(c);
     tried[i + 1] = [];
   }
@@ -311,7 +279,7 @@ export function motifOnsets(cell: Pick<CellDef, "beats" | "onsets">, busy: numbe
  * the profile allows, one appoggiatura. Drawn again while it holds fewer than `pitches[0]` or more than `pitches[1]`
  * pitches (cap MOTIF_DRAWS), then set to FALLBACK_SHAPE. `draws` counts the draws made. Every draw comes from `rng`.
  */
-export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<LeadKnobs, "busy" | "tension">, melody: MelodyDef, rng: Rng): Motif {
+export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<LeadKnobs, "busy" | "tension">, melody: MelodyDef, rng: Rng, lean?: LeadShape): Motif {
   const steps = unitSteps(cell, melody);
   const ons = motifOnsets(cell, knobs.busy, melody, rng);
   const strong = strongOnsets(ons.map((x) => x.at));
@@ -319,7 +287,7 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
   let draws = 0;
   while (draws < MOTIF_DRAWS) {
     draws++;
-    const notes = drawOnce(ons, strong, knobs.tension, melody, rng);
+    const notes = drawOnce(ons, strong, knobs.tension, melody, rng, lean);
     const p = notes ? motifPitches(notes) : 0;
     if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false };
   }
@@ -648,7 +616,7 @@ export function guardMove<T extends Pick<RealizedUnit, "plain" | "breaks">>(dev:
   return { dev: { move: "repeat", motif, shift: 0 }, unit: realise(motif, 0) };
 }
 
-function shuffled<T>(xs: readonly T[], rng: Rng): T[] {
+export function shuffled<T>(xs: readonly T[], rng: Rng): T[] {
   const a = [...xs];
   for (let i = a.length - 1; i > 0; i--) {
     const j = rng.int(i + 1);
@@ -782,7 +750,7 @@ export const PLAN_TRIES = 8;
 export const PEAK_TRIES = 8;
 
 /** A version 4 profile: the planner's profile and its `melody` block (GENERIC_MELODY for its style when absent). */
-export type MotifProfile = LeadProfile & { melody?: MelodyDef };
+export type MotifProfile = LeadProfile;
 
 /** What planMotifPhrase planned, beside the line: for the tests and the audit. */
 export interface MotifPlan {
@@ -805,6 +773,8 @@ export interface MotifPlan {
   /** The note before the closed ending as realised, which the ending's reach is measured from (4.7), and the open ending's pitch. */
   beforeEnd: number;
   openMidi?: number;
+  /** Each note's role in the line as planned (a tone, or the figure it is), for Lock (4.8). */
+  roles: MotifRole[];
 }
 
 /** A planned phrase: the line and its context (leadKit.ts), the plan, and the fallback level used (0 none, 1 an all-repeat form, 2 version 3). */
@@ -856,19 +826,23 @@ function endUnit(ns: readonly MotifNote[], top: number, steps: number, minRest: 
  */
 export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: PlanInput, seed: number, opts: { tries?: number } = {}): MotifPhrase {
   const style = profile.style;
-  const melody = profile.melody ?? GENERIC_MELODY[style];
+  // "v3" (Drone) is played by version 3's planner in the lead (leadStyles.ts); called here, it plans the generic block.
+  const melody = profile.melody && profile.melody !== "v3" ? profile.melody : GENERIC_MELODY[style];
   const steps = 16 * plannedBars(k, profile);
   const fit = profile.cells.filter((c) => c.styles.includes(style));
   const cell = motifCell(fit.length ? fit : GENERIC_CELLS[style], seed);
   const full = unitSteps(cell, melody);
   const us = full > steps ? steps : full;
   const units = Math.max(1, Math.floor(steps / us));
-  const m = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, motifRng(seed));
+  const shape = k.shape === "free" ? freeShape(melody, seed) : k.shape;
+  // Shape shapes the motif itself where the phrase is one unit (4.6, last bullet). Hook's longer phrases hold one
+  // height (spec 8.5) and no rule of the spec leans their motif, so Shape is not heard there (M4 report, C49b).
+  const lean = units === 1 ? shape : undefined;
+  const m = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, motifRng(seed), lean);
   const motif: Motif = { ...m, steps: us, notes: m.notes.filter((n) => n.at < us).map((n) => ({ ...n, len: Math.min(n.len, us - n.at) })) };
   const base = lineContext(k, profile, input, 0.5);
   const ctx: LineContext = { ...base, bigAt: undefined, bigLeaps: undefined };
   const form = formOf(style, units);
-  const shape = k.shape === "free" ? freeShape(melody, seed) : k.shape;
   const ref = ladder(input.chordAt(0), ctx);
   const stride = Math.max(1, Math.floor(melody.stride ?? 2));
   const reach = Math.max(0, Math.floor(melody.reach ?? 2));
@@ -891,7 +865,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     if (!got) continue;
     const line = got.line;
     const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
-    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt, beforeEnd: got.beforeEnd, openMidi: got.openMidi } };
+    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt, beforeEnd: got.beforeEnd, openMidi: got.openMidi, roles: got.roles } };
   }
   v3Fallbacks++;
   const v3 = planPhrase(k, profile, input, seed);
@@ -928,7 +902,7 @@ function realizeFrom(motif: Motif, anchor: number, chordAt: (s: number) => reado
   return realizeUnit(motif, anchor, chordAt, ctx, prev);
 }
 
-function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number } | null {
+function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number; roles: MotifRole[] } | null {
   const { melody, motif, form, ctx, input, us, units, steps } = a;
   // Each unit's motif under its moves, then the closed ending's rhythm on the last unit.
   const devs = form.map((_, u) => {
@@ -1059,10 +1033,11 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
         first.forEach((n, j) => (notes[at + j] = { ...n, at: n.at + u * us }));
       }
     }
-    const line = endings(notes, form, us, a, ceiling !== undefined ? { unit: peakUnit, below: ceiling } : undefined);
-    if (!line) return null;
+    const ended = endings(notes, form, us, a, ceiling !== undefined ? { unit: peakUnit, below: ceiling } : undefined);
+    if (!ended) return null;
+    const { roles, ...line } = ended;
     const h = form.findIndex((f) => f.cad === "open");
-    const extra = { beforeEnd: notes[notes.length - 2]?.midi ?? notes[notes.length - 1].midi, openMidi: h >= 0 ? line.notes[lastOf(line.notes, h, us)]?.midi : undefined };
+    const extra = { beforeEnd: notes[notes.length - 2]?.midi ?? notes[notes.length - 1].midi, openMidi: h >= 0 ? line.notes[lastOf(line.notes, h, us)]?.midi : undefined, roles };
     if (!peakOnce) return check(line, a) ? { line, moves, plain, ...extra } : null;
     const top = Math.max(...line.notes.map((n) => n.midi));
     const holders = new Set(line.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us)));
@@ -1115,7 +1090,7 @@ function lowerPeaks(notes: RealizedNote[], us: number, peakUnit: number, ceiling
   });
 }
 
-const lastOf = (ns: readonly LineNote[], u: number, us: number): number => ns.map((n, i) => (Math.floor(n.at / us) === u ? i : -1)).filter((i) => i >= 0).pop() ?? -1;
+export const lastOf = (ns: readonly LineNote[], u: number, us: number): number => ns.map((n, i) => (Math.floor(n.at / us) === u ? i : -1)).filter((i) => i >= 0).pop() ?? -1;
 
 /**
  * The open ending (4.7): the fifth or the third of the chord under the first half's last note, a fifth at most from
@@ -1134,7 +1109,7 @@ function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: 
 }
 
 /** The endings (4.7) set on a realised phrase: the closed one on its last note, the open one at the first half's end. */
-function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): Line | null {
+function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): (Line & { roles: MotifRole[] }) | null {
   const under = (m: number, at: number): boolean => !peak || Math.floor(at / us) === peak.unit || m < peak.below;
   const { ctx, input, stride, melody } = a;
   const notes = ns.map((n) => ({ ...n }));
@@ -1179,7 +1154,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
       if (cand !== undefined && Math.abs(cand - notes[last - 2].midi) <= MAX_LEAP && under(cand, notes[last - 1].at)) notes[last - 1] = { ...notes[last - 1], midi: cand, role: "passing" };
     }
   }
-  return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })) };
+  return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })), roles: notes.map((n) => n.role) };
 }
 
 /**
