@@ -3310,19 +3310,31 @@ def lab_level(page, seconds: float, settle: float) -> float:
     return peak
 
 
+LAB_SMALL = ("[...document.querySelectorAll('.lab button, .lab textarea')].filter(b => { const r = b.getBoundingClientRect();"
+             " return r.width > 0 && (r.width < 48 || r.height < 48) }).map(b => b.textContent.trim() || b.className)")
+
+
 def walk_lab(browser, failures: list) -> None:
-    """F3 (spec 10.3), in a fresh browser context at 1280 x 800: `#lab` lists the fourteen top vibes with 8 seeds each,
-    a viewport readout and the reach test; both sides of Deep techno's first seed play (the old and the new planner on
-    the same patch, sound over the -60 dB line and notes started); Keep on A is stored, and after a reload the tally
-    line still counts it, unmasked to the planner A played. The lab writes nothing but its own key: no song store."""
+    """F3 (spec 10.3) and M8 (MELODY-SPEC 8.4), in a fresh browser context at 1280 x 800: `#lab` lists the fourteen top
+    vibes with 8 seeds each, a viewport readout and the reach test. Round 1 (pinned to version 3): both sides of Deep
+    techno's first seed play (versions 1 and 3), Keep on A is stored, and after a reload the round 1 tally still counts
+    it. Round 2 (the default): versions 1, 3 and 4 each sound on Deep techno's first seed; Best and Same are stored and
+    survive a reload; Drone offers round 1 only. Copy results puts the stored string on the clipboard, and the fallback
+    box appears, selected, when the clipboard refuses. The lab writes nothing but its own key: no song store. No control
+    is under 48 px at 1280 x 800 and at 360 x 640."""
     E = "window.__lab"
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    try:
+        ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"http://localhost:{PORT}")
+    except Exception as e:  # noqa: BLE001
+        print(f"lab: clipboard permissions not granted: {e}")
     page = ctx.new_page()
     errors: list = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    opened = f"!!{E} && !!document.querySelector('[data-lab-tally]') && !!document.querySelector('[data-lab-tally2]')"
     try:
         page.goto(f"http://localhost:{PORT}/index.html#lab")
-        if not wait_for(page, f"!!{E} && !!document.querySelector('[data-lab-tally]')", 8.0):
+        if not wait_for(page, opened, 8.0):
             failures.append("lab: the page did not open")
             return
         if page.locator(".shell").count():
@@ -3330,37 +3342,72 @@ def walk_lab(browser, failures: list) -> None:
         vibes = page.evaluate("[...document.querySelectorAll('[data-lab-vibe]')].map(e => e.dataset.labVibe)")
         if len(vibes) != 14:
             failures.append(f"lab: {len(vibes)} vibes listed, not the fourteen top vibes: {vibes}")
-        n = page.evaluate("document.querySelectorAll('[data-lab-play]').length")
-        if n != len(vibes) * 8 * 2:
-            failures.append(f"lab: {n} play buttons for {len(vibes)} vibes, not 8 seeds of A and B each")
-        small = page.evaluate("[...document.querySelectorAll('.lab-btn')].filter(b => { const r = b.getBoundingClientRect();"
-                              " return r.width < 48 || r.height < 48 }).length")
+        if page.evaluate(f"{E}.round()") != 2:
+            failures.append("lab: round 2 is not the default")
+        only1 = page.evaluate("[...document.querySelectorAll('[data-lab-only1]')].map(e => e.closest('[data-lab-vibe]').dataset.labVibe)")
+        if only1 != ["drone"]:
+            failures.append(f"lab: the round-1-only note is on {only1}, not on Drone alone")
+        n2 = page.evaluate("document.querySelectorAll('[data-lab-play*=\":r2:\"]').length")
+        if n2 != (len(vibes) - 1) * 8 * 3:
+            failures.append(f"lab: round 2 shows {n2} play buttons, not 8 seeds of A, B and C for {len(vibes) - 1} vibes")
+        if page.evaluate("document.querySelectorAll('[data-lab-play^=\"drone:\"]:not([data-lab-play*=\":r2:\"])').length") != 16:
+            failures.append("lab: Drone does not offer round 1 in the round 2 view")
+        small = page.evaluate(LAB_SMALL)
         if small:
-            failures.append(f"lab: {small} buttons under 48 px")
+            failures.append(f"lab: {len(small)} controls under 48 px at 1280 x 800 (round 2): {small[:6]}")
         vp = page.inner_text("[data-lab-viewport]")
         if "1280 x 800" not in vp or "devicePixelRatio" not in vp:
             failures.append(f"lab: the viewport readout says {vp!r}")
         if not page.locator("[data-lab-reach-left]").count() or not page.locator("[data-lab-reach-right]").count():
             failures.append("lab: no reach test")
-        versions = {}
-        for side in ["A", "B"]:
-            key = f"deepTechno:0:{side}"
+
+        def sound(key: str, label: str):
             before = page.evaluate(f"(() => {{ const e = {E}.engine(); return e ? e.attacks() : 0 }})()")
             page.click(f'[data-lab-play="{key}"]')
             if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {key!r}", 5.0):
-                failures.append(f"lab: Play {side} did not start")
-                continue
+                failures.append(f"lab: Play {label} did not start")
+                return None
             level = lab_level(page, 3.0, 0.3)
             hits = page.evaluate(f"{E}.engine().attacks()") - before
-            versions[side] = page.evaluate(f"{E}.engine().getSong().leadVersion")
-            print(f"lab: Deep techno seed 1 {side} (leadVersion {versions[side]}): {level:.1f} dB, {hits} attacks")
+            version = page.evaluate(f"{E}.engine().getSong().leadVersion")
+            print(f"lab: Deep techno seed 1 {label} (leadVersion {version}): {level:.1f} dB, {hits} attacks")
             if level < -60:
-                failures.append(f"lab: Play {side} made no sound ({level:.1f} dB)")
+                failures.append(f"lab: Play {label} made no sound ({level:.1f} dB)")
             if hits <= 0:
-                failures.append(f"lab: Play {side} started no notes")
-        # The new planner is LEAD_VERSION (src/music/leadPlanned.ts): 2 in F3, 3 from F4.
+                failures.append(f"lab: Play {label} started no notes")
+            return version
+
+        # Round 2: versions 1, 3 and 4 each sound on Deep techno's first seed.
+        v2 = {}
+        for side in ["A", "B", "C"]:
+            v = sound(f"deepTechno:0:r2:{side}", f"round 2 {side}")
+            if v is not None:
+                v2[side] = v
+        if sorted(v2.values()) != [1, 3, 4]:
+            failures.append(f"lab: round 2's A, B and C are not versions 1, 3 and 4: {v2}")
+        page.click('[data-lab-play="deepTechno:0:r2:C"]')
+        if not wait_for(page, f"!{E}.engine().playing", 3.0):
+            failures.append("lab: a second tap on Play C did not stop it")
+        page.click('[data-lab-best="deepTechno:0:r2:B"]')
+        page.click('[data-lab-same="deepTechno:1:r2"]')
+        page.click('[data-lab-kill="deepTechno:0:r2:A"]')
+        want2 = f"v{v2.get('B')} 0 kept 0 killed 1 best"
+
+        # Round 1: pinned to version 3 against version 1.
+        page.click('[data-lab-round="1"]')
+        n = page.evaluate("document.querySelectorAll('[data-lab-play]').length")
+        if n != len(vibes) * 8 * 2:
+            failures.append(f"lab: round 1 shows {n} play buttons for {len(vibes)} vibes, not 8 seeds of A and B each")
+        small = page.evaluate(LAB_SMALL)
+        if small:
+            failures.append(f"lab: {len(small)} controls under 48 px at 1280 x 800 (round 1): {small[:6]}")
+        versions = {}
+        for side in ["A", "B"]:
+            v = sound(f"deepTechno:0:{side}", f"round 1 {side}")
+            if v is not None:
+                versions[side] = v
         if sorted(versions.values()) != [1, 3]:
-            failures.append(f"lab: A and B are not the old and the new planner: {versions}")
+            failures.append(f"lab: round 1's A and B are not versions 1 and 3: {versions}")
         page.click('[data-lab-play="deepTechno:0:B"]')
         if not wait_for(page, f"!{E}.engine().playing", 3.0):
             failures.append("lab: a second tap on Play B did not stop it")
@@ -3369,14 +3416,52 @@ def walk_lab(browser, failures: list) -> None:
         line = page.inner_text("[data-lab-tally]")
         if want not in line:
             failures.append(f"lab: Keep on A is not in the tally ({line!r}, want {want!r})")
+
+        # Copy results: the stored string on the clipboard, verbatim; "Copied" on the button.
+        stored = page.evaluate("localStorage.getItem('groovebox.lab')")
+        page.click("[data-lab-copy]")
+        if not wait_for(page, "document.querySelector('[data-lab-copy]').textContent.includes('Copied')", 3.0):
+            failures.append("lab: Copy results did not say Copied")
+        try:
+            clip = page.evaluate("navigator.clipboard.readText()")
+        except Exception as e:  # noqa: BLE001
+            clip = f"<clipboard unreadable: {e}>"
+        if clip != stored:
+            failures.append(f"lab: Copy results put {clip[:80]!r} on the clipboard, not the stored string {str(stored)[:80]!r}")
+        if page.locator("[data-lab-manual]").count():
+            failures.append("lab: the fallback box showed although the clipboard took the text")
+        # A clipboard that refuses: the same text in a selected read-only box.
+        page.evaluate("() => { Object.defineProperty(navigator.clipboard, 'writeText',"
+                      " { configurable: true, value: () => Promise.reject(new Error('refused')) }) }")
+        page.click("[data-lab-copy]")
+        if not wait_for(page, "!!document.querySelector('[data-lab-manual]')", 3.0):
+            failures.append("lab: no fallback box when the clipboard refused")
+        else:
+            box = page.evaluate("(() => { const t = document.querySelector('[data-lab-manual]');"
+                                " return { v: t.value, ro: t.readOnly, sel: t.selectionEnd - t.selectionStart,"
+                                " hand: t.closest('label').textContent.includes('Copy this by hand') } })()")
+            if box["v"] != stored or not box["ro"] or box["sel"] != len(stored or "") or not box["hand"]:
+                failures.append(f"lab: the fallback box is not the stored string, read-only and selected: {box}")
+            small = page.evaluate(LAB_SMALL)
+            if small:
+                failures.append(f"lab: {len(small)} controls under 48 px with the fallback box: {small[:6]}")
+
         page.reload()
-        if not wait_for(page, f"!!{E} && !!document.querySelector('[data-lab-tally]')", 8.0):
+        if not wait_for(page, opened, 8.0):
             failures.append("lab: the page did not reopen after a reload")
             return
         after = page.inner_text("[data-lab-tally]")
-        print(f"lab: tally after a reload: {after}")
+        after2 = page.inner_text("[data-lab-tally2]")
+        print(f"lab: tallies after a reload: {after} | {after2}")
         if want not in after or "Deep techno" not in after:
-            failures.append(f"lab: the tally did not survive a reload ({after!r}, want {want!r})")
+            failures.append(f"lab: the round 1 tally did not survive a reload ({after!r}, want {want!r})")
+        if want2 not in after2 or "same 1" not in after2 or f"v{v2.get('A')} 0 kept 1 killed" not in after2:
+            failures.append(f"lab: the round 2 tally did not survive a reload ({after2!r}, want {want2!r}, same 1)")
+        if "on" not in (page.get_attribute('[data-lab-best="deepTechno:0:r2:B"]', "class") or ""):
+            failures.append("lab: Best B is not shown after a reload")
+        if "on" not in (page.get_attribute('[data-lab-same="deepTechno:1:r2"]', "class") or ""):
+            failures.append("lab: Same is not shown after a reload")
+        page.click('[data-lab-round="1"]')
         if "on" not in (page.get_attribute('[data-lab-keep="deepTechno:0:A"]', "class") or ""):
             failures.append("lab: Keep on A is not shown after a reload")
         keys = page.evaluate("Object.keys(localStorage)")
@@ -3385,6 +3470,13 @@ def walk_lab(browser, failures: list) -> None:
         dbs = page.evaluate("indexedDB.databases ? indexedDB.databases().then(l => l.map(d => d.name)) : []")
         if dbs:
             failures.append(f"lab: opened a song store ({dbs})")
+        # The phone: no control under 48 px at 360 x 640, in both rounds.
+        page.set_viewport_size({"width": 360, "height": 640})
+        for r in ["1", "2"]:
+            page.click(f'[data-lab-round="{r}"]')
+            small = page.evaluate(LAB_SMALL)
+            if small:
+                failures.append(f"lab: {len(small)} controls under 48 px at 360 x 640 (round {r}): {small[:6]}")
     finally:
         for e in errors:
             failures.append(f"lab: page error: {e}")
