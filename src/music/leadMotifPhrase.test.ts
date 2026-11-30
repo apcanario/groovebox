@@ -5,7 +5,6 @@ import type { MelodyDef } from "./data.ts";
 import type { LeadShape } from "./lead.ts";
 import { contour, leadKnobs, lineBreaks, MAX_LEAP, type LeadKnobs } from "./leadKit.ts";
 import {
-  anchorPath,
   applyMove,
   formMoves,
   formOf,
@@ -181,6 +180,35 @@ describe("lead version 4: development moves (MELODY-SPEC 4.4)", () => {
   });
 });
 
+describe("lead version 4: the guard in the phrase (MELODY-SPEC 4.4, 4.3)", () => {
+  it("a developed unit that breaks 4.3 in a phrase plays as repeat, the motif's rhythm as stated, one case per move", () => {
+    // Roll's a′ slots take any move: a profile weighting one move alone draws it there at Variation 1.
+    for (const mv of ["sequence", "tail", "displace", "split", "merge", "fragment", "invert", "augment", "answer", "rest"] as Move[]) {
+      const mel: MelodyDef = { ...GENERIC_MELODY.roll, moves: { repeat: 1, [mv]: 1 } };
+      let reverted = 0;
+      let kept = 0;
+      for (const mood of MOODS)
+        for (const bars of [4, 8])
+          for (const seed of SEEDS64) {
+            if (reverted >= 3 && kept >= 1) break;
+            const r = plan("roll", seed, progression(mood), { phrase: bars, variation: 1 }, mel);
+            const p = r.plan;
+            if (!p) continue;
+            p.form.forEach((f, u) => {
+              if (f.slot === "a" || p.drawn[u][0] !== mv) return;
+              if (p.moves[u][0] === mv) return void kept++;
+              const tag = `${mv} ${mood} ${bars} ${seed} unit ${u}`;
+              expect(p.moves[u], tag).toEqual(["repeat"]);
+              // Played from the motif as stated: its onsets and lengths (the last unit carries the closed ending).
+              if (u < p.units - 1) expect(unitNotes(r, u).map(({ at, len }) => ({ at, len })), tag).toEqual(p.motif.notes.map(({ at, len }) => ({ at, len })));
+              reverted++;
+            });
+          }
+      expect(reverted, mv).toBeGreaterThan(0);
+    }
+  });
+});
+
 // ---- 4.5 ------------------------------------------------------------------------------------------------------------
 
 const TABLE: Record<PlannedStyle, Record<number, string>> = {
@@ -231,10 +259,13 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
         }
   });
 
-  // Expected failure (M3, for Carried): over 64 seeds x 3 moods x 2, 4 and 8 bars, 8 of 192 same-chord comparisons
-  // differ, all at 8 bars (U = 8) in the dark mood: the unit after the open half ending is not the first unit's notes,
-  // because the open ending (third or fifth, a fifth at most from the note before) cannot land within a fifth of the
-  // restatement's first note, so the restatement is realised again nearer it (4.3). Goes red if all 192 hold.
+  // Expected failure (M3, Carried for Pedro): over 64 seeds x 3 moods x 2, 4 and 8 bars, 8 of 192 same-chord
+  // comparisons differ: dark 5, major 3, deep 0; six at U = 8 (unit 4 against unit 0) and two at U = 4 (seed 414789,
+  // unit 2). The units sink: a reach-2 motif clamps at the top of Hook's 4-rung ladder (offsets 0 and +1 on one
+  // pitch), each later unit is realised again toward the note before (4.3) and ends lower, and no third or fifth of
+  // the half's last chord lies within a fifth of both the note before it and the restatement's first note, in any
+  // octave. A spec question (reach against the window, or the redo's direction), not the open ending's. Goes red if
+  // all 192 hold.
   it.fails("in Hook only the last unit differs from the first, beyond the half's ending note", () => {
     let checked = 0;
     for (const mood of MOODS)
@@ -259,8 +290,11 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
     expect(checked).toBe(192);
   });
 
-  // Expected failure (M3, for Carried): 11 of 132 phrases (8 bars, U = 4, all in the dark mood) restate A at another
-  // height, for the reason above (the open ending at bar 4 too far from A's first note). Goes red if all 132 hold.
+  // Expected failure (M3, Carried for Pedro): 7 of 132 phrases (8 bars, U = 4) restate A at another height: dark 3,
+  // major 4 (seeds 185138, 391032, 406870 in both, 272247 in major). Before M3's fix 11 (dark 4, major 7); the four
+  // where only A's statements reached the peak (dark 113867; major 105948, 113867, 264328) now hold. In the seven, A′
+  // climbs 9 to 10 semitones over its anchor and the open ending lands too far from A's first note for the copy, so A
+  // is realised again toward the note before (4.3) and sinks: the same cause as Hook's. Goes red if all 132 hold.
   it.fails("in Phrase at U = 4 units one and three are the same notes on the same chords", () => {
     let checked = 0;
     for (const mood of MOODS)
@@ -290,44 +324,84 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
           });
         }
   });
+
+  it("at Variation 1 the developed slots are played developed, but for the share 4.4's guard reverts", () => {
+    // Counted as played (`moves`), not as drawn: a move that breaks 4.3 plays as repeat after the slot's other moves
+    // (and `sequence` the other way) are tried. Measured at 4 and 8 bars, three moods, 64 seeds: Hook 44 of 384
+    // (11.5%), Phrase 159 of 876 (18.2%), Roll 129 of 576 (22.4%), Drift 132 of 576 (22.9%); M4's knob test reads these.
+    const BOUND: Record<PlannedStyle, number> = { hook: 0.12, phrase: 0.19, roll: 0.23, drift: 0.235 };
+    for (const style of STYLES) {
+      let dev = 0;
+      let rep = 0;
+      for (const mood of MOODS)
+        for (const bars of [4, 8])
+          for (const seed of SEEDS64) {
+            const p = plan(style, seed, progression(mood), { phrase: bars, variation: 1 }).plan!;
+            p.form.forEach((f, u) => {
+              if (f.slot === "a" || f.slot === "A") return expect(p.moves[u]).toEqual(["repeat"]);
+              dev++;
+              if (p.moves[u][0] === "repeat") rep++;
+            });
+          }
+      expect(dev, style).toBeGreaterThan(300);
+      expect(rep / dev, style).toBeLessThanOrEqual(BOUND[style]);
+    }
+  });
 });
 
 // ---- 4.6 ------------------------------------------------------------------------------------------------------------
 
 describe("lead version 4: contour (MELODY-SPEC 4.6)", () => {
   const SHAPES: LeadShape[] = ["rise", "fall", "arch", "valley", "zigzag", "flat"];
-  it("the anchors follow the contour within one rung and move at most `stride` rungs (U = 4 and 8)", () => {
-    for (const shape of SHAPES)
-      for (const units of [4, 8])
-        for (const rungs of [7, 10, 14])
-          for (const stride of [1, 2, 3]) {
-            const { rungs: r, target } = anchorPath(shape, units, rungs, stride, 2);
-            const c = Array.from({ length: units }, (_, u) => contour(shape, u / (units - 1), 0.5));
-            const tag = `${shape} U=${units} ${rungs} rungs stride ${stride}`;
-            for (let u = 0; u < units; u++) {
-              expect(Math.abs(r[u] - target[u]), tag).toBeLessThanOrEqual(1);
-              expect(r[u] >= 0 && r[u] < rungs, tag).toBe(true);
-              if (u > 0) expect(Math.abs(r[u] - r[u - 1]), tag).toBeLessThanOrEqual(stride);
+  /** Whether rungs follow 4.6's formula: some lo and span (span >= the rungs' own spread, >= 1) put every rung within one of lo + contour x span. */
+  const followsContour = (r: readonly number[], c: readonly number[]): boolean => {
+    const spread = Math.max(...r) - Math.min(...r);
+    for (let span = Math.max(1, spread); span <= spread + 4; span += 0.25)
+      for (let lo = Math.min(...r) - span - 1; lo <= Math.max(...r) + 1; lo += 0.125) if (r.every((x, u) => Math.abs(x - (lo + c[u] * span)) <= 1)) return true;
+    return false;
+  };
+
+  it("the planned anchors follow the contour within one rung and move at most `stride` rungs, at the styles' own Range and Range 1 (U = 4 and 8)", () => {
+    // Hook holds one height by spec 8.5 (only the last unit changes): its Shape is carried to M4. Here Phrase, Roll and Drift.
+    let moving = 0;
+    for (const style of ["phrase", "roll", "drift"] as PlannedStyle[])
+      for (const range of [undefined, 1])
+        for (const shape of SHAPES)
+          for (const bars of [4, 8])
+            for (const seed of SEEDS16) {
+              const input = progression("major");
+              const r = plan(style, seed, input, { phrase: bars, shape, ...(range === undefined ? {} : { range }) });
+              const p = r.plan!;
+              if (p.units < 4) continue;
+              const tag = `${style} range ${range ?? "default"} ${shape} U=${p.units} ${seed}`;
+              const stride = GENERIC_MELODY[style].stride ?? 2;
+              const ref = ladder(input.chordAt(0), r.ctx);
+              const c = Array.from({ length: p.units }, (_, u) => contour(shape, u / (p.units - 1), 0.5));
+              expect(p.anchors, tag).toEqual(p.rungs.map((x) => ref[x]));
+              for (let u = 1; u < p.units; u++) expect(Math.abs(p.rungs[u] - p.rungs[u - 1]), tag).toBeLessThanOrEqual(stride);
+              if (shape === "flat") expect(new Set(p.rungs).size, tag).toBe(1);
+              else {
+                expect(Math.max(...p.rungs) - Math.min(...p.rungs), tag).toBeGreaterThanOrEqual(1);
+                expect(followsContour(p.rungs, c), `${tag} ${p.rungs}`).toBe(true);
+                moving++;
+              }
+              // Phrase states A at one height (4.5).
+              if (style === "phrase") expect(new Set(p.rungs.filter((_, u) => p.form[u].slot === "A")).size, tag).toBe(1);
             }
-            // The target is the contour, scaled: same order, a span over 0 where the shape moves and the ladder allows.
-            const lo = Math.min(...c);
-            const span = Math.max(...target) - Math.min(...target);
-            for (let u = 0; u < units; u++) expect(target[u] - Math.min(...target), tag).toBeCloseTo(((c[u] - lo) / (Math.max(...c) - lo || 1)) * span, 6);
-            if (shape === "flat") expect(new Set(r).size, tag).toBe(1);
-            else if (rungs >= 10) expect(Math.max(...r) - Math.min(...r), tag).toBeGreaterThanOrEqual(1);
-          }
+    expect(moving).toBeGreaterThan(500);
   });
 
-  it("Roll and Drift units sit on the path; Phrase states A at its first unit's height", () => {
-    for (const style of ["roll", "drift", "phrase"] as PlannedStyle[])
-      for (const seed of SEEDS16) {
-        const r = plan(style, seed, progression("major"), { phrase: 8, range: 1, shape: "rise" });
-        const p = r.plan!;
-        const ref = ladder(progression("major").chordAt(0), r.ctx);
-        const path = anchorPath("rise", p.units, ref.length, GENERIC_MELODY[style].stride ?? 2, GENERIC_MELODY[style].reach ?? 2).rungs;
-        p.form.forEach((f, u) => expect(p.rungs[u], `${style} ${seed} ${u}`).toBe(style === "phrase" && (f.slot === "A" || f.slot === "a") ? path[0] : path[u]));
-        expect(p.anchors).toEqual(p.rungs.map((x) => ref[x]));
-      }
+  it("Rise and Fall give different anchor paths at the styles' own Range, and Hook holds one height", () => {
+    for (const style of ["phrase", "roll", "drift"] as PlannedStyle[])
+      for (const bars of [4, 8])
+        for (const seed of SEEDS16) {
+          const rise = plan(style, seed, progression("dark"), { phrase: bars, shape: "rise" }).plan!;
+          const fall = plan(style, seed, progression("dark"), { phrase: bars, shape: "fall" }).plan!;
+          if (rise.units < 4) continue;
+          expect(rise.rungs[rise.units - 1], `${style} ${bars} ${seed}`).toBeGreaterThan(rise.rungs[0]);
+          expect(fall.rungs[fall.units - 1], `${style} ${bars} ${seed}`).toBeLessThan(fall.rungs[0]);
+        }
+    for (const seed of SEEDS16) expect(new Set(plan("hook", seed, progression("dark"), { phrase: 8, shape: "rise" }).plan!.rungs).size).toBe(1);
   });
 
   it("with peak once the phrase's highest pitch sounds in one unit only (64 seeds)", () => {

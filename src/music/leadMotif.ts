@@ -720,25 +720,48 @@ export function formMoves(style: PlannedStyle, form: readonly FormUnit[], variat
 // ---- 4.6: contour ---------------------------------------------------------------------------------------------------
 
 /**
- * The anchors' path (4.6), as rung indices of a ladder of `rungs` rungs: rung base + contour(shape, u / (U - 1)) x R,
- * rounded, where R is as many rungs as the ladder holds (leaving the motif's `reach` free at either end) and no more
- * than lets a unit move `stride` rungs from the one before. Flat holds one rung. `target` is the unrounded height.
+ * The anchors' path (4.6), as rung indices of a ladder of `rungs` rungs: each unit's rung is the one nearest
+ * base + (contour(shape, u / (U - 1)) - lo) x span over the whole ladder (the realisation clamps the motif at its
+ * ends; nothing is reserved). The span is the widest (in quarter rungs) for which
+ * every rung lies within one rung of its target, no unit moves more than `stride` rungs from the one before, and the
+ * path moves; for that span, the base nearest the ladder's centre.
+ * `pinned` units (Phrase's stated A, 4.5) share one rung, the one nearest their targets' middle, so A is restated at
+ * one height while its rung still lies within one rung of the contour. Flat holds one rung. `target` is the unrounded
+ * height. `reach` is not used (kept for the call sites).
  */
-export function anchorPath(shape: LeadShape, units: number, rungs: number, stride: number, reach: number): { rungs: number[]; target: number[] } {
+export function anchorPath(shape: LeadShape, units: number, rungs: number, stride: number, _reach = 0, pinned?: readonly boolean[]): { rungs: number[]; target: number[] } {
   const c = Array.from({ length: units }, (_, u) => contour(shape === "free" ? "arch" : shape, units === 1 ? 0.5 : u / (units - 1), 0.5));
-  let maxD = 0;
-  for (let u = 1; u < units; u++) maxD = Math.max(maxD, Math.abs(c[u] - c[u - 1]));
-  const usable = Math.max(0, rungs - 1 - 2 * reach);
-  const span = maxD > 0 ? Math.min(usable, Math.floor(stride / maxD)) : 0;
-  const base = Math.min(Math.max(0, rungs - 1), reach + Math.floor((usable - span) / 2));
-  const target = c.map((x) => base + x * span);
-  const out: number[] = [];
-  target.forEach((t, u) => {
-    let r = Math.round(t);
-    if (u > 0) r = Math.max(out[u - 1] - stride, Math.min(out[u - 1] + stride, r));
-    out.push(Math.max(0, Math.min(rungs - 1, r)));
-  });
-  return { rungs: out, target };
+  const lo = Math.min(...c);
+  const hi = Math.max(...c);
+  const usable = Math.max(0, rungs - 1);
+  const pins = c.flatMap((_, u) => (pinned?.[u] ? [u] : []));
+  const fit = (span: number, base: number): { rungs: number[]; target: number[] } | null => {
+    const target = c.map((x) => base + (x - lo) * span);
+    const out = target.map((t) => Math.max(0, Math.min(usable, Math.round(t))));
+    if (pins.length) {
+      const mid = (Math.min(...pins.map((u) => target[u])) + Math.max(...pins.map((u) => target[u]))) / 2;
+      const r = [Math.round(mid), Math.floor(mid), Math.ceil(mid)].find((x) => x >= 0 && x <= usable && pins.every((u) => Math.abs(x - target[u]) <= 1));
+      if (r === undefined) return null;
+      for (const u of pins) out[u] = r;
+    }
+    for (let u = 0; u < units; u++) {
+      if (Math.abs(out[u] - target[u]) > 1) return null;
+      if (u > 0 && Math.abs(out[u] - out[u - 1]) > stride) return null;
+    }
+    return { rungs: out, target };
+  };
+  // Widest span first (quarter rungs); for each, the base nearest the ladder's centre whose rounded path moves.
+  for (let span = hi > lo ? usable : 0; span > 0; span -= 0.25) {
+    const room = usable - span * (hi - lo);
+    const bases: number[] = [];
+    for (let b = 0; b <= room + 1e-9; b += 0.25) bases.push(b);
+    bases.sort((x, y) => Math.abs(x - room / 2) - Math.abs(y - room / 2) || x - y);
+    for (const b of bases) {
+      const got = fit(span, b);
+      if (got && Math.max(...got.rungs) > Math.min(...got.rungs)) return got;
+    }
+  }
+  return fit(0, usable / 2) as { rungs: number[]; target: number[] };
 }
 
 /** The shape Free plays (4.6): drawn once per seed from the profile's `contours` weights (default arch, fall, rise). */
@@ -845,9 +868,9 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   const ref = ladder(input.chordAt(0), ctx);
   const stride = Math.max(1, Math.floor(melody.stride ?? 2));
   const reach = Math.max(0, Math.floor(melody.reach ?? 2));
-  // Hook repeats its motif at one height (spec 8.5); Phrase states A at the first unit's height each time (4.5).
-  const path = anchorPath(style === "hook" ? "flat" : shape, units, ref.length, stride, reach).rungs;
-  const rungs = form.map((f, u) => (style === "phrase" && isStated(f.slot) ? path[0] : path[u]));
+  // Hook repeats its motif at one height (spec 8.5); Phrase states A at one height each time (4.5), on the contour.
+  const pinned = style === "phrase" ? form.map((f) => isStated(f.slot)) : undefined;
+  const rungs = anchorPath(style === "hook" ? "flat" : shape, units, ref.length, stride, reach, pinned).rungs;
   const anchors = rungs.map((r) => ref[r]);
   const minRest = profile.endRest ?? Math.max(2, Math.round(steps / 16));
   const moveRng = createRng(deriveSeed(seed, MOTIF_STREAMS.moves));
@@ -908,10 +931,22 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
     const used: Move[] = [];
     for (const mv of a.drawn[u]) {
       const next = applyMove(mv, d.motif, melody, a.rng);
-      d = { move: next.move, motif: next.motif, shift: d.shift + next.shift };
+      // A move that comes back as repeat leaves the moves before it standing (Hook's tail, then displace).
+      d = { move: next.move === "repeat" ? d.move : next.move, motif: next.motif, shift: d.shift + next.shift };
       if (next.move !== "repeat") used.push(next.move);
     }
-    return { d, used: used.length ? used : (["repeat"] as Move[]) };
+    // Where the move drawn breaks a rule of 4.3, the slot's other moves (and `sequence` the other way) are tried
+    // before the unit falls back to `repeat` (4.4), so Variation stays audible. Drawn once, before the passes.
+    const alts: Developed[] = [];
+    if (d.move !== "repeat") {
+      if (d.move === "sequence" && a.drawn[u].length === 1) alts.push({ ...d, shift: -d.shift });
+      for (const mv of slotMoves(a.style, form[u].slot))
+        if (mv !== a.drawn[u][0] && (melody.moves[mv] ?? 0) > 0) {
+          const x = applyMove(mv, motif, melody, a.rng);
+          if (x.move !== "repeat") alts.push(x);
+        }
+    }
+    return { d, used: used.length ? used : (["repeat"] as Move[]), alts };
   });
   const halfFrom = units >= 2 ? units / 2 : 0;
   const halfLongest = Math.max(0, ...devs.slice(halfFrom, units - 1).flatMap((x) => x.d.motif.notes.map((n) => n.len)));
@@ -940,8 +975,18 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           const mm = u === units - 1 ? endNotes(dm) : dm;
           return realizeFrom(mm, a.ref[r], cAt, ctx, prev, isStated(form[u].slot) && dm === motif);
         };
-        const g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
-        const dev = g.dev.move === "repeat" && devs[u].d.move !== "repeat" ? { d: g.dev, used: ["repeat"] as Move[] } : devs[u];
+        let g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
+        let dev: { d: Developed; used: Move[] } = devs[u];
+        if (g.dev.move === "repeat" && devs[u].d.move !== "repeat") {
+          dev = { d: g.dev, used: ["repeat"] };
+          for (const alt of devs[u].alts) {
+            const h = guardMove(alt, motif, (m, shift) => realiseWith(m, shift, 0));
+            if (h.dev.move === "repeat") continue;
+            g = h;
+            dev = { d: alt, used: [alt.move] };
+            break;
+          }
+        }
         let unit = g.unit;
         if (ceiling !== undefined && u !== peakUnit) {
           const c = ceiling;
