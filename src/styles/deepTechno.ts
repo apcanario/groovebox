@@ -36,6 +36,23 @@ export default {
     changes: ["note"],
     bands: { steps: [0, 0.75], chordTones: [0.75, 1], barReuse: [0.66, 1], range: [2, 7], rest: [0.3, 0.9] },
   },
+  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A one-bar motif of 3 to 4 pitches on the pool,
+  // a, a, a, a′ with the last unit's tail drawn again; the pool's tone outside the chord as a weak neighbour or passing
+  // figure; open at bar 2, closed on the root at bar 4. cadencePair and endClosed bands are the share of the 8 seeds.
+  melody: {
+    motifBars: 1,
+    pitches: [3, 4],
+    moves: { tail: 1 },
+    contours: { flat: 1 },
+    peak: "any",
+    figures: { passing: 1, neighbour: 1, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [3, 4], nctShare: [0.05, 0.3], nctResolved: [0.8, 1], nctStrong: [0, 0.34],
+      density: [2, 4], syncopation: [0.2, 0.7], endLong: [1, 4], cadencePair: [0.75, 1],
+    },
+  },
   // P9: Dub techno's echo on the chords, a little grit on the bass, the lead phased, the hats echoed.
   fx: {
     drums: [{ effect: "echo", on: true, knobs: [0.25, 0.4, 0.4] }, { effect: "crush" }],

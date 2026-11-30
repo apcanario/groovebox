@@ -33,6 +33,23 @@ export default {
     changeBars: 8,
     bands: { steps: [0.5, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.5, 0.9] },
   },
+  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A two-bar motif, short and off the beat, 3 to 5
+  // pitches, a, a′ with one onset displaced a sixteenth; zigzag inside the motif; weak neighbour figures; closed on the
+  // root or third. The knobs F4 narrowed (Range 0.05, Note length 0.65) stay.
+  melody: {
+    motifBars: 2,
+    pitches: [3, 5],
+    moves: { displace: 1 },
+    contours: { zigzag: 1 },
+    peak: "any",
+    figures: { passing: 0, neighbour: 1, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [3, 5], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [3, 5], syncopation: [0.6, 0.9], endLong: [1, 4],
+    },
+  },
   // P9: the bass chorused, the stabs echoed, the lead in dotted eighths, the pad chorused.
   fx: {
     drums: [{ effect: "echo" }, { effect: "crush" }],

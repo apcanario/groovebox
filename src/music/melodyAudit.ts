@@ -18,9 +18,11 @@ import { cellSteps, leadKnobs } from "./leadKit.ts";
 import { chainPick, leadProfile, type PlannedStyle } from "./leadPlanned.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
+import { measurePhrase, type LeadMeasures } from "./leadMeasure.ts";
 import { MELODY_MEASURES, measureMelody, type MelodyMeasure, type MelodyMeasures } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { STYLES, TOP_IDS } from "./styles.ts";
+import type { StyleDef } from "./data.ts";
 
 export const MELODY_AUDIT_VERSIONS = [1, 3] as const;
 
@@ -118,4 +120,39 @@ export function melodyAuditTable(ids: readonly string[] = TOP_IDS, versions: rea
       lines.push(`| ${r.name} | ${v} | ${r.style} | ${r.bars} | ${r.unit} | ${MELODY_MEASURES.map((m) => cell(r.measures, m)).join(" | ")} |`);
     }
   return lines.join("\n");
+}
+
+/** One seed's phrase measured both ways: the melody measures and spec 10.3's five (M5, MELODY-SPEC 6.1). */
+export interface MelodyPhraseAudit {
+  seed: number;
+  melody: MelodyMeasures;
+  lead: LeadMeasures;
+}
+
+/**
+ * M5 (MELODY-SPEC 7): a vibe's lead as the audit plays it (auditLead: its seed, then New idea), each seed's phrase at
+ * loop `loop` (0, the first; the style file's Lock decides what changed by then), on `version` (4 unless given), with
+ * both sets of measures. The unit is the vibe's `melody.motifBars` where its style file sets one, else the cell's
+ * length (vibeUnit). `def` swaps in another style file (the test that proves a band bites).
+ */
+export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number; def?: StyleDef } = {}): MelodyPhraseAudit[] {
+  const def = opts.def ?? STYLES[id];
+  const { gen, song } = auditLead(id, def);
+  const bars = phraseBars(gen);
+  const style = leadKnobs(gen).style;
+  const scale = scalePitchClasses(song.key, song.mood);
+  const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
+  const loop = Math.max(0, Math.floor(opts.loop ?? 0));
+  const from = 16 * bars * loop;
+  const mb = def.melody && def.melody !== "v3" ? def.melody.motifBars : undefined;
+  const list: number[] = [];
+  for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
+  return list.map((seed) => {
+    const ns = playLead({ ...gen, seed }, bars * (loop + 1), song, { version: opts.version ?? 4, vibe: id })
+      .filter((n) => n.at >= from)
+      .map((n) => ({ ...n, at: n.at - from }));
+    const ctx = { steps: 16 * bars, scale, chordAt: (step: number) => chordAt(step + from) };
+    const unit = mb ? 16 * mb : vibeUnit(id, style, seed).steps;
+    return { seed, melody: measureMelody(ns, { ...ctx, unitSteps: unit }), lead: measurePhrase(ns, ctx) };
+  });
 }

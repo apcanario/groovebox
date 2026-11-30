@@ -34,6 +34,23 @@ export default {
     changes: ["note", "ending"],
     bands: { steps: [0, 0.5], chordTones: [0.75, 1], barReuse: [0.66, 1], range: [1, 4], rest: [0.6, 0.95] },
   },
+  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A one-bar motif of 2 to 3 pitches on root, flat
+  // third and fifth, a, a, a, a′ with one onset displaced in the last unit; no figures by design; closed on the root.
+  // endClosed's band is the share of the 8 seeds.
+  melody: {
+    motifBars: 1,
+    pitches: [2, 3],
+    moves: { displace: 1 },
+    contours: { flat: 1 },
+    peak: "any",
+    figures: { passing: 0, neighbour: 0, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [2, 3], nctShare: [0, 0.2], nctResolved: [0.8, 1], nctStrong: [0, 0.34],
+      density: [1.5, 3.25], syncopation: [0.2, 0.7], endLong: [1, 4], endClosed: [0.75, 1],
+    },
+  },
   // The glassy chord echoes, the pulse lead shifts in frequency, the drums pan a little.
   fx: {
     drums: [{ effect: "pan", on: true, knobs: [0.25, 0.57, 0] }, { effect: "crush" }],

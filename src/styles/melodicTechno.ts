@@ -32,6 +32,23 @@ export default {
     changeBars: 8,
     bands: { steps: [0.6, 1], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [4, 12], rest: [0.15, 0.5] },
   },
+  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A two-bar motif of 5 to 8 pitches: A, A′
+  // (sequence up), A, B (fragment, then the cadence); arch, one peak; weak passing and neighbour figures, one accented
+  // allowed; open on the fifth at bar 4, closed on the root at bar 8. cadencePair's band is the share of the 8 seeds.
+  melody: {
+    motifBars: 2,
+    pitches: [5, 8],
+    moves: { sequence: 1, fragment: 1 },
+    contours: { arch: 1 },
+    peak: "once",
+    figures: { passing: 1, neighbour: 1, anticipation: 0 },
+    accented: true,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.2, 0.45], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [3.5, 5.5], syncopation: [0.05, 0.4], endLong: [1, 4], peakCount: [1, 2], peakAt: [0.4, 0.9], cadencePair: [0.75, 1],
+    },
+  },
   // P9: the chords phased and echoed, the lead in dotted eighths, the pad chorused.
   fx: {
     drums: [{ effect: "gate" }, { effect: "echo" }],

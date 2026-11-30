@@ -34,6 +34,23 @@ export default {
     changeBars: 8,
     bands: { steps: [0.5, 1], chordTones: [0.8, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.4, 0.85] },
   },
+  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A two-bar call and answer of 4 to 6 pitches on
+  // the minor pentatonic, a, a′ with the answer's tail drawn again; arch inside the motif; weak passing figures; the
+  // answer open at bar 2, closed at bar 4. cadencePair's band is the share of the 8 seeds.
+  melody: {
+    motifBars: 2,
+    pitches: [4, 6],
+    moves: { tail: 1 },
+    contours: { arch: 1 },
+    peak: "any",
+    figures: { passing: 1, neighbour: 0, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.7, 1], motifShape: [0.65, 1], distinct: [4, 7], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [3.5, 5.5], syncopation: [0.4, 0.8], endLong: [1, 4], cadencePair: [0.75, 1],
+    },
+  },
   // P9: a dub echo on the stabs and the lead, the pad chorused.
   fx: {
     drums: [{ effect: "crush" }, { effect: "echo" }],
