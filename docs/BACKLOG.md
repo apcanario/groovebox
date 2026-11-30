@@ -17,6 +17,7 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 11c | M1 to M4 (Done) | Melody: the new measures, the motif planner, lead version 4 wired in (nothing plays it yet) |
 | 11d | M5, M6, M7, M8 (Done) | Melody: the fourteen profiles for version 4 (most Done-when lines unmet, C52 to C54), the lab's round 2 and Copy results |
 | 11e | N1 (Done), N2, N3 | Melody fixes: the planner's missing features, the spec's conflicts, the fourteen profiles retuned until their `it.fails` marks release (C48 to C55) |
+| 11f | V1 | A Fable chat, builds nothing: settles what bundle 11e leaves (the spec questions of C48 to C56 and the handoff list), rewrites the rows that follow, so that no row runs on faulty code |
 | 12 | F5, F6, F7 | Phase 4: the harmony pad, Perform on the Y700, Signature |
 | 13 | G7, M9 | Retouch from notes; new jams on lead version 4, vibe by vibe, from the lab tally |
 
@@ -162,6 +163,20 @@ Runs after bundle 11d, before bundle 12 (Pedro, 30 Nov 2026: one fresh session f
 - One smoke part per slice at most (drop group of any vibe whose style file's non-`melody` field changed: Lo-fi, drop-4).
 
 **Done when:** the first six lines of M5's Done-when (bands at the first phrase and after four change points, version 3 outside a band, the two floors, 0 of 64 fallbacks, every knob audible, only the `melody` block added) hold for every vibe the planner can now meet, each tested, and every other line is an `it.fails` with its numbers in `N3-after.md`; Lo-fi's drop group passes with no threshold changed; `check` and `smoke` pass. A kept band still unmet goes to Carried with its numbers; the next bundle is then 12.
+
+## Bundle 11f: the settle-up
+
+Runs right after bundle 11e, in a Fable chat (`docs/RUN.md` 6), before any other row. Bundle 12 and bundle 13 do not start until V1 is Done.
+
+### V1. Settle bundle 11e (Fable chat)
+
+- Read `docs/reviews/11e-fable-handoff.md` in full, then `docs/MELODY-SPEC.md`, C48 to C56 and `docs/reviews/N1.md`, `N1-review.md`, `N2*.md`, `N3*.md`, `bundle-11e.md`.
+- For each problem in the handoff: decide (spec change, smaller claim, new row, or drop the claim), edit `docs/MELODY-SPEC.md` and the backlog rows to match, and add the rows that build it (a new bundle 11g if the planner needs more, retuning on the settled spec). Where a test, band or mark is wrong, the row that fixes it is written here.
+- Say plainly what in the code is faulty (a mark that hides a miss, a band that cannot be met, a test that proves nothing) and put the fix in a row; nothing is left as an `it.fails` without a row that owns it.
+- Change the starter's "next bundle" rule if needed so Sonnet chats do not pick up bundle 12 before V1.
+- Builds nothing; changes `docs/` only.
+
+**Done when:** every entry of the handoff has a decision and, where it needs work, a row with its own Done-when; C48 to C56 are each closed, rewritten or owned by a row; bundle 12 states it waits for the rows V1 adds; `docs/RUN.md` 5's "Next" rule points to V1 first.
 
 ## Bundle 12: phase 4, the harmony pad, Perform and Signature
 
