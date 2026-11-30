@@ -291,7 +291,10 @@ export function motifOnsets(cell: Pick<CellDef, "beats" | "onsets">, busy: numbe
   const last = cell.onsets[cell.onsets.length - 1];
   if (thin.length < 2 && last && !thin.some((o) => o.at === last.at)) thin = [...thin, { at: last.at, len: last.len, accent: !!last.accent }];
   if (thin.length === 1 && thin[0].len >= 2) {
-    const h = Math.floor(thin[0].len / 2);
+    // Row N1 slice c (C51, Drift Busy): under Busy 0.5 the first note holds longer, up to three quarters at Busy 0, so
+    // a thinned cell is not the two notes Busy 1's fill gives (at 0.5 and above, the half, as before).
+    const b = Math.max(0, Math.min(0.5, busy));
+    const h = Math.max(1, Math.min(thin[0].len - 1, Math.floor(thin[0].len * (0.75 - b / 2))));
     thin = [{ ...thin[0], len: h }, { at: thin[0].at + h, len: thin[0].len - h, accent: false }];
   }
   return tileCell(thin, cellSteps(cell), steps);
@@ -326,8 +329,8 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
 /**
  * Drift's figure (MELODY-SPEC 4.5, Drift: "its figures are the held-over tone that steps down"; section 5, Dub techno
  * and Ambient: the held tone over a chord change). A tone after the first, two sixteenths or longer, that starts on or
- * sounds over a bar line (where the chord changes) becomes, with the chance `figures.anticipation` x Tension (none at
- * 0, as 4.2 step 4), two notes split after the bar line: the first one stair step above the second (realised as
+ * sounds over a bar line (where the chord changes; else, since row N1 slice c, the half bar it sounds over) becomes,
+ * with the chance `figures.anticipation` x Tension (none at 0, as 4.2 step 4), two notes split after that line: the first one stair step above the second (realised as
  * `appoggiatura`, 4.3: the step above the tone it resolves to), held over the change, the second the tone, so the
  * line steps down by step onto the new chord's tone. At
  * most one per unit; kept only where the motif keeps `motifOk` and the profile's pitches. Every draw from `rng`.
@@ -339,9 +342,14 @@ export function suspendMotif(motif: Motif, tension: number, melody: MelodyDef, r
   for (let i = 1; i < ns.length; i++) {
     const n = ns[i];
     if (n.role !== "tone" || n.len < 2) continue;
-    // The bar line it starts on or sounds over; the tone takes the second half of what sounds from there.
-    const bar = Math.ceil(n.at / 16) * 16;
+    // The bar line it starts on or sounds over; the tone takes the second half of what sounds from there. Row N1 slice
+    // c (C51, Drift Tension): where it reaches no bar line, the half bar it sounds over (where a chord may change, as
+    // 4.2 step 4 reads it), so a Drift unit held inside one bar still has its figure; not on the unit's last note, whose
+    // pitch an ending may move (measured: on the last note too, C49e's owed steps back at Drift's close rose 8 to 9).
     const end = n.at + n.len;
+    const line = Math.ceil(n.at / 16) * 16;
+    const half = Math.floor(n.at / 8) * 8 + 8;
+    const bar = line < end ? line : half < end && i < ns.length - 1 ? half : line;
     if (bar >= end || (bar === n.at && n.len < 2)) continue;
     if (rng.next() >= t * melody.figures.anticipation) continue;
     const h = bar === n.at ? Math.floor(n.len / 2) : bar - n.at + Math.floor((end - bar) / 2);

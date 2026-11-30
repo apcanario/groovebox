@@ -179,16 +179,16 @@ const KNOBS: [keyof LeadParams, unknown, unknown][] = [
  * - Hook, Tension: 43 of 64 (test seeds 77, 1234, 90210). Figures fall only on a weak onset before a tone (4.2 step 4),
  *   with GENERIC_MELODY.hook's chances, and Hook allows no accented figure: the generic profile's values (M5 to M7).
  * - Roll, Tension: 24 of 64 (90210): the same cause, GENERIC_MELODY.roll's chances.
- * - Drift, Busy: 30 of 64 (1, 77, 1234). The one-onset cells (Hold, Late hold) are split in two at Busy 0 (4.2 step 2's
- *   two structural onsets) and by busyCell's one fill at Busy 1: the same two notes. Splitting before Busy acts moves
- *   Drift at the default Busy and breaks seven of M3's tests; letting one onset stand breaks M2's motif test.
+ * - Drift, Busy: 30 of 64 (1, 77, 1234) until N1 slice c, 0 of 64 since (released): the one-onset cells (Hold, Late
+ *   hold) were split in two at Busy 0 (4.2 step 2's two structural onsets) and by busyCell's one fill at Busy 1, the
+ *   same two notes; under Busy 0.5 the split now holds the first note longer (three quarters at Busy 0).
  * - Drift, Tension: 59 of 64 (all four). The held-over tone that steps down (4.5, `suspendMotif`) needs a tone that starts
  *   on or sounds over a bar line; the Hold and Late-hold cells hold none, and no Drift unit has a weak onset for 4.2.
  * Released at M4's fix: Hook Shape (lean at every U; same on 28 of 64), Hook, Roll and Drift Variation (a developed
  * unit heard as its statement tries the slot's other moves; same on 0, 0 and 23 of 64).
  * Other cases off the test seeds (not marked): Phrase Shape 14, Tension 1, Variation 2, Drift Shape 11, Range 16 of 64.
  */
-const UNMET = new Set<string>(["hook:tension", "roll:tension", "drift:density", "drift:tension"]);
+const UNMET = new Set<string>(["hook:tension", "roll:tension", "drift:tension"]);
 
 describe("every knob is audible on version 4's generic profiles (spec 8.5, MELODY-SPEC 4.10)", () => {
   for (const style of PLANNED)
