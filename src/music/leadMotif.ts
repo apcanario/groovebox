@@ -862,7 +862,11 @@ export type MotifProfile = LeadProfile;
 export interface MotifPlan {
   motif: Motif;
   form: FormUnit[];
-  /** Each unit's moves as drawn, and as played (a move that broke a rule of 4.3 is `repeat`). */
+  /**
+   * Each unit's moves as drawn, and as played (a move that broke a rule of 4.3 is `repeat`). Roll's `a` unit restated a
+   * rung up or down on a chord change (4.5, `rollSequence`) is recorded `repeat` too: read `sequenced` beside `moves` to
+   * tell it moved (no reader of `moves` does yet: Lock and the lab read neither; N1 review m3).
+   */
   drawn: Move[][];
   moves: Move[][];
   /** The shape the anchors follow (Free resolved), each unit's planned anchor (MIDI) and its rung on the phrase's first ladder. */

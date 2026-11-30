@@ -168,6 +168,32 @@ describe("lead version 4 planner, N1 slice b: the step back into the closed endi
   });
 });
 
+describe("lead version 4 planner, N1 review E1: back breaks over the whole planned line (MELODY-SPEC 4.3, 10.3; C49e)", () => {
+  // Unmet, carried (docs/reviews/N1.md, "Slice d: Done-when status"): lineBreaks' `back` over the whole planned line,
+  // generic profiles, default knobs, 64 seeds, three moods (192 phrases a style), one chord a bar: Hook 56, Phrase 59,
+  // Roll 33, Drift 39 breaks (Roll 38 before N1 slice b; Drift 42 at slice b, 39 since slice c's figure changes). What is left is a spec choice: "then a step back" at unit
+  // boundaries and endings against 4.5's "A heard as A" and 4.7's root-first closed ending (slice b).
+  const SEEDS = Array.from({ length: 64 }, (_, i) => 3001 + i * 7919);
+  const breaks = (style: "hook" | "phrase" | "roll" | "drift"): number => {
+    let n = 0;
+    for (const mood of ["dark", "major", "deep"] as const)
+      for (const seed of SEEDS) {
+        const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
+        const input: PlanInput = { scale: scalePitchClasses("F", mood), tonic: 5, chordAt: (s) => chords[Math.floor(s / 16) % 4] };
+        const r = planMotifPhrase(leadKnobs({ style, seed } as never), GENERIC_PROFILES[style], input, seed);
+        n += lineBreaks(r.line, { ...r.ctx, end: false }).back;
+      }
+    return n;
+  };
+  it("no style owes more than it does now: Hook 56, Phrase 59, Roll 33, Drift 39 at most", () => {
+    const got = [breaks("hook"), breaks("phrase"), breaks("roll"), breaks("drift")];
+    [56, 59, 33, 39].forEach((max, i) => expect(got[i], ["hook", "phrase", "roll", "drift"][i]).toBeLessThanOrEqual(max));
+  });
+  it.fails("no planned phrase owes a step back it does not take (0 breaks on each style)", () => {
+    for (const style of ["hook", "phrase", "roll", "drift"] as const) expect(breaks(style), style).toBe(0);
+  });
+});
+
 describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 step 4, 4.3; C52a, C51)", () => {
   const C_MINOR = [0, 2, 3, 5, 7, 8, 10];
   const C_MAJOR = [0, 2, 4, 5, 7, 9, 11];

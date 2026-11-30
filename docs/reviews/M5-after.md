@@ -32,6 +32,8 @@ Bold: outside its band on at least one seed. 64-seed L4 equals L0 to two decimal
 | Deep house | nctShare 8, motifShape 4, syncopation 3; kept steps 6 | nctShare 62, motifShape 30, syncopation 26, nctResolved 4, distinct 3; kept steps 35 |
 | 2-step | motifShape 7, nctShare 7, motifRhythm 2, density 2, syncopation 2, nctResolved 1; kept steps 8 | nctShare 62, motifShape 55, motifRhythm 27, density 17, syncopation 10, nctResolved 5; kept steps 63, kept rest 3 |
 
+Row N1 slice a (Minimal techno planned by version 4 since, 0 fallbacks): its misses at 8 seeds gain `distinct` (seed 223234617: 4 pitches against 2 .. 3) and kept `range` (seeds 850980202 and 223234617: 5 and 7 against 1 .. 4); `nctStrong` and `syncopation` no longer miss there. `MISSED.minimalTechno` in `m5Profiles.test.ts` carries both (`docs/reviews/N1.md`, slice a). The rows above are M5's.
+
 Causes, as far as read:
 
 1. **nctShare** sits under its floor on every vibe that has one. Figures fall only on a weak onset just before a strong one with a passing or neighbour relation (`src/music/leadMotif.ts` 228-241, 4.2 step 4), and the chance is scaled by the leads' Tension 0.35, so a chance of 1 gives 0.01 to 0.05. The data raises it, but not to the floor. Figure chances of 3 (saturated at Tension 0.35; reviewer's numbers, 8 seeds): Deep techno 0.021 to 0.089 (4 of 8 still under), Melodic techno 0.028 to 0.091 (6 of 8), Deep house 0.008 to 0.053 (6 of 8), 2-step 0.015 to 0.069 (6 of 8). It also costs `motifShape` (Deep techno 0.33 to 0.21, Deep house 0.61 to 0.52) and adds `nctResolved` misses. A chance above 1 stretches section 5's "chance at Tension 1", so 1 is kept. A planner limit.

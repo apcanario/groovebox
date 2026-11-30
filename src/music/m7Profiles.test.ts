@@ -192,6 +192,19 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
         });
     });
 
+  // Ambient's knobs are not M7's lines; this one holds a carried miss of row N1 (C49d, docs/reviews/N1.md, "Slice d:
+  // Done-when status"): Phrase at its minimum falls back to version 3 on 1 of 4 seeds (the audit's lead, seeds its own,
+  // 1, 77, 1234, 32 bars); every other knob end of Ambient is planned (0 of 4).
+  it.fails("Ambient: Phrase at both ends is planned by version 4 (C49d; 1 of 4 seeds falls back at the minimum)", () => {
+    const { gen, song } = auditLead("ambient");
+    for (const seed of [gen.seed, 1, 77, 1234])
+      for (const phrase of [PHRASE_BARS[0], PHRASE_BARS[PHRASE_BARS.length - 1]]) {
+        resetMotifFallbacks();
+        playLead({ ...gen, seed, phrase }, 32, song, { version: 4, vibe: "ambient" });
+        expect(motifFallbacks(), `seed ${seed} phrase ${phrase}`).toBe(0);
+      }
+  });
+
   test("downtempo", "lock")("Downtempo's Lock never changes an onset, on version 4's plan (4.8)", () => {
     const id = "downtempo";
     const { gen, loop, steps } = looped(id);
