@@ -68,7 +68,8 @@ const UNMET = new Set<string>([
   // 8, nctShare 8, kept Steps 6, distinct 1 (L4: 2). docs/reviews/M7-after.md, "Misses".
   "dubTechno:bands", "dubTechno:bands-lock", "ambient:bands", "downtempo:bands", "downtempo:bands-lock",
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: Tension gives the same notes at both ends on
-  // 3 of 4 seeds on Dub techno and on Downtempo (the figure limit of C51 and C52); no end falls back.
+  // 4 of 4 seeds on Downtempo and 3 of 4 on Dub techno (the figure limit of C51 and C52: at the style file's Tension
+  // nctShare is 0 on 8 of 8 seeds on both); no end falls back.
   "dubTechno:knob:tension", "downtempo:knob:tension",
   // Ambient: version 4 plans one cell for the unit and ignores the profile's chain (planMotifPhrase has no chain): the
   // onsets differ from version 3's on 8 of 8 seeds (first phrase: 73 onsets on version 3, 59 on version 4, 19 shared).
@@ -178,6 +179,8 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
     const every = everyOf(id);
     let points = 0;
     for (const seed of melodyAudit4(id).map((r) => r.seed)) {
+      // Lock 0 so every change point changes something. Slide and Repeats act per note and add no onsets of their own;
+      // they are set to 0 to keep the line plain (the test also holds at the style file's own Slide and Repeats).
       resetMotifFallbacks();
       const ns = playLead({ ...gen, seed, lock: 0, slide: 0, repeats: 0 }, ((1 + 8 * every) * steps) / 16, loop, { version: 4, vibe: id });
       expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
@@ -261,6 +264,53 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
       // Through the style file's own check too.
       expect(checkStyle({ ...STYLES.downtempo, melody: broken }, "downtempo").some((s) => s.startsWith("melody."))).toBe(true);
     });
+
+    // One field broken at a time on the good block: each is refused alone, and only under its own field.
+    const ONE: [string, Record<string, unknown>][] = [
+      ["motifBars", { motifBars: 3 }],
+      ["pitches", { pitches: [5, 3] }],
+      ["reach", { reach: -1 }],
+      ["net", { net: [] }],
+      ["moves", { moves: { answer: 1, leap: 2 } }],
+      ["contours", { contours: { arch: 1, spiral: 1 } }],
+      ["stride", { stride: 0 }],
+      ["peak", { peak: "twice" }],
+      ["figures", { figures: { passing: 1.5, neighbour: 0, anticipation: 0 } }],
+      ["accented", { accented: "yes" }],
+      ["closed", { closed: "low" }],
+      ["bands4", { bands4: { motifShape: [0.9, 0.6] } }],
+      // A misspelt optional field, a malformed one, an extra figure, a counted band outside 0..1 (M7 review S3).
+      ["contour", { contour: { fall: 1 } }],
+      ["contours", { contours: 5 }],
+      ["figures", { figures: { passing: 1, neighbour: 0, anticipation: 0, suspension: 1 } }],
+      ["bands4", { bands4: { ...melodyOf("downtempo").bands4, endClosed: [6, 8] } }],
+      ["bands4", { bands4: { ...melodyOf("downtempo").bands4, cadencePair: [-0.5, 1] } }],
+    ];
+    for (const [field, change] of ONE)
+      it(`one field broken alone is refused under it: ${JSON.stringify(change).slice(0, 60)}`, () => {
+        const out = checkLeadProfile(STYLES.downtempo.lead!, undefined, { ...melodyOf("downtempo"), ...change } as unknown as MelodyDef);
+        expect(out.length).toBeGreaterThan(0);
+        for (const s of out) expect(s.startsWith(`melody.${field}`), s).toBe(true);
+      });
+
+    for (const field of ["pitches", "moves", "figures", "bands4"] as const)
+      it(`a block without its required ${field} is refused under it`, () => {
+        const m = { ...melodyOf("downtempo") } as Partial<MelodyDef>;
+        delete m[field];
+        const out = checkLeadProfile(STYLES.downtempo.lead!, undefined, m as MelodyDef);
+        expect(out.length).toBeGreaterThan(0);
+        for (const s of out) expect(s.startsWith(`melody.${field}`), s).toBe(true);
+      });
+
+    it("a melody with no lead profile is refused by the style file's check", () => {
+      expect(checkStyle({ ...STYLES.downtempo, lead: undefined }, "downtempo")).toContain("melody: needs a lead profile");
+    });
+
+    it("the melody block's errors are kept when lead.style is bad too", () => {
+      const out = checkLeadProfile({ ...STYLES.downtempo.lead!, style: "bad" as never }, undefined, { ...melodyOf("downtempo"), stride: 0 });
+      expect(out).toContain("lead.style: Hook, Phrase, Roll or Drift");
+      expect(out.some((s) => s.startsWith("melody.stride:"))).toBe(true);
+    });
   });
 
   describe("the table of all fourteen at version 4 (docs/reviews/M7-after.md)", () => {
@@ -269,7 +319,7 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
       expect(table.split("\n").length).toBe(2 + TOP_IDS.length);
       const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
       if (env?.MELODY_AUDIT) console.log("\n" + table);
-      else expect(after.replace(/\r/g, "")).toContain(table);
+      expect(after.replace(/\r/g, "")).toContain(table);
     });
 
     it("the check fails when a profile changes the table", () => {

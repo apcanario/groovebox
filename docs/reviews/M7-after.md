@@ -8,9 +8,9 @@
 
 | Vibe | Values | From |
 |---|---|---|
-| Dub techno | `motifBars` 2, `pitches` [2, 3], `net` [-1], `moves` sequence 2, augment 1, `contours` fall, `stride` 1, `peak` any, figures anticipation 1 (the held tone over a chord change: `suspendMotif` reads the anticipation chance), closed root | Section 5 (2 bars, 2 notes; a, a′ sequence one rung, a, a″; Fall; held tone stepping down). `net` [-1] and `stride` 1 are this row's, below |
-| Ambient | `pitches` [2, 3], `moves` sequence 2, augment 1, `contours` arch, `stride` 1, `peak` any, figures anticipation 1, closed root; no `motifBars` (the chain cell) | Section 5 (the chain cell's 2 to 3 notes; sequence one rung, augment; slow arch; held tone) |
-| Downtempo | `motifBars` 2, `pitches` [3, 4], `moves` answer 1, rest 1, `contours` arch, `peak` once, figures passing 1, closed root | Section 5 (2 bars, 3 to 4 notes; A, B answer or rest; Arch; passing, weak; closed on root) |
+| Dub techno | `motifBars` 2, `pitches` [2, 3], `net` [-1], `moves` sequence 2, augment 1, `contours` fall, `stride` 1, `peak` any, figures anticipation 1 (the held tone over a chord change: `suspendMotif` reads the anticipation chance), closed root | Section 5 (2 bars, 2 notes; a, a′ sequence one rung, a, a″; Fall; held tone stepping down). This row's: `net` [-1], `stride` 1, `peak` any, and `pitches` [2, 3], past section 5's "2 notes" ([2, 2] measures the same on the bands, but Tension then gives the same notes on 4 of 4 knob seeds) |
+| Ambient | `pitches` [2, 3], `moves` sequence 2, augment 1, `contours` arch, `stride` 1, `peak` any, figures anticipation 1, closed root; no `motifBars` (the chain cell) | Section 5 (the chain cell's 2 to 3 notes; sequence one rung, augment; slow arch; held tone). This row's: `stride` 1, `peak` any |
+| Downtempo | `motifBars` 2, `pitches` [3, 4], `moves` answer 1, rest 1, `contours` arch, `peak` once, figures passing 1, closed root | Section 5 (2 bars, 3 to 4 notes; A, B answer or rest; Arch; passing, weak; closed on root). This row's: `peak` once. `rest` is kept because section 5 names it, but it has no slot in Phrase's B (4.5, `slotMoves`: `answer` or `fragment`), so B always plays `answer`; `motifShape` per seed is the same with or without it |
 | Drone | `melody: "v3"` | 4.9, section 5 |
 
 Tried beyond section 5 (8 and 64 seeds; misses as counts of seeds at 8 L0):
@@ -21,7 +21,8 @@ Tried beyond section 5 (8 and 64 seeds; misses as counts of seeds at 8 L0):
 | Dub techno | `net` [-1] (the motif falls, with Fall) | kept steps 8, motifShape 0; 64: motifShape 0, kept steps 52, distinct 6 | **kept**: clears the hard floor (motifShape) on 64 of 64; kept steps misses either way |
 | Dub techno | `net` [0]; `net` [-1] with `stride` 2; `reach` 1; `pitches` [2, 2]; `contours` arch | net [0]: motifShape 8; stride 2: motifShape 8, steps 7; reach 1, pitches [2, 2]: as defaults; arch: motifShape 4 only (against section 5's Fall) | no |
 | Downtempo | `reach` 1 with `net` [0] | motifShape 4, nctShare 6, kept steps 4 (distinct cleared); but Range the same at both ends on 2 of 4 seeds and Variation on 4 of 4 | no: the knob line is met by the defaults but for Tension; the bands line misses either way (M6's rule for Progressive) |
-| Downtempo | `net` [0], [-1]; `reach` 1, 3; `moves` answer only, rest only; `pitches` [3, 5]; `stride` 1; figures all 1 | motifShape 3 to 8 of 8, nctShare 5 to 8 of 8 on every one | no |
+| Downtempo | `net` [0], [-1]; `reach` 1, 3; `moves` answer only; `pitches` [3, 5]; `stride` 1; figures all 1 | motifShape 3 to 8 of 8, nctShare 5 to 8 of 8 on every one; answer only gives the same per-seed motifShape as the style file's answer 1, rest 1 | no |
+| Downtempo | `moves` rest only | no candidate of Phrase's B has weight, so B plays `repeat`: motifShape 1, .5, .5, .5, 1, 1, .67, .67 (4 of 8 under 0.6); Variation gives the same notes on 4 of 4 knob seeds | no |
 | Ambient | `reach` 2; `pitches` [2, 2], [3, 3]; `net` [0]; `stride` 2; figures all 1 | no band cleared; [2, 2] and [3, 3] add kept rest or range misses | no |
 
 ## The fourteen at version 4
@@ -63,17 +64,17 @@ Fallbacks to version 3: 0 of 64 on all three (tested).
 | Ambient | 0.4 .. 1 / **0.23 (0..0.43)** | 0.4 .. 1 / 0.97 (0.75..1) | 1 .. 6 / 3.75 (2..5) | 0.1 .. 0.5 / 0.35 (0.21..0.45) |
 | Downtempo | 0.45 .. 1 / **0.44 (0.20..1)** | 0.6 .. 1 / 1.00 | 1 .. 9 / 4.38 (2..8) | 0.45 .. 0.85 / 0.60 (0.46..0.72) |
 
-Causes, as far as read: nctShare and kept Steps are C52's planner limits (figures at Tension 0.35; version 4 moves by chord-tone rungs). Downtempo's motifShape 8 of 8: its 2-unit form is A, B, and B is `answer` or `rest`, both of which change the pitch shape by design (4.4), so motifShape over one developed unit sits at 0 to 0.5; a band from 0.6 on a two-unit Phrase with no restatement may not be meetable without a spec change (for a Fable chat). Ambient's density and nctStrong follow from the missing chain (below).
+Causes, as far as read: nctShare and kept Steps are C52's planner limits (figures at Tension 0.35; version 4 moves by chord-tone rungs). Downtempo's motifShape 8 of 8: its 2-unit form is A, B, and B plays `answer` (Phrase's B draws only `answer` or `fragment`, 4.5 and `slotMoves`, so the profile's `rest` never plays), which changes the pitch shape by design (4.4), so motifShape over one developed unit sits at 0 to 0.5 (per seed 0, .5, .5, .5, .5, .5, .33, 0); a band from 0.6 on a two-unit Phrase with no restatement may not be meetable without a spec change (for a Fable chat). Ambient's density and nctStrong follow from the missing chain (below).
 
 ## The other lines
 
 - **Version 3 falls outside a `bands4` band** on all three (tested).
 - **Floors** hold on the style files: motifShape from 0.6 where banded (Ambient's is not banded, section 7), distinct from 3 (tested).
-- **Knobs** (Dub techno and Downtempo; the audit's lead, seeds its own, 1, 77, 1234; 32 bars; 0 fallbacks at every end, asserted): every knob but Tension gives different notes; Tension gives the same notes on 3 of 4 seeds on both (`it.fails`). Ambient, not required: Range 0 falls back on 4 of 4, Phrase minimum on 1 of 4, Tension the same on 3 of 4.
+- **Knobs** (Dub techno and Downtempo; the audit's lead, seeds its own, 1, 77, 1234; 32 bars; 0 fallbacks at every end, asserted): every knob but Tension gives different notes; Tension gives the same notes on 4 of 4 seeds on Downtempo and 3 of 4 on Dub techno (`it.fails`). Ambient, not required: Range 0 falls back on 4 of 4, Phrase minimum on 1 of 4, Tension the same on 3 of 4.
 - **Downtempo's Lock never changes an onset** (8 seeds, eight change points each, Lock 0, version 4's plan, 0 fallbacks; tested, held).
 - **Ambient's onsets are not version 3's** (`it.fails`): `planMotifPhrase` takes one cell for the unit and does not lay the profile's chain (MELODY-SPEC 4.9, last bullet, is not built); on the first phrase the onsets differ on 8 of 8 seeds (73 onsets on version 3, 59 on version 4, 19 at the same steps). A planner feature; the planner was not changed here.
 - **Drone at version 4 plays version 3's notes note for note** (8 seeds, four phrases, at the style file's knobs and at Lock 0 and 1, Tension 1, Busy 1, Shape free, Phrase 4; tested, held) and has no `bands4`.
-- **`checkLeadProfile`** takes the `melody` block (`checkMelodyBlock` in `src/music/leadPlanned.ts`; `checkStyle` passes it, and refuses a `melody` without a `lead`); all fourteen style files validate; a broken block is caught field by field (tested).
+- **`checkLeadProfile`** takes the `melody` block (`checkMelodyBlock` in `src/music/leadPlanned.ts`; `checkStyle` passes it, and refuses a `melody` without a `lead`); refuses unknown keys, an extra figure, a `contours` that is not an object and a counted band (`cadencePair`, `endClosed`) outside 0 .. 1; all fourteen style files validate; each field broken alone and each required field deleted is refused under that field, and a `melody` with no `lead` is refused (tested).
 - **The ten other vibes' style files are unchanged**; `otherVibes.test.ts` and `kickVibes.test.ts` pass unedited.
 
 ## Unmet, for Carried
@@ -81,5 +82,6 @@ Causes, as far as read: nctShare and kept Steps are C52's planner limits (figure
 1. Bands, Dub techno (L0 and L4): kept Steps 0.20 to 0.25 on 8 of 8 against 0.4; at L4 distinct 1, kept Range 1.
 2. Bands, Downtempo (L0 and L4): motifShape 8 of 8 (0 to 0.5 against 0.6), nctShare 8 of 8 (0 against 0.05), kept Steps 6 (0.44 mean against 0.45), distinct 1 (L4 2).
 3. Bands, Ambient (8 seeds): nctShare 7, density 3, nctStrong 1, kept Steps 7 (0.23 mean against 0.4).
-4. Tension the same notes at both ends on 3 of 4 seeds, Dub techno and Downtempo.
+4. Tension the same notes at both ends on 4 of 4 seeds on Downtempo, 3 of 4 on Dub techno. Neither vibe's figure ever sounds at the style file's Tension: `nctShare` 0 on 8 of 8 seeds on both (C52's figure limit: Downtempo's passing figures never fire, Dub techno's `suspendMotif` never fires, so section 5's held tone over a chord change is never heard).
 5. Ambient's onsets differ from version 3's on 8 of 8 seeds: version 4 has no chain (planner row).
+6. Section 5 gives Downtempo's B `answer` or `rest`, while 4.5 and `slotMoves` allow `answer` or `fragment`: a spec question for a Fable chat.

@@ -38,6 +38,7 @@ export default {
   melody: {
     motifBars: 2,
     pitches: [3, 4],
+    // rest has no slot in Phrase's B (4.5, `slotMoves`); B plays answer.
     moves: { answer: 1, rest: 1 },
     contours: { arch: 1 },
     peak: "once",

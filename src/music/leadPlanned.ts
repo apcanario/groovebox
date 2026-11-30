@@ -176,7 +176,7 @@ export function changeLoops(profile: Pick<LeadProfile, "changeEvery" | "changeBa
 /** What is wrong with a style file's lead profile, and with its version 4 `melody` block where one is given (M7). */
 export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] = CELL_LIST, melody?: MelodyProfileDef): string[] {
   const out: string[] = melody === undefined ? [] : checkMelodyBlock(melody);
-  if (!(["hook", "phrase", "roll", "drift"] as readonly string[]).includes(def.style)) return ["lead.style: Hook, Phrase, Roll or Drift"];
+  if (!(["hook", "phrase", "roll", "drift"] as readonly string[]).includes(def.style)) return [...out, "lead.style: Hook, Phrase, Roll or Drift"];
   if (!Array.isArray(def.cells) || def.cells.length === 0) out.push("lead.cells: at least one tag");
   else if (profileCells(def, cells).length < 6) out.push("lead.cells: at least six cells for its style");
   if (def.pool !== undefined && !(Array.isArray(def.pool) && def.pool.length >= 2 && def.pool.every((p) => Number.isInteger(p) && p >= 0 && p < 12)))
@@ -196,12 +196,19 @@ export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] 
 
 const band = (b: unknown): boolean => Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] <= b[1];
 const wholeIn = (x: unknown, lo: number, hi: number): boolean => Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
+const plain = (x: unknown): boolean => typeof x === "object" && x !== null && !Array.isArray(x);
+/** The twelve fields of a `melody` block; any other key is refused (a misspelt optional field would be read as absent). */
+const MELODY_FIELDS = ["motifBars", "pitches", "reach", "net", "moves", "contours", "stride", "peak", "figures", "accented", "closed", "bands4"] as const;
+const FIGURES = ["passing", "neighbour", "anticipation"] as const;
+/** Bands counted as a share of seeds (0 .. 1). */
+const SHARE_BANDS: readonly string[] = ["cadencePair", "endClosed"];
 
 /** What is wrong with a style file's `melody` block (MELODY-SPEC 5): "v3", or a version 4 profile. */
 export function checkMelodyBlock(m: MelodyProfileDef): string[] {
   if (m === "v3") return [];
   if (typeof m !== "object" || m === null) return ['melody: "v3" or a version 4 profile'];
   const out: string[] = [];
+  for (const k of Object.keys(m)) if (!(MELODY_FIELDS as readonly string[]).includes(k)) out.push(`melody.${k}: not a field`);
   if (m.motifBars !== undefined && m.motifBars !== 1 && m.motifBars !== 2) out.push("melody.motifBars: 1 or 2");
   if (!(Array.isArray(m.pitches) && m.pitches.length === 2 && m.pitches.every((p) => wholeIn(p, 1, 12)) && m.pitches[0] <= m.pitches[1]))
     out.push("melody.pitches: least and most, whole numbers 1..12, least first");
@@ -212,23 +219,26 @@ export function checkMelodyBlock(m: MelodyProfileDef): string[] {
     if (!(MELODY_MOVES as readonly string[]).includes(k)) out.push(`melody.moves.${k}: not a move`);
     else if (!(Number.isFinite(w) && (w as number) >= 0)) out.push(`melody.moves.${k}: a weight of 0 or more`);
   }
-  if (!m.moves || typeof m.moves !== "object") out.push("melody.moves: a weight per move");
-  for (const [k, w] of Object.entries(m.contours ?? {})) {
+  if (!plain(m.moves)) out.push("melody.moves: a weight per move");
+  if (m.contours !== undefined && !plain(m.contours)) out.push("melody.contours: a weight per shape");
+  else for (const [k, w] of Object.entries(m.contours ?? {})) {
     if (!(LEAD_SHAPES as readonly string[]).includes(k)) out.push(`melody.contours.${k}: not a shape`);
     else if (!(Number.isFinite(w) && (w as number) >= 0)) out.push(`melody.contours.${k}: a weight of 0 or more`);
   }
   if (m.stride !== undefined && !wholeIn(m.stride, 1, 12)) out.push("melody.stride: a whole number of rungs 1..12");
   if (m.peak !== undefined && m.peak !== "once" && m.peak !== "any") out.push('melody.peak: "once" or "any"');
   const f = m.figures;
-  if (!f || !(["passing", "neighbour", "anticipation"] as const).every((k) => Number.isFinite(f[k]) && f[k] >= 0 && f[k] <= 1))
+  if (!plain(f) || !FIGURES.every((k) => Number.isFinite(f[k]) && f[k] >= 0 && f[k] <= 1))
     out.push("melody.figures: passing, neighbour and anticipation, each a chance 0..1");
+  else for (const k of Object.keys(f)) if (!(FIGURES as readonly string[]).includes(k)) out.push(`melody.figures.${k}: not a figure`);
   if (m.accented !== undefined && typeof m.accented !== "boolean") out.push("melody.accented: true or false");
   if (m.closed !== undefined && m.closed !== "root" && m.closed !== "high") out.push('melody.closed: "root" or "high"');
-  if (!m.bands4 || typeof m.bands4 !== "object") out.push("melody.bands4: the version 4 bands");
+  if (!plain(m.bands4)) out.push("melody.bands4: the version 4 bands");
   else
     for (const [k, b] of Object.entries(m.bands4)) {
       if (!(MELODY_MEASURES as readonly string[]).includes(k) && !(MEASURES as readonly string[]).includes(k)) out.push(`melody.bands4.${k}: not a measure`);
       else if (!band(b)) out.push(`melody.bands4.${k}: low and high, low first`);
+      else if (SHARE_BANDS.includes(k) && !(b![0] >= 0 && b![1] <= 1)) out.push(`melody.bands4.${k}: a share of seeds, within 0..1`);
     }
   return out;
 }
