@@ -63,9 +63,10 @@ const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phras
  * Lines version 4 does not meet, measured at M5 (docs/reviews/M5-after.md, Carried C52). Each goes red once it holds.
  */
 const UNMET = new Set<string>([
-  "deepTechno:bands", "deepTechno:bands-lock", "deepTechno:fallback",
+  // Deep techno's and Minimal techno's fallback lines are released since N1 slice a (1 and 64 of 64 before, 0 after).
+  "deepTechno:bands", "deepTechno:bands-lock",
   "melodicTechno:bands", "melodicTechno:bands-lock", "melodicTechno:peak",
-  "minimalTechno:bands", "minimalTechno:bands-lock", "minimalTechno:fallback",
+  "minimalTechno:bands", "minimalTechno:bands-lock",
   "deepHouse:bands", "deepHouse:bands-lock",
   "twoStep:bands", "twoStep:bands-lock",
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: notes the same at both ends.
@@ -73,23 +74,19 @@ const UNMET = new Set<string>([
   "melodicTechno:knob:variation",
   "deepHouse:knob:shape",
   "twoStep:knob:shape", "twoStep:knob:tension",
-  // Knobs where an end falls back to version 3's planner (seeds of 4 that fall back at the minimum / maximum):
-  // Deep techno Range 4 / 3, Phrase 1 / 4; Shape 1 / 1 on two seeds; one seed of 4 at both ends of Lock, Note
-  // length, Variation, Repeats, Slide, Accent, and at Tension 0 (Busy and Register: 0 / 0).
-  "deepTechno:knob:range", "deepTechno:knob:phrase", "deepTechno:knob:noteLength", "deepTechno:knob:variation",
-  "deepTechno:knob:repeats", "deepTechno:knob:slide", "deepTechno:knob:accent",
-  // Range 0 falls back on 4 of 4 seeds on all five (C49d); Range 1 on 0 of 4 but Deep techno and Minimal techno.
-  "melodicTechno:knob:range",
-  // Minimal techno: every knob, 4 of 4 seeds at both ends (its default phrase falls back on 64 of 64 seeds).
+  // Knobs where an end falls back to version 3's planner (seeds of 4 that fall back at the minimum / maximum), after
+  // N1 slice a: Deep techno Range 4 / 0, Phrase 0 / 4; Minimal techno Range 4 / 0, Phrase 0 / 4. (Before: Deep
+  // techno Range 4 / 3, Phrase 1 / 4, one seed of 4 at both ends of Lock, Shape, Note length, Variation, Repeats,
+  // Slide, Accent and at Tension 0; Melodic techno Range 4 / 0; Minimal techno every knob 4 / 4.) Released since:
+  // Deep techno Note length, Repeats, Slide, Accent; Melodic techno Range; Minimal techno Register, Note length,
+  // Repeats, Slide, Accent. Those still listed below give the same notes at both ends or fall back at one.
+  "deepTechno:knob:range", "deepTechno:knob:phrase", "deepTechno:knob:variation",
   "minimalTechno:knob:density", "minimalTechno:knob:lock", "minimalTechno:knob:shape", "minimalTechno:knob:range",
-  "minimalTechno:knob:register", "minimalTechno:knob:tension", "minimalTechno:knob:noteLength", "minimalTechno:knob:phrase",
-  "minimalTechno:knob:variation", "minimalTechno:knob:repeats", "minimalTechno:knob:slide", "minimalTechno:knob:accent",
-  // Deep house Range 4 / 0, Register 3 / 3. 2-step Range 4 / 0, Phrase 4 / 0.
+  "minimalTechno:knob:tension", "minimalTechno:knob:phrase", "minimalTechno:knob:variation",
+  // Deep house Range 4 / 0, Register 3 / 3. 2-step Range 4 / 0 (its Phrase 4 / 0 is 0 / 0 since N1 slice a, released).
   "deepHouse:knob:range", "deepHouse:knob:register",
-  "twoStep:knob:range", "twoStep:knob:phrase",
-  // Minimal techno's Lock rule is not tested on version 4: the 8 audit seeds fall back on 8 of 8, so version 3's
-  // lockChange runs, not lockChangeMotif.
-  "minimalTechno:lock",
+  "twoStep:knob:range",
+  // Minimal techno's Lock rule: released since N1 slice a (its 8 audit seeds no longer fall back).
 ]);
 
 /**
@@ -99,7 +96,10 @@ const UNMET = new Set<string>([
 const MISSED: Record<string, string[]> = {
   deepTechno: ["motifShape", "nctShare", "density", "endLong"],
   melodicTechno: ["nctShare", "peakAt", "syncopation", "steps (kept)"],
-  minimalTechno: ["motifShape", "nctResolved", "nctStrong", "syncopation", "motifRhythm", "endClosed"],
+  // N1 slice a: Minimal techno is planned by version 4 (it fell back to version 3 on 8 of 8 before), so its bands line
+  // (still `it.fails`) carries version 4's misses: "distinct" (seed 223234617: 4 pitches) and "range (kept)" (seeds
+  // 850980202 and 223234617: 5 and 7 against 1 .. 4) join; the rest are as M5 measured them (docs/reviews/N1.md).
+  minimalTechno: ["motifShape", "nctResolved", "nctStrong", "syncopation", "motifRhythm", "endClosed", "distinct", "range (kept)"],
   deepHouse: ["nctShare", "motifShape", "syncopation", "steps (kept)"],
   twoStep: ["motifShape", "nctShare", "motifRhythm", "density", "syncopation", "nctResolved", "steps (kept)"],
 };

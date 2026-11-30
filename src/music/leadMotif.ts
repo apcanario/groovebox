@@ -411,7 +411,7 @@ function leapBreaks(notes: readonly LineNote[], chordAt: (step: number) => reado
  * move turns back, as spec 10.3's step back asks: onto a chord tone a fourth away at most, else one stair step. `flips`
  * counts the moves that turned against the motif's direction.
  */
-function plainRestatement(motif: readonly MotifNote[], start: number, chordAt: (step: number) => readonly number[], ctx: Window, prev?: number): { notes: RealizedNote[]; flips: number } {
+function plainRestatement(motif: readonly MotifNote[], start: number, chordAt: (step: number) => readonly number[], ctx: Window, prev?: number, hold = false): { notes: RealizedNote[]; flips: number } {
   const tones = motif.map((n, i) => {
     if (n.role === "tone") return n;
     const next = motif.slice(i + 1).find((x) => x.role === "tone") ?? n;
@@ -435,6 +435,9 @@ function plainRestatement(motif: readonly MotifNote[], start: number, chordAt: (
       m = way.length ? way[0] : l[nearestIndex(l, q)];
       // The step back after a leap: onto a chord tone a fourth away at most, else one stair step (spec 10.3).
       if (pending && Math.abs(m - q) > BACK_MAX) m = stairs[stairs.indexOf(q) + pending] ?? m;
+      // `hold`: where the chord's ladder has one pitch class in the window (a pool that leaves the chord's other tones
+      // out), a rung is an octave: the tone holds the pitch before instead of leaping (row N1, C52b).
+      if (hold && Math.abs(m - q) > MAX_LEAP && l.includes(q)) m = q;
     }
     if (p !== undefined) pending = pending ? 0 : Math.abs(m - p) > LEAP_OVER ? -sign(m - p) : 0;
     out.push({ at: n.at, len: n.len, accent: n.accent, role: "tone", midi: m });
@@ -479,6 +482,14 @@ export function realizeUnit(motif: Pick<Motif, "notes">, anchor: number, chordAt
     if (!best || breaks < best.breaks || (breaks === best.breaks && flips < best.flips)) best = { notes, anchor: start, tries, plain: 1, breaks, flips };
     if (breaks === 0 && flips === 0) break;
   }
+  // Last, where every start still breaks the leap rule: the plain restatement that holds a pitch rather than leap.
+  if (best && best.breaks > 0)
+    for (const start of starts) {
+      const { notes, flips } = plainRestatement(motif.notes, start, chordAt, ctx, prev, true);
+      const breaks = leapBreaks(notes, chordAt, ctx, prev);
+      if (breaks < best.breaks || (breaks === best.breaks && flips < best.flips)) best = { notes, anchor: start, tries, plain: 1, breaks, flips };
+      if (best.breaks === 0) break;
+    }
   const { flips: _, ...unit } = best as RealizedUnit & { flips: number };
   return unit;
 }
@@ -1204,7 +1215,10 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   const openMidi = openAt >= 0 ? notes[openAt].midi : undefined;
   const third = chord[1] !== undefined ? near(chord[1]) : [];
   const high = melody.closed === "high" ? [...near(chord[0]), ...(chord[2] !== undefined ? near(chord[2]) : [])].filter(inStride).sort((x, y) => y - x) : [];
-  const all = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0])];
+  // Where the ladder holds neither the root nor the third in reach (a pool that leaves them out, Minimal techno's
+  // [0, 3, 7] over a chord on another degree), the fifth: spec 10.3's ending is the root, third or fifth (row N1, C52b).
+  const fifth = chord[2] !== undefined ? near(chord[2]) : [];
+  const all = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0]), ...fifth];
   const close = all.find((m) => m !== openMidi) ?? all[0];
   if (close === undefined) return null;
   if (close === openMidi) {

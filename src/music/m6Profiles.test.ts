@@ -59,8 +59,7 @@ const everyOf = (id: string) => changeLoops(profileFrom(STYLES[id].lead!), phras
 /** Lines version 4 does not meet, measured at M6 (docs/reviews/M6-after.md). Each goes red once it holds. */
 const UNMET = new Set<string>([
   ...["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
-  // Breakbeat falls back on 2 of 64 seeds at default knobs.
-  "breakbeat:fallback",
+  // Breakbeat fell back on 2 of 64 seeds at default knobs; 0 since N1 slice a (released).
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars. Notes the same at both ends (seeds of 4):
   // Progressive Shape 4 (rise against Free, which section 5 sets to Rise: a spec conflict, not a planner limit),
   // Tension 4; Drum and bass Tension 3, Variation 1; Breakbeat Shape 3, Tension 2, Variation 4; Lo-fi Tension 1,
@@ -71,10 +70,11 @@ const UNMET = new Set<string>([
   "breakbeat:knob:shape", "breakbeat:knob:tension", "breakbeat:knob:variation",
   "loFi:knob:tension", "loFi:knob:variation",
   "synthwave:knob:shape", "synthwave:knob:tension",
-  // An end falls back to version 3 (seeds of 4 at the minimum / maximum): Range 3 / 0 on Progressive and Drum and
-  // bass (C49d); Breakbeat Busy 0 / 2, Range 0 / 1, Register 1 / 1, Phrase 0 / 2; Lo-fi Shape 0 / 1.
+  // An end falls back to version 3 (seeds of 4 at the minimum / maximum), after N1 slice a: Range 3 / 0 on
+  // Progressive and Drum and bass (C49d); Breakbeat Phrase 0 / 2; Lo-fi Shape 0 / 1. (Breakbeat Busy 0 / 2, Range 0 / 1
+  // and Register 1 / 1 are 0 / 0 since N1 slice a and released.)
   "progressive:knob:range", "drumAndBass:knob:range",
-  "breakbeat:knob:density", "breakbeat:knob:range", "breakbeat:knob:register", "breakbeat:knob:phrase",
+  "breakbeat:knob:phrase",
   "loFi:knob:shape",
   // Drum and bass: no leap of a sixth or more on any of the 8 seeds (largest 5 or 7 semitones): bigLeapBars is not
   // placed by version 4 (C49g).
