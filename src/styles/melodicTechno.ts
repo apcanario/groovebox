@@ -38,7 +38,8 @@ export default {
   melody: {
     motifBars: 2,
     pitches: [5, 8],
-    moves: { sequence: 1, fragment: 1 },
+    // N3: B is mostly `fragment` (section 5), `answer` a quarter of the time (4.5 allows it), so Variation is audible.
+    moves: { sequence: 1, fragment: 3, answer: 1 },
     contours: { arch: 1 },
     peak: "once",
     figures: { passing: 1, neighbour: 1, anticipation: 0 },

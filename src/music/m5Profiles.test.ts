@@ -43,9 +43,9 @@ const UNMET = new Set<string>([
   "twoStep:bands", "twoStep:bands-lock",
   // Knobs, on the audit's lead and seeds (its own, 1, 77, 1234), 32 bars: notes the same at both ends.
   "deepTechno:knob:lock", "deepTechno:knob:shape", "deepTechno:knob:tension",
-  "melodicTechno:knob:variation",
+  // Melodic techno Variation and 2-step Tension: released by N3 slice a (their `melody` blocks retuned).
   "deepHouse:knob:shape",
-  "twoStep:knob:shape", "twoStep:knob:tension",
+  "twoStep:knob:shape",
   // Knobs where an end falls back to version 3's planner (seeds of 4 that fall back at the minimum / maximum), after
   // N1 slice a: Deep techno Range 4 / 0, Phrase 0 / 4; Minimal techno Range 4 / 0, Phrase 0 / 4. (Before: Deep
   // techno Range 4 / 3, Phrase 1 / 4, one seed of 4 at both ends of Lock, Shape, Note length, Variation, Repeats,
@@ -71,9 +71,11 @@ const MISSED: Record<string, string[]> = {
   // N1 slice a: Minimal techno is planned by version 4 (it fell back to version 3 on 8 of 8 before), so its bands line
   // (still `it.fails`) carries version 4's misses: "distinct" (seed 223234617: 4 pitches) and "range (kept)" (seeds
   // 850980202 and 223234617: 5 and 7 against 1 .. 4) join; the rest are as M5 measured them (docs/reviews/N1.md).
-  minimalTechno: ["motifShape", "nctResolved", "nctStrong", "syncopation", "motifRhythm", "endClosed", "distinct", "range (kept)"],
+  // N3 slice a: nctStrong and syncopation no longer miss on version 4 (N1 review m2) and leave the list.
+  minimalTechno: ["motifShape", "nctResolved", "motifRhythm", "endClosed", "distinct", "range (kept)"],
   deepHouse: ["nctShare", "motifShape", "syncopation", "steps (kept)"],
-  twoStep: ["motifShape", "nctShare", "motifRhythm", "density", "syncopation", "nctResolved", "steps (kept)"],
+  // N3 slice a: nctResolved no longer misses (N1 slice c) and leaves the list.
+  twoStep: ["motifShape", "nctShare", "motifRhythm", "density", "syncopation", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = (id: string, key: string) => (UNMET.has(`${id}:${key}`) ? it.fails : it);

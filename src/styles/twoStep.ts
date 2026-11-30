@@ -42,7 +42,8 @@ export default {
     moves: { displace: 1 },
     contours: { zigzag: 1 },
     peak: "any",
-    figures: { passing: 0, neighbour: 1, anticipation: 0 },
+    // N3: passing beside section 5's neighbour (N1's figure roles take whichever the tones allow), so Tension is audible.
+    figures: { passing: 1, neighbour: 1, anticipation: 0 },
     accented: false,
     closed: "root",
     bands4: {
