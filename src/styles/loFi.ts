@@ -39,6 +39,26 @@ export default {
     changeBars: 8,
     bands: { steps: [0.45, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 10], rest: [0.15, 0.5] },
   },
+  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 4 bars: a two-bar motif behind the
+  // beat, 4 to 6 pentatonic pitches, A then B (answer, then the cadence); falling; weak neighbour figures; closed on the
+  // root or third by a step down. Reach 1 and net -1 (the motif falls): chosen at M6, fallbacks 4 of 64 seeds at the
+  // defaults, 0 here (docs/reviews/M6-after.md).
+  melody: {
+    motifBars: 2,
+    pitches: [4, 6],
+    reach: 1,
+    net: [-1],
+    moves: { answer: 1 },
+    contours: { fall: 1 },
+    peak: "once",
+    figures: { passing: 0, neighbour: 1, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.6, 1], motifShape: [0.6, 1], distinct: [4, 7], nctShare: [0.05, 0.3], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [2.5, 4], syncopation: [0.6, 1], endLong: [1, 4], direction: [-7, -1],
+    },
+  },
   // P9 (spec 8.8): Crush and Chorus on the keys; the pad wobbles with a slow tremolo.
   fx: {
     drums: [{ effect: "crush" }, { effect: "echo" }],

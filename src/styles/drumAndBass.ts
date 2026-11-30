@@ -34,6 +34,24 @@ export default {
     bigLeapBars: 8,
     bands: { steps: [0.4, 0.9], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [6, 12], rest: [0, 0.3] },
   },
+  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 4
+  // half-time notes, A, A′ (tail), A, B (answer); the one big leap of a sixth or an octave opens B, then steps back
+  // (bigLeapBars, in `lead`); arch, peak once; weak passing and neighbour figures; open at bar 4, closed on the root
+  // at bar 8. cadencePair's band is the share of the 8 seeds.
+  melody: {
+    motifBars: 2,
+    pitches: [3, 4],
+    moves: { tail: 1, answer: 1 },
+    contours: { arch: 1 },
+    peak: "once",
+    figures: { passing: 1, neighbour: 1, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [1.75, 3.5], syncopation: [0.15, 0.5], endLong: [1, 4], peakCount: [1, 2], cadencePair: [0.75, 1],
+    },
+  },
   // P9: a growl of fuzz on the bass, echo on the chords, the lead flanged, the pad chorused.
   fx: {
     drums: [{ effect: "crush" }, { effect: "echo" }],

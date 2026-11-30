@@ -30,6 +30,26 @@ export default {
     changeBars: 8,
     bands: { steps: [0.45, 0.95], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [4, 12], rest: [0.15, 0.5] },
   },
+  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 5
+  // long notes, A, A′ (sequence), A, B, each unit higher on the rise; weak passing figures; the highest note once, in
+  // the last quarter; the closed ending high (upper root or fifth). Heard only in the lab (C41). Reach 1, net 0 or +1
+  // and `sequence` alone (B plays `repeat`): chosen at M6 for the rise (docs/reviews/M6-after.md).
+  melody: {
+    motifBars: 2,
+    pitches: [3, 5],
+    reach: 1,
+    net: [0, 1],
+    moves: { sequence: 1 },
+    contours: { rise: 1 },
+    peak: "once",
+    figures: { passing: 1, neighbour: 0, anticipation: 0 },
+    accented: false,
+    closed: "high",
+    bands4: {
+      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [2.5, 4], syncopation: [0, 0.35], endLong: [1, 4], direction: [2, 9], peakAt: [0.6, 1], peakCount: [1, 2],
+    },
+  },
   // The plucks and the arp echo, the strings sweep slowly through a phaser.
   fx: {
     drums: [{ effect: "pan" }, { effect: "crush" }],

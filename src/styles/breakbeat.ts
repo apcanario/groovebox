@@ -32,6 +32,26 @@ export default {
     changeBars: 8,
     bands: { steps: [0.25, 0.8], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.4, 0.85] },
   },
+  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Hook over 4 bars: a two-bar call and response
+  // of 4 to 6 pitches on the pentatonic, a, a′ with the last unit a fragment of the call; arch inside the motif; weak
+  // passing figures; open at bar 2, closed at bar 4. cadencePair's band is the share of the 8 seeds. Reach 1 and net 0:
+  // chosen at M6, fallbacks 40 of 64 seeds at the defaults, 2 of 64 here (docs/reviews/M6-after.md).
+  melody: {
+    motifBars: 2,
+    pitches: [4, 6],
+    reach: 1,
+    net: [0],
+    moves: { fragment: 1 },
+    contours: { arch: 1 },
+    peak: "any",
+    figures: { passing: 1, neighbour: 0, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [4, 6], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [3.5, 5], syncopation: [0.3, 0.7], endLong: [1, 4], cadencePair: [0.75, 1],
+    },
+  },
   // Fuzz on the breaks, the organ echoed, the saw lead flanged.
   fx: {
     drums: [{ effect: "fuzz", on: true, knobs: [0.25, 0.5, 0.35] }, { effect: "crush" }],

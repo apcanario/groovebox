@@ -31,6 +31,23 @@ export default {
     changeBars: 8,
     bands: { steps: [0.5, 1], chordTones: [0.6, 1], barReuse: [0.66, 1], range: [2, 12], rest: [0.05, 0.4] },
   },
+  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Hook over 4 bars: a one-bar motif of eighths,
+  // 5 to 7 pitches, a, a, a, a′ with the last unit's tail drawn again; arch inside the motif; weak neighbour and passing
+  // figures; closed on the root at bar 4. cadencePair's band is the share of the 8 seeds.
+  melody: {
+    motifBars: 1,
+    pitches: [5, 7],
+    moves: { tail: 1 },
+    contours: { arch: 1 },
+    peak: "any",
+    figures: { passing: 1, neighbour: 1, anticipation: 0 },
+    accented: false,
+    closed: "root",
+    bands4: {
+      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [5, 8], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
+      density: [4, 6.5], syncopation: [0.05, 0.4], endLong: [1, 4], cadencePair: [0.75, 1],
+    },
+  },
   // Chorused brass, the lead echoed, the strings through a slow flanger.
   fx: {
     drums: [{ effect: "echo" }, { effect: "gate" }],
