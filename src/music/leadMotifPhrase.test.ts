@@ -1,0 +1,455 @@
+/** Row M3 (MELODY-SPEC 4.4 to 4.7): moves, forms, contour, endings and the whole phrase. Not yet played by any lead. */
+import { describe, expect, it } from "vitest";
+import { buildChord } from "./chords.ts";
+import type { MelodyDef } from "./data.ts";
+import type { LeadShape } from "./lead.ts";
+import { contour, leadKnobs, lineBreaks, MAX_LEAP, type LeadKnobs } from "./leadKit.ts";
+import {
+  anchorPath,
+  applyMove,
+  formMoves,
+  formOf,
+  GENERIC_MELODY,
+  guardMove,
+  ladder,
+  motifFallbacks,
+  motifOk,
+  PLAN_TRIES,
+  planMotifPhrase,
+  resetMotifFallbacks,
+  slotMoves,
+  type Developed,
+  type Motif,
+  type MotifNote,
+  type MotifPhrase,
+  type Move,
+  type Slot,
+} from "./leadMotif.ts";
+import { GENERIC_PROFILES, planPhrase, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
+import { createRng } from "./random.ts";
+import { scalePitchClasses } from "./scales.ts";
+import phraseTestSrc from "./leadMotifPhrase.test.ts?raw";
+
+const STYLES: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
+const SEEDS64 = Array.from({ length: 64 }, (_, i) => 3001 + i * 7919);
+const SEEDS16 = SEEDS64.slice(0, 16);
+const MOODS = ["dark", "major", "deep"] as const;
+const pc = (m: number): number => ((m % 12) + 12) % 12;
+
+/** A four-chord progression, one chord a bar, in a mood. */
+const progression = (mood: (typeof MOODS)[number]): PlanInput & { chords: number[][] } => {
+  const scale = scalePitchClasses("F", mood);
+  const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
+  return { scale, tonic: 5, chords, chordAt: (s: number): number[] => chords[Math.floor(s / 16) % chords.length] };
+};
+/** Two chords alternating every half bar: every unit (one or two bars) sits on the same chords. */
+const sameUnder = (mood: (typeof MOODS)[number]): PlanInput => {
+  const p = progression(mood);
+  return { ...p, chordAt: (s: number): number[] => p.chords[Math.floor(s / 8) % 2] };
+};
+const knobs = (style: PlannedStyle, seed: number, over: Partial<Record<string, unknown>> = {}): LeadKnobs => leadKnobs({ style, seed, ...over } as never);
+const plan = (style: PlannedStyle, seed: number, input: PlanInput, over: Partial<Record<string, unknown>> = {}, melody?: MelodyDef): MotifPhrase =>
+  planMotifPhrase(knobs(style, seed, over), { ...GENERIC_PROFILES[style], ...(melody ? { melody } : {}) }, input, seed);
+const unitOf = (at: number, r: MotifPhrase): number => Math.floor(at / (r.plan as NonNullable<MotifPhrase["plan"]>).unitSteps);
+const unitNotes = (r: MotifPhrase, u: number) => {
+  const us = r.plan!.unitSteps;
+  return r.line.notes.filter((n) => Math.floor(n.at / us) === u).map((n) => ({ at: n.at - u * us, len: n.len, midi: n.midi }));
+};
+/** The phrase lengths (bars) that give U = 1, 2, 4 and 8 for a style's cell. */
+const phrasesFor = (style: PlannedStyle): number[] => (style === "phrase" ? [2, 4, 8] : [1, 2, 4, 8]);
+
+// ---- 4.4 ------------------------------------------------------------------------------------------------------------
+
+const MEL: MelodyDef = { ...GENERIC_MELODY.phrase, reach: 2, net: [-1, 0, 1] };
+const n = (at: number, len: number, offset: number, role: MotifNote["role"] = "tone"): MotifNote => ({ at, len, accent: at === 0, role, offset });
+/** A one-bar motif: tones 0, +1, 0, -1 with a neighbour figure before the second. */
+const M: Motif = { steps: 16, draws: 1, fallback: false, notes: [n(0, 3, 0), n(3, 1, 1, "neighbour"), n(4, 3, 1), n(8, 3, 0), n(12, 2, -1)] };
+const rhythm = (ns: readonly MotifNote[]) => ns.map(({ at, len, accent, role }) => ({ at, len, accent, role }));
+const tones = (ns: readonly MotifNote[]) => ns.filter((x) => x.role === "tone").map((x) => x.offset);
+const move = (mv: Move, seed = 1, m: Motif = M, mel: MelodyDef = MEL): Developed => applyMove(mv, m, mel, createRng(seed));
+
+describe("lead version 4: development moves (MELODY-SPEC 4.4)", () => {
+  it("the test motif keeps 4.2's rules", () => {
+    expect(motifOk(M, MEL)).toBe(true);
+  });
+
+  it("each move changes exactly what its row names and nothing else", () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const tag = `seed ${seed}`;
+      const r = move("repeat", seed);
+      expect(r.motif.notes, tag).toEqual(M.notes);
+      expect(r.shift).toBe(0);
+
+      const s = move("sequence", seed);
+      expect(s.move).toBe("sequence");
+      expect(s.motif.notes, tag).toEqual(M.notes);
+      expect(Math.abs(s.shift), tag).toBe(1);
+
+      const t = move("tail", seed);
+      expect(t.move, tag).toBe("tail");
+      expect(rhythm(t.motif.notes)).toEqual(rhythm(M.notes));
+      const a = tones(M.notes);
+      const b = tones(t.motif.notes);
+      const changed = a.flatMap((x, i) => (x !== b[i] ? [i] : []));
+      expect(changed.length, tag).toBeGreaterThan(0);
+      expect(Math.min(...changed), tag).toBeGreaterThanOrEqual(a.length - 2);
+      expect(t.motif.notes.filter((x) => x.role !== "tone")).toEqual(M.notes.filter((x) => x.role !== "tone"));
+
+      const d = move("displace", seed);
+      expect(d.move, tag).toBe("displace");
+      const diff = M.notes.flatMap((x, i) => (JSON.stringify(x) !== JSON.stringify(d.motif.notes[i]) ? [i] : []));
+      expect(diff.length, tag).toBe(1);
+      const i = diff[0];
+      expect(i).toBeGreaterThan(0);
+      expect([1, 2]).toContain(Math.abs(d.motif.notes[i].at - M.notes[i].at));
+      expect({ ...d.motif.notes[i], at: 0, len: 0 }).toEqual({ ...M.notes[i], at: 0, len: 0 });
+      expect(d.motif.notes[i].len).toBeLessThanOrEqual(M.notes[i].len);
+      expect(new Set(d.motif.notes.map((x) => x.at)).size).toBe(M.notes.length);
+
+      const sp = move("split", seed);
+      expect(sp.move, tag).toBe("split");
+      expect(sp.motif.notes.length).toBe(M.notes.length + 1);
+      const j = sp.motif.notes.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(M.notes[k]));
+      const o = M.notes[j];
+      const [p, q] = [sp.motif.notes[j], sp.motif.notes[j + 1]];
+      expect(o.role).toBe("tone");
+      expect([p.at, p.len + q.len, q.at, p.offset, q.offset, p.role, q.role, q.accent]).toEqual([o.at, o.len, o.at + p.len, o.offset, o.offset, o.role, o.role, false]);
+      expect(sp.motif.notes.slice(j + 2)).toEqual(M.notes.slice(j + 1));
+
+      const mg = move("merge", seed);
+      expect(mg.move, tag).toBe("merge");
+      expect(mg.motif.notes.length).toBe(M.notes.length - 1);
+      const g = mg.motif.notes.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(M.notes[k]));
+      expect(mg.motif.notes[g]).toEqual({ ...M.notes[g], len: M.notes[g + 1].at + M.notes[g + 1].len - M.notes[g].at });
+      expect(mg.motif.notes.slice(g + 1)).toEqual(M.notes.slice(g + 2));
+    }
+    const f = move("fragment");
+    expect(f.move).toBe("fragment");
+    const half = M.notes.filter((x) => x.at < 8).map((x) => ({ ...x, len: Math.min(x.len, 8 - x.at) }));
+    expect(f.motif.notes).toEqual([...half, ...half.map((x) => ({ ...x, at: x.at + 8 }))]);
+
+    const inv = move("invert");
+    expect(inv.move).toBe("invert");
+    expect(inv.motif.notes).toEqual(M.notes.map((x) => ({ ...x, offset: x.offset === 0 ? 0 : -x.offset })));
+
+    const au = move("augment");
+    expect(au.move).toBe("augment");
+    expect(au.motif.notes).toEqual(M.notes.filter((_, i) => i % 2 === 0).map((x) => ({ ...x, len: Math.min(2 * x.len, 16 - x.at) })));
+
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const an = move("answer", seed);
+      expect(an.move).toBe("answer");
+      expect(rhythm(an.motif.notes)).toEqual(rhythm(M.notes));
+      const t = tones(an.motif.notes);
+      expect(t[0]).toBe(0);
+      // The call ends below the anchor (-1); the answer ends above it.
+      expect(t[t.length - 1]).toBeGreaterThan(0);
+      expect(motifOk(an.motif, MEL)).toBe(true);
+    }
+
+    const re = move("rest");
+    expect(re.move).toBe("rest");
+    expect(re.motif.notes).toEqual(half);
+    expect(re.motif.notes.every((x) => x.at + x.len <= 8)).toBe(true);
+  });
+
+  it("a move whose unit breaks a rule of 4.3 comes back as repeat, one case per move", () => {
+    // The realisation says the developed unit could only be kept as a plain restatement (a 4.3 break): repeat.
+    const breaks = (m: Motif, shift: number) => ({ plain: (m === M && shift === 0 ? 0 : 1) as 0 | 1, breaks: 0 });
+    const leaps = (m: Motif, shift: number) => ({ plain: 0 as const, breaks: m === M && shift === 0 ? 0 : 2 });
+    const keeps = () => ({ plain: 0 as const, breaks: 0 });
+    for (const mv of ["sequence", "tail", "displace", "split", "merge", "fragment", "invert", "augment", "answer", "rest"] as Move[]) {
+      const d = move(mv);
+      expect(d.move, mv).toBe(mv);
+      for (const judge of [breaks, leaps]) {
+        const g = guardMove(d, M, judge);
+        expect(g.dev.move, mv).toBe("repeat");
+        expect(g.dev.motif, mv).toBe(M);
+        expect(g.dev.shift, mv).toBe(0);
+        expect(g.unit.plain + g.unit.breaks, mv).toBe(0);
+      }
+      expect(guardMove(d, M, keeps).dev.move, mv).toBe(mv);
+    }
+    // And at the motif's own rules: a move that would break 4.2 is repeat too.
+    const flat: Motif = { ...M, notes: [n(0, 4, 0), n(4, 4, 1), n(8, 4, 1), n(12, 4, 0)] };
+    expect(move("split", 1, flat).move).toBe("repeat"); // every split makes three equal in a row or a figure last
+    expect(move("invert", 1, M, { ...MEL, net: [-1, 0] }).move).toBe("repeat"); // net -1 becomes +1
+    expect(move("merge", 1, { ...M, notes: [n(0, 4, 0), n(4, 4, 1)] }).move).toBe("repeat"); // one note left
+    expect(move("tail", 1, { ...M, notes: [n(0, 8, 0), n(8, 8, 1)] }).move).toBe("repeat"); // too few tones
+    expect(move("rest", 1, { ...M, notes: [n(0, 4, 0), n(4, 4, 1)] }).move).toBe("repeat"); // nothing in the second half
+  });
+});
+
+// ---- 4.5 ------------------------------------------------------------------------------------------------------------
+
+const TABLE: Record<PlannedStyle, Record<number, string>> = {
+  hook: { 1: "a!", 2: "a~ a′!", 4: "a a~ a a′!", 8: "a a a a~ a a a a′!" },
+  phrase: { 1: "A!", 2: "A~ B!", 4: "A A′~ A B!", 8: "A A′ v v~ A A′ v B!" },
+  roll: { 1: "a!", 2: "a~ a′!", 4: "a a~ a a′!", 8: "a a a a′~ a a a a′!" },
+  drift: { 1: "a!", 2: "a~ a′!", 4: "a v~ a v!", 8: "a v a v~ a v a v!" },
+};
+const show = (style: PlannedStyle, u: number): string => formOf(style, u).map((f) => f.slot + (f.cad === "open" ? "~" : f.cad === "closed" ? "!" : "")).join(" ");
+
+describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
+  it("each form puts its slots and endings where 4.5's table does, for every style and U", () => {
+    for (const style of STYLES) for (const u of [1, 2, 4, 8]) expect(show(style, u), `${style} U=${u}`).toBe(TABLE[style][u]);
+  });
+
+  it("each slot takes the moves 4.5 names, in every style, U and seed", () => {
+    expect(slotMoves("phrase", "A′")).toEqual(["sequence", "tail"]);
+    expect(slotMoves("phrase", "B")).toEqual(["answer", "fragment"]);
+    expect(slotMoves("drift", "v")).toEqual(["sequence", "augment"]);
+    for (const style of STYLES) for (const s of ["a", "A"] as Slot[]) expect(slotMoves(style, s)).toEqual(["repeat"]);
+    for (const style of STYLES)
+      for (const u of [1, 2, 4, 8])
+        for (const seed of SEEDS16) {
+          const form = formOf(style, u);
+          const mel = GENERIC_MELODY[style];
+          const moves = formMoves(style, form, 1, mel, createRng(seed));
+          form.forEach((f, i) => {
+            const tag = `${style} U=${u} ${seed} unit ${i}`;
+            const allowed = slotMoves(style, f.slot).filter((m) => (mel.moves[m] ?? 0) > 0);
+            if (f.slot === "a" || f.slot === "A") expect(moves[i], tag).toEqual(["repeat"]);
+            else {
+              expect(allowed, tag).toContain(moves[i][0]);
+              // Hook at Variation 1: its tail and one displace (4.5).
+              if (style === "hook" && moves[i][0] !== "displace") expect(moves[i], tag).toEqual([moves[i][0], "displace"]);
+            }
+          });
+        }
+  });
+
+  it("planMotifPhrase plays its style's form for every U it is given", () => {
+    for (const style of STYLES)
+      for (const bars of phrasesFor(style))
+        for (const seed of SEEDS16.slice(0, 4)) {
+          const r = plan(style, seed, progression("dark"), { phrase: bars });
+          expect(r.plan, `${style} ${bars}`).not.toBeNull();
+          expect(r.plan!.form).toEqual(formOf(style, r.plan!.units));
+          expect(r.plan!.units * r.plan!.unitSteps).toBe(r.line.steps);
+        }
+  });
+
+  it("in Hook only the last unit differs from the first, beyond the half's ending note", () => {
+    let checked = 0;
+    for (const mood of MOODS)
+      for (const bars of [2, 4, 8])
+        for (const seed of SEEDS64) {
+          const r = plan("hook", seed, sameUnder(mood), { phrase: bars });
+          const units = r.plan!.units;
+          if (units < 2) continue;
+          const open = r.plan!.form.findIndex((f) => f.cad === "open");
+          const first = unitNotes(r, 0);
+          for (let u = 1; u < units - 1; u++) {
+            const x = unitNotes(r, u);
+            const drop = (ns: typeof x, uu: number) => (uu === open ? ns.slice(0, -1) : ns);
+            expect(drop(x, u), `${mood} ${bars} ${seed} unit ${u}`).toEqual(drop(first, open === 0 ? 0 : u === open ? 0 : -1).slice(0, drop(x, u).length));
+            expect(x.length).toBe(first.length);
+            checked++;
+          }
+        }
+    expect(checked).toBeGreaterThan(300);
+  });
+
+  it("in Phrase at U = 4 units one and three are the same notes on the same chords", () => {
+    let checked = 0;
+    for (const mood of MOODS)
+      for (const bars of [8, 4])
+        for (const seed of SEEDS64) {
+          const r = plan("phrase", seed, sameUnder(mood), { phrase: bars });
+          if (r.plan!.units !== 4) continue;
+          expect(unitNotes(r, 2), `${mood} ${bars} ${seed}`).toEqual(unitNotes(r, 0));
+          checked++;
+        }
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it("at Variation 0 every unit after the first is the motif restated; at 1 every slot not a or A is developed", () => {
+    for (const style of STYLES)
+      for (const bars of phrasesFor(style))
+        for (const seed of SEEDS16) {
+          const r0 = plan(style, seed, sameUnder("dark"), { phrase: bars, variation: 0 });
+          expect(r0.plan!.moves.every((m) => m.length === 1 && m[0] === "repeat"), `${style} ${bars} ${seed}`).toBe(true);
+          expect(r0.plan!.drawn.every((m) => m.length === 1 && m[0] === "repeat")).toBe(true);
+          if (style === "hook") {
+            // One height and the same chords: only the endings differ.
+            const units = r0.plan!.units;
+            const ends = new Set([r0.plan!.form.findIndex((f) => f.cad === "open"), units - 1]);
+            for (let u = 1; u < units; u++) {
+              const a = unitNotes(r0, 0);
+              const b = unitNotes(r0, u);
+              // The open ending is the half's last note; the closed one is the last note and the step into it (4.7).
+              const cut = (ns: typeof a, uu: number) => (uu === units - 1 ? ns.slice(0, -2) : ends.has(uu) ? ns.slice(0, -1) : ns);
+              const len = Math.min(cut(a, 0).length, cut(b, u).length);
+              expect(cut(b, u).slice(0, len).map((x) => [x.at, x.midi]), `${seed} ${bars} ${u}`).toEqual(cut(a, 0).slice(0, len).map((x) => [x.at, x.midi]));
+            }
+          }
+          const r1 = plan(style, seed, sameUnder("dark"), { phrase: bars, variation: 1 });
+          r1.plan!.form.forEach((f, u) => {
+            if (f.slot === "a" || f.slot === "A") expect(r1.plan!.drawn[u]).toEqual(["repeat"]);
+            else expect(r1.plan!.drawn[u][0], `${style} ${bars} ${seed} ${u}`).not.toBe("repeat");
+          });
+        }
+  });
+});
+
+// ---- 4.6 ------------------------------------------------------------------------------------------------------------
+
+describe("lead version 4: contour (MELODY-SPEC 4.6)", () => {
+  const SHAPES: LeadShape[] = ["rise", "fall", "arch", "valley", "zigzag", "flat"];
+  it("the anchors follow the contour within one rung and move at most `stride` rungs (U = 4 and 8)", () => {
+    for (const shape of SHAPES)
+      for (const units of [4, 8])
+        for (const rungs of [7, 10, 14])
+          for (const stride of [1, 2, 3]) {
+            const { rungs: r, target } = anchorPath(shape, units, rungs, stride, 2);
+            const c = Array.from({ length: units }, (_, u) => contour(shape, u / (units - 1), 0.5));
+            const tag = `${shape} U=${units} ${rungs} rungs stride ${stride}`;
+            for (let u = 0; u < units; u++) {
+              expect(Math.abs(r[u] - target[u]), tag).toBeLessThanOrEqual(1);
+              expect(r[u] >= 0 && r[u] < rungs, tag).toBe(true);
+              if (u > 0) expect(Math.abs(r[u] - r[u - 1]), tag).toBeLessThanOrEqual(stride);
+            }
+            // The target is the contour, scaled: same order, a span over 0 where the shape moves and the ladder allows.
+            const lo = Math.min(...c);
+            const span = Math.max(...target) - Math.min(...target);
+            for (let u = 0; u < units; u++) expect(target[u] - Math.min(...target), tag).toBeCloseTo(((c[u] - lo) / (Math.max(...c) - lo || 1)) * span, 6);
+            if (shape === "flat") expect(new Set(r).size, tag).toBe(1);
+            else if (rungs >= 10) expect(Math.max(...r) - Math.min(...r), tag).toBeGreaterThanOrEqual(1);
+          }
+  });
+
+  it("Roll and Drift units sit on the path; Phrase states A at its first unit's height", () => {
+    for (const style of ["roll", "drift", "phrase"] as PlannedStyle[])
+      for (const seed of SEEDS16) {
+        const r = plan(style, seed, progression("major"), { phrase: 8, range: 1, shape: "rise" });
+        const p = r.plan!;
+        const ref = ladder(progression("major").chordAt(0), r.ctx);
+        const path = anchorPath("rise", p.units, ref.length, GENERIC_MELODY[style].stride ?? 2, GENERIC_MELODY[style].reach ?? 2).rungs;
+        p.form.forEach((f, u) => expect(p.rungs[u], `${style} ${seed} ${u}`).toBe(style === "phrase" && (f.slot === "A" || f.slot === "a") ? path[0] : path[u]));
+        expect(p.anchors).toEqual(p.rungs.map((x) => ref[x]));
+      }
+  });
+
+  it("with peak once the phrase's highest pitch sounds in one unit only (64 seeds)", () => {
+    let multi = 0;
+    for (const mood of MOODS)
+      for (const bars of [4, 8])
+        for (const seed of SEEDS64) {
+          const r = plan("phrase", seed, progression(mood), { phrase: bars });
+          expect(GENERIC_MELODY.phrase.peak).toBe("once");
+          if (r.plan!.units < 2) continue;
+          const top = Math.max(...r.line.notes.map((x) => x.midi));
+          const holders = new Set(r.line.notes.filter((x) => x.midi === top).map((x) => unitOf(x.at, r)));
+          expect(holders.size, `${mood} ${bars} ${seed}`).toBe(1);
+          multi++;
+        }
+    expect(multi).toBeGreaterThan(300);
+  });
+});
+
+// ---- 4.7 and the whole phrase -----------------------------------------------------------------------------------
+
+describe("lead version 4: endings and the whole phrase (MELODY-SPEC 4.7, 3.1)", () => {
+  const each = (fn: (r: MotifPhrase, tag: string, input: ReturnType<typeof progression>, style: PlannedStyle) => void): void => {
+    for (const mood of MOODS) {
+      const input = progression(mood);
+      for (const style of STYLES)
+        for (const bars of phrasesFor(style))
+          for (const seed of SEEDS64) fn(plan(style, seed, input, { phrase: bars }), `${mood} ${style} ${bars} ${seed}`, input, style);
+    }
+  };
+
+  it("the last note is the root (or the third with no root in reach), the longest of its half, then rest", () => {
+    let roots = 0;
+    let all = 0;
+    each((r, tag, input, style) => {
+      const ns = r.line.notes;
+      const last = ns[ns.length - 1];
+      const chord = input.chordAt(last.at);
+      const l = ladder(chord, r.ctx);
+      const stride = GENERIC_MELODY[style].stride ?? 2;
+      expect([pc(chord[0]), pc(chord[1])], tag).toContain(pc(last.midi));
+      if (pc(last.midi) === pc(chord[0])) roots++;
+      else {
+        // The third only where no root is in reach of the note before (a fifth, `stride` rungs), or for the one peak.
+        const before = r.plan!.beforeEnd;
+        const rb = l.indexOf(l.reduce((x, m) => (Math.abs(m - before) < Math.abs(x - before) ? m : x)));
+        const top = Math.max(...ns.slice(0, -1).map((x) => x.midi));
+        const open = r.plan!.openMidi;
+        const reach = l.filter((m) => pc(m) === pc(chord[0]) && Math.abs(m - before) <= MAX_LEAP && Math.abs(l.indexOf(m) - rb) <= stride && m !== open);
+        expect(reach.every((m) => GENERIC_MELODY[style].peak === "once" && m >= top), tag).toBe(true);
+      }
+      all++;
+      const half = r.plan && r.plan.units >= 2 ? r.line.steps / 2 : 0;
+      for (const x of ns.slice(0, -1)) if (x.at >= half) expect(x.len, tag).toBeLessThan(last.len);
+      const rest = Math.max(2, Math.round(r.line.steps / 16));
+      expect(last.at + last.len + (GENERIC_PROFILES[style].endRest ?? rest), tag).toBeLessThanOrEqual(r.line.steps);
+    });
+    console.log(`M3: closed on the root ${roots} of ${all}`);
+    expect(roots / all).toBeGreaterThan(0.8);
+  });
+
+  it("with two or more units the first half ends on a third or fifth, never the pitch the phrase closes on", () => {
+    let n2 = 0;
+    each((r, tag, input) => {
+      const p = r.plan!;
+      if (p.units < 2) return;
+      const h = p.form.findIndex((f) => f.cad === "open");
+      expect(h, tag).toBe(p.units / 2 - 1);
+      const inHalf = r.line.notes.filter((x) => unitOf(x.at, r) === h);
+      const open = inHalf[inHalf.length - 1];
+      const chord = input.chordAt(open.at);
+      expect([pc(chord[1]), pc(chord[2])], tag).toContain(pc(open.midi));
+      expect(open.midi, tag).not.toBe(r.line.notes[r.line.notes.length - 1].midi);
+      n2++;
+    });
+    expect(n2).toBeGreaterThan(1000);
+  });
+
+  it("every line has no outside, wide or ending break and stays in the scale (64 seeds, three moods, four chords)", () => {
+    each((r, tag, input) => {
+      const b = lineBreaks(r.line, r.ctx);
+      expect([b.outside, b.wide, b.ending], tag).toEqual([0, 0, 0]);
+      for (const x of r.line.notes) expect(input.scale, tag).toContain(pc(x.midi));
+      for (let i = 1; i < r.line.notes.length; i++) expect(r.line.notes[i].at, tag).toBeGreaterThan(r.line.notes[i - 1].at);
+    });
+  });
+
+  it("the fallback to version 3 is used on 0 of 64 seeds for the generic profiles, and a forced cap reaches it", () => {
+    resetMotifFallbacks();
+    let plain = 0;
+    let units = 0;
+    for (const mood of MOODS)
+      for (const style of STYLES)
+        for (const seed of SEEDS64) {
+          const r = plan(style, seed, progression(mood));
+          expect(r.fallback, `${mood} ${style} ${seed}`).not.toBe(2);
+          plain += r.plan!.plain;
+          units += r.plan!.units;
+        }
+    expect(motifFallbacks()).toBe(0);
+    // C48b: the plain restatement in whole phrases at the styles' own knobs (measured 98 of 1,710 units).
+    expect(plain / units).toBeLessThan(0.1);
+    expect(PLAN_TRIES).toBe(8);
+    for (const style of STYLES) {
+      const input = progression("dark");
+      const k = knobs(style, 77);
+      const r = planMotifPhrase(k, GENERIC_PROFILES[style], input, 77, { tries: 0 });
+      expect(r.fallback).toBe(2);
+      expect(r.plan).toBeNull();
+      expect(r.line).toEqual(planPhrase(k, GENERIC_PROFILES[style], input, 77).line);
+    }
+    expect(motifFallbacks()).toBe(4);
+    resetMotifFallbacks();
+    expect(motifFallbacks()).toBe(0);
+  });
+
+  it("the same seed gives the same phrase", () => {
+    for (const style of STYLES) for (const seed of SEEDS16) expect(plan(style, seed, progression("deep")).line).toEqual(plan(style, seed, progression("deep")).line);
+  });
+
+  it("this test file uses no Math.random", () => {
+    expect(phraseTestSrc.replace(/Math\.random(?= used)|no Math\.random/g, "")).not.toMatch(/Math\.random\(/);
+  });
+});

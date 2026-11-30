@@ -6,7 +6,7 @@
  */
 import { MELODY_MOVES, type CellDef, type MelodyDef, type MelodyMove } from "./data.ts";
 import type { LeadShape } from "./lead.ts";
-import { BACK_MAX, busyCell, cellSteps, contour, LEAP_OVER, MAX_LEAP, lineBreaks, strongOnsets, tileCell, windowNotes, type LeadKnobs, type Line, type LineContext, type LineNote, type Onset } from "./leadKit.ts";
+import { BACK_MAX, busyCell, cellSteps, contour, LEAP_OVER, MAX_LEAP, OCTAVE, lineBreaks, strongOnsets, tileCell, windowNotes, type LeadKnobs, type Line, type LineContext, type LineNote, type Onset } from "./leadKit.ts";
 import { countBig, GENERIC_CELLS, lineContext, planPhrase, plannedBars, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
 import { createRng, deriveSeed, type Rng } from "./random.ts";
 
@@ -635,6 +635,16 @@ export function applyMove(move: Move, motif: Motif, melody: MelodyDef, rng: Rng)
   }
 }
 
+/**
+ * A move that leaves its unit breaking a rule of 4.3 (realised only as a plain restatement, or with leap breaks left)
+ * is replaced by `repeat` (4.4): the unit is realised from the motif as stated instead.
+ */
+export function guardMove<T extends Pick<RealizedUnit, "plain" | "breaks">>(dev: Developed, motif: Motif, realise: (m: Motif, shift: number) => T): { dev: Developed; unit: T } {
+  const unit = realise(dev.motif, dev.shift);
+  if (dev.move === "repeat" || (!unit.plain && !unit.breaks)) return { dev, unit };
+  return { dev: { move: "repeat", motif, shift: 0 }, unit: realise(motif, 0) };
+}
+
 function shuffled<T>(xs: readonly T[], rng: Rng): T[] {
   const a = [...xs];
   for (let i = a.length - 1; i > 0; i--) {
@@ -764,8 +774,11 @@ export interface MotifPlan {
   units: number;
   /** Units realised as a plain restatement (4.3). */
   plain: number;
-  /** Which attempt was kept (0 the first); PLAN_TRIES when the phrase is version 3's. */
+  /** Which attempt was kept (0 the first). */
   attempt: number;
+  /** The note before the closed ending as realised, which the ending's reach is measured from (4.7), and the open ending's pitch. */
+  beforeEnd: number;
+  openMidi?: number;
 }
 
 /** A planned phrase: the line and its context (leadKit.ts), the plan, and the fallback level used (0 none, 1 an all-repeat form, 2 version 3). */
@@ -845,7 +858,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     if (!got) continue;
     const line = got.line;
     const out: LineContext = profile.bigLeapBars ? { ...base, bigAt: undefined, bigLeaps: countBig(line) } : ctx;
-    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt } };
+    return { line, ctx: out, fallback: allRepeat ? 1 : 0, plan: { motif, form, drawn, moves: got.moves, shape, anchors, rungs, unitSteps: us, units, plain: got.plain, attempt, beforeEnd: got.beforeEnd, openMidi: got.openMidi } };
   }
   v3Fallbacks++;
   const v3 = planPhrase(k, profile, input, seed);
@@ -872,13 +885,17 @@ interface BuildArgs {
 }
 
 /** Realise a unit at an anchor: as the motif lies where the note before allows it (no leap break), else by realizeUnit from it. */
-function realizeFrom(motif: Motif, anchor: number, chordAt: (s: number) => readonly number[], ctx: LineContext, prev?: number): RealizedUnit {
+function realizeFrom(motif: Motif, anchor: number, chordAt: (s: number) => readonly number[], ctx: LineContext, prev?: number, stated = false): RealizedUnit {
   const free = realizeUnit(motif, anchor, chordAt, ctx);
   if (prev === undefined || (free.plain === 0 && free.breaks === 0 && leapBreaks(free.notes, chordAt, ctx, prev) === 0)) return free;
+  // A restatement of the motif as stated (a, A) keeps its notes where the move into it is a fifth at most: the
+  // step back after a leap into it is not asked at the unit boundary, so A is heard again as A (4.5).
+  const d = Math.abs((free.notes[0]?.midi ?? prev) - prev);
+  if (stated && free.breaks === 0 && (d <= MAX_LEAP || (ctx.octave && d === OCTAVE))) return free;
   return realizeUnit(motif, anchor, chordAt, ctx, prev);
 }
 
-function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number } | null {
+function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number; beforeEnd: number; openMidi?: number } | null {
   const { melody, motif, form, ctx, input, us, units, steps } = a;
   // Each unit's motif under its moves, then the closed ending's rhythm on the last unit.
   const devs = form.map((_, u) => {
@@ -911,15 +928,11 @@ function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number
       const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
         const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + shift - lower));
         const mm = u === units - 1 ? endNotes(dm) : dm;
-        return realizeFrom(mm, a.ref[r], cAt, ctx, prev);
+        return realizeFrom(mm, a.ref[r], cAt, ctx, prev, isStated(form[u].slot) && dm === motif);
       };
-      let dev = devs[u];
-      let unit = realiseWith(dev.d.motif, dev.d.shift, 0);
-      // A move that leaves the unit breaking 4.3 is replaced by repeat.
-      if (dev.d.move !== "repeat" && (unit.plain || unit.breaks)) {
-        dev = { d: { move: "repeat", motif, shift: 0 }, used: ["repeat"] };
-        unit = realiseWith(motif, 0, 0);
-      }
+      const g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
+      const dev = g.dev.move === "repeat" && devs[u].d.move !== "repeat" ? { d: g.dev, used: ["repeat"] as Move[] } : devs[u];
+      let unit = g.unit;
       if (ceiling !== undefined && u !== peakUnit) {
         const c = ceiling;
         const high = (x: RealizedUnit): boolean => Math.max(...x.notes.map((n) => n.midi)) >= c;
@@ -942,21 +955,27 @@ function buildPhrase(a: BuildArgs): { line: Line; moves: Move[][]; plain: number
       moves.push(dev.used);
       if (form[u].cad === "open") {
         const i = notes.length - 1;
-        const open = openPitch(notes[i], notes[i - 1]?.midi, ctx, input, endAt, peakUnit >= 0 && peakUnit !== u ? ceiling : undefined);
+        // Where the motif is stated next, the open ending lies a fifth at most from its first note, so it is heard as stated.
+        const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
+        const open = openPitch(notes[i], notes[i - 1]?.midi, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q);
         if (open === undefined) return null;
         notes[i] = { ...notes[i], midi: open, role: "tone" };
       }
       prev = notes[notes.length - 1]?.midi;
     }
     if (ceiling !== undefined) lowerPeaks(notes, us, peakUnit, ceiling, a);
-    const line = endings(notes, form, us, a, peakUnit >= 0 ? { unit: peakUnit, below: ceiling as number } : undefined);
+    const line = endings(notes, form, us, a, ceiling !== undefined ? { unit: peakUnit, below: ceiling } : undefined);
     if (!line) return null;
-    if (!peakOnce) return check(line, a) ? { line, moves, plain } : null;
+    const h = form.findIndex((f) => f.cad === "open");
+    const extra = { beforeEnd: notes[notes.length - 2]?.midi ?? notes[notes.length - 1].midi, openMidi: h >= 0 ? line.notes[lastOf(line.notes, h, us)]?.midi : undefined };
+    if (!peakOnce) return check(line, a) ? { line, moves, plain, ...extra } : null;
     const top = Math.max(...line.notes.map((n) => n.midi));
     const holders = new Set(line.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us)));
-    if (holders.size === 1) return check(line, a) ? { line, moves, plain } : null;
+    if (holders.size === 1) return check(line, a) ? { line, moves, plain, ...extra } : null;
     // The one peak: the holder with the highest planned anchor keeps it, the others are realised lower.
-    peakUnit = [...holders].sort((x, y) => a.rungs[y] - a.rungs[x] || x - y)[0];
+    // A stated unit (A) is heard again as itself, so it keeps the peak only where no developed unit reaches it.
+    const dev = [...holders].filter((u) => !isStated(form[u].slot));
+    peakUnit = (dev.length ? dev : [...holders]).sort((x, y) => a.rungs[y] - a.rungs[x] || x - y)[0];
     ceiling = top;
   }
   return null;
@@ -997,14 +1016,14 @@ const lastOf = (ns: readonly LineNote[], u: number, us: number): number => ns.ma
  * the note before, nearest the note as realised; never on the pitch class the phrase will close on where another
  * fits (the last chord's root, then its third), and under the peak's pitch when another unit holds it.
  */
-function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: PlanInput, endAt: number, below?: number): number | undefined {
+function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: PlanInput, endAt: number, below?: number, q?: number): number | undefined {
   const c = input.chordAt(n.at);
   const fin = input.chordAt(endAt);
   const l = ladder(c, ctx);
   const cands = l
     .filter((m) => pc(m) === pc(c[2] ?? -1) || pc(m) === pc(c[1] ?? -1))
     .filter((m) => (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (below === undefined || m < below));
-  const cost = (m: number): number => (pc(m) === pc(fin[0]) ? 100 : pc(m) === pc(fin[1] ?? -1) ? 50 : 0) + Math.abs(m - n.midi);
+  const cost = (m: number): number => (q !== undefined && Math.abs(m - q) > MAX_LEAP ? 200 : 0) + (pc(m) === pc(fin[0]) ? 100 : pc(m) === pc(fin[1] ?? -1) ? 50 : 0) + Math.abs(m - n.midi);
   return cands.sort((x, y) => cost(x) - cost(y) || x - y)[0];
 }
 
@@ -1027,8 +1046,21 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   const openMidi = openAt >= 0 ? notes[openAt].midi : undefined;
   const third = chord[1] !== undefined ? near(chord[1]) : [];
   const high = melody.closed === "high" ? [...near(chord[0]), ...(chord[2] !== undefined ? near(chord[2]) : [])].filter(inStride).sort((x, y) => y - x) : [];
-  const close = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0])].find((m) => m !== openMidi);
+  const all = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0])];
+  const close = all.find((m) => m !== openMidi) ?? all[0];
   if (close === undefined) return null;
+  if (close === openMidi) {
+    // The only ending in reach is the open ending's pitch: the open ending moves to its chord's other tone (4.7).
+    const c = input.chordAt(notes[openAt].at);
+    const p = notes[openAt - 1]?.midi;
+    const q = notes[openAt + 1]?.midi;
+    const other = ladder(c, ctx)
+      .filter((m) => m !== close && (pc(m) === pc(c[1] ?? -1) || pc(m) === pc(c[2] ?? -1)) && under(m, notes[openAt].at))
+      .filter((m) => (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (q === undefined || Math.abs(m - q) <= MAX_LEAP))
+      .sort((x, y) => Math.abs(x - close) - Math.abs(y - close))[0];
+    if (other === undefined) return null;
+    notes[openAt] = { ...notes[openAt], midi: other };
+  }
   notes[last] = { ...notes[last], midi: close, role: "tone" };
   // Approached by one stair step from the side opposite the move before, through a weak onset (a passing figure).
   if (last >= 2) {
