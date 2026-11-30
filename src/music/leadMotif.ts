@@ -1,8 +1,9 @@
 /**
- * Lead version 4 (docs/MELODY-SPEC.md): the motif and its realisation (row M2, sections 4.1 to 4.3). A motif is the
- * cell's first unit given a pitch shape, stored as offsets and roles, never as notes; `realizeUnit` restates it on the
- * chords under a unit, at an anchor pitch. Moves, forms, contour, cadence and `planMotifPhrase` are row M3. Not called
- * by any lead yet. Pure and seeded: every draw comes from random.ts, streams 41 to 49. No audio dependency.
+ * Lead version 4 (docs/MELODY-SPEC.md): the motif and its realisation (row M2, sections 4.1 to 4.3); the moves, forms,
+ * contour, endings and `planMotifPhrase` (row M3, 4.4 to 4.7, 3.1). A motif is the cell's first unit given a pitch
+ * shape, stored as offsets and roles, never as notes; `realizeUnit` restates it on the chords under a unit, at an
+ * anchor pitch. Not called by any lead yet. Pure and seeded: every draw comes from random.ts, streams 41 to 49 (version
+ * 3's fallback keeps its own). No audio dependency.
  */
 import { MELODY_MOVES, type CellDef, type MelodyDef, type MelodyMove } from "./data.ts";
 import type { LeadShape } from "./lead.ts";
@@ -12,7 +13,8 @@ import { createRng, deriveSeed, type Rng } from "./random.ts";
 
 /**
  * Version 4's seed streams (MELODY-SPEC 3.1): 41 to 49, none shared with versions 1 to 3 (which use up to 37 and
- * 5000 plus the loop). M2 draws from `cell` and `motif`; the rest are reserved for rows M3 and M4.
+ * 5000 plus the loop). M2 draws from `cell` and `motif`; M3 from `moves`, `form` and `contour`; the rest are
+ * reserved for row M4.
  */
 export const MOTIF_STREAMS = { cell: 41, motif: 42, moves: 43, form: 44, contour: 45, cadence: 46, realize: 47, fallback: 48, lock: 49 } as const;
 
@@ -930,7 +932,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       const top = u * us;
       const cAt = (s: number): readonly number[] => input.chordAt(top + s);
       // Where the motif is stated next, this unit's last note lies a fifth at most from its first note, so it is heard
-      // as stated: a developed unit is realised up to two rungs toward it where it would not.
+      // as stated: a unit that is not itself a copy is realised up to two rungs toward it where it would not.
       const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
       const one = (extra: number) => {
         const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
@@ -976,9 +978,10 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
         copied.push(u);
         return { unit: { notes: first, anchor: 0, tries: 0, plain: 0, breaks: 0 }, dev: devs[u], out: first.map((n) => ({ ...n, at: n.at + top })) };
       };
-      let got = copy() ?? one(0);
+      const copiedHere = copy();
+      let got = copiedHere ?? one(0);
       const far = (x: typeof got): boolean => !!x && q !== undefined && Math.abs(x.out[x.out.length - 1].midi - q) > MAX_LEAP;
-      if (far(got) && !isStated(form[u].slot)) {
+      if (far(got) && !copiedHere) {
         const dir = sign((q as number) - (got as NonNullable<typeof got>).out[(got as NonNullable<typeof got>).out.length - 1].midi);
         for (const extra of [dir, 2 * dir]) {
           const x = one(extra);
