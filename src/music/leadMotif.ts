@@ -299,6 +299,36 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
   };
 }
 
+/**
+ * Drift's figure (MELODY-SPEC 4.5, Drift: "its figures are the held-over tone that steps down"; section 5, Dub techno
+ * and Ambient: the held tone over a chord change). A tone after the first, two sixteenths or longer, that starts on or
+ * sounds over a bar line (where the chord changes) becomes, with the chance `figures.anticipation` x Tension (none at
+ * 0, as 4.2 step 4), two notes split after the bar line: the first one stair step above the second (realised as
+ * `appoggiatura`, 4.3: the step above the tone it resolves to), held over the change, the second the tone, so the
+ * line steps down by step onto the new chord's tone. At
+ * most one per unit; kept only where the motif keeps `motifOk` and the profile's pitches. Every draw from `rng`.
+ */
+export function suspendMotif(motif: Motif, tension: number, melody: MelodyDef, rng: Rng): Motif {
+  const t = Math.max(0, Math.min(1, tension));
+  if (t <= 0) return motif;
+  const ns = motif.notes;
+  for (let i = 1; i < ns.length; i++) {
+    const n = ns[i];
+    if (n.role !== "tone" || n.len < 2) continue;
+    // The bar line it starts on or sounds over; the tone takes the second half of what sounds from there.
+    const bar = Math.ceil(n.at / 16) * 16;
+    const end = n.at + n.len;
+    if (bar >= end || (bar === n.at && n.len < 2)) continue;
+    if (rng.next() >= t * melody.figures.anticipation) continue;
+    const h = bar === n.at ? Math.floor(n.len / 2) : bar - n.at + Math.floor((end - bar) / 2);
+    const notes = [...ns.slice(0, i), { ...n, len: h, role: "appoggiatura" as const }, { ...n, at: n.at + h, len: n.len - h, accent: false }, ...ns.slice(i + 1)];
+    const m = { ...motif, notes };
+    const p = motifPitches(notes);
+    if (motifOk(m, melody) && p <= melody.pitches[1]) return m;
+  }
+  return motif;
+}
+
 // ---- 4.3: realising a unit ------------------------------------------------------------------------------------------
 
 /** A realised note: a line note and the motif role it came from. */
@@ -838,7 +868,9 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   // Shape shapes the motif itself where the phrase is one unit (4.6, last bullet), and in Hook at every U: its units
   // hold one height (spec 8.5) and its contour sits "inside the motif" (MELODY-SPEC 5, every Hook profile).
   const lean = units === 1 || style === "hook" ? shape : undefined;
-  const m = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, motifRng(seed), lean);
+  const mr = motifRng(seed);
+  const drawn0 = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, mr, lean);
+  const m = style === "drift" ? suspendMotif(drawn0, k.tension, melody, mr) : drawn0;
   const motif: Motif = { ...m, steps: us, notes: m.notes.filter((n) => n.at < us).map((n) => ({ ...n, len: Math.min(n.len, us - n.at) })) };
   const base = lineContext(k, profile, input, 0.5);
   const ctx: LineContext = { ...base, bigAt: undefined, bigLeaps: undefined };
