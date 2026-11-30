@@ -268,7 +268,9 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
           let line = ph.line;
           for (let loop = 1; loop <= 16; loop++) {
             line = lockChangeMotif(line, input, 0, seed, loop);
-            expect(unresolvedFigures(line, ph.ctx), `T${tension} seed ${seed} loop ${loop}`).toBeLessThanOrEqual(unres);
+            // 0 outright (bundle 11c player pass S2): measured 0 after every change on every plan, Roll 42596's included,
+            // whose plan holds one unresolved figure that the first change removes (C51).
+            expect(unresolvedFigures(line, ph.ctx), `T${tension} seed ${seed} loop ${loop} (plan ${unres})`).toBe(0);
             if (once) expect(peakUnits(line, ph.plan.unitSteps), `T${tension} seed ${seed} loop ${loop}`).toBe(1);
             expect(peakUnits(line, ph.plan.unitSteps), `seed ${seed} loop ${loop}`).toBeLessThanOrEqual(peaks);
             const b = lineBreaks(line, ph.ctx);
@@ -277,6 +279,21 @@ describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {
           }
         }
         expect(figured, "plans holding a non-chord tone").toBeGreaterThan(0);
+      });
+
+      // MELODY-SPEC 4.3 ("its resolution is always there") and 4.7 on the whole planned line, before any Lock change
+      // (bundle 11c player pass S1). Measured over 64 seeds at Tension 0.35, 0.5 and 1: 0 unresolved for Hook, Phrase
+      // and Drift; Roll 1 of 64 at each tension (seed 42596: B over F major leaps a tritone to the closing F), so Roll's
+      // case is `it.fails` (C51) and goes red once the planner resolves it.
+      (style === "roll" ? it.fails : it)("the planned phrase itself holds no unresolved figure, 64 seeds, three tensions (4.3, 4.7)", () => {
+        const bad: string[] = [];
+        for (const tension of [BASE.tension, 0.5, 1])
+          for (const seed of SEEDS64) {
+            const { ph } = plan4(style, seed, { tension });
+            if (!ph.plan) continue;
+            if (unresolvedFigures(ph.line, ph.ctx) > 0) bad.push(`T${tension} seed ${seed}`);
+          }
+        expect(bad).toEqual([]);
       });
 
       it("Lock never moves the open ending onto the pitch the phrase closes on, nor the closed one onto the open's (4.7)", () => {

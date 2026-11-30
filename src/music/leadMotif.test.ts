@@ -22,6 +22,8 @@ import {
 import { GENERIC_CELLS, type PlannedStyle } from "./leadPlanned.ts";
 import { scalePitchClasses } from "./scales.ts";
 import motifSrc from "./leadMotif.ts?raw";
+import lockSrc from "./leadMotifLock.ts?raw";
+import genericSrc from "./melodyGeneric.ts?raw";
 
 const STYLES: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
 const SEEDS64 = Array.from({ length: 64 }, (_, i) => 3001 + i * 7919);
@@ -279,5 +281,13 @@ describe("lead version 4: purity", () => {
     expect(motifSrc).not.toMatch(/Math\.random/);
     expect(motifSrc).not.toMatch(/from\s+["'][^"']*(engine|tone)[^"']*["']/i);
     expect(motifSrc).not.toMatch(/import\s*\(/);
+  });
+
+  it("M4's version 4 planner files, leadMotifLock.ts and melodyGeneric.ts, use no Math.random and import nothing from src/engine or Tone.js", () => {
+    for (const [name, src] of [["leadMotifLock.ts", lockSrc], ["melodyGeneric.ts", genericSrc]] as const) {
+      expect(src, name).not.toMatch(/Math\.random/);
+      expect(src, name).not.toMatch(/from\s+["'][^"']*(engine|tone)[^"']*["']/i);
+      expect(src, name).not.toMatch(/import\s*\(/);
+    }
   });
 });

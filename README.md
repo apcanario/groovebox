@@ -71,7 +71,7 @@ Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3
 
 ## Where it is going
 
-**Next, bundles 11c and 11d** (M1 to M8, `docs/MELODY-SPEC.md`): lead version 4, a planner that builds a lead from a motif with phrase moves, a contour and a cadence, for the fourteen top vibes, heard only in `#lab` with a second round of the lab (versions 1, 3 and 4 side by side); what a new jam plays does not change. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Bundle 13 runs on Pedro's notes: Retouch (row G7) from playing the app, and M9, which moves new jams to lead version 4 vibe by vibe from his round 2 tally. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
+**Next, bundle 11d** (M5 to M8, `docs/MELODY-SPEC.md`): the fourteen top vibes' profiles for lead version 4, a planner that builds a lead from a motif with phrase moves, a contour and a cadence, heard only in `#lab` with a second round of the lab (versions 1, 3 and 4 side by side); what a new jam plays does not change. Bundle 11c built the version 4 planner and wired it in, and nothing plays it yet. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Bundle 13 runs on Pedro's notes: Retouch (row G7) from playing the app, and M9, which moves new jams to lead version 4 vibe by vibe from his round 2 tally. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
 
 The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 
@@ -99,7 +99,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | K1 | Housekeeping and the list of decisions for Pedro | Done |
 | M1 | Lead version 4: the melody measures and the before table (`src/music/melodyMeasure.ts`, `npm run melody-audit`) | Done; nothing plays differently |
 | M2 | Lead version 4: the motif and its realisation (`src/music/leadMotif.ts`, not called by any lead yet) | Done, one line carried (C48); nothing plays differently |
-| M3 | Lead version 4: moves, forms, contour and cadence, `planMotifPhrase` (`src/music/leadMotif.ts`, not called by any lead yet) | Done, two lines carried (C49); nothing plays differently |
+| M3 | Lead version 4: moves, forms, contour and cadence, `planMotifPhrase` (`src/music/leadMotif.ts`, not called by any lead yet) | Done, one line carried (C49a, Phrase at U = 4); nothing plays differently |
 | M4 | Lead version 4 wired in: `planMotifPhrase` plans at version 4, Lock, `melody: "v3"` (`LEAD_VERSION` stays 3, nothing plays it) | Done, two things carried (C50, C51); nothing plays differently |
 | M5 to M8 | Lead version 4: the fourteen profiles, the lab's round 2 | Planned (`docs/MELODY-SPEC.md`), not started; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
