@@ -67,8 +67,8 @@ const NOT_A_LINE: Record<string, string[]> = { ambient: ["bands-lock", "knobs"] 
 
 /** Notes beside a vibe's row, for what the numbers cannot say. */
 const NOTE: Record<string, string> = {
-  loFi: "Shape `fall` (N2's pick) not applied: it changes version 3's Lo-fi line (`leadAudit.test.ts`, F4-after), slice b reverted it; `loFi:shape-fall`, `loFi:direction-fall` stay `it.fails` (handoff)",
-  ambient: "M7's lines for Ambient: bands L0, version 3, floors, fallbacks, the chain (met); Phrase's minimum falls back on 1 of 4 (C49d, `it.fails`)",
+  loFi: "Shape `fall` (N2's pick) and the direction band dropped by V1 (MELODY-SPEC 5, 7); their marks deleted by W1",
+  ambient: "Lab only, no band (V1); fallbacks and the chain (met); its knob lines are m7's by the 64-seed harness (W1)",
   drone: "`melody: \"v3\"`: plays version 3's notes note for note (met); M5's lines do not apply",
 };
 

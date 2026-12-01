@@ -48,8 +48,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [4, 6], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [3.5, 5], syncopation: [0.3, 0.7], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [4, 6], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], endLong: [1, 4], cadencePair: [0.75, 1],
     },
   },
   // Fuzz on the breaks, the organ echoed, the saw lead flanged.

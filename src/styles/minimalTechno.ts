@@ -47,8 +47,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [2, 3], nctShare: [0, 0.2], nctResolved: [0.8, 1], nctStrong: [0, 0.34],
-      density: [1.5, 3.25], syncopation: [0.2, 0.7], endLong: [1, 4], endClosed: [0.75, 1],
+      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [2, 3], nctShare: [0, 0.2], nctResolved: [0.8, 1], endLong: [1, 4], endClosed: [0.75, 1],
     },
   },
   // The glassy chord echoes, the pulse lead shifts in frequency, the drums pan a little.

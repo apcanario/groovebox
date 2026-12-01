@@ -6,11 +6,13 @@
  */
 import { describe, expect, it } from "vitest";
 import { buildChord } from "./chords.ts";
-import { LEAD_SHAPES, PHRASE_BARS, nextSeed, type LeadParams } from "./lead.ts";
+import { nextSeed, type LeadParams } from "./lead.ts";
 import { leadKnobs, lineBreaks, lineDiff, type Line } from "./leadKit.ts";
 import { GENERIC_MELODY, lastOf, planMotifPhrase, type MotifPhrase } from "./leadMotif.ts";
 import { changeMotifOne, lockChangeMotif, LOCK_STREAM, peakUnits, unresolvedFigures } from "./leadMotifLock.ts";
-import { LEAD_VERSION, LEAD_VERSIONS, changeLoops, leadProfile, plannedBars, type PlannedStyle } from "./leadPlanned.ts";
+import { GENERIC_PROFILES, LEAD_VERSION, LEAD_VERSIONS, changeLoops, leadProfile, plannedBars, type PlannedStyle } from "./leadPlanned.ts";
+import { KNOB_ENDS, knobName, knobVerdict, measureKnob, type KnobCase } from "./knobHarness.testkit.ts";
+import { marked, unowned } from "./owners.testkit.ts";
 import { PRINT_BASE, playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { auditVibe } from "./leadAudit.ts";
 import { Lead } from "./leadStyles.ts";
@@ -157,51 +159,32 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
   });
 });
 
-const KNOBS: [keyof LeadParams, unknown, unknown][] = [
-  ["density", 0, 1],
-  ["lock", 0, 1],
-  ["shape", LEAD_SHAPES[0], LEAD_SHAPES[LEAD_SHAPES.length - 1]],
-  ["range", 0, 1],
-  ["register", 0, 1],
-  ["tension", 0, 1],
-  ["noteLength", 0, 1],
-  ["phrase", PHRASE_BARS[0], PHRASE_BARS[PHRASE_BARS.length - 1]],
-  ["variation", 0, 1],
-  ["repeats", 0, 1],
-  ["slide", 0, 1],
-  ["accent", 0, 1],
-];
-
 /**
- * Knob cases version 4 does not make audible on the four test seeds within the spec's rules (M4 report, Carried), each
- * `it.fails`, so it goes red once the knob is heard. Seeds of 64 (the four below and 3001 + i x 7919, i < 60) where the
- * minimum and maximum play the same 32 bars, measured at M4's fix:
- * - Hook, Tension: 43 of 64 (test seeds 77, 1234, 90210). Figures fall only on a weak onset before a tone (4.2 step 4),
- *   with GENERIC_MELODY.hook's chances, and Hook allows no accented figure: the generic profile's values (M5 to M7).
- * - Roll, Tension: 24 of 64 (90210): the same cause, GENERIC_MELODY.roll's chances.
- * - Drift, Busy: 30 of 64 (1, 77, 1234) until N1 slice c, 0 of 64 since (released): the one-onset cells (Hold, Late
- *   hold) were split in two at Busy 0 (4.2 step 2's two structural onsets) and by busyCell's one fill at Busy 1, the
- *   same two notes; under Busy 0.5 the split now holds the first note longer (three quarters at Busy 0).
- * - Drift, Tension: 59 of 64 (all four) until N1 slice c, 48 of 64 since (1, 77, 1234). The held-over tone that steps
- *   down (4.5, `suspendMotif`) needs a tone that starts on or sounds over a bar line, or since N1 slice c a half bar
- *   (not the unit's last tone); the Hold cell's last tone reaches neither, and no Drift unit has a weak onset for 4.2.
- * Released at M4's fix: Hook Shape (lean at every U; same on 28 of 64), Hook, Roll and Drift Variation (a developed
- * unit heard as its statement tries the slot's other moves; same on 0, 0 and 23 of 64).
- * Other cases off the test seeds (not marked): Phrase Shape 14, Tension 1, Variation 2, Drift Shape 11, Range 16 of 64.
+ * Knob lines of the four generic profiles, by the one harness (MELODY-SPEC 4.10, row W1): 64 seeds 1 + 7919 i, 32
+ * bars (Lock over four change points), Shape at Rise and Fall; audible when the ends differ on 48 of 64 and neither
+ * falls back. Measured at W1 on `a754acc`'s planner, the lines that miss (each `it.fails` with its owner):
+ * - Hook, Tension: the ends differ on 27 of 64; Roll, Tension 43; Drift, Tension 17 (figures on weak onsets only, 4.2
+ *   as it was). Owner W2 (links).
+ * - Drift, Range: 46 of 64; Drift, Variation: 44 of 64. Owner W3 (every knob audible on the generic profiles).
+ * No end falls back on any of the four generic profiles.
  */
-const UNMET = new Set<string>(["hook:tension", "roll:tension", "drift:tension"]);
+const UNMET = new Set<string>(["hook:tension", "roll:tension", "drift:tension", "drift:range", "drift:variation"]);
+const test = marked("leadV4", UNMET);
+
+/** A generic profile's lead, as the harness plays it. */
+function genericKnobCase(style: PlannedStyle): KnobCase {
+  const gen: LeadParams = { ...BASE, style };
+  const pb = plannedBars(leadKnobs(gen));
+  return { gen, song: SONG, melody: GENERIC_MELODY[style], phraseBars: pb, every: changeLoops(GENERIC_PROFILES[style], pb) };
+}
 
 describe("every knob is audible on version 4's generic profiles (spec 8.5, MELODY-SPEC 4.10)", () => {
+  it("every UNMET key has an owner", () => expect(unowned("leadV4", UNMET)).toEqual([]));
   for (const style of PLANNED)
-    for (const [key, min, max] of KNOBS) {
-      const name = `${style}, ${key === "density" ? "Busy" : key}: its minimum and maximum give different notes`;
-      const body = () => {
-        const p: LeadParams = { ...BASE, style };
-        for (const seed of SEEDS) expect(full(play({ ...p, seed, [key]: min }, 32)), `seed ${seed}`).not.toEqual(full(play({ ...p, seed, [key]: max }, 32)));
-      };
-      if (UNMET.has(`${style}:${key}`)) it.fails(name, body);
-      else it(name, body);
-    }
+    for (const [key] of KNOB_ENDS)
+      test(style, key)(`${style}, ${knobName(key)}: audible by the harness (64 seeds, 48 differ, no fallback)`, () => {
+        expect(knobVerdict(measureKnob(genericKnobCase(style), key))).toBe("audible");
+      });
 });
 
 describe("Lock on version 4 (MELODY-SPEC 4.8)", () => {

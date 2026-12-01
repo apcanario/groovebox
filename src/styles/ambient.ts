@@ -52,7 +52,7 @@ export default {
     figures: { passing: 0, neighbour: 0, anticipation: 1 },
     accented: false,
     closed: "root",
-    bands4: { distinct: [3, 6], nctShare: [0.15, 0.5], nctResolved: [0.8, 1], nctStrong: [0, 0.34], density: [0.75, 1.5], endLong: [1, 4] },
+    bands4: {},
   },
   // P9: long echoes on the keys and the lead, the pad chorused and slowly talking.
   fx: {

@@ -49,8 +49,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [3, 4], nctShare: [0.05, 0.3], nctResolved: [0.8, 1], nctStrong: [0, 0.34],
-      density: [2, 4], syncopation: [0.2, 0.7], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [3, 4], nctShare: [0.05, 0.3], nctResolved: [0.8, 1], endLong: [1, 4], cadencePair: [0.75, 1],
     },
   },
   // P9: Dub techno's echo on the chords, a little grit on the bass, the lead phased, the hats echoed.

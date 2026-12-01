@@ -168,37 +168,61 @@ export function floorNotes<T extends MeasuredNote>(ns: readonly T[], style: stri
  * one, else the cell's length (vibeUnit). The profile planned is always `STYLES[id]`'s (playLead reads it), so no other
  * style file is taken.
  */
-export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number } = {}): MelodyPhraseAudit[] {
+export interface MelodyAudit4Opts {
+  loop?: number;
+  version?: number;
+  /** Lock for every seed (the style file's when absent): the after-Lock line reads both (7.1, row W1). */
+  lock?: number;
+  /** Test hook: the planner that plays the lead (playLead when absent), so a test can force a miss on one loop. */
+  play?: typeof playLead;
+}
+
+export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: MelodyAudit4Opts = {}): MelodyPhraseAudit[] {
+  const loop = Math.max(0, Math.floor(opts.loop ?? 0));
+  return melodyAudit4Loops(id, seeds, { ...opts, loops: [loop] })[0];
+}
+
+/**
+ * The same as `melodyAudit4` for several loops of one play (row W1: the after-Lock line of 7.1 reads every loop up to
+ * the fourth change point): one list of rows per loop asked, each seed played once over the longest.
+ */
+export function melodyAudit4Loops(id: string, seeds = AUDIT_SEEDS, opts: Omit<MelodyAudit4Opts, "loop"> & { loops: readonly number[] }): MelodyPhraseAudit[][] {
   const def = STYLES[id];
-  const { gen, song } = auditLead(id, def);
+  const { gen: g0, song } = auditLead(id, def);
+  const gen = opts.lock === undefined ? g0 : { ...g0, lock: opts.lock };
   const bars = phraseBars(gen);
   const style = leadKnobs(gen).style;
   const version = opts.version ?? 4;
+  const play = opts.play ?? playLead;
   const scale = scalePitchClasses(song.key, song.mood);
   const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
-  const loop = Math.max(0, Math.floor(opts.loop ?? 0));
-  const from = 16 * bars * loop;
+  const loops = opts.loops.map((l) => Math.max(0, Math.floor(l)));
+  const last = Math.max(0, ...loops);
   const mb = def.melody && def.melody !== "v3" ? def.melody.motifBars : undefined;
   const list: number[] = [];
   for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
-  return list.map((seed) => {
-    const ns = playLead({ ...gen, seed }, bars * (loop + 1), song, { version, vibe: id })
-      .filter((n) => n.at >= from)
-      .map((n) => ({ ...n, at: n.at - from }));
-    const ctx = { steps: 16 * bars, scale, chordAt: (step: number) => chordAt(step + from) };
-    const unit = mb ? 16 * mb : vibeUnit(id, style, seed).steps;
-    const melody = measureMelody(ns, { ...ctx, unitSteps: unit });
-    const units = Math.max(1, Math.round((16 * bars) / unit));
-    const floor = floorNotes(ns, style, 16 * bars, unit, version);
-    const floorShape = floor.length === ns.length ? melody.motifShape : measureMelody(floor, { ...ctx, unitSteps: unit }).motifShape;
-    return {
-      seed,
-      melody,
-      lead: measurePhrase(ns, ctx),
-      motifShape: melody.motifShape,
-      floorShape,
-      floorJudged: version !== 4 || units >= 2,
-    };
+  const played = list.map((seed) => play({ ...gen, seed }, bars * (last + 1), song, { version, vibe: id }));
+  return loops.map((loop) => {
+    const from = 16 * bars * loop;
+    return list.map((seed, i) => {
+      const ns = played[i]
+        .filter((n) => n.at >= from && n.at < from + 16 * bars)
+        .map((n) => ({ ...n, at: n.at - from }));
+      const ctx = { steps: 16 * bars, scale, chordAt: (step: number) => chordAt(step + from) };
+      const unit = mb ? 16 * mb : vibeUnit(id, style, seed).steps;
+      const melody = measureMelody(ns, { ...ctx, unitSteps: unit });
+      const units = Math.max(1, Math.round((16 * bars) / unit));
+      const floor = floorNotes(ns, style, 16 * bars, unit, version);
+      const floorShape = floor.length === ns.length ? melody.motifShape : measureMelody(floor, { ...ctx, unitSteps: unit }).motifShape;
+      return {
+        seed,
+        melody,
+        lead: measurePhrase(ns, ctx),
+        motifShape: melody.motifShape,
+        floorShape,
+        floorJudged: version !== 4 || units >= 2,
+      };
+    });
   });
 }
 

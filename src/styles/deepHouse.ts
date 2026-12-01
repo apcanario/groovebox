@@ -47,8 +47,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.7, 1], motifShape: [0.65, 1], distinct: [4, 7], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [3.5, 5.5], syncopation: [0.4, 0.8], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.7, 1], motifShape: [0.65, 1], distinct: [4, 7], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], endLong: [1, 4], cadencePair: [0.75, 1],
     },
   },
   // P9: a dub echo on the stabs and the lead, the pad chorused.

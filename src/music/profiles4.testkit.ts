@@ -1,14 +1,45 @@
 /**
  * Test-only (imported by m5Profiles.test.ts, m6Profiles.test.ts, m7Profiles.test.ts and n3After.test.ts, never by the
- * app): the band check the profile tests share. MELODY-SPEC 7.1's rule for `motifShape`'s low end (`floorShape`) lives
+ * app): the band check the profile tests share, and the after-Lock line (row W1). MELODY-SPEC 7.1's rule for `motifShape`'s low end (`floorShape`) lives
  * in `melodyAudit.ts` since row W1; this file holds no copy of it.
  */
 import type { Band, MelodyDef, StyleDef } from "./data.ts";
+import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
 import { MEASURES } from "./leadMeasure.ts";
-import type { MelodyPhraseAudit } from "./melodyAudit.ts";
+import { changeLoops, profileFrom } from "./leadPlanned.ts";
+import { phraseBars } from "./leadStyles.ts";
+import { melodyAudit4Loops, type MelodyAudit4Opts, type MelodyPhraseAudit } from "./melodyAudit.ts";
 import { MELODY_MEASURES } from "./melodyMeasure.ts";
+import { STYLES } from "./styles.ts";
 
 const COUNTED = ["cadencePair", "endClosed"];
+/** Reported, not judged (MELODY-SPEC 6, 7; V1): a bands4 entry of these is refused by the dropped-bands test. */
+export const NOT_JUDGED = ["density", "syncopation", "nctStrong"];
+/** The three vibes no jam plays in Lead mode: no band is claimed for them (MELODY-SPEC 5, 7; V1). */
+export const LAB_ONLY = ["progressive", "dubTechno", "ambient"];
+/** The bands V1 dropped from section 7, per vibe ("*": every band). */
+export const DROPPED: Record<string, readonly string[]> = {
+  ...Object.fromEntries(LAB_ONLY.map((id) => [id, ["*"]])),
+  loFi: ["direction"],
+};
+
+/** Loops of the phrase between Lock's change points, for a vibe's audit lead. */
+export const everyOf = (id: string): number => changeLoops(profileFrom(STYLES[id].lead!), phraseBars(auditLead(id).gen));
+
+/**
+ * The after-Lock line (MELODY-SPEC 7.1, row W1): every loop from the first change point up to the fourth (loops 1 to
+ * 4 x every), at the style file's Lock and at Lock 0, each judged as the first phrase is. Each miss is prefixed with
+ * its loop and Lock, as "L2@0: ...". `play` is a test hook (a planner forced to miss on one loop).
+ */
+export function afterLockMisses(id: string, opts: Pick<MelodyAudit4Opts, "play"> & { seeds?: number } = {}): string[] {
+  const loops = Array.from({ length: 4 * everyOf(id) }, (_, i) => i + 1);
+  const out: string[] = [];
+  for (const lock of [auditLead(id).gen.lock, 0]) {
+    const rows = melodyAudit4Loops(id, opts.seeds ?? AUDIT_SEEDS, { loops, lock, play: opts.play });
+    rows.forEach((r, i) => out.push(...outside4(r, STYLES[id]).map((m) => `L${loops[i]}@${lock}: ${m}`)));
+  }
+  return out;
+}
 
 /** The bands a vibe's seeds break (none when inside them all): bands4, then the kept bands of its lead profile. */
 export function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): string[] {
@@ -19,7 +50,7 @@ export function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): str
   };
   for (const k of MELODY_MEASURES) {
     const b = m.bands4[k];
-    if (!b) continue;
+    if (!b || NOT_JUDGED.includes(k)) continue;
     if (COUNTED.includes(k)) {
       check(k, rows.filter((r) => r.melody[k] === 1).length / rows.length, b, " (share of seeds)");
       continue;

@@ -47,8 +47,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [3, 5], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [3, 5], syncopation: [0.6, 0.9], endLong: [1, 4],
+      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [3, 5], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], endLong: [1, 4],
     },
   },
   // P9: the bass chorused, the stabs echoed, the lead in dotted eighths, the pad chorused.

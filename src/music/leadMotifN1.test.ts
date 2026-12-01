@@ -4,6 +4,7 @@
  * docs/reviews/N1-review.md, "Fix").
  */
 import { describe, expect, it } from "vitest";
+import { owned } from "./owners.testkit.ts";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
 import { drawMotif, figureRoles, formOf, GENERIC_MELODY, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
@@ -102,7 +103,7 @@ describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary 
   // 4.3: "placed as built, at a unit boundary". Unmet, carried: at a unit start on 25 of 64 (B's 10, A's 10, A′'s 5),
   // inside A′ 24, inside B 8, inside a stated A 7 (only there the rules hold; restricted to unit starts and developed
   // units, 7 of 64 phrases keep no leap and the one-leap tests above fail). docs/reviews/N1-review.md, "Fix".
-  it.fails("the leap sits at a unit boundary on 64 of 64 seeds (4.3)", () => {
+  owned("leadMotifN1:leap-at-boundary")("the leap sits at a unit boundary on 64 of 64 seeds (4.3)", () => {
     expect(where().start).toBe(64);
   });
 });
@@ -189,7 +190,7 @@ describe("lead version 4 planner, N1 review E1: back breaks over the whole plann
     const got = [breaks("hook"), breaks("phrase"), breaks("roll"), breaks("drift")];
     [56, 59, 33, 39].forEach((max, i) => expect(got[i], ["hook", "phrase", "roll", "drift"][i]).toBeLessThanOrEqual(max));
   });
-  it.fails("no planned phrase owes a step back it does not take (0 breaks on each style)", () => {
+  owned("leadMotifN1:no-step-back-owed")("no planned phrase owes a step back it does not take (0 breaks on each style)", () => {
     for (const style of ["hook", "phrase", "roll", "drift"] as const) expect(breaks(style), style).toBe(0);
   });
 });

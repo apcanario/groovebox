@@ -47,8 +47,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [5, 8], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [4, 6.5], syncopation: [0.05, 0.4], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [5, 8], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], endLong: [1, 4], cadencePair: [0.75, 1],
     },
   },
   // Chorused brass, the lead echoed, the strings through a slow flanger.

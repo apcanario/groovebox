@@ -47,10 +47,7 @@ export default {
     figures: { passing: 0, neighbour: 0, anticipation: 1 },
     accented: false,
     closed: "root",
-    bands4: {
-      motifRhythm: [0.7, 1], motifShape: [0.6, 1], distinct: [3, 5], nctShare: [0, 0.3], nctResolved: [0.8, 1], nctStrong: [0, 0.34],
-      density: [0.75, 1.25], endLong: [1, 4],
-    },
+    bands4: {},
   },
   // Spec 8.8's example: Echo on the chords, here with a slow phaser; the pad chorused, the drift layer echoed.
   fx: {

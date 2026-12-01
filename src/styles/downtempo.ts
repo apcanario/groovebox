@@ -46,8 +46,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.5, 1], motifShape: [0.6, 1], distinct: [4, 7], nctShare: [0.05, 0.3], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [1.5, 3], syncopation: [0, 0.5], endLong: [1, 4], endClosed: [0.75, 1],
+      motifRhythm: [0.5, 1], motifShape: [0.6, 1], distinct: [4, 7], nctShare: [0.05, 0.3], nctResolved: [0.85, 1], endLong: [1, 4], endClosed: [0.75, 1],
     },
   },
   // Crushed drums, chorused keys, an echo on the line.

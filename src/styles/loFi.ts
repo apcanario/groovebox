@@ -55,8 +55,7 @@ export default {
     accented: false,
     closed: "root",
     bands4: {
-      motifRhythm: [0.6, 1], motifShape: [0.6, 1], distinct: [4, 7], nctShare: [0.05, 0.3], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [2.5, 4], syncopation: [0.6, 1], endLong: [1, 4], direction: [-7, -1],
+      motifRhythm: [0.6, 1], motifShape: [0.6, 1], distinct: [4, 7], nctShare: [0.05, 0.3], nctResolved: [0.85, 1], endLong: [1, 4],
     },
   },
   // P9 (spec 8.8): Crush and Chorus on the keys; the pad wobbles with a slow tremolo.

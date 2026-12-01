@@ -1,5 +1,6 @@
 /** Row M3 (MELODY-SPEC 4.4 to 4.7): moves, forms, contour, endings and the whole phrase. Not yet played by any lead. */
 import { describe, expect, it } from "vitest";
+import { owned } from "./owners.testkit.ts";
 import { buildChord } from "./chords.ts";
 import type { MelodyDef } from "./data.ts";
 import type { LeadShape } from "./lead.ts";
@@ -290,7 +291,7 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
   // where only A's statements reached the peak (dark 113867; major 105948, 113867, 264328) now hold. In the seven, A′
   // climbs 9 to 10 semitones over its anchor and the open ending lands too far from A's first note for the copy, so A
   // is realised again toward the note before (4.3) and sinks: the same cause as Hook's. Goes red if all 132 hold.
-  it.fails("in Phrase at U = 4 units one and three are the same notes on the same chords", () => {
+  owned("leadMotifPhrase:restate-u4")("in Phrase at U = 4 units one and three are the same notes on the same chords", () => {
     let checked = 0;
     for (const mood of MOODS)
       for (const bars of [8, 4])

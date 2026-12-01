@@ -74,11 +74,11 @@ describe("lead version 4: the motif (MELODY-SPEC 4.2)", () => {
     }
   });
 
-  // Not met, carried for a spec decision (row M2 review E1): Drift's four cells give 2, 2, 8 and 8 motifs at its default
-  // knobs under 4.2 (reach 1, two or three onsets a unit, all strong), 20 in all, drawn at random: 10 of 16 seeds
-  // differ, 15 of 64. This fails while that holds and turns red the day Drift draws 16 different motifs.
-  it.fails("drift: another seed another motif, over 16 seeds (carried)", () => {
-    expect(new Set(SEEDS16.map((s) => JSON.stringify(motifFor("drift", s).motif.notes))).size).toBe(16);
+  // MELODY-SPEC choice 23 (V1, a smaller claim than "all 16"): Drift's four cells hold 20 motifs at its default knobs,
+  // drawn at random, so another seed gives another motif on at least 8 of 16 seeds and 12 of 64 (10 and 15 measured).
+  it("drift: another seed another motif, at least 8 over 16 seeds and 12 over 64 (V1)", () => {
+    expect(new Set(SEEDS16.map((s) => JSON.stringify(motifFor("drift", s).motif.notes))).size).toBeGreaterThanOrEqual(8);
+    expect(new Set(SEEDS64.map((s) => JSON.stringify(motifFor("drift", s).motif.notes))).size).toBeGreaterThanOrEqual(12);
   });
 
   it("every drawn motif keeps 4.2's rules over 64 seeds per generic style", () => {

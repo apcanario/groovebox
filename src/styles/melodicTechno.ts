@@ -46,8 +46,7 @@ export default {
     accented: true,
     closed: "root",
     bands4: {
-      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.2, 0.45], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [3.5, 5.5], syncopation: [0.05, 0.4], endLong: [1, 4], peakCount: [1, 2], peakAt: [0.4, 0.9], cadencePair: [0.75, 1],
+      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.2, 0.45], nctResolved: [0.85, 1], endLong: [1, 4], peakCount: [1, 2], peakAt: [0.25, 0.9], cadencePair: [0.75, 1],
     },
   },
   // P9: the chords phased and echoed, the lead in dotted eighths, the pad chorused.

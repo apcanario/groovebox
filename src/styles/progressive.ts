@@ -47,10 +47,7 @@ export default {
     figures: { passing: 1, neighbour: 0, anticipation: 0 },
     accented: true,
     closed: "high",
-    bands4: {
-      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [2.5, 4], syncopation: [0, 0.35], endLong: [1, 4], direction: [2, 9], peakAt: [0.6, 1], peakCount: [1, 2],
-    },
+    bands4: {},
   },
   // The plucks and the arp echo, the strings sweep slowly through a phaser.
   fx: {

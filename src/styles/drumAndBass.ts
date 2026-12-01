@@ -53,8 +53,7 @@ export default {
     accented: true,
     closed: "root",
     bands4: {
-      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], nctStrong: [0, 0.34],
-      density: [1.75, 3.5], syncopation: [0.15, 0.5], endLong: [1, 4], peakCount: [1, 2], cadencePair: [0.75, 1],
+      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], endLong: [1, 4], peakCount: [1, 2], cadencePair: [0.75, 1],
     },
   },
   // P9: a growl of fuzz on the bass, echo on the chords, the lead flanged, the pad chorused.
