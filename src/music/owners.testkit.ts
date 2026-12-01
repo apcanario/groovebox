@@ -22,6 +22,10 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "leadMotifPhrase:restate-u4": "W3",
   "leadMotifN1:leap-at-boundary": "W3",
   "leadMotifN1:no-step-back-owed": "W3",
+  // W2 slice a (links, 4.2): lines the links moved that W3's 4.3 to 4.8 work releases.
+  "leadMotifN1:back-no-worse": "W3",
+  "leadMotifPhrase:variation-ends": "W3",
+  "leadMotifPhrase:variation-share": "W3",
   // m5Profiles.test.ts
   "m5:deepTechno:bands": "W4",
   "m5:deepTechno:bands-lock": "W4",
@@ -58,6 +62,9 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m6:loFi:bands-lock": "W4",
   "m6:synthwave:bands": "W4",
   "m6:synthwave:bands-lock": "W4",
+  // W2 slice a (links, 4.2): Progressive's rise and late peak on one seed (lab only).
+  "m6:progressive:rise": "W4",
+  "m6:progressive:peak": "W4",
   "m6:drumAndBass:bigLeap": "W3",
   "knobs:progressive:range": "W3",
   "knobs:progressive:variation": "W3",

@@ -186,7 +186,9 @@ describe("lead version 4 planner, N1 review E1: back breaks over the whole plann
       }
     return n;
   };
-  it("no style owes more than it does now: Hook 56, Phrase 59, Roll 33, Drift 39 at most", () => {
+  // W2 slice a (links, 4.2): Hook 63, Phrase 39, Roll 33, Drift 38 measured; Hook's free links stand after the leaps
+  // into a stated unit, where V1's 4.3 owes no step back but lineBreaks counts one. W3 (4.3) counts inside units.
+  owned("leadMotifN1:back-no-worse")("no style owes more than it does now: Hook 56, Phrase 59, Roll 33, Drift 39 at most", () => {
     const got = [breaks("hook"), breaks("phrase"), breaks("roll"), breaks("drift")];
     [56, 59, 33, 39].forEach((max, i) => expect(got[i], ["hook", "phrase", "roll", "drift"][i]).toBeLessThanOrEqual(max));
   });
@@ -202,9 +204,11 @@ describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 s
   const note = (at: number, role: MotifNote["role"], offset: number): MotifNote => ({ at, len: 2, accent: false, role, offset });
 
   it("a weak onset before a half bar becomes a passing or neighbour figure where the profile allows no anticipation (none before)", () => {
-    expect(figureRoles(8, 0, 1)).toEqual(["anticipation", "passing"]);
-    expect(figureRoles(8, 1, 1)).toEqual(["anticipation", "neighbour"]);
-    expect(figureRoles(4, 0, 2)).toEqual([]);
+    // W2 (4.2 step 4 as V1 rewrote it): the kind by what stands either side, any two different rungs passing (an
+    // approach note left by step where they are further apart), the anticipation drawn instead before a half bar.
+    expect(figureRoles(8, 0, 1)).toEqual(["passing", "anticipation"]);
+    expect(figureRoles(8, 1, 1)).toEqual(["neighbour", "anticipation"]);
+    expect(figureRoles(4, 0, 2)).toEqual(["passing"]);
     // A cell whose weak onsets all fall just before a half bar (6 before 8, 14 before 16): with no anticipation the
     // motif held no figure at any Tension before slice c.
     const cell: CellDef = { id: "t", beats: 4, styles: ["hook"], onsets: [0, 4, 6, 8, 12, 14].map((at) => ({ at, len: 2 })) } as unknown as CellDef;

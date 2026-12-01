@@ -50,7 +50,8 @@ const UNMET = new Set<string>([
  * UNMET (W4), tested below.
  */
 const MISSED: Record<string, string[]> = {
-  downtempo: ["motifShape", "distinct", "nctShare", "steps (kept)", "endClosed"],
+  // W2 slice a (links, 4.2): Downtempo no longer misses distinct.
+  downtempo: ["motifShape", "nctShare", "steps (kept)", "endClosed"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m7", UNMET);

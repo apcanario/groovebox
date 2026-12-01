@@ -395,8 +395,10 @@ export interface MelodyDef {
   /** Rungs an anchor may move between units (2). */
   stride?: number;
   peak?: "once" | "any";
-  /** Chance at Tension 1 that a weak onset becomes each figure (none at Tension 0). */
+  /** Weights among the kinds of free link that fit (MELODY-SPEC 4.2 step 4); 0 forbids a kind; all 0: no free link. */
   figures: { passing: number; neighbour: number; anticipation: number };
+  /** Multiplies Tension in 4.2 step 4's count of free links (1). */
+  tension?: number;
   /** Whether one structural onset per unit may become an appoggiatura above Tension 0.66. */
   accented?: boolean;
   closed?: "root" | "high";

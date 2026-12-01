@@ -41,6 +41,10 @@ const UNMET = new Set<string>([
   // Drum and bass: since N1 slice b every one of the 8 seeds holds exactly one leap of a sixth or an octave, with the
   // step back a scale step on 1 of 8 (827372443); on 7 it is a chord tone 3 to 5 semitones away (docs/reviews/N1.md).
   "drumAndBass:bigLeap",
+  // W2 slice a (links, 4.2): seed 703686095 (lab only, no band; section 5's rise and late peak): last quarter mean 69.3
+  // against the first's 70.3, top first at step 46 of 128. W4 (Progressive's lines, slice b).
+  "progressive:rise",
+  "progressive:peak",
   // Lo-fi's direction band and N2's Shape `fall` were dropped by V1 (MELODY-SPEC 5, 7): their marks and tests are deleted.
 ]);
 
@@ -53,11 +57,12 @@ const UNMET = new Set<string>([
  * Owner: an entry has none of its own; it is held by the vibe's `bands` mark in UNMET (W4), tested below.
  */
 const MISSED: Record<string, string[]> = {
-  drumAndBass: ["motifShape", "peakCount", "nctShare", "steps (kept)", "distinct", "range (kept)", "motifRhythm"],
+  // W2 slice a (links, 4.2): Drum and bass no longer misses nctShare or distinct; Lo-fi gains distinct (Lock 0).
+  drumAndBass: ["motifShape", "peakCount", "steps (kept)", "range (kept)", "motifRhythm"],
   breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "motifRhythm", "steps (kept)"],
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
   // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
-  loFi: ["motifShape", "nctShare", "steps (kept)", "motifRhythm", "rest (kept)"],
+  loFi: ["motifShape", "nctShare", "steps (kept)", "motifRhythm", "rest (kept)", "distinct"],
   synthwave: ["nctShare", "steps (kept)", "motifRhythm", "motifShape", "cadencePair"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];

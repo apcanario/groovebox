@@ -70,6 +70,11 @@ export interface LeadProfile {
    * GENERIC_MELODY for the style; "v3" plays version 3's planner. Absent below version 4.
    */
   melody?: MelodyDef | "v3";
+  /**
+   * Version 4 only (MELODY-SPEC 4.2 step 4, V1): the low end of the vibe's kept `chordTones` band, the cap on links
+   * freed on a beat. Absent where the vibe has no own profile for the style or no such band.
+   */
+  chordFloor?: number;
 }
 
 const cell = (name: string, styles: PlannedStyle[], beats: number, list: Parameters<typeof onsets>[0]): CellDef => ({
@@ -158,7 +163,8 @@ export function leadProfile(
   if (version === 4) {
     const p = leadProfile(vibe, style, cells, def, 3);
     const own = def && def.style === style ? melody : undefined;
-    return { ...p, melody: own ?? GENERIC_MELODY[style] };
+    const floor = own ? def?.bands.chordTones?.[0] : undefined;
+    return { ...p, melody: own ?? GENERIC_MELODY[style], ...(floor === undefined ? {} : { chordFloor: floor }) };
   }
   // Version 2 plays what F3 played: a vibe F3 gave no profile plans from the generic one.
   if (version === 2 && !(vibe !== undefined && F3_PROFILED.includes(vibe))) return GENERIC_PROFILES[style];

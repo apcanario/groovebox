@@ -53,10 +53,13 @@ const MISSED: Record<string, string[]> = {
   // (7.1); density, syncopation and nctStrong are no longer judged (section 7, V1) and left the lists. Joined at W1 by
   // what the loops after the first change point miss: Melodic techno motifShape and cadencePair (Lock 0), Deep house
   // motifRhythm (Lock 0, loops 2 to 8), 2-step rest (kept) (Lock 0).
+  // W2 slice a (links, 4.2): rewritten to what the planner with links misses, held by the same marks (W4). Out: Melodic
+  // techno cadencePair, Minimal techno nctResolved. In: Melodic techno peakCount and distinct (Lock 0), Deep house
+  // distinct.
   deepTechno: ["motifShape", "nctShare", "endLong"],
-  melodicTechno: ["nctShare", "peakAt", "steps (kept)", "motifShape", "cadencePair"],
-  minimalTechno: ["motifShape", "nctResolved", "motifRhythm", "endClosed", "distinct", "range (kept)"],
-  deepHouse: ["nctShare", "motifShape", "steps (kept)", "motifRhythm"],
+  melodicTechno: ["nctShare", "peakAt", "steps (kept)", "motifShape", "peakCount", "distinct"],
+  minimalTechno: ["motifShape", "motifRhythm", "endClosed", "distinct", "range (kept)"],
+  deepHouse: ["nctShare", "motifShape", "steps (kept)", "motifRhythm", "distinct"],
   twoStep: ["motifShape", "nctShare", "motifRhythm", "steps (kept)", "rest (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];

@@ -117,9 +117,12 @@ describe("lead version 4 on the song (M4, MELODY-SPEC 4.9)", () => {
     expect(leadProfile("deepTechno", def.style, undefined, def, 4, own).melody).toBe(own);
     // A lead in another style than the profile's plays the generic block.
     expect(leadProfile("deepTechno", "drift", undefined, def, 4, own).melody).toBe(GENERIC_MELODY.drift);
-    // The rest of the profile is version 3's.
-    const { melody: _m, ...rest } = leadProfile("deepTechno", def.style, undefined, def, 4, own);
+    // The rest of the profile is version 3's, and (W2, 4.2 step 4) the kept chordTones band's low end, the cap on links
+    // freed on a beat; none where the lead plays the generic block.
+    const { melody: _m, chordFloor, ...rest } = leadProfile("deepTechno", def.style, undefined, def, 4, own);
     expect(rest).toEqual(leadProfile("deepTechno", def.style, undefined, def, 3));
+    expect(chordFloor).toBe(def.bands.chordTones![0]);
+    expect(leadProfile("deepTechno", "drift", undefined, def, 4, own).chordFloor).toBeUndefined();
   });
 
   it('melody "v3" plays version 3\'s planner, note for note', () => {

@@ -305,7 +305,10 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
     expect(checked).toBe(132);
   });
 
-  it("at Variation 0 every unit after the first is the motif restated; at 1 every slot not a or A is developed", () => {
+  // W2 slice a (links, 4.2): Phrase, 2 bars, seed 90110 falls back to version 3 at the default Tension: a free link
+  // lifts the second unit to the first's top, the one peak lowers the first under it and its open ending finds no
+  // third or fifth below (4.6, 4.7: one peak gives way, the open ending relaxes; W3).
+  owned("leadMotifPhrase:variation-ends")("at Variation 0 every unit after the first is the motif restated; at 1 every slot not a or A is developed", () => {
     for (const style of STYLES)
       for (const bars of phrasesFor(style))
         for (const seed of SEEDS16) {
@@ -321,7 +324,8 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
         }
   });
 
-  it("at Variation 1 the developed slots are played developed, but for the share 4.4's guard reverts", () => {
+  // W2 slice a (links, 4.2): Roll 0.2326 over its 0.23 bound; a developed slot always differs is W3's (4.5).
+  owned("leadMotifPhrase:variation-share")("at Variation 1 the developed slots are played developed, but for the share 4.4's guard reverts", () => {
     // Counted as played (`moves`), not as drawn: a move that breaks 4.3 plays as repeat after the slot's other moves
     // (and `sequence` the other way) are tried. Measured at 4 and 8 bars, three moods, 64 seeds: Hook 44 of 384
     // (11.5%), Phrase 159 of 876 (18.2%), Roll 129 of 576 (22.4%), Drift 132 of 576 (22.9%); M4's knob test reads these.

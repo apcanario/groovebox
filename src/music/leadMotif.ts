@@ -178,7 +178,7 @@ const UNUSED_WEIGHT = 4;
 /** Move weights of the walk: steps of one rung most likely, wider ones rare (two rungs over a triad is a fifth from the root only). */
 const MOVE_WEIGHT = (d: number): number => [1, 3, 0.25, 0.03, 0.01][Math.min(4, Math.abs(d))];
 
-function weighted(cands: readonly number[], w: (c: number) => number, rng: Rng): number {
+function weighted<T>(cands: readonly T[], w: (c: T) => number, rng: Rng): T {
   const total = cands.reduce((s, c) => s + w(c), 0);
   let r = rng.next() * total;
   for (const c of cands) if ((r -= w(c)) < 0) return c;
@@ -186,31 +186,38 @@ function weighted(cands: readonly number[], w: (c: number) => number, rng: Rng):
 }
 
 /**
- * The figures a weak onset may become (4.2 step 4), best first, by the tones on either side of it (rungs `a` and `b`):
- * before a tone where a chord may change (a half bar), an anticipation; between equal tones, a neighbour; between tones
- * one rung apart, passing. Row N1 slice c (C52a): until then only the first was tried, so a profile with no
- * anticipation (most of the fourteen) placed no figure before a half bar. Two rungs apart (root to fifth) stays an
- * arpeggio note: a passing figure there follows a fourth with a step the same way, a `back` break (measured: M3's plain
- * restatement share and C49e's owed counts rose past their tests).
+ * The kinds a free link may take (MELODY-SPEC 4.2 step 4, as V1 rewrote it), by what stands either side of it: the
+ * note before it (rung `a`, never free) and the tone after it (rung `b`). Equal: a neighbour; different: passing (one
+ * stair step short of the tone after, so where they are further apart than a third it is an approach note left by
+ * step); before an onset where the chord may change (a half bar), an anticipation may be drawn instead. The profile's
+ * `figures` weights choose among them; a weight of 0 forbids a kind (`linkKind`).
  */
 export function figureRoles(nextAt: number, a: number, b: number): Exclude<FigureRole, "appoggiatura">[] {
-  const out: Exclude<FigureRole, "appoggiatura">[] = [];
+  const out: Exclude<FigureRole, "appoggiatura">[] = [a === b ? "neighbour" : "passing"];
   if (nextAt % 8 === 0) out.push("anticipation");
-  if (a === b) out.push("neighbour");
-  else if (Math.abs(a - b) === 1) out.push("passing");
   return out;
 }
 
 /**
- * How a figure's chance rises with Tension (4.2 step 4): 0 at 0, the profile's chance at 1, linear as built. Row N1
- * slice c measured a square root here (Melodic techno nctShare 0.07 to 0.12, Synthwave 0.02 to 0.16 over 16 phrases)
- * and kept the line: it added misses of motifShape's hard floor (Melodic techno, Synthwave), nctResolved (Deep techno),
- * nctStrong (Breakbeat) and a Range-end fallback (Lo-fi).
+ * How many of a unit's `e` eligible links go free (4.2 step 4): round(Tension x tension x E), clamped to 0 .. E, and at
+ * least 1 where Tension x tension is 0.15 or more and E is 1 or more. `mult` is the profile's `tension` (default 1).
  */
-export const figureChance = (t: number): number => Math.max(0, Math.min(1, t));
+export function freeLinks(tension: number, mult: number, e: number): number {
+  const x = Math.max(0, tension) * Math.max(0, mult);
+  if (e <= 0) return 0;
+  return Math.max(x >= FREE_AT_LEAST ? 1 : 0, Math.min(e, Math.round(x * e)));
+}
+/** Tension x tension at or above which a unit with an eligible link frees at least one (4.2 step 4). */
+export const FREE_AT_LEAST = 0.15;
+
+/**
+ * The pillars of a unit of `n` onsets (4.2 step 2): its first onset and, where it holds three or more, its last. Every
+ * other onset is a link.
+ */
+export const isPillar = (i: number, n: number): boolean => i === 0 || (n >= 3 && i === n - 1);
 
 /** One draw of 4.2 steps 3 to 5 over the unit's onsets; null when it breaks a rule. */
-function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape): MotifNote[] | null {
+function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape, chordFloor?: number): MotifNote[] | null {
   const n = ons.length;
   const reach = Math.max(0, Math.floor(melody.reach ?? 2));
   const net = melody.net ?? [-1, 0, 1];
@@ -249,31 +256,57 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
   const ok = (): boolean => walkOk(toneOffsets(notes), reach, net, true) && triadFeasible(toneOffsets(notes));
   if (!ok()) return null;
   const t = Math.max(0, Math.min(1, tension));
-  // Step 4: a weak onset just before a tone becomes one figure, by the tones on either side of it: the first of
-  // figureRoles the profile allows (row N1 slice c, C52a), with the chance figureChance(Tension) x the profile's.
-  for (let i = 1; i < n - 1; i++) {
-    if (strong[i] || !strong[i + 1]) continue;
-    const a = o[i - 1];
-    const b = o[i + 1];
-    const role = figureRoles(ons[i + 1].at, a, b).find((r) => melody.figures[r] > 0) ?? null;
-    const draw = rng.next();
+  // Step 4 (V1): free links as a count. A link (not a pillar) is eligible when an onset follows it in the unit (a tone:
+  // no two free links stand side by side, so the link before a free one is never free), a kind fits with a weight
+  // above 0 and the motif keeps step 3's rules with it freed. Off-beat links are taken first, in a seeded order; a
+  // link on a strong onset (spec 10.3's measure: on a beat, or first or last in its bar) only while the unit's strong
+  // onsets on chord tones stay at or above `chordFloor`, the low end of the profile's kept `chordTones` band. A link
+  // also fits only while the motif stays within `pitches[1]`, so Tension frees links of the motif the seed drew and
+  // does not push it into a redraw (W2 slice a; step 6 is slice b's). E is the
+  // number found, round(Tension x tension x E) of them (clamped, at least 1 from 0.15) stay free, the first in that
+  // order; every draw is made whatever Tension is, so Tension changes only how many go free.
+  const sCount = strong.filter(Boolean).length;
+  const strongFree = chordFloor === undefined ? Infinity : Math.floor(sCount * (1 - chordFloor) + 1e-9);
+  const links = ons.map((_, i) => i).filter((i) => !isPillar(i, n) && i + 1 < n);
+  const order = [...shuffled(links.filter((i) => !strong[i]), rng), ...shuffled(links.filter((i) => strong[i]), rng)];
+  const chosen: number[] = [];
+  const kept: MotifNote[] = [];
+  let onStrong = 0;
+  for (const i of order) {
+    if (chosen.some((c) => Math.abs(c - i) === 1)) continue;
+    if (strong[i] && onStrong >= strongFree) continue;
+    const kinds = figureRoles(ons[i + 1].at, o[i - 1], o[i + 1]).filter((r) => melody.figures[r] > 0);
+    if (!kinds.length) continue;
+    const role: FigureRole = weighted(kinds, (r) => melody.figures[r], rng);
     const side = rng.next() < 0.5 ? -1 : 1;
-    if (!role || draw >= figureChance(t) * melody.figures[role]) continue;
-    const keep = { ...notes[i] };
+    const keep = notes[i];
     notes[i] = { ...keep, role, offset: role === "neighbour" ? side : 0 };
-    if (!ok()) notes[i] = keep;
+    if (!ok() || motifPitches(notes) > melody.pitches[1]) {
+      notes[i] = keep;
+      continue;
+    }
+    chosen.push(i);
+    kept.push(keep);
+    if (strong[i]) onStrong++;
   }
+  const free = freeLinks(t, melody.tension ?? 1, chosen.length);
+  for (let k = chosen.length - 1; k >= free; k--) notes[chosen[k]] = kept[k];
+  let strongLeft = strongFree - chosen.slice(0, free).filter((i) => strong[i]).length;
   // Step 5: one structural onset, not the first or last, may become an appoggiatura; the next onset takes its rung.
   if (melody.accented && t > ACCENTED_ABOVE && rng.next() < t) {
     const cands: number[] = [];
-    for (let s = 1; s < n - 1; s++) if (strong[s] && notes[s].role === "tone" && notes[s - 1].role === "tone") cands.push(s);
+    // As before; with V1's cap on beats, only while a strong onset off the chord is left under `chordFloor`.
+    if (strongLeft > 0) for (let s = 1; s < n - 1; s++) if (strong[s] && notes[s].role === "tone" && notes[s - 1].role === "tone") cands.push(s);
     const start = cands.length ? rng.int(cands.length) : 0;
     for (let k = 0; k < cands.length; k++) {
       const s = cands[(start + k) % cands.length];
       const keep = [notes[s], notes[s + 1]];
       notes[s] = { ...notes[s], role: "appoggiatura" };
       notes[s + 1] = { ...notes[s + 1], role: "tone", offset: notes[s].offset };
-      if (ok()) break;
+      if (ok() && motifPitches(notes) <= melody.pitches[1]) {
+        strongLeft--;
+        break;
+      }
       [notes[s], notes[s + 1]] = keep;
     }
   }
@@ -314,12 +347,13 @@ export function resetMotifShapeFallbacks(): void {
 }
 
 /**
- * The motif (MELODY-SPEC 4.2): the unit's onsets (`motifOnsets`); its structural (strong) onsets as tones on a seeded
- * walk of rungs; weak onsets as figures with a chance that rises with Tension (none at 0); above Tension 0.66, where
- * the profile allows, one appoggiatura. Drawn again while it holds fewer than `pitches[0]` or more than `pitches[1]`
+ * The motif (MELODY-SPEC 4.2 as V1 rewrote it): the unit's onsets (`motifOnsets`); pillars and links, every onset a
+ * tone on a seeded walk of rungs; then round(Tension x tension x E) of the E eligible links free (a figure that takes
+ * its pitch from the tone after it), off-beat first, beats capped by `chordFloor` (the kept `chordTones` band's low
+ * end); none at Tension 0; above Tension 0.66, where the profile allows, one appoggiatura, as before. Drawn again while it holds fewer than `pitches[0]` or more than `pitches[1]`
  * pitches (cap MOTIF_DRAWS), then set to FALLBACK_SHAPE (counted, `motifShapeFallbacks`). `draws` counts the draws made. Every draw comes from `rng`.
  */
-export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<LeadKnobs, "busy" | "tension">, melody: MelodyDef, rng: Rng, lean?: LeadShape): Motif {
+export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<LeadKnobs, "busy" | "tension">, melody: MelodyDef, rng: Rng, lean?: LeadShape, chordFloor?: number): Motif {
   const steps = unitSteps(cell, melody);
   const ons = motifOnsets(cell, knobs.busy, melody, rng);
   const strong = strongOnsets(ons.map((x) => x.at));
@@ -327,9 +361,9 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
   let draws = 0;
   while (draws < MOTIF_DRAWS) {
     draws++;
-    const notes = drawOnce(ons, strong, knobs.tension, melody, rng, lean);
+    const notes = drawOnce(ons, strong, knobs.tension, melody, rng, lean, chordFloor);
     const p = notes ? motifPitches(notes) : 0;
-    if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false };
+if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false };
   }
   shapeFallbacks++;
   return {
@@ -963,7 +997,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
   // hold one height (spec 8.5) and its contour sits "inside the motif" (MELODY-SPEC 5, every Hook profile).
   const lean = units === 1 || style === "hook" ? shape : undefined;
   const mr = motifRng(seed);
-  const drawn0 = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, mr, lean);
+  const drawn0 = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, mr, lean, profile.chordFloor);
   const m = style === "drift" ? suspendMotif(drawn0, k.tension, melody, mr) : drawn0;
   const motif: Motif = { ...m, steps: us, notes: m.notes.filter((n) => n.at < us).map((n) => ({ ...n, len: Math.min(n.len, us - n.at) })) };
   const base = lineContext(k, profile, input, 0.5);
@@ -1358,7 +1392,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q);
           if (open === undefined) return null;
           out[i] = { ...out[i], midi: open, role: "tone" };
-          followEnding(out, i, stair(ctx), prev);
+          followEnding(out, i, stair(ctx), prev, ctx.scale);
         }
         return { unit, dev, out };
       };
@@ -1486,19 +1520,25 @@ function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: 
  * (else below) it; a passing figure the stair step before it on the side of the note before. Kept a fifth at most from
  * the note before; where no pitch is, the figure is left as it was.
  */
-function followEnding(notes: RealizedNote[], i: number, st: readonly number[], prev?: number): void {
+function followEnding(notes: RealizedNote[], i: number, st: readonly number[], prev?: number, scale?: readonly number[]): void {
   const f = notes[i - 1];
   if (!f || f.role === "tone") return;
   const to = notes[i].midi;
   const j = st.indexOf(to);
   if (j < 0) return;
+  // W2: resolved as nctResolved hears it, one scale step from the tone (a stair step on a pentatonic pool may be two).
+  const sc = (scale ?? []).map(pc).sort((x, y) => x - y);
+  const height = (m: number): number => Math.floor(m / 12) * sc.length + sc.filter((p) => p < pc(m)).length;
+  const one = (x: number): boolean => !sc.length || Math.abs(height(x) - height(to)) === 1;
   const k = st.indexOf(f.midi);
-  if (f.midi === to || (k >= 0 && Math.abs(k - j) === 1)) return;
+  if (f.midi === to || (k >= 0 && Math.abs(k - j) === 1 && one(f.midi))) return;
   const b = notes[i - 2]?.midi ?? prev;
   const d = b === undefined ? 1 : sign(b - to) || 1;
   const cands = f.role === "anticipation" ? [to] : f.role === "passing" ? [st[j + d], st[j - d]] : [st[j + 1], st[j - 1]];
-  const m = cands.find((x) => x !== undefined && (b === undefined || Math.abs(x - b) <= MAX_LEAP));
+  const m = cands.find((x) => x !== undefined && one(x) && (b === undefined || Math.abs(x - b) <= MAX_LEAP));
   if (m !== undefined) notes[i - 1] = { ...f, midi: m };
+  // No figure one scale step from the moved tone: the link sounds that tone early, as 4.3 does on a pentatonic stair.
+  else if (sc.length && (b === undefined || Math.abs(to - b) <= MAX_LEAP)) notes[i - 1] = { ...f, midi: to, role: "tone" };
 }
 
 function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): Line | null {
@@ -1539,7 +1579,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
         if (cand !== undefined && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: "passing" };
       }
     }
-    followEnding(ns, last, st);
+    followEnding(ns, last, st, undefined, a.ctx.scale);
   };
   // Where the note before the ending is not a chord tone, an ending it resolves into by step (or holds into) comes
   // first: a closing pitch the figure cannot follow within a fifth would leave it unresolved (row N1, C51: Roll's
@@ -1577,7 +1617,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
     notes[openAt] = { ...notes[openAt], midi: other };
   }
   closeOn(notes, close);
-  if (openAt > 0) followEnding(notes, openAt, st);
+  if (openAt > 0) followEnding(notes, openAt, st, undefined, a.ctx.scale);
   return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })) };
 }
 
