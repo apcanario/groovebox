@@ -1425,7 +1425,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       // Where the motif is stated next, this unit's last note lies a fifth at most from its first note, so it is heard
       // as stated: a unit that is not itself a copy is realised up to two rungs toward it where it would not.
       const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
-      const one = (extra: number, strict = true) => {
+      const one = (extra: number, strict = true, yieldRepeat = false) => {
         const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
           const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + shift + extra - lower));
           const mm = u === units - 1 ? endNotes(dm) : dm;
@@ -1441,9 +1441,12 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           stated !== null &&
           x.notes.length === stated.length &&
           x.notes.every((n, i) => n.at === stated[i].at && n.len === stated[i].len && (n.midi === stated[i].midi || setByEnd(i, stated.length)));
-        let g = guardMove(devs[u].d, motif, (m, shift) => realiseWith(m, shift, 0));
-        let dev: { d: Developed; used: Move[] } = devs[u];
-        if (devs[u].d.move !== "repeat" && (g.dev.move === "repeat" || asStated(g.unit))) {
+        // `yieldRepeat` (W3 slice b, 4.3): the unit before a statement yields, as the motif restated, where no move of
+        // it leaves the statement within a fifth.
+        const own: { d: Developed; used: Move[] } = yieldRepeat ? { d: { move: "repeat", motif, shift: 0 }, used: ["repeat"] } : devs[u];
+        let g = guardMove(own.d, motif, (m, shift) => realiseWith(m, shift, 0));
+        let dev: { d: Developed; used: Move[] } = own;
+        if (!yieldRepeat && devs[u].d.move !== "repeat" && (g.dev.move === "repeat" || asStated(g.unit))) {
           // First a move heard as developed; where none is, a move that keeps 4.3 (as before), else what was drawn.
           const reverted = g.dev.move === "repeat";
           if (reverted) dev = { d: g.dev, used: ["repeat"] };
@@ -1504,13 +1507,25 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       const far = (x: typeof got): boolean => !!x && q !== undefined && Math.abs(x.out[x.out.length - 1].midi - q) > MAX_LEAP;
       if (far(got) && !copiedHere) {
         const dir = sign((q as number) - (got as NonNullable<typeof got>).out[(got as NonNullable<typeof got>).out.length - 1].midi);
+        let near = false;
         for (const extra of [dir, 2 * dir]) {
           const x = one(extra);
           if (x && !x.unit.breaks && !far(x)) {
             got = x;
+            near = true;
             break;
           }
         }
+        // A statement is never bent (4.3, V1; C49a): where the anchor's two rungs toward it do not bring it within a
+        // fifth, the unit before it becomes `repeat`, at its anchor and the same two rungs.
+        if (!near && devs[u].d.move !== "repeat")
+          for (const extra of [0, dir, 2 * dir]) {
+            const x = one(extra, true, true);
+            if (x && !x.unit.breaks && !far(x)) {
+              got = x;
+              break;
+            }
+          }
       }
       // Where the open ending finds no third or fifth within a fifth of the note before it at this anchor, a rung
       // either side (W2 slice b: Lo-fi at Tension 0, seed 1871238375, fell back to version 3 for want of one).

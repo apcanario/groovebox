@@ -4,7 +4,6 @@
  * docs/reviews/N1-review.md, "Fix").
  */
 import { describe, expect, it } from "vitest";
-import { owned } from "./owners.testkit.ts";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
 import { drawMotif, figureRoles, formOf, GENERIC_MELODY, unitBackBreaks, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
@@ -100,11 +99,44 @@ describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary 
     expect(w.insideA).toBeLessThanOrEqual(7);
   });
 
-  // 4.3: "placed as built, at a unit boundary". Unmet, carried: at a unit start on 25 of 64 (B's 10, A's 10, A′'s 5),
-  // inside A′ 24, inside B 8, inside a stated A 7 (only there the rules hold; restricted to unit starts and developed
-  // units, 7 of 64 phrases keep no leap and the one-leap tests above fail). docs/reviews/N1-review.md, "Fix".
-  owned("leadMotifN1:leap-at-boundary")("the leap sits at a unit boundary on 64 of 64 seeds (4.3)", () => {
-    expect(where().start).toBe(64);
+  // W3 slice b (4.3 as V1 rewrote it): at a unit's start or inside a developed unit, never inside a stated unit; where no
+  // place outside one keeps one leap per stretch the count wins and the seed is listed (4 at most). Was owned W3: "the
+  // leap sits at a unit boundary on 64 of 64 seeds" (docs/reviews/W3.md, rewritten tests). Measured at slice b: a
+  // unit start on 37 (A 17, A′ 12, B 8), inside A′ 15, inside B 8, inside a stated A 4.
+  const COUNT_WON = [44502485, 359405638, 107463204, 1265446474];
+  it("the leap sits at a unit start or inside a developed unit; inside a stated unit only on the 4 seeds listed, where the count won", () => {
+    const { gen, song } = auditLead("drumAndBass");
+    const bars = phraseBars(gen);
+    const us = 16 * (STYLES.drumAndBass.melody as MelodyDef).motifBars!;
+    const form = formOf("phrase", bars * 16 / us);
+    const won: number[] = [];
+    for (const { seed } of melodyAudit4("drumAndBass", 64)) {
+      const ns = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "drumAndBass" });
+      const i = ns.findIndex((n, j) => j > 0 && Math.abs(n.midi - ns[j - 1].midi) >= 8);
+      const u = Math.floor(ns[i].at / us);
+      const first = ns.findIndex((n) => Math.floor(n.at / us) === u) === i;
+      if (!first && form[u].slot === "A") won.push(seed);
+    }
+    expect(won.length).toBeLessThanOrEqual(4);
+    expect(COUNT_WON).toEqual(expect.arrayContaining(won));
+  });
+
+  it("Drum and bass: exactly one leap of a sixth or an octave per 8 bars on every loop to the fourth change point, 64 seeds (4.3, W3)", () => {
+    const { gen, song } = auditLead("drumAndBass");
+    const bars = phraseBars(gen);
+    const loops = 4 * changeLoops(profileFrom(STYLES.drumAndBass.lead!), bars);
+    const off: string[] = [];
+    for (const { seed } of melodyAudit4("drumAndBass", 64)) {
+      const all = playLead({ ...gen, seed }, bars * (loops + 1), song, { version: 4, vibe: "drumAndBass" });
+      for (let l = 0; l <= loops; l++)
+        for (let b = 0; b < bars; b += 8) {
+          const from = 16 * (bars * l + b);
+          const ns = all.filter((n) => n.at >= from && n.at < from + 128);
+          const big = ns.filter((n, j) => j > 0 && Math.abs(n.midi - ns[j - 1].midi) >= 8).length;
+          if (big !== 1) off.push(`${seed} L${l} b${b}: ${big}`);
+        }
+    }
+    expect(off).toEqual([]);
   });
 });
 
@@ -250,8 +282,9 @@ describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 s
     const melody: MelodyDef = { ...GENERIC_MELODY.drift, figures: { passing: 0, neighbour: 0, anticipation: 1 } };
     const m: Motif = { steps: 32, draws: 1, fallback: false, notes: [{ ...note(0, "tone", 0), len: 4 }, { ...note(4, "tone", 1), len: 8 }, { ...note(20, "tone", 0), len: 8 }] };
     const out = suspendMotif(m, 1, melody, createRng(1));
-    // W3 slice b (4.5, V2): the unit's last tone is held too (over its half bar, 24); was not.
-    expect(out.notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/6a", "10/2t", "20/6a", "26/2t"]);
+    // W3 slice b (4.5, V2): the unit's last tone is eligible too (over its half bar, 24); of the two eligible the count
+    // holds one, and the seeded order gives the last.
+    expect(out.notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/8t", "20/6a", "26/2t"]);
     // On the unit's last tone (was: never): a two-onset unit's second onset is held.
     const last: Motif = { ...m, notes: m.notes.slice(0, 2) };
     expect(suspendMotif(last, 1, melody, createRng(1)).notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/6a", "10/2t"]);

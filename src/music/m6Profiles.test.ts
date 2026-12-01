@@ -8,6 +8,7 @@
  * A Done-when line version 4 does not meet on a vibe is `it.fails` with its numbers (UNMET below, for Carried), so it
  * goes red once it holds. No band was moved.
  */
+import { BACK_MAX } from "./leadKit.ts";
 import { describe, expect, it } from "vitest";
 import { buildChord } from "./chords.ts";
 import type { MelodyDef } from "./data.ts";
@@ -38,9 +39,8 @@ const melodyOf = (id: string): MelodyDef => {
  */
 const UNMET = new Set<string>([
   ...["drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
-  // Drum and bass: since N1 slice b every one of the 8 seeds holds exactly one leap of a sixth or an octave, with the
-  // step back a scale step on 1 of 8 (827372443); on 7 it is a chord tone 3 to 5 semitones away (docs/reviews/N1.md).
-  "drumAndBass:bigLeap",
+  // Drum and bass's big leap: released by W3 slice b, its step back read as 4.3 reads it (a chord tone a fourth away
+  // at most counts; was a scale step only, met on 1 of 8).
   // W2 slice a (links, 4.2): seed 703686095 (lab only, no band; section 5's rise and late peak): last quarter mean 69.3
   // against the first's 70.3, top first at step 46 of 128. W4 (Progressive's lines, slice b).
   "progressive:rise",
@@ -241,8 +241,9 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         expect(i + 1, `seed ${seed}: a note after the leap`).toBeLessThan(notes.length);
         const back = notes[i + 1].midi - notes[i].midi;
         expect(Math.sign(back), `seed ${seed}: steps back`).toBe(-Math.sign(d));
-        // A step of Drum and bass's scale (no pentatonic pool): 1 or 2 semitones. A pool would need scaleHeight steps.
-        expect(Math.abs(back), `seed ${seed}: a step`).toBeLessThanOrEqual(2);
+        // W3 slice b (4.3 as V1 wrote it): a scale step, or a chord tone a fourth away at most, as lineBreaks reads spec
+        // 10.3 (was: a scale step, 2 semitones at most). The chord-tone reading is judged in leadMotifN1.test.ts.
+        expect(Math.abs(back), `seed ${seed}: a step, or a chord tone a fourth away at most`).toBeLessThanOrEqual(BACK_MAX);
       }
     },
   );

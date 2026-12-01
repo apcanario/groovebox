@@ -19,8 +19,9 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // knobLines.test.ts: the knob lines of the four generic profiles and the twelve vibes (harness, 64 seeds).
   // knobs:drift:tension (31 of 64 at W2) and knobs:dubTechno:tension (24) released by W3 slice b (4.5, V2).
   // Other version 4 planner lines.
-  "leadMotifPhrase:restate-u4": "W3",
-  "leadMotifN1:leap-at-boundary": "W3",
+  // W3 slice b built 4.3's fix (the unit before a statement yields: two rungs toward it, then `repeat`) and it is still
+  // false: 6 of 132 (dark 185138, 470222; major 185138, 272247, 391032, 470222). Open (7.1), docs/reviews/W3.md.
+  "leadMotifPhrase:restate-u4": "V3",
   // W2 slice a (links, 4.2): lines the links moved that W3's 4.3 to 4.8 work releases.
   "leadMotifPhrase:variation-ends": "W3",
   "leadMotifPhrase:variation-share": "W3",
@@ -56,7 +57,6 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // W2 slice a (links, 4.2): Progressive's rise and late peak on one seed (lab only).
   "m6:progressive:rise": "W4",
   "m6:progressive:peak": "W4",
-  "m6:drumAndBass:bigLeap": "W3",
   "knobs:progressive:range": "W3",
   "knobs:progressive:variation": "W3",
   "knobs:drumAndBass:range": "W3",
