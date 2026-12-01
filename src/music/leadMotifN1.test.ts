@@ -103,7 +103,8 @@ describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary 
   // place outside one keeps one leap per stretch the count wins and the seed is listed (4 at most). Was owned W3: "the
   // leap sits at a unit boundary on 64 of 64 seeds" (docs/reviews/W3.md, rewritten tests). Measured at slice b: a
   // unit start on 37 (A 17, A′ 12, B 8), inside A′ 15, inside B 8, inside a stated A 4.
-  const COUNT_WON = [44502485, 359405638, 107463204, 1265446474];
+  // W4 slice b (Drum and bass `peak` "any", docs/reviews/W4.md): seed 5130368 joins, 4 seeds at most on any one block.
+  const COUNT_WON = [44502485, 359405638, 107463204, 1265446474, 5130368];
   it("the leap sits at a unit start or inside a developed unit; inside a stated unit only on the 4 seeds listed, where the count won", () => {
     const { gen, song } = auditLead("drumAndBass");
     const bars = phraseBars(gen);

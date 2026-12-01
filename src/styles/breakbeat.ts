@@ -37,7 +37,8 @@ export default {
   // passing figures; open at bar 2, closed at bar 4. cadencePair's band is the share of the 8 seeds. Reach 1 and net 0:
   // chosen at M6, fallbacks 40 of 64 seeds at the defaults, 2 of 64 here (docs/reviews/M6-after.md).
   melody: {
-    // `tension` 1.5 (W2 slice c, docs/reviews/W2.md): kept Steps inside its band on 38 of 64 (35 at 1), 64 seeds at the file's Tension.
+    // `tension` 1.5 (W2 slice c, docs/reviews/W2.md; W4 slice b: section 5's rule, 0.35 x 1.5 = 0.525): kept Steps inside
+    // its band on 38 of 64 (35 at 1), 64 seeds at the file's Tension. Every knob audible, fallbacks 0 of 64 (W4 slice b).
     tension: 1.5,
     motifBars: 2,
     pitches: [4, 6],

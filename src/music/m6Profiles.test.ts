@@ -58,7 +58,8 @@ const UNMET = new Set<string>([
  */
 const MISSED: Record<string, string[]> = {
   // W2 slice a (links, 4.2): Drum and bass no longer misses nctShare or distinct; Lo-fi gains distinct (Lock 0).
-  drumAndBass: ["motifShape", "peakCount", "range (kept)", "motifRhythm"],
+  // W4 slice b (`peak` "any", docs/reviews/W4.md): Drum and bass misses cadencePair after Lock (2 of its loop lines).
+  drumAndBass: ["motifShape", "peakCount", "range (kept)", "motifRhythm", "cadencePair"],
   // W2 slice b (4.2 step 6, the plain restatement's step back on the chord): Breakbeat no longer misses nctResolved,
   // Synthwave no longer misses cadencePair.
   // W3 slice d (4.5: a developed slot always differs; 4.8: every Lock candidate tried): Breakbeat no longer misses

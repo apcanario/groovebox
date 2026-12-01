@@ -35,6 +35,8 @@ export default {
   // the last quarter; the closed ending high (upper root or fifth). Heard only in the lab (C41). Reach 1 and net 0 or
   // +1: chosen at M6 for the rise (docs/reviews/M6-after.md).
   melody: {
+    // `tension` 1.5 (W4 slice b: section 5's rule, 0.35 x 1.5 = 0.525; no knob line or fallback lost).
+    tension: 1.5,
     // `accented` true (N3 slice b, past section 5's "weak", for Pedro's veto): one appoggiatura above Tension 0.66, so
     // Tension's ends differ (docs/reviews/N3.md).
     motifBars: 2,

@@ -43,7 +43,12 @@ export default {
   // beat, 4 to 6 pentatonic pitches, A then B (answer, then the cadence); falling; weak neighbour figures; closed on the
   // root or third by a step down. Reach 1 and net -1 (the motif falls): chosen at M6, fallbacks 4 of 64 seeds at the
   // defaults, 0 here (docs/reviews/M6-after.md).
+  // W4 slice b: `tension` 1 (section 5's rule at the file's Tension 0.5; 1.5 fell back on 4 of 64) and `stride` 1 (a
+  // choice, docs/reviews/W4.md): the anchor moves one rung between units, so Tension's top end no longer falls back
+  // (0 / 6 before) and every knob is audible.
   melody: {
+    tension: 1,
+    stride: 1,
     motifBars: 2,
     pitches: [4, 6],
     reach: 1,

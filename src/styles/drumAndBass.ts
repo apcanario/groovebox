@@ -42,7 +42,10 @@ export default {
   // first); over 64 seeds it sits at a unit start on 25, inside a developed unit on 32, inside a stated A on 7
   // (docs/reviews/N1-review.md, "Fix"). cadencePair's band is the share of the 8 seeds.
   melody: {
-    // `tension` 2.5 (W2 slice c, docs/reviews/W2.md): kept Steps inside its band on 43 of 64 (33 at 1), 64 seeds at the file's Tension.
+    // `tension` 2.5 (W2 slice c, docs/reviews/W2.md; W4 slice b keeps it, the rule's floor): kept Steps inside its band on
+    // 43 of 64 (33 at 1), 64 seeds at the file's Tension. W4 slice b: `peak` "any" (a choice past section 5's "peak once",
+    // docs/reviews/W4.md): the one peak could not be held at Register's edge (fallbacks 2 / 2) and Variation's ends gave one
+    // motif on 17 of 64; with it Register and Variation are audible, fallbacks 0 of 64.
     tension: 2.5,
     // `accented` true (N3 slice b, past section 5's "weak", for Pedro's veto): one appoggiatura above Tension 0.66, so
     // Tension's ends differ.
@@ -50,7 +53,7 @@ export default {
     pitches: [3, 4],
     moves: { tail: 1, answer: 1 },
     contours: { arch: 1 },
-    peak: "once",
+    peak: "any",
     figures: { passing: 1, neighbour: 1, anticipation: 0 },
     accented: true,
     closed: "root",

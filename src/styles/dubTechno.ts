@@ -36,7 +36,9 @@ export default {
   },
   // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Drift, a 2-bar motif of two notes, a, a′
   // (sequence one rung), a, a″; Free falls; the held tone over a chord change steps down; closed on root or third.
+  // W4 slice b: `tension` 1.5 (section 5's rule, 0.35 x 1.5 = 0.525; no knob line or fallback lost).
   melody: {
+    tension: 1.5,
     motifBars: 2,
     pitches: [2, 3],
     net: [-1],

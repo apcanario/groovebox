@@ -34,8 +34,12 @@ export default {
     bands: { steps: [0.45, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [1, 9], rest: [0.45, 0.85] },
   },
   // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase, a 2-bar motif of 3 to 4 notes, A, B
-  // (answer); Free an arch; passing figures, weak; closed on root.
+  // (answer); Free an arch; passing figures, weak; closed on root. B keeps A's first half (W3, 4.5). W4 slice b:
+  // `tension` 1.5 (section 5's rule, 0.35 x 1.5 = 0.525) and `reach` 1 (a choice, docs/reviews/W4.md): the motif stays
+  // within a rung of its anchor, so B's second half moves with Tension and Tension is audible (45 of 64 before).
   melody: {
+    tension: 1.5,
+    reach: 1,
     motifBars: 2,
     pitches: [3, 4],
     // B is `answer` (MELODY-SPEC 5 after N2: `answer` or `fragment`; `rest` dropped by N3).

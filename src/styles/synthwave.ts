@@ -35,7 +35,8 @@ export default {
   // 5 to 7 pitches, a, a, a, a′ with the last unit's tail drawn again; arch inside the motif; weak neighbour and passing
   // figures; closed on the root at bar 4. cadencePair's band is the share of the 8 seeds.
   melody: {
-    // `tension` 2.5 (W2 slice c, docs/reviews/W2.md): kept Steps inside its band on 61 of 64 (36 at 1), the stop rule's line met, 64 seeds at the file's Tension.
+    // `tension` 2.5 (W2 slice c, docs/reviews/W2.md; W4 slice b keeps it, the rule's floor): kept Steps inside its band on
+    // 61 of 64 (36 at 1), 64 seeds at the file's Tension. Every knob audible, fallbacks 0 of 64 (W4 slice b).
     tension: 2.5,
     // Reach 3 (N3 slice b; section 5 names none): the motif is drawn, not the fallback shape 0, +1, 0, on 23 of 64
     // seeds (9 at reach 2).

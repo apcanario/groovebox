@@ -71,19 +71,8 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // W2 slice a (links, 4.2): Progressive's rise and late peak on one seed (lab only).
   "m6:progressive:rise": "W4",
   "m6:progressive:peak": "W4",
-  // W3 slice c released Range, Phrase and Register fallbacks on the twelve vibes but Drum and bass Register.
-  // W3 slice c built 4.7's order at Register's edge; after slice d 2 / 2 fallbacks (seeds 182138, 356356 at both ends,
-  // a window of 20 semitones): the one peak (`peak: "once"`, a `melody` value) cannot be held. W3 fix (S1): owner W4,
-  // whose retune of the block holds every knob audible on the twelve vibes; W4 lists it V3 if its retune leaves it.
-  "knobs:drumAndBass:register": "W4",
-  "fallbacks:drumAndBass:register": "W4",
-  // W3 slice d built 4.5's "a developed slot always differs"; Drum and bass Variation 47 of 64 (42 before). W4 (S1).
-  "knobs:drumAndBass:variation": "W4",
-  // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the twelve
-  // vibes; W3's knob-end fallbacks name Shape, Range, Phrase and Register, not Tension (W2 fix, S3).
-  "knobs:loFi:tension": "W4",
-  // W3 slice d: B keeps A's first half (4.5); Downtempo's Tension 45 of 64 (fallbacks 0 / 0). W4 sets `tension`.
-  "knobs:downtempo:tension": "W4",
+  // W4 slice b released Drum and bass Register and Variation, Lo-fi Tension and Downtempo Tension (knobLines.test.ts;
+  // docs/reviews/W4.md).
   // m7Profiles.test.ts
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",
