@@ -401,8 +401,9 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
  * Drift's figure (MELODY-SPEC 4.5, Drift: "its figures are the held-over tone that steps down"; section 5, Dub techno
  * and Ambient: the held tone over a chord change), counted as 4.2 step 4 counts free links (W2 slice b; was a chance
  * `figures.anticipation` x Tension, at most one per unit). A tone after the first, two sixteenths or longer, that starts
- * on or sounds over a bar line (where the chord changes; else, since row N1 slice c, the half bar it sounds over, not on
- * the unit's last note, whose pitch an ending may move) is eligible where splitting it after that line keeps `motifOk`
+ * on or sounds over a bar line (where the chord changes; else, since row N1 slice c, the half bar it sounds over; else,
+ * since W3 slice b (4.5, V2), a tone of four sixteenths or more, split at its middle; the unit's last note among them,
+ * and the phrase's last onset never held: `endNotes` joins a held tone there back into one) is eligible where splitting it after that line keeps `motifOk`
  * and the profile's `pitches[1]`: two notes, the first one stair step above the second (realised as `appoggiatura`,
  * 4.3), held over the change, the second the tone, so the line steps down by step onto the new chord's tone. Of the E
  * eligible tones, `freeLinks(Tension, tension, E)` are split, in a seeded order drawn whatever Tension is. With
@@ -416,8 +417,10 @@ export function suspendMotif(motif: Motif, tension: number, melody: MelodyDef, r
     const end = n.at + n.len;
     const line = Math.ceil(n.at / 16) * 16;
     const half = Math.floor(n.at / 8) * 8 + 8;
-    const bar = line < end ? line : half < end && i < ns.length - 1 ? half : line;
-    if (bar >= end || (bar === n.at && n.len < 2)) return null;
+    // W3 slice b (4.5, V2): any tone after the unit's first, its last among them. Over a bar line, else over a half
+    // bar, it is split after that line; over neither, a tone of four sixteenths or more is split at its middle.
+    const bar = line < end ? line : half < end ? half : n.len >= 4 ? n.at : end;
+    if (bar >= end || (bar === n.at && n.len < 4 && line !== n.at)) return null;
     const h = bar === n.at ? Math.floor(n.len / 2) : bar - n.at + Math.floor((end - bar) / 2);
     // The tone it steps down onto lasts two sixteenths or more (W2 slice b: with the count, a one-sixteenth tone after
     // the held one raised Drift's owed steps back into the closed ending 8 to 14 and left a Lock 0 seed unchangeable).
@@ -1018,6 +1021,19 @@ export function resetMotifFallbacks(): void {
 
 const isStated = (s: Slot): boolean => s === "a" || s === "A";
 
+/**
+ * The phrase's last onset is never a held tone (4.5, V2: the ending owns its pitch): a held tone split onto the unit's
+ * last note (an appoggiatura sounding up to the tone) is joined back into one tone.
+ */
+function unheld(ns: readonly MotifNote[]): MotifNote[] {
+  const n = ns.length;
+  if (n < 2) return [...ns];
+  const p = ns[n - 2];
+  const l = ns[n - 1];
+  if (p.role !== "appoggiatura" || l.role !== "tone" || p.at + p.len !== l.at || p.offset !== l.offset) return [...ns];
+  return [...ns.slice(0, n - 2), { ...l, at: p.at, len: p.len + l.len, accent: p.accent }];
+}
+
 /** The last onset ends the phrase: the longest of its half, rest after it (4.7, spec 10.3). Late onsets are dropped. */
 function endUnit(ns: readonly MotifNote[], top: number, steps: number, minRest: number, halfLongest: number): MotifNote[] {
   let out = ns.map((n) => ({ ...n }));
@@ -1382,7 +1398,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
   });
   const halfFrom = units >= 2 ? units / 2 : 0;
   const halfLongest = Math.max(0, ...devs.slice(halfFrom, units - 1).flatMap((x) => x.d.motif.notes.map((n) => n.len)));
-  const endNotes = (dm: Motif): Motif => ({ ...dm, notes: endUnit(dm.notes, (units - 1) * us, steps, a.minRest, halfLongest) });
+  const endNotes = (dm: Motif): Motif => ({ ...dm, notes: endUnit(a.style === "drift" ? unheld(dm.notes) : dm.notes, (units - 1) * us, steps, a.minRest, halfLongest) });
   const peakOnce = melody.peak === "once" && units >= 2;
   const lastNotes = endNotes(devs[units - 1].d.motif).notes;
   const endAt = (units - 1) * us + (lastNotes[lastNotes.length - 1]?.at ?? 0);
@@ -1401,7 +1417,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       // Where the motif is stated next, this unit's last note lies a fifth at most from its first note, so it is heard
       // as stated: a unit that is not itself a copy is realised up to two rungs toward it where it would not.
       const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
-      const one = (extra: number) => {
+      const one = (extra: number, strict = true) => {
         const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
           const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + shift + extra - lower));
           const mm = u === units - 1 ? endNotes(dm) : dm;
@@ -1455,7 +1471,9 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
         const out = unit.notes.map((n) => ({ ...n, at: n.at + top }));
         if (form[u].cad === "open" && out.length) {
           const i = out.length - 1;
-          const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q);
+          // The note before the one before the open ending: a leap into that note owes the step back (4.3).
+          const pp = i >= 2 ? out[i - 2].midi : i === 1 ? prev : notes[notes.length - 2]?.midi;
+          const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q, i >= 1 ? pp : undefined, strict);
           if (open === undefined) return null;
           out[i] = { ...out[i], midi: open, role: "tone" };
           followEnding(out, i, stair(ctx), prev, ctx.scale);
@@ -1489,6 +1507,9 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       // Where the open ending finds no third or fifth within a fifth of the note before it at this anchor, a rung
       // either side (W2 slice b: Lo-fi at Tension 0, seed 1871238375, fell back to version 3 for want of one).
       if (!got && !copiedHere) got = one(-1) ?? one(1);
+      // W3 slice b (4.3): an open ending that cannot be the step back owed before it, at any of the three anchors, is
+      // placed as before; the phrase's check then refuses it where the step back is owed inside the unit.
+      if (!got && !copiedHere) got = one(0, false) ?? one(-1, false) ?? one(1, false);
       if (!got) return null;
       const { unit, dev } = got;
       if (unit.plain) plain++;
@@ -1564,6 +1585,29 @@ function lowerPeaks(notes: RealizedNote[], us: number, peakUnit: number, ceiling
   });
 }
 
+/**
+ * The steps back owed inside a unit and not taken (MELODY-SPEC 4.3, V1; C49e): lineBreaks' `back`, counted where the
+ * note that should step back lies in the same unit as the leap's landing note, and is neither the phrase's last note
+ * (the closed ending: the root wins) nor the leap's landing on a stated unit's first note (the restatement wins). The
+ * indices of the notes that should have stepped back.
+ */
+export function unitBackBreaks(line: Line, ctx: LineContext, form: readonly FormUnit[], us: number): number[] {
+  const ns = line.notes;
+  const c: LineContext = { ...ctx, end: false, bigAt: undefined, bigLeaps: undefined };
+  const out: number[] = [];
+  const u = (j: number): number => Math.min(form.length - 1, Math.floor(ns[j].at / us));
+  let before = 0;
+  for (let i = 1; i < ns.length; i++) {
+    const b = lineBreaks({ ...line, notes: ns.slice(0, i + 1) }, c).back;
+    if (b > before && i < ns.length - 1 && i >= 2 && u(i - 1) === u(i)) {
+      const landsOnStated = u(i - 2) !== u(i - 1) && isStated(form[u(i - 1)].slot);
+      if (!landsOnStated) out.push(i);
+    }
+    before = b;
+  }
+  return out;
+}
+
 export const lastOf = (ns: readonly LineNote[], u: number, us: number): number => ns.map((n, i) => (Math.floor(n.at / us) === u ? i : -1)).filter((i) => i >= 0).pop() ?? -1;
 
 /**
@@ -1571,15 +1615,20 @@ export const lastOf = (ns: readonly LineNote[], u: number, us: number): number =
  * the note before, nearest the note as realised; never on the pitch class the phrase will close on where another
  * fits (the last chord's root, then its third), and under the peak's pitch when another unit holds it.
  */
-function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: PlanInput, endAt: number, below?: number, q?: number): number | undefined {
+function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: PlanInput, endAt: number, below?: number, q?: number, pp?: number, strict = true): number | undefined {
   const c = input.chordAt(n.at);
   const fin = input.chordAt(endAt);
   const l = ladder(c, ctx);
   const cands = l
     .filter((m) => pc(m) === pc(c[2] ?? -1) || pc(m) === pc(c[1] ?? -1))
     .filter((m) => (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (below === undefined || m < below));
+  // W3 slice b (4.3): where the note before it was reached by a leap, the open ending is the step back (a chord tone
+  // the other way, a fourth at most), inside its unit.
+  const owed = p !== undefined && pp !== undefined && Math.abs(p - pp) > LEAP_OVER ? -sign(p - pp) : 0;
+  const noBack = (m: number): boolean => owed !== 0 && !(sign(m - (p as number)) === owed && Math.abs(m - (p as number)) <= BACK_MAX);
   const cost = (m: number): number => (q !== undefined && Math.abs(m - q) > MAX_LEAP ? 200 : 0) + (pc(m) === pc(fin[0]) ? 100 : pc(m) === pc(fin[1] ?? -1) ? 50 : 0) + Math.abs(m - n.midi);
-  return cands.sort((x, y) => cost(x) - cost(y) || x - y)[0];
+  const backs = cands.filter((m) => !noBack(m));
+  return (backs.length || strict ? backs : cands).sort((x, y) => cost(x) - cost(y) || x - y)[0];
 }
 
 /** The endings (4.7) set on a realised phrase: the closed one on its last note, the open one at the first half's end. */
@@ -1648,7 +1697,12 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
         // At Tension 0 no note leaves the chord (W2, 4.2 step 4, 4.10): the approach only where it is a chord tone, and
         // then a tone, which `followEnding` leaves where it is (W2 slice b: it moved Breakbeat's D over B minor to A).
         const fits = (c: number): boolean => a.k.tension > 0 || a.input.chordAt(ns[last - 1].at).map(pc).includes(pc(c));
-        if (cand !== undefined && fits(cand) && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: a.k.tension > 0 ? "passing" : "tone" };
+        // W3 slice b (4.3): not where the note before it was reached by a leap and the approach would not step back.
+        const p2 = ns[last - 2].midi;
+        const p3 = ns[last - 3]?.midi;
+        const backOk = (c: number): boolean =>
+          p3 === undefined || Math.abs(p2 - p3) <= LEAP_OVER || (sign(c - p2) === -sign(p2 - p3) && (Math.abs(st.indexOf(c) - st.indexOf(p2)) === 1 || (a.input.chordAt(ns[last - 1].at).map(pc).includes(pc(c)) && Math.abs(c - p2) <= BACK_MAX)));
+        if (cand !== undefined && fits(cand) && backOk(cand) && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: a.k.tension > 0 ? "passing" : "tone" };
       }
     }
     followEnding(ns, last, st, undefined, a.ctx.scale);
@@ -1701,6 +1755,8 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
 function check(line: Line, a: BuildArgs): boolean {
   const b = lineBreaks(line, a.ctx);
   if (b.outside || b.wide || b.ending) return false;
+  // W3 slice b (4.3): the step back is owed inside a unit, always.
+  if (!process.env.NOUB && unitBackBreaks(line, a.ctx, a.form, a.us).length) return false;
   const ns = line.notes;
   const last = ns[ns.length - 1];
   if (last.at + last.len > a.steps - a.minRest) return false;
