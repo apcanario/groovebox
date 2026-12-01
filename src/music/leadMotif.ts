@@ -299,7 +299,8 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
   if (melody.accented && t > ACCENTED_ABOVE && rng.next() < t) {
     const cands: number[] = [];
     // As before; with V1's cap on beats, only while a strong onset off the chord is left under `chordFloor`.
-    if (strongLeft > 0) for (let s = 1; s < n - 1; s++) if (strong[s] && notes[s].role === "tone" && notes[s - 1].role === "tone") cands.push(s);
+    // The tone after it takes its rung, so it must be a tone: a free link there stays free (W2).
+    if (strongLeft > 0) for (let s = 1; s < n - 1; s++) if (strong[s] && notes[s].role === "tone" && notes[s - 1].role === "tone" && notes[s + 1].role === "tone") cands.push(s);
     const start = cands.length ? rng.int(cands.length) : 0;
     for (let k = 0; k < cands.length; k++) {
       const s = cands[(start + k) % cands.length];
@@ -1580,7 +1581,9 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
       if (!strong[last - 1] && j >= 0 && Math.abs(st.indexOf(pen) - j) !== 1) {
         const d = sign(pen - ns[last - 2].midi) || 1;
         const cand = st[j + d] ?? st[j - d];
-        if (cand !== undefined && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: "passing" };
+        // At Tension 0 no note leaves the chord (W2, 4.2 step 4, 4.10): the approach only where it is a chord tone.
+        const fits = (c: number): boolean => a.k.tension > 0 || a.input.chordAt(ns[last - 1].at).map(pc).includes(pc(c));
+        if (cand !== undefined && fits(cand) && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: "passing" };
       }
     }
     followEnding(ns, last, st, undefined, a.ctx.scale);

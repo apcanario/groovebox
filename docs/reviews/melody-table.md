@@ -191,7 +191,7 @@ By the harness (MELODY-SPEC 4.10): seeds 1 + 7919 i, 32 bars (Lock: four change 
 | Lo-fi | 64, fb 0 / 2 (not audible) | 64 | 64, fb 0 / 14 (not audible) | 64, fb 18 / 0 (not audible) | 64 | 64, fb 0 / 6 (not audible) | 64 | 64 | 1 (not audible) | 64 | 64 | 64 |
 | Ambient | 64 | 64 | 64 | 64 | 64 | 31 (not audible) | 64 | 64, fb 2 / 0 (not audible) | 53 | 64 | 64 | 64 |
 | Downtempo | 64 | 64 | 64 | 62 | 64 | 57 | 64 | 64 | 62 | 64 | 64 | 64 |
-| Synthwave | 64 | 64 | 31 (not audible) | 64 | 64 | 56 | 64 | 64 | 62 | 64 | 64 | 64 |
+| Synthwave | 64 | 64 | 31 (not audible) | 64 | 64 | 61 | 64 | 64 | 62 | 64 | 64 | 64 |
 
 ## 5. Unmet lines and their owners
 
@@ -267,6 +267,7 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | marked in its test (`it.fails`) | `leadMotifPhrase:restate-u4` | W3 |
 | marked in its test (`it.fails`) | `leadMotifN1:leap-at-boundary` | W3 |
 | marked in its test (`it.fails`) | `leadMotifN1:no-step-back-owed` | W3 |
+| marked in its test (`it.fails`) | `w2Links:tension0-chord` | W2 |
 | marked in its test (`it.fails`) | `leadMotifN1:back-no-worse` | W3 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:variation-ends` | W3 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:variation-share` | W3 |

@@ -1,0 +1,174 @@
+/**
+ * Row W2 slice a (MELODY-SPEC 4.2 steps 2, 4 and 5 as V1 rewrote them, 4.3's free-link bullet): pillars and links,
+ * free links as a count (round(Tension x tension x E), clamped, at least one from 0.15), off-beat first, the kept
+ * `chordTones` band as the cap on beats, the kinds by what stands either side. 64 seeds throughout.
+ */
+import { describe, expect, it } from "vitest";
+import { buildChord } from "./chords.ts";
+import { CELL_LIST } from "./cells.ts";
+import type { MelodyDef } from "./data.ts";
+import { nextSeed } from "./lead.ts";
+import { auditLead } from "./leadAudit.ts";
+import { leadKnobs, strongOnsets, type LeadKnobs } from "./leadKit.ts";
+import { measurePhrase } from "./leadMeasure.ts";
+import { drawMotif, figureRoles, FREE_AT_LEAST, freeLinks, GENERIC_MELODY, isPillar, motifCell, motifRng, planMotifPhrase, type Motif } from "./leadMotif.ts";
+import { GENERIC_PROFILES, leadProfile, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
+import { playLead } from "./leadPrint.ts";
+import { phraseBars } from "./leadStyles.ts";
+import { scalePitchClasses } from "./scales.ts";
+import { owned } from "./owners.testkit.ts";
+import { STYLES } from "./styles.ts";
+
+const STYLES4: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
+const SEEDS64 = Array.from({ length: 64 }, (_, i) => 1 + 7919 * i);
+const BANDED = ["deepTechno", "melodicTechno", "minimalTechno", "deepHouse", "drumAndBass", "twoStep", "breakbeat", "loFi", "downtempo", "synthwave"];
+const THIRTEEN = [...BANDED, "progressive", "dubTechno", "ambient"];
+const pc = (m: number): number => ((m % 12) + 12) % 12;
+const FREE = new Set(["passing", "neighbour", "anticipation"]);
+const freeOf = (m: Motif): number => m.notes.filter((n) => FREE.has(n.role)).length;
+
+/** A vibe's version 4 profile, its knobs and the cells its motif is drawn from. */
+function vibeCase(id: string): { k: LeadKnobs; profile: LeadProfile; melody: MelodyDef } {
+  const def = STYLES[id];
+  const k = leadKnobs(auditLead(id).gen);
+  const profile = leadProfile(id, k.style as PlannedStyle, CELL_LIST, def.lead, 4, def.melody);
+  return { k, profile, melody: profile.melody as MelodyDef };
+}
+function genericCase(style: PlannedStyle): { k: LeadKnobs; profile: LeadProfile; melody: MelodyDef } {
+  return { k: leadKnobs({ style, seed: 1 } as never), profile: GENERIC_PROFILES[style], melody: GENERIC_MELODY[style] };
+}
+function motifOf(c: { k: LeadKnobs; profile: LeadProfile; melody: MelodyDef }, seed: number, tension: number, melody = c.melody): Motif {
+  const fit = c.profile.cells.filter((x) => x.styles.includes(c.profile.style));
+  return drawMotif(motifCell(fit, seed), { busy: c.k.busy, tension }, melody, motifRng(seed), undefined, c.profile.chordFloor);
+}
+const CASES = (): [string, { k: LeadKnobs; profile: LeadProfile; melody: MelodyDef }][] => [
+  ...STYLES4.map((s): [string, ReturnType<typeof genericCase>] => [`generic ${s}`, genericCase(s)]),
+  ...THIRTEEN.map((id): [string, ReturnType<typeof vibeCase>] => [id, vibeCase(id)]),
+];
+
+describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
+  it("the count: round(Tension x tension x E), clamped to 0 .. E, at least one from 0.15 where E is 1 or more", () => {
+    expect(FREE_AT_LEAST).toBe(0.15);
+    expect(freeLinks(0, 1, 4)).toBe(0);
+    expect(freeLinks(0.1, 1, 4)).toBe(0);
+    expect(freeLinks(0.15, 1, 4)).toBe(1);
+    expect(freeLinks(0.2, 1, 1)).toBe(1);
+    expect(freeLinks(0.5, 1, 3)).toBe(2);
+    expect(freeLinks(1, 1, 3)).toBe(3);
+    expect(freeLinks(1, 3, 3)).toBe(3);
+    expect(freeLinks(0.5, 2, 4)).toBe(4);
+    expect(freeLinks(0.2, 0.5, 4)).toBe(0);
+    expect(freeLinks(1, 0, 4)).toBe(0);
+    expect(freeLinks(1, 1, 0)).toBe(0);
+  });
+
+  it("pillars: the first onset, and the last where the unit holds three or more; every other onset a link", () => {
+    expect([0, 1].map((i) => isPillar(i, 2))).toEqual([true, false]);
+    expect([0, 1, 2].map((i) => isPillar(i, 3))).toEqual([true, false, true]);
+    expect([0, 1, 2, 3].map((i) => isPillar(i, 4))).toEqual([true, false, false, true]);
+  });
+
+  it("the kinds by what stands either side: equal a neighbour, different passing, before a half bar an anticipation may be drawn", () => {
+    expect(figureRoles(4, 1, 1)).toEqual(["neighbour"]);
+    expect(figureRoles(4, 0, 2)).toEqual(["passing"]);
+    expect(figureRoles(16, -1, 0)).toEqual(["passing", "anticipation"]);
+  });
+
+  it("the free links of a unit are round(Tension x tension x E) clamped, with the floor of one, on 64 seeds at Tension 0.2, 0.5 and 1 (generic profiles and thirteen vibes)", () => {
+    for (const [name, c] of CASES())
+      for (const t of [0.2, 0.5, 1])
+        for (const seed of SEEDS64) {
+          const m = motifOf(c, seed, t);
+          if (m.fallback) continue;
+          expect(m.eligible, `${name} ${seed}`).toBeTypeOf("number");
+          expect(freeOf(m), `${name} ${seed} T${t} E${m.eligible}`).toBe(freeLinks(t, c.melody.tension ?? 1, m.eligible as number));
+        }
+  });
+
+  it("no free link is a pillar or stands beside another, and each leads to a tone in its unit", () => {
+    for (const [name, c] of CASES())
+      for (const seed of SEEDS64) {
+        const ns = motifOf(c, seed, 1).notes;
+        ns.forEach((n, i) => {
+          if (!FREE.has(n.role)) return;
+          expect(isPillar(i, ns.length), `${name} ${seed} ${i}`).toBe(false);
+          expect(ns[i + 1]?.role, `${name} ${seed} ${i}`).toBe("tone");
+          expect(FREE.has(ns[i - 1].role), `${name} ${seed} ${i}`).toBe(false);
+        });
+      }
+  });
+
+  it("with every figures weight 0 no link is ever free (Minimal techno), and `tension` multiplies Tension", () => {
+    const mt = vibeCase("minimalTechno");
+    for (const seed of SEEDS64) expect(freeOf(motifOf(mt, seed, 1)), `${seed}`).toBe(0);
+    const g = genericCase("hook");
+    const plain: MelodyDef = { ...g.melody, pitches: [1, 99], accented: false };
+    let some = 0;
+    for (const seed of SEEDS64) {
+      expect(freeOf(motifOf(g, seed, 1, { ...plain, tension: 0 })), `${seed}`).toBe(0);
+      const twice = motifOf(g, seed, 0.5, { ...plain, tension: 2 });
+      expect(freeOf(twice), `${seed}`).toBe(twice.eligible);
+      some += freeOf(twice);
+    }
+    expect(some).toBeGreaterThan(0);
+  });
+
+  it("off-beat links go first: where a link on a strong onset is free, every off-beat link free at Tension 1 is free too", () => {
+    let strongFree = 0;
+    for (const style of STYLES4) {
+      const g = genericCase(style);
+      // One draw whatever Tension is (pitches never refuse it, no accented figure), so the two motifs share every draw.
+      const plain: MelodyDef = { ...g.melody, pitches: [1, 99], accented: false };
+      for (const t of [0.2, 0.35, 0.5, 0.75])
+        for (const seed of SEEDS64) {
+          const a = motifOf(g, seed, t, plain).notes;
+          const all = motifOf(g, seed, 1, plain).notes;
+          const strong = strongOnsets(a.map((n) => n.at));
+          const freeAt = (ns: typeof a): number[] => ns.flatMap((n, i) => (FREE.has(n.role) ? [i] : []));
+          for (const i of freeAt(a)) expect(freeAt(all), `${style} ${seed} T${t}`).toContain(i);
+          if (freeAt(a).some((i) => strong[i])) {
+            strongFree++;
+            for (const i of freeAt(all).filter((i) => !strong[i])) expect(freeAt(a), `${style} ${seed} T${t}`).toContain(i);
+          }
+        }
+    }
+    expect(strongFree).toBeGreaterThan(0);
+  });
+
+  // W2 slice a: no link is free at Tension 0, and the closed ending's approach stays on the chord there, but generic
+  // Phrase, major, seed 182138 still sounds a non-chord tone at step 54 (another ending or guard path); slice b.
+  owned("w2Links:tension0-chord")("at Tension 0 no link is free and every onset is a chord tone, on the four generic profiles (three moods) and thirteen vibes, 64 seeds", () => {
+    for (const [name, c] of CASES()) for (const seed of SEEDS64) expect(freeOf(motifOf(c, seed, 0)), `${name} ${seed}`).toBe(0);
+    for (const style of STYLES4)
+      for (const mood of ["dark", "major", "deep"] as const) {
+        const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
+        const input: PlanInput = { scale: scalePitchClasses("F", mood), tonic: 5, chordAt: (s) => chords[Math.floor(s / 16) % 4] };
+        for (const seed of SEEDS64) {
+          const r = planMotifPhrase(leadKnobs({ style, seed, tension: 0 } as never), GENERIC_PROFILES[style], input, seed);
+          for (const n of r.line.notes) expect(input.chordAt(n.at).map(pc), `${style} ${mood} ${seed} at ${n.at}`).toContain(pc(n.midi));
+        }
+      }
+    for (const id of THIRTEEN) {
+      const { gen, song } = auditLead(id);
+      const bars = phraseBars(gen);
+      const chordAt = (s: number): number[] => buildChord(song.key, song.mood, song.degrees[Math.floor(s / 16) % song.degrees.length]).tones.map(pc);
+      for (let s = gen.seed, i = 0; i < 64; s = nextSeed(s), i++)
+        for (const n of playLead({ ...gen, seed: s, tension: 0 }, bars, song, { version: 4, vibe: id })) expect(chordAt(n.at), `${id} ${s} at ${n.at}`).toContain(pc(n.midi));
+    }
+  });
+
+  it("strong onsets on chord tones stay at or above each banded vibe's kept low end on 64 of 64 at Tension 1", () => {
+    for (const id of BANDED) {
+      const { gen, song } = auditLead(id);
+      const bars = phraseBars(gen);
+      const low = STYLES[id].lead!.bands.chordTones![0];
+      const scale = scalePitchClasses(song.key, song.mood);
+      const chordAt = (s: number): number[] => buildChord(song.key, song.mood, song.degrees[Math.floor(s / 16) % song.degrees.length]).tones;
+      for (let s = gen.seed, i = 0; i < 64; s = nextSeed(s), i++) {
+        const ns = playLead({ ...gen, seed: s, tension: 1 }, bars, song, { version: 4, vibe: id }).map((n) => ({ at: n.at, len: n.len, midi: n.midi }));
+        const ct = measurePhrase(ns, { steps: 16 * bars, scale, chordAt }).chordTones;
+        expect(ct ?? 1, `${id} ${s}`).toBeGreaterThanOrEqual(low);
+      }
+    }
+  });
+});
