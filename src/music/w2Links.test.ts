@@ -18,6 +18,8 @@ import { phraseBars } from "./leadStyles.ts";
 import { scalePitchClasses } from "./scales.ts";
 
 import { STYLES } from "./styles.ts";
+import { melodyAudit4Loops } from "./melodyAudit.ts";
+import { BLOCK_IDS } from "./melodyTable.testkit.ts";
 
 const STYLES4: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
 const SEEDS64 = Array.from({ length: 64 }, (_, i) => 1 + 7919 * i);
@@ -181,4 +183,25 @@ describe("W2 slice c: melody.tension in a style file", () => {
     const set = Object.entries(STYLES).filter(([, d]) => typeof d.melody === "object" && (d.melody as MelodyDef).tension !== undefined);
     expect(set.map(([id]) => id).sort()).toEqual(["breakbeat", "drumAndBass", "synthwave", "twoStep"]);
   });
+});
+
+describe("W2 Done-when: no unresolved link on the thirteen vibes, before or after Lock", () => {
+  // The generic profiles' line is leadV4.test.ts's (the planned phrase, and 16 Lock changes at Lock 0). Here the
+  // thirteen vibes with a block, through the lead, as the audit hears it (`nctResolved` < 1: a non-chord tone not left
+  // by step to a chord tone): 64 seeds at Tension 0.35, 0.5 and 1, the first phrase at the style file's Lock and
+  // phrases 1 to 16 at Lock 0 (a change point every loop or less). Measured 0 on every vibe (W2 slice c).
+  it("no seed holds an unresolved link at Tension 0.35, 0.5 and 1, first phrase and 16 phrases at Lock 0", () => {
+    const loops = Array.from({ length: 16 }, (_, i) => i + 1);
+    const bad: string[] = [];
+    for (const id of BLOCK_IDS)
+      for (const tension of [0.35, 0.5, 1]) {
+        const play: typeof playLead = (g, ...rest) => playLead({ ...g, tension }, ...rest);
+        const off = (rows: { seed: number; melody: { nctResolved: number | null } }[], at: string) => {
+          for (const r of rows) if (r.melody.nctResolved !== null && r.melody.nctResolved < 1 - 1e-9) bad.push(`${id} T${tension} ${at} seed ${r.seed}`);
+        };
+        off(melodyAudit4Loops(id, 64, { play, loops: [0] })[0], "first");
+        melodyAudit4Loops(id, 64, { play, lock: 0, loops }).forEach((rows, i) => off(rows, `Lock 0 loop ${i + 1}`));
+      }
+    expect(bad).toEqual([]);
+  }, 300000);
 });
