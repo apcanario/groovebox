@@ -52,7 +52,8 @@ const UNMET = new Set<string>([
   // W3 slice d (4.5: a developed slot always differs) released Variation on Progressive, Breakbeat and Lo-fi.
   // Minimal techno Busy 40 (W4).
   "minimalTechno:density",
-  // Drum and bass Register fallbacks 2 / 2 (open, V3: docs/reviews/W3.md; 3 / 3 before W3 slice d), Variation 47 (open, V3; 42 before W3 slice d).
+  // Drum and bass Register fallbacks 2 / 2 (seeds 182138, 356356; 3 / 3 before W3 slice d), Variation 47 (42 before W3
+  // slice d): W3's fixes built and measured (docs/reviews/W3.md); owner W4, whose retune of the block holds them (W3 fix, S1).
   "drumAndBass:register", "drumAndBass:variation",
   // Lo-fi Tension 52 of 64, fallbacks 0 / 6 (W2 slice a; W4).
   "loFi:tension",
@@ -98,7 +99,7 @@ describe.runIf(RUN)("every knob is audible on version 4 (4.10, 64 seeds; npm run
 // W3 slice c (MELODY-SPEC 4.5 to 4.7): version 4 falls back to version 3 on 0 of 64 seeds at both ends of the knobs
 // that shape the window and the form (Shape at Rise and Fall, Range, Register, Phrase), on the twelve vibes.
 const FALLBACK_KNOBS: (keyof LeadParams)[] = ["shape", "range", "register", "phrase"];
-// Drum and bass Register 3 / 3 (open, V3: docs/reviews/W3.md).
+// Drum and bass Register 2 / 2 (seeds 182138, 356356; owner W4, W3 fix S1; docs/reviews/W3.md).
 const FALLS = new Set<string>(["drumAndBass:register"]);
 const fallsTest = marked("fallbacks", FALLS);
 

@@ -47,9 +47,11 @@ function lockZero(gen: LeadParams, song: Playback, every: number, vibe?: string)
 
 describe("W3 slice d: a drawn Lock change gets one (4.8, V1)", () => {
   // Measured at W3 slice d (every candidate tried; LOCK_TRIES, 8 a kind, gone): the four generic profiles at 60 or more
-  // (they were before too); Deep techno 51 of 64, open (below).
+  // (they were before too); Deep techno 51 of 64, open (below). The Done-when's "changes a note" is read through 4.8:
+  // the generic profiles may change a note, an onset or the ending, so their test counts any of the three (W3 fix, M2);
+  // Deep techno's profile is notes only.
   for (const style of ["hook", "phrase", "roll", "drift"] as PlannedStyle[])
-    it(`generic ${style}: at Lock 0 every change point changes the line on 60 of 64 seeds or more`, () => {
+    it(`generic ${style}: at Lock 0 every change point changes a note, an onset or the ending on 60 of 64 seeds or more`, () => {
       const gen: LeadParams = { ...BASE, style };
       const every = changeLoops(GENERIC_PROFILES[style], plannedBars(leadKnobs(gen)));
       const r = lockZero(gen, SONG, every);

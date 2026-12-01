@@ -11,6 +11,8 @@ import {
   formOf,
   GENERIC_MELODY,
   guardMove,
+  hookNet,
+  hookShapeOk,
   ladder,
   motifFallbacks,
   motifOk,
@@ -25,12 +27,16 @@ import {
   type Move,
   type Slot,
 } from "./leadMotif.ts";
-import { GENERIC_PROFILES, planPhrase, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
+import { GENERIC_PROFILES, leadProfile, planPhrase, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
+import { STYLES as VIBES } from "./styles.ts";
 import { createRng } from "./random.ts";
 import { scalePitchClasses } from "./scales.ts";
 import phraseTestSrc from "./leadMotifPhrase.test.ts?raw";
 
 const STYLES: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
+/** M3 (W3 fix): measured 64 seeds, half-bar Phrase cell over 8 bars (see the U = 16 test). */
+const THIRD_PLANNED = 64;
+const THIRD_AT = 64;
 const SEEDS64 = Array.from({ length: 64 }, (_, i) => 3001 + i * 7919);
 const SEEDS16 = SEEDS64.slice(0, 16);
 const MOODS = ["dark", "major", "deep"] as const;
@@ -299,11 +305,10 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
     expect(checked).toBe(192);
   });
 
-  // Expected failure (M3, Carried for Pedro): 7 of 132 phrases (8 bars, U = 4) restate A at another height: dark 3,
-  // major 4 (seeds 185138, 391032, 406870 in both, 272247 in major). Before M3's fix 11 (dark 4, major 7); the four
-  // where only A's statements reached the peak (dark 113867; major 105948, 113867, 264328) now hold. In the seven, A′
-  // climbs 9 to 10 semitones over its anchor and the open ending lands too far from A's first note for the copy, so A
-  // is realised again toward the note before (4.3) and sinks: the same cause as Hook's. Goes red if all 132 hold.
+  // Expected failure, owner V3 (Open in docs/reviews/W3.md): 124 of 132 hold at the W3 fix; 8 bent, all 8 bars: dark
+  // 113867, 185138, 470222; major 113867, 185138, 272247, 391032, 470222. W3 slice b built 4.3's fix (the unit before
+  // a statement yields); 113867 was bent again by slice d (4450856: B, which played `repeat` there, now plays `answer`,
+  // and A's first statement is realised a rung higher than its third-unit restatement). Goes red if all 132 hold.
   owned("leadMotifPhrase:restate-u4")("in Phrase at U = 4 units one and three are the same notes on the same chords", () => {
     let checked = 0;
     for (const mood of MOODS)
@@ -540,5 +545,83 @@ describe("lead version 4: endings and the whole phrase (MELODY-SPEC 4.7, 3.1)", 
 
   it("this test file uses no Math.random", () => {
     expect(phraseTestSrc.replace(/Math\.random(?= used)|no Math\.random/g, "")).not.toMatch(/Math\.random\(/);
+  });
+});
+
+// W3 review E1 (4.6, V1): "in a Hook ... Shape shapes the motif itself: Rise makes the motif's net move positive, Fall
+// negative, Flat zero, Arch and Valley put its highest or lowest tone in the middle with a net of zero, Zigzag
+// alternates every move". `hookNet` and `hookShapeOk` are built and `drawMotif` draws under them (its `hook`), but the
+// planner does not pass it: wired, it turned kept lines red (docs/reviews/W3.md, Open). The lean stays; this line is
+// owned by V3.
+describe("W3 fix E1: Shape in a Hook (4.6, V1)", () => {
+  it("hookNet: Rise the profile's positive nets, Fall its negative ones, Flat, Arch, Valley 0, Zigzag and Free the profile's", () => {
+    expect(hookNet("rise", [-1, 0, 1])).toEqual([1]);
+    expect(hookNet("rise", [0])).toEqual([1]);
+    expect(hookNet("fall", [-2, -1, 0, 1])).toEqual([-2, -1]);
+    expect(hookNet("fall", [0])).toEqual([-1]);
+    for (const s of ["flat", "arch", "valley"] as const) expect(hookNet(s, [-1, 1])).toEqual([0]);
+    expect(hookNet("zigzag", [-1, 0])).toEqual([-1, 0]);
+    expect(hookNet("free", [0])).toEqual([0]);
+  });
+  it("hookShapeOk: Zigzag alternates every move; Arch and Valley hold their extreme inside, never first or last", () => {
+    expect(hookShapeOk([0, 1, 0, 1], "zigzag", true)).toBe(true);
+    expect(hookShapeOk([0, 1, 2], "zigzag", true)).toBe(false);
+    expect(hookShapeOk([0, 1, 1], "zigzag", false)).toBe(false);
+    expect(hookShapeOk([0, 1, 2, 0], "arch", true)).toBe(true);
+    expect(hookShapeOk([0, 1, 2, 2], "arch", true)).toBe(false);
+    expect(hookShapeOk([0, 1], "arch", true)).toBe(false);
+    expect(hookShapeOk([0, 1, 2], "arch", false)).toBe(true);
+    expect(hookShapeOk([0, -1, 0], "valley", true)).toBe(true);
+    expect(hookShapeOk([0, 1, 0], "valley", true)).toBe(false);
+    expect(hookShapeOk([0, 2, 0], "rise", true)).toBe(true);
+  });
+  const HOOK_VIBES = ["deepHouse", "breakbeat", "deepTechno"];
+  owned("leadMotifPhrase:hook-shape")("in a Hook each Shape gives the motif its net sign and contour, generic Hook and the Hook vibes, 64 seeds", () => {
+    const input = progression("dark");
+    const bad: string[] = [];
+    for (const vibe of [undefined, ...HOOK_VIBES]) {
+      const def = vibe ? VIBES[vibe] : undefined;
+      const profile = vibe ? leadProfile(vibe, "hook", undefined, def!.lead, 4, def!.melody === "v3" ? undefined : def!.melody) : GENERIC_PROFILES.hook;
+      for (const shape of ["rise", "fall", "flat", "arch", "valley", "zigzag"] as const)
+        for (const seed of SEEDS64) {
+          const r = planMotifPhrase(leadKnobs({ ...(def?.leads?.layer1 ?? {}), style: "hook", seed, shape } as never), profile, input, seed);
+          const t = r.plan ? r.plan.motif.notes.filter((n) => n.role === "tone").map((n) => n.offset) : [];
+          const net = t.length ? t[t.length - 1] - t[0] : NaN;
+          const ok = shape === "rise" ? net > 0 : shape === "fall" ? net < 0 : shape === "zigzag" ? hookShapeOk(t, shape, true) : net === 0 && hookShapeOk(t, shape, true);
+          if (!ok) bad.push(`${vibe ?? "generic"} ${shape} ${seed}`);
+        }
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+// W3 review M3 (4.5, V1): no knob reaches U = 16 (PHRASE_BARS ends at 8 bars and every cell is a bar or more), so a
+// Phrase profile whose cell is half a bar (motifBars unset) is planned over 8 bars here: 16 units, unit 8 ends the first
+// period open, "the first closing on the third". Measured at the W3 fix: version 4 plans 0 of 64 (every attempt is
+// refused; fallback 2, version 3's planner), so the third-first ending cannot be judged. Open, owner V3 (W3.md).
+describe("W3 fix M3: Phrase at U = 16", () => {
+  owned("leadMotifPhrase:u16-third")("unit 8 ends open on its chord's third where the third is in reach; the last unit closes", () => {
+    const base = GENERIC_PROFILES.phrase;
+    const cell = base.cells.find((c) => c.styles.includes("phrase"))!;
+    const half = { ...cell, beats: 2, onsets: cell.onsets.filter((o) => o.at < 8).map((o) => ({ ...o, len: Math.min(o.len, 8 - o.at) })) };
+    const melody: MelodyDef = { ...GENERIC_MELODY.phrase, motifBars: undefined };
+    const profile = { ...base, cells: [half], melody };
+    const input = progression("dark");
+    let third = 0;
+    let planned = 0;
+    const out: string[] = [];
+    for (const seed of SEEDS64) {
+      const r = planMotifPhrase(knobs("phrase", seed, { phrase: 8 }), profile, input, seed);
+      if (!r.plan || r.fallback) continue;
+      expect(r.plan.units).toBe(16);
+      expect(r.plan.form[7].cad).toBe("open");
+      expect(r.plan.form[15].cad).toBe("closed");
+      planned++;
+      const chord = input.chordAt(7 * 8 + 7).map(pc);
+      if (r.plan.openMidi !== undefined && pc(r.plan.openMidi) === chord[1]) third++;
+      else out.push(`${seed}:${r.plan.openMidi}`);
+    }
+    expect(planned, "planned by version 4").toBeGreaterThanOrEqual(THIRD_PLANNED);
+    expect(third, out.join(" ")).toBeGreaterThanOrEqual(THIRD_AT);
   });
 });

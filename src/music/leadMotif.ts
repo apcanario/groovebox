@@ -1437,8 +1437,6 @@ const BIG_TRIES: readonly (readonly [boolean, boolean, boolean])[] = [
 ];
 
 interface BuildArgs {
-  /** W3 slice c (4.7): the closed ending relaxed past root, third and fifth (a window with none in reach). */
-  relaxedEnd?: boolean;
   k: LeadKnobs;
   melody: MelodyDef;
   style: PlannedStyle;
@@ -1680,13 +1678,15 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
     }
     const ended = endings(notes, form, us, a, ceiling !== undefined ? { unit: peakUnit, below: ceiling } : undefined);
     if (!ended) return null;
-    const line = ended;
+    // W3 slice c (4.7): the closed ending relaxed past root, third and fifth (a window with none in reach); returned by
+    // `endings` with the line and passed to `check`, not left on the shared args (W3 fix, M5).
+    const { relaxedEnd, ...line } = ended;
     const h = form.findIndex((f) => f.cad === "open");
     const extra = { beforeEnd: notes[notes.length - 2]?.midi ?? notes[notes.length - 1].midi, openMidi: h >= 0 ? line.notes[lastOf(line.notes, h, us)]?.midi : undefined, endRoles };
-    if (!peakOnce) return check(line, a) ? { line, moves, plain, ...extra } : null;
+    if (!peakOnce) return check(line, a, relaxedEnd) ? { line, moves, plain, ...extra } : null;
     const top = Math.max(...line.notes.map((n) => n.midi));
     const holders = new Set(line.notes.filter((n) => n.midi === top).map((n) => Math.floor(n.at / us)));
-    if (holders.size === 1) return check(line, a) ? { line, moves, plain, ...extra } : null;
+    if (holders.size === 1) return check(line, a, relaxedEnd) ? { line, moves, plain, ...extra } : null;
     // The one peak: the holder with the highest planned anchor keeps it, the others are realised lower.
     // A stated unit (A) is heard again as itself, so it keeps the peak only where no other unit can.
     const dev = [...holders].filter((u) => !isStated(form[u].slot));
@@ -1816,7 +1816,7 @@ function followEnding(notes: RealizedNote[], i: number, st: readonly number[], p
   else if (sc.length && (b === undefined || Math.abs(to - b) <= MAX_LEAP)) notes[i - 1] = { ...f, midi: to, role: "tone" };
 }
 
-function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): Line | null {
+function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: BuildArgs, peak?: { unit: number; below: number }): (Line & { relaxedEnd: boolean }) | null {
   const under = (m: number, at: number): boolean => !peak || Math.floor(at / us) === peak.unit || m < peak.below;
   const { ctx, input, stride, melody } = a;
   const notes = ns.map((n) => ({ ...n }));
@@ -1888,7 +1888,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   const tier = ok.filter((m) => pc(m) === pc(ok[0]));
   const least = tier.length ? Math.min(...tier.map(backs)) : 0;
   const close = tier.find((m) => backs(m) === least) ?? all.find((m) => m !== openMidi) ?? all[0];
-  a.relaxedEnd = close !== undefined && !pref.includes(close) && !fifth.includes(close);
+  const relaxedEnd = close !== undefined && !pref.includes(close) && !fifth.includes(close);
   if (close === undefined) return null;
   if (close === openMidi) {
     // The only ending in reach is the open ending's pitch: the open ending moves to its chord's other tone (4.7).
@@ -1913,7 +1913,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   }
   closeOn(notes, close);
   if (openAt > 0) followEnding(notes, openAt, st, undefined, a.ctx.scale);
-  return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })) };
+  return { steps: a.steps, notes: notes.map(({ at, len, accent, midi }) => ({ at, len, accent, midi })), relaxedEnd };
 }
 
 /**
@@ -1921,9 +1921,9 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
  * realisation already keeps out wide and ending; this is a check, not the guard), and the last note rests and is the
  * longest of its half.
  */
-function check(line: Line, a: BuildArgs): boolean {
+function check(line: Line, a: BuildArgs, relaxedEnd = false): boolean {
   // W3 slice c (4.7): a closed ending relaxed to the nearest ladder note is not an ending break.
-  const b = lineBreaks(line, a.relaxedEnd ? { ...a.ctx, end: false } : a.ctx);
+  const b = lineBreaks(line, relaxedEnd ? { ...a.ctx, end: false } : a.ctx);
   if (b.outside || b.wide || b.ending) return false;
   // W3 slice b (4.3): the step back is owed inside a unit, always.
   if (!a.loose && unitBackBreaks(line, a.ctx, a.form, a.us).length) return false;

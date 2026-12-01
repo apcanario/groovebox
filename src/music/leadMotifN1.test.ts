@@ -126,17 +126,30 @@ describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary 
     const bars = phraseBars(gen);
     const loops = 4 * changeLoops(profileFrom(STYLES.drumAndBass.lead!), bars);
     const off: string[] = [];
+    // W3 fix (S2): every leap of every 8-bar stretch of every loop is placed as the first phrase's is: inside a stated
+    // A (not its first onset) only on the seeds where the count won (COUNT_WON, 4 at most).
+    const us = 16 * (STYLES.drumAndBass.melody as MelodyDef).motifBars!;
+    const form = formOf("phrase", (bars * 16) / us);
+    const won = new Set<number>();
     for (const { seed } of melodyAudit4("drumAndBass", 64)) {
       const all = playLead({ ...gen, seed }, bars * (loops + 1), song, { version: 4, vibe: "drumAndBass" });
       for (let l = 0; l <= loops; l++)
         for (let b = 0; b < bars; b += 8) {
           const from = 16 * (bars * l + b);
           const ns = all.filter((n) => n.at >= from && n.at < from + 128);
-          const big = ns.filter((n, j) => j > 0 && Math.abs(n.midi - ns[j - 1].midi) >= 8).length;
-          if (big !== 1) off.push(`${seed} L${l} b${b}: ${big}`);
+          const leaps = ns.map((n, j) => j).filter((j) => j > 0 && Math.abs(ns[j].midi - ns[j - 1].midi) >= 8);
+          if (leaps.length !== 1) off.push(`${seed} L${l} b${b}: ${leaps.length}`);
+          for (const j of leaps) {
+            const at = ns[j].at - 16 * bars * l;
+            const u = Math.floor(at / us);
+            const first = ns.findIndex((n) => Math.floor((n.at - 16 * bars * l) / us) === u) === j;
+            if (!first && form[u].slot === "A") won.add(seed);
+          }
         }
     }
     expect(off).toEqual([]);
+    expect(won.size).toBeLessThanOrEqual(4);
+    expect(COUNT_WON).toEqual(expect.arrayContaining([...won]));
   });
 });
 

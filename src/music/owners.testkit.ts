@@ -13,19 +13,27 @@
  */
 import { it } from "vitest";
 
-export type Owner = "W2" | "W3" | "W4" | "V3";
+export type Owner = "W4" | "V3";
 
 export const OWNERS: Readonly<Record<string, Owner>> = {
   // knobLines.test.ts: the knob lines of the four generic profiles and the twelve vibes (harness, 64 seeds).
   // knobs:drift:tension (31 of 64 at W2) and knobs:dubTechno:tension (24) released by W3 slice b (4.5, V2).
   // Other version 4 planner lines.
   // W3 slice b built 4.3's fix (the unit before a statement yields: two rungs toward it, then `repeat`) and it is still
-  // false: 6 of 132 (dark 185138, 470222; major 185138, 272247, 391032, 470222). Open (7.1), docs/reviews/W3.md.
+  // false: 124 of 132 at the W3 fix (8 bent: dark 113867, 185138, 470222; major 113867, 185138, 272247, 391032,
+  // 470222; 113867 bent by slice d's "a developed slot always differs"). Open (7.1), docs/reviews/W3.md.
   "leadMotifPhrase:restate-u4": "V3",
   // W2 slice a (links, 4.2): lines the links moved that W3's 4.3 to 4.8 work releases.
   // W3 slice d: still false on 5 cases of 960 (64 seeds): Phrase 4 bars 42596 falls back to version 3 at Variation 0;
   // Phrase 8 bars 98029 and Roll 8 bars 105948, 240571, 272247 take the all-repeat attempt at Variation 1. Open, W3.md.
   "leadMotifPhrase:variation-ends": "V3",
+  // W3 fix (E1): Shape in a Hook (4.6, V1) built in drawMotif (`hook`, `hookNet`, `hookShapeOk`); wired into the
+  // planner it turned kept lines red (Breakbeat: 317 unresolved links after Lock, a non-chord onset at Tension 0,
+  // fallbacks 3 of 64; Hook: 4 of 192 phrases owing a step back inside a unit). Not wired; Open (7.1), W3.md.
+  "leadMotifPhrase:hook-shape": "V3",
+  // W3 fix (M3): a half-bar Phrase cell over 8 bars (U = 16, reached by no knob) is planned by version 4 on 0 of 64
+  // seeds, so unit 8's third-first open ending cannot be judged. Open (7.1), W3.md.
+  "leadMotifPhrase:u16-third": "V3",
   // W3 slice d built 4.5's "a developed slot always differs" (sequence by a rung, then tail on the last tone, then
   // repeat; a move realised as 4.3's plain restatement where the statement is too); Roll still 122 of 576 (21.2%).
   // Open (7.1), docs/reviews/W3.md.
@@ -62,13 +70,14 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // W2 slice a (links, 4.2): Progressive's rise and late peak on one seed (lab only).
   "m6:progressive:rise": "W4",
   "m6:progressive:peak": "W4",
-  // W3 slice c released Range, Phrase and Register fallbacks on the twelve vibes but Drum and bass Register (V3).
-  // W3 slice c built 4.7's order at Register's edge; still 3 / 3 fallbacks (seeds 1, 182138, 356356 at both ends, a
-  // window of 20 semitones): the one peak cannot be held. Open (7.1), docs/reviews/W3.md.
-  "knobs:drumAndBass:register": "V3",
-  "fallbacks:drumAndBass:register": "V3",
-  // W3 slice d built 4.5's "a developed slot always differs"; Drum and bass Variation 47 of 64 (42 before). Open, W3.md.
-  "knobs:drumAndBass:variation": "V3",
+  // W3 slice c released Range, Phrase and Register fallbacks on the twelve vibes but Drum and bass Register.
+  // W3 slice c built 4.7's order at Register's edge; after slice d 2 / 2 fallbacks (seeds 182138, 356356 at both ends,
+  // a window of 20 semitones): the one peak (`peak: "once"`, a `melody` value) cannot be held. W3 fix (S1): owner W4,
+  // whose retune of the block holds every knob audible on the twelve vibes; W4 lists it V3 if its retune leaves it.
+  "knobs:drumAndBass:register": "W4",
+  "fallbacks:drumAndBass:register": "W4",
+  // W3 slice d built 4.5's "a developed slot always differs"; Drum and bass Variation 47 of 64 (42 before). W4 (S1).
+  "knobs:drumAndBass:variation": "W4",
   // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the twelve
   // vibes; W3's knob-end fallbacks name Shape, Range, Phrase and Register, not Tension (W2 fix, S3).
   "knobs:loFi:tension": "W4",

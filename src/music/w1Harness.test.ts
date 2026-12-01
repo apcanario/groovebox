@@ -179,8 +179,8 @@ describe("no mark without an owner (MELODY-SPEC 7.1)", () => {
     expect(ran).toBe(true);
   });
 
-  it("every owner is W2, W3, W4 or V3 (V3: a line listed as open, 7.1, V2)", () => {
-    for (const [k, v] of Object.entries(OWNERS)) expect(["W2", "W3", "W4", "V3"], k).toContain(v);
+  it("every owner is W4 or V3 (V3: a line listed as open, 7.1, V2; W2 and W3 are done, W3 fix S3)", () => {
+    for (const [k, v] of Object.entries(OWNERS)) expect(["W4", "V3"], k).toContain(v);
   });
 
   it("no test file of src/ holds a bare it.fails: marks go through owned or marked", () => {
