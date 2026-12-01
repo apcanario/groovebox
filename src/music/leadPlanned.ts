@@ -203,8 +203,8 @@ export function checkLeadProfile(def: LeadProfileDef, cells: readonly CellDef[] 
 const band = (b: unknown): boolean => Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] <= b[1];
 const wholeIn = (x: unknown, lo: number, hi: number): boolean => Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
 const plain = (x: unknown): boolean => typeof x === "object" && x !== null && !Array.isArray(x);
-/** The twelve fields of a `melody` block; any other key is refused (a misspelt optional field would be read as absent). */
-const MELODY_FIELDS = ["motifBars", "pitches", "reach", "net", "moves", "contours", "stride", "peak", "figures", "accented", "closed", "bands4"] as const;
+/** The thirteen fields of a `melody` block; any other key is refused (a misspelt optional field would be read as absent). */
+const MELODY_FIELDS = ["motifBars", "pitches", "reach", "net", "moves", "contours", "stride", "peak", "figures", "tension", "accented", "closed", "bands4"] as const;
 const FIGURES = ["passing", "neighbour", "anticipation"] as const;
 /** Bands counted as a share of seeds (0 .. 1). */
 const SHARE_BANDS: readonly string[] = ["cadencePair", "endClosed"];
@@ -237,6 +237,7 @@ export function checkMelodyBlock(m: MelodyProfileDef): string[] {
   if (!plain(f) || !FIGURES.every((k) => Number.isFinite(f[k]) && f[k] >= 0 && f[k] <= 1))
     out.push("melody.figures: passing, neighbour and anticipation, each a chance 0..1");
   else for (const k of Object.keys(f)) if (!(FIGURES as readonly string[]).includes(k)) out.push(`melody.figures.${k}: not a figure`);
+  if (m.tension !== undefined && !(Number.isFinite(m.tension) && m.tension >= 0.5 && m.tension <= 3)) out.push("melody.tension: a multiplier 0.5..3");
   if (m.accented !== undefined && typeof m.accented !== "boolean") out.push("melody.accented: true or false");
   if (m.closed !== undefined && m.closed !== "root" && m.closed !== "high") out.push('melody.closed: "root" or "high"');
   if (!plain(m.bands4)) out.push("melody.bands4: the version 4 bands");

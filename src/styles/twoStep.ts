@@ -37,6 +37,8 @@ export default {
   // pitches, a, a′ with one onset displaced a sixteenth; zigzag inside the motif; weak neighbour figures; closed on the
   // root or third. The knobs F4 narrowed (Range 0.05, Note length 0.65) stay.
   melody: {
+    // `tension` 2 (W2 slice c, docs/reviews/W2.md): nctShare 0.05 or more on 45 of 64 (26 at 1), 64 seeds at the file's Tension.
+    tension: 2,
     motifBars: 2,
     pitches: [3, 5],
     moves: { displace: 1 },

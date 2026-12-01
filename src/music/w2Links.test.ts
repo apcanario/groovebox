@@ -12,7 +12,7 @@ import { auditLead } from "./leadAudit.ts";
 import { leadKnobs, strongOnsets, type LeadKnobs } from "./leadKit.ts";
 import { measurePhrase } from "./leadMeasure.ts";
 import { drawMotif, figureRoles, FREE_AT_LEAST, freeLinks, GENERIC_MELODY, isPillar, motifCell, motifRng, planMotifPhrase, type Motif } from "./leadMotif.ts";
-import { GENERIC_PROFILES, leadProfile, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
+import { checkMelodyBlock, GENERIC_PROFILES, leadProfile, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { scalePitchClasses } from "./scales.ts";
@@ -170,5 +170,15 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
         expect(ct ?? 1, `${id} ${s}`).toBeGreaterThanOrEqual(low);
       }
     }
+  });
+});
+
+describe("W2 slice c: melody.tension in a style file", () => {
+  it("is a field, a multiplier from 0.5 to 3; the style files' values sit inside it", () => {
+    const m = STYLES.synthwave.melody as MelodyDef;
+    for (const t of [0.5, 1, 2.5, 3]) expect(checkMelodyBlock({ ...m, tension: t })).toEqual([]);
+    for (const t of [0, 0.4, 3.1, Number.NaN]) expect(checkMelodyBlock({ ...m, tension: t })).toContain("melody.tension: a multiplier 0.5..3");
+    const set = Object.entries(STYLES).filter(([, d]) => typeof d.melody === "object" && (d.melody as MelodyDef).tension !== undefined);
+    expect(set.map(([id]) => id).sort()).toEqual(["breakbeat", "drumAndBass", "synthwave", "twoStep"]);
   });
 });

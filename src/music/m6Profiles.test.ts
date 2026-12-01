@@ -65,7 +65,8 @@ const MISSED: Record<string, string[]> = {
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
   // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
   loFi: ["motifShape", "nctShare", "steps (kept)", "motifRhythm", "rest (kept)", "distinct"],
-  synthwave: ["nctShare", "steps (kept)", "motifRhythm", "motifShape"],
+  // W2 slice c (`melody.tension` 2.5): Synthwave no longer misses nctShare or steps (kept).
+  synthwave: ["motifRhythm", "motifShape"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m6", UNMET);

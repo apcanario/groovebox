@@ -42,6 +42,8 @@ export default {
   // first); over 64 seeds it sits at a unit start on 25, inside a developed unit on 32, inside a stated A on 7
   // (docs/reviews/N1-review.md, "Fix"). cadencePair's band is the share of the 8 seeds.
   melody: {
+    // `tension` 2.5 (W2 slice c, docs/reviews/W2.md): kept Steps inside its band on 43 of 64 (33 at 1), 64 seeds at the file's Tension.
+    tension: 2.5,
     // `accented` true (N3 slice b, past section 5's "weak", for Pedro's veto): one appoggiatura above Tension 0.66, so
     // Tension's ends differ.
     motifBars: 2,
