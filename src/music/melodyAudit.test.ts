@@ -166,7 +166,8 @@ describe("the fixed motif shape is counted (W1, MELODY-SPEC 4.2 step 6)", () => 
     const ok = drawMotif(cell, { busy: 0.5, tension: 0 }, { ...GENERIC_MELODY.hook, pitches: [2, 3] }, motifRng(7));
     expect(ok.fallback).toBe(false);
     expect(motifShapeFallbacks()).toBe(0);
-    const impossible: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [9, 9] };
+    // W2 slice b (4.2 step 6): `pitches[0]` is capped at the unit's onsets, so only a ceiling of one pitch is out of reach.
+    const impossible: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [1, 1] };
     for (let i = 1; i <= 3; i++) {
       expect(drawMotif(cell, { busy: 0.5, tension: 0 }, impossible, motifRng(i)).fallback).toBe(true);
       expect(motifShapeFallbacks()).toBe(i);
@@ -176,7 +177,7 @@ describe("the fixed motif shape is counted (W1, MELODY-SPEC 4.2 step 6)", () => 
   });
 
   it("counting changes no motif", () => {
-    const impossible: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [9, 9] };
+    const impossible: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [1, 1] };
     for (const melody of [impossible, GENERIC_MELODY.hook])
       for (let seed = 1; seed <= 16; seed++) {
         resetMotifShapeFallbacks();

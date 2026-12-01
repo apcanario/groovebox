@@ -96,33 +96,40 @@ describe("lead version 4: the motif (MELODY-SPEC 4.2)", () => {
           const t = tones(motif).map((n) => n.offset);
           expect(motif.notes[0].role, tag).toBe("tone");
           expect(t[0], tag).toBe(0);
-          for (const n of motif.notes) if (n.role === "tone" || n.role === "appoggiatura") expect(Math.abs(n.offset), tag).toBeLessThanOrEqual(reach);
+          // 4.2 step 6 (W2 slice b): a motif the profile's reach could not give is drawn with reach one rung wider.
+          expect([undefined, reach + 1], tag).toContain(motif.reach);
+          for (const n of motif.notes) if (n.role === "tone" || n.role === "appoggiatura") expect(Math.abs(n.offset), tag).toBeLessThanOrEqual(motif.reach ?? reach);
           expect(t.length, tag).toBeGreaterThanOrEqual(2);
           expect(t.some((x, i) => i > 0 && x !== t[i - 1]), tag).toBe(true);
           for (let i = 2; i < t.length; i++) expect(t[i] === t[i - 1] && t[i - 1] === t[i - 2], tag).toBe(false);
           for (let i = 2; i < t.length; i++) if (Math.abs(t[i - 1] - t[i - 2]) >= 2) expect(sign(t[i] - t[i - 1]), tag).toBe(-sign(t[i - 1] - t[i - 2]));
           expect(net, tag).toContain(t[t.length - 1] - t[0]);
           const distinct = new Set(t).size + motif.notes.filter((n) => n.role !== "tone").length;
-          if (!motif.fallback) expect(distinct, tag).toBeGreaterThanOrEqual(p.pitches[0]);
+          // 4.2 step 6 (W2 slice b): `pitches[0]` is read as no more than the unit's onsets, and judged on the motif with
+          // every eligible link free (`Motif.pitches`), which holds at least the pitches it plays.
+          if (!motif.fallback) expect(motif.pitches, tag).toBeGreaterThanOrEqual(Math.min(p.pitches[0], motif.notes.length));
+          if (!motif.fallback) expect(motif.pitches, tag).toBeGreaterThanOrEqual(new Set(t).size);
           if (!motif.fallback) expect(distinct, tag).toBeLessThanOrEqual(p.pitches[1]);
         }
     }
   });
 
-  it("the redraw cap of 8 ends in the fallback shape 0, +1, 0 when no draw can pass", () => {
+  it("the redraw cap of 8, then 8 more with reach one rung wider, ends in the fallback shape 0, +1, 0 when no draw can pass (4.2 step 6)", () => {
     const cell: CellDef = { order: 0, name: "t", vibes: ["x"], styles: ["hook"], beats: 4, onsets: [{ at: 0, len: 2 }, { at: 4, len: 2 }, { at: 8, len: 2 }] };
-    const impossible: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [9, 9] };
+    // W2 slice b: `pitches[0]` is capped at the unit's onsets, so no floor is out of reach; one pitch at most is (a
+    // walk moves at least once).
+    const impossible: MelodyDef = { ...GENERIC_MELODY.hook, pitches: [1, 1] };
     const m = drawMotif(cell, { busy: 0.5, tension: 0 }, impossible, motifRng(7));
     expect(MOTIF_DRAWS).toBe(8);
     expect(m.fallback).toBe(true);
-    // The draws actually made, counted by the loop, not the constant.
-    expect(m.draws).toBe(8);
+    // The draws actually made, counted by the loop, not the constant: 8 at the profile's reach, 8 one rung wider.
+    expect(m.draws).toBe(2 * MOTIF_DRAWS);
     expect(m.notes.map((n) => n.offset)).toEqual([...FALLBACK_SHAPE]);
     expect(m.notes.every((n) => n.role === "tone")).toBe(true);
     // Over five onsets the shape repeats: 0, +1, 0, 0, +1.
     const five: CellDef = { ...cell, onsets: [0, 3, 6, 9, 12].map((at) => ({ at, len: 2 })) };
     const f = drawMotif(five, { busy: 0.5, tension: 0 }, impossible, motifRng(7));
-    expect(f.draws).toBe(8);
+    expect(f.draws).toBe(2 * MOTIF_DRAWS);
     expect(f.notes.map((n) => n.offset)).toEqual([0, 1, 0, 0, 1]);
     // A profile that can pass does so before the cap.
     const ok = drawMotif(cell, { busy: 0.5, tension: 0 }, { ...GENERIC_MELODY.hook, pitches: [2, 3] }, motifRng(7));

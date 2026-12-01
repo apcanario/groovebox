@@ -59,11 +59,13 @@ const UNMET = new Set<string>([
 const MISSED: Record<string, string[]> = {
   // W2 slice a (links, 4.2): Drum and bass no longer misses nctShare or distinct; Lo-fi gains distinct (Lock 0).
   drumAndBass: ["motifShape", "peakCount", "steps (kept)", "range (kept)", "motifRhythm"],
-  breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "motifRhythm", "steps (kept)"],
+  // W2 slice b (4.2 step 6, the plain restatement's step back on the chord): Breakbeat no longer misses nctResolved,
+  // Synthwave no longer misses cadencePair.
+  breakbeat: ["motifShape", "distinct", "nctShare", "motifRhythm", "steps (kept)"],
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
   // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
   loFi: ["motifShape", "nctShare", "steps (kept)", "motifRhythm", "rest (kept)", "distinct"],
-  synthwave: ["nctShare", "steps (kept)", "motifRhythm", "motifShape", "cadencePair"],
+  synthwave: ["nctShare", "steps (kept)", "motifRhythm", "motifShape"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m6", UNMET);

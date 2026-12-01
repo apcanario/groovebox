@@ -54,6 +54,10 @@ export interface Motif {
   fallback: boolean;
   /** E of 4.2 step 4: the accepted draw's eligible links (absent on the fixed shape and on hand-made motifs). */
   eligible?: number;
+  /** Step 6's count (4.2): distinct pitches with every eligible link free, what the floor `pitches[0]` is judged on. */
+  pitches?: number;
+  /** The `reach` the motif was drawn with where 4.2 step 6 widened it (one rung over the profile's); absent otherwise. */
+  reach?: number;
 }
 
 export { GENERIC_MELODY } from "./melodyGeneric.ts";
@@ -219,7 +223,7 @@ export const FREE_AT_LEAST = 0.15;
 export const isPillar = (i: number, n: number): boolean => i === 0 || (n >= 3 && i === n - 1);
 
 /** One draw of 4.2 steps 3 to 5 over the unit's onsets; null when it breaks a rule. */
-function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape, chordFloor?: number, out?: { eligible: number }): MotifNote[] | null {
+function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape, chordFloor?: number, out?: { eligible: number; pitches?: number }): MotifNote[] | null {
   const n = ons.length;
   const reach = Math.max(0, Math.floor(melody.reach ?? 2));
   const net = melody.net ?? [-1, 0, 1];
@@ -292,7 +296,12 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
     if (strong[i]) onStrong++;
   }
   const free = freeLinks(t, melody.tension ?? 1, chosen.length);
-  if (out) out.eligible = chosen.length;
+  if (out) {
+    out.eligible = chosen.length;
+    // Step 6's count, read on the motif with every eligible link free (what Tension 1 frees), so Tension 0 does not
+    // send a motif whose links would reach the floor into a redraw (W2 slice b).
+    out.pitches = motifPitches(notes);
+  }
   for (let k = chosen.length - 1; k >= free; k--) notes[chosen[k]] = kept[k];
   let strongLeft = strongFree - chosen.slice(0, free).filter((i) => strong[i]).length;
   // Step 5: one structural onset, not the first or last, may become an appoggiatura; the next onset takes its rung.
@@ -362,13 +371,20 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
   const ons = motifOnsets(cell, knobs.busy, melody, rng);
   const strong = strongOnsets(ons.map((x) => x.at));
   if (strong.length) strong[0] = strong[strong.length - 1] = true;
+  // Step 6 (V1): `pitches[0]` is read as no more than the unit's onsets; MOTIF_DRAWS draws, then MOTIF_DRAWS more with
+  // `reach` one rung wider (the motif carries it, so its moves keep the walk it was drawn on), then the fixed shape.
+  const least = Math.min(melody.pitches[0], ons.length);
+  const reach = Math.max(0, Math.floor(melody.reach ?? 2));
   let draws = 0;
-  while (draws < MOTIF_DRAWS) {
-    draws++;
-    const e = { eligible: 0 };
-    const notes = drawOnce(ons, strong, knobs.tension, melody, rng, lean, chordFloor, e);
-    const p = notes ? motifPitches(notes) : 0;
-    if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false, eligible: e.eligible };
+  for (const wide of [0, 1]) {
+    const mel = wide ? { ...melody, reach: reach + 1 } : melody;
+    for (let k = 0; k < MOTIF_DRAWS; k++) {
+      draws++;
+      const e: { eligible: number; pitches?: number } = { eligible: 0 };
+      const notes = drawOnce(ons, strong, knobs.tension, mel, rng, lean, chordFloor, e);
+      const p = notes ? motifPitches(notes) : 0;
+      if (notes && (e.pitches ?? p) >= least && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false, eligible: e.eligible, pitches: e.pitches ?? p, ...(wide ? { reach: reach + 1 } : {}) };
+    }
   }
   shapeFallbacks++;
   return {
@@ -381,37 +397,43 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
 
 /**
  * Drift's figure (MELODY-SPEC 4.5, Drift: "its figures are the held-over tone that steps down"; section 5, Dub techno
- * and Ambient: the held tone over a chord change). A tone after the first, two sixteenths or longer, that starts on or
- * sounds over a bar line (where the chord changes; else, since row N1 slice c, the half bar it sounds over) becomes,
- * with the chance `figures.anticipation` x Tension (none at 0, as 4.2 step 4), two notes split after that line: the first one stair step above the second (realised as
- * `appoggiatura`, 4.3: the step above the tone it resolves to), held over the change, the second the tone, so the
- * line steps down by step onto the new chord's tone. At
- * most one per unit; kept only where the motif keeps `motifOk` and the profile's pitches. Every draw from `rng`.
+ * and Ambient: the held tone over a chord change), counted as 4.2 step 4 counts free links (W2 slice b; was a chance
+ * `figures.anticipation` x Tension, at most one per unit). A tone after the first, two sixteenths or longer, that starts
+ * on or sounds over a bar line (where the chord changes; else, since row N1 slice c, the half bar it sounds over, not on
+ * the unit's last note, whose pitch an ending may move) is eligible where splitting it after that line keeps `motifOk`
+ * and the profile's `pitches[1]`: two notes, the first one stair step above the second (realised as `appoggiatura`,
+ * 4.3), held over the change, the second the tone, so the line steps down by step onto the new chord's tone. Of the E
+ * eligible tones, `freeLinks(Tension, tension, E)` are split, in a seeded order drawn whatever Tension is. With
+ * `figures.anticipation` 0 none is eligible. Every draw from `rng`.
  */
 export function suspendMotif(motif: Motif, tension: number, melody: MelodyDef, rng: Rng): Motif {
   const t = Math.max(0, Math.min(1, tension));
-  if (t <= 0) return motif;
-  const ns = motif.notes;
-  for (let i = 1; i < ns.length; i++) {
+  const split = (ns: readonly MotifNote[], i: number): MotifNote[] | null => {
     const n = ns[i];
-    if (n.role !== "tone" || n.len < 2) continue;
-    // The bar line it starts on or sounds over; the tone takes the second half of what sounds from there. Row N1 slice
-    // c (C51, Drift Tension): where it reaches no bar line, the half bar it sounds over (where a chord may change, as
-    // 4.2 step 4 reads it), so a Drift unit held inside one bar still has its figure; not on the unit's last note, whose
-    // pitch an ending may move (measured: on the last note too, C49e's owed steps back at Drift's close rose 8 to 9).
+    if (n.role !== "tone" || n.len < 2) return null;
     const end = n.at + n.len;
     const line = Math.ceil(n.at / 16) * 16;
     const half = Math.floor(n.at / 8) * 8 + 8;
     const bar = line < end ? line : half < end && i < ns.length - 1 ? half : line;
-    if (bar >= end || (bar === n.at && n.len < 2)) continue;
-    if (rng.next() >= t * melody.figures.anticipation) continue;
+    if (bar >= end || (bar === n.at && n.len < 2)) return null;
     const h = bar === n.at ? Math.floor(n.len / 2) : bar - n.at + Math.floor((end - bar) / 2);
-    const notes = [...ns.slice(0, i), { ...n, len: h, role: "appoggiatura" as const }, { ...n, at: n.at + h, len: n.len - h, accent: false }, ...ns.slice(i + 1)];
-    const m = { ...motif, notes };
-    const p = motifPitches(notes);
-    if (motifOk(m, melody) && p <= melody.pitches[1]) return m;
+    // The tone it steps down onto lasts two sixteenths or more (W2 slice b: with the count, a one-sixteenth tone after
+    // the held one raised Drift's owed steps back into the closed ending 8 to 14 and left a Lock 0 seed unchangeable).
+    if (n.len - h < 2) return null;
+    return [...ns.slice(0, i), { ...n, len: h, role: "appoggiatura" as const }, { ...n, at: n.at + h, len: n.len - h, accent: false }, ...ns.slice(i + 1)];
+  };
+  const fits = (notes: MotifNote[] | null): notes is MotifNote[] => !!notes && motifOk({ ...motif, notes }, melody) && motifPitches(notes) <= melody.pitches[1];
+  const ns = motif.notes;
+  const cands = melody.figures.anticipation > 0 ? ns.map((_, i) => i).filter((i) => i >= 1 && fits(split(ns, i))) : [];
+  const order = shuffled(cands, rng);
+  const n = freeLinks(t, melody.tension ?? 1, order.length);
+  // Split from the last onset back, so earlier indices stay put; one that no longer fits beside the others is skipped.
+  let notes = [...ns];
+  for (const i of order.slice(0, n).sort((x, y) => y - x)) {
+    const next = split(notes, i);
+    if (fits(next)) notes = next;
   }
-  return motif;
+  return notes.length === ns.length ? motif : { ...motif, notes };
 }
 
 // ---- 4.3: realising a unit ------------------------------------------------------------------------------------------
@@ -514,7 +536,7 @@ function leapBreaks(notes: readonly LineNote[], chordAt: (step: number) => reado
  * move turns back, as spec 10.3's step back asks: onto a chord tone a fourth away at most, else one stair step. `flips`
  * counts the moves that turned against the motif's direction.
  */
-function plainRestatement(motif: readonly MotifNote[], start: number, chordAt: (step: number) => readonly number[], ctx: Window, prev?: number, hold = false): { notes: RealizedNote[]; flips: number } {
+function plainRestatement(motif: readonly MotifNote[], start: number, chordAt: (step: number) => readonly number[], ctx: Window, prev?: number, hold = false, onChord = false): { notes: RealizedNote[]; flips: number } {
   const tones = motif.map((n, i) => {
     if (n.role === "tone") return n;
     const next = motif.slice(i + 1).find((x) => x.role === "tone") ?? n;
@@ -536,6 +558,21 @@ function plainRestatement(motif: readonly MotifNote[], start: number, chordAt: (
       const q = p as number;
       const way = d > 0 ? l.filter((x) => x > q) : d < 0 ? l.filter((x) => x < q).reverse() : [];
       m = way.length ? way[0] : l[nearestIndex(l, q)];
+      // `onChord` (W2 slice b): a leap after which the next tone could step back only off its chord (a diminished
+      // triad's tritone) turns the other way where that is no leap, so every note stays a chord tone.
+      const nx = tones[i + 1];
+      if (onChord && !pending && nx) {
+        const nl = ladder(chordAt(nx.at), ctx);
+        const backs = (x: number): boolean => Math.abs(x - q) <= LEAP_OVER || nl.some((y) => sign(y - x) === -sign(x - q) && Math.abs(y - x) <= BACK_MAX);
+        if (!backs(m)) {
+          const other = (d > 0 ? l.filter((x) => x < q).reverse() : l.filter((x) => x > q))[0];
+          const alt = [other, l.includes(q) ? q : undefined].find((x): x is number => x !== undefined && Math.abs(x - q) <= MAX_LEAP && backs(x));
+          if (alt !== undefined) {
+            m = alt;
+            flips++;
+          }
+        }
+      }
       // The step back after a leap: onto a chord tone a fourth away at most, else one stair step (spec 10.3).
       if (pending && Math.abs(m - q) > BACK_MAX) m = stairs[stairs.indexOf(q) + pending] ?? m;
       // `hold`: where the chord's ladder has one pitch class in the window (a pool that leaves the chord's other tones
@@ -585,12 +622,29 @@ export function realizeUnit(motif: Pick<Motif, "notes">, anchor: number, chordAt
     if (!best || breaks < best.breaks || (breaks === best.breaks && flips < best.flips)) best = { notes, anchor: start, tries, plain: 1, breaks, flips };
     if (breaks === 0 && flips === 0) break;
   }
-  // Last, where every start still breaks the leap rule: the plain restatement that holds a pitch rather than leap.
-  if (best && best.breaks > 0)
+  // Where the restatement chosen plays a step back off the chord (a stair step after a leap on a diminished triad:
+  // generic Phrase, major, seed 182138 at Tension 0), the same starts again turning such a leap the other way; the first
+  // that keeps the leap rule as well and plays chord tones only (W2 slice b, 4.2: at Tension 0 every onset a chord tone).
+  const off = (ns: readonly RealizedNote[]): number => ns.filter((n) => !chordAt(n.at).map(pc).includes(pc(n.midi))).length;
+  if (best && off(best.notes) > 0)
     for (const start of starts) {
-      const { notes, flips } = plainRestatement(motif.notes, start, chordAt, ctx, prev, true);
+      const { notes, flips } = plainRestatement(motif.notes, start, chordAt, ctx, prev, false, true);
       const breaks = leapBreaks(notes, chordAt, ctx, prev);
-      if (breaks < best.breaks || (breaks === best.breaks && flips < best.flips)) best = { notes, anchor: start, tries, plain: 1, breaks, flips };
+      if (breaks <= best.breaks && off(notes) === 0) {
+        best = { notes, anchor: start, tries, plain: 1, breaks, flips };
+        break;
+      }
+    }
+  // Last, where every start still breaks the leap rule: the plain restatement that holds a pitch rather than leap.
+  // Turning a leap that would step back off the chord the other way is tried first (W2 slice b).
+  if (best && best.breaks > 0)
+    for (const oc of [true, false]) {
+      for (const start of starts) {
+        const { notes, flips } = plainRestatement(motif.notes, start, chordAt, ctx, prev, true, oc);
+        const breaks = leapBreaks(notes, chordAt, ctx, prev);
+        if (breaks < best.breaks || (breaks === best.breaks && flips < best.flips)) best = { notes, anchor: start, tries, plain: 1, breaks, flips };
+        if (best.breaks === 0) break;
+      }
       if (best.breaks === 0) break;
     }
   const { flips: _, ...unit } = best as RealizedUnit & { flips: number };
@@ -990,19 +1044,21 @@ function endUnit(ns: readonly MotifNote[], top: number, steps: number, minRest: 
 export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: PlanInput, seed: number, opts: { tries?: number } = {}): MotifPhrase {
   const style = profile.style;
   // "v3" (Drone) is played by version 3's planner in the lead (leadStyles.ts); called here, it plans the generic block.
-  const melody = profile.melody && profile.melody !== "v3" ? profile.melody : GENERIC_MELODY[style];
+  const melody0 = profile.melody && profile.melody !== "v3" ? profile.melody : GENERIC_MELODY[style];
   const steps = 16 * plannedBars(k, profile);
   const fit = profile.cells.filter((c) => c.styles.includes(style));
   const cell = motifCell(fit.length ? fit : GENERIC_CELLS[style], seed);
-  const full = unitSteps(cell, melody);
+  const full = unitSteps(cell, melody0);
   const us = full > steps ? steps : full;
   const units = Math.max(1, Math.floor(steps / us));
-  const shape = k.shape === "free" ? freeShape(melody, seed) : k.shape;
+  const shape = k.shape === "free" ? freeShape(melody0, seed) : k.shape;
   // Shape shapes the motif itself where the phrase is one unit (4.6, last bullet), and in Hook at every U: its units
   // hold one height (spec 8.5) and its contour sits "inside the motif" (MELODY-SPEC 5, every Hook profile).
   const lean = units === 1 || style === "hook" ? shape : undefined;
   const mr = motifRng(seed);
-  const drawn0 = drawMotif(cell, k, us < full ? { ...melody, motifBars: 1 } : melody, mr, lean, profile.chordFloor);
+  const drawn0 = drawMotif(cell, k, us < full ? { ...melody0, motifBars: 1 } : melody0, mr, lean, profile.chordFloor);
+  // 4.2 step 6: a motif drawn with a wider reach is developed and checked on that reach.
+  const melody = drawn0.reach !== undefined ? { ...melody0, reach: drawn0.reach } : melody0;
   const m = style === "drift" ? suspendMotif(drawn0, k.tension, melody, mr) : drawn0;
   const motif: Motif = { ...m, steps: us, notes: m.notes.filter((n) => n.at < us).map((n) => ({ ...n, len: Math.min(n.len, us - n.at) })) };
   const base = lineContext(k, profile, input, 0.5);
@@ -1064,7 +1120,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     for (const inner of [0, 1, 2] as const)
       for (const mode of BIG_TRIES)
         for (const g of gots) {
-          const big = placeBigLeaps(g.got.line, profile.bigLeapBars, form, us, melody, ctx, input, aimAt, [mode], inner);
+          const big = placeBigLeaps(g.got.line, profile.bigLeapBars, form, us, melody, ctx, input, aimAt, [mode], inner, k.tension <= 0);
           if (big) return done(big, g);
         }
     return done(gots[0].got.line, gots[0]);
@@ -1172,7 +1228,7 @@ export function resolveFigures(line: Line, ctx: LineContext): Line {
  * the big leaps counted exactly), a step back on a strong onset is a chord tone, one that is not resolves by a stair
  * step into the next note, and the one peak still holds. Deterministic: no draw. Null where a stretch finds none.
  */
-export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit[], us: number, melody: MelodyDef, ctx: LineContext, input: PlanInput, aimAt: (x: number) => number, modes: readonly (readonly [boolean, boolean, boolean])[], inner: 0 | 1 | 2 = 2): Line | null {
+export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit[], us: number, melody: MelodyDef, ctx: LineContext, input: PlanInput, aimAt: (x: number) => number, modes: readonly (readonly [boolean, boolean, boolean])[], inner: 0 | 1 | 2 = 2, onChord = false): Line | null {
   const count = Math.max(1, Math.floor(line.steps / (16 * every)));
   const st = stair(ctx);
   const isTone = (m: number, at: number): boolean => input.chordAt(at).map(pc).includes(pc(m));
@@ -1222,7 +1278,10 @@ export function placeBigLeaps(line: Line, every: number, form: readonly FormUnit
           // most, as lineBreaks counts it (spec 10.3).
           const step = st[st.indexOf(m) - sign(m - p)];
           const tone = ladder(input.chordAt(ns[i + 1].at), ctx).filter((x) => sign(x - m) === -sign(m - p) && Math.abs(x - m) <= BACK_MAX).sort((x, y) => Math.abs(x - m) - Math.abs(y - m))[0];
-          const back = step !== undefined && Math.abs(step - m) <= 2 && (!chordBack || !strong[i + 1] || isTone(step, ns[i + 1].at)) ? step : chordBack ? tone : undefined;
+          let back = step !== undefined && Math.abs(step - m) <= 2 && (!chordBack || !strong[i + 1] || isTone(step, ns[i + 1].at)) ? step : chordBack ? tone : undefined;
+          // `onChord` (Tension 0, W2 slice b: every onset a chord tone): a stair step back off the chord gives way to
+          // the chord tone a fourth away at most, or the leap is not placed here.
+          if (onChord && back !== undefined && !isTone(back, ns[i + 1].at)) back = tone;
           if (back === undefined) continue;
           if (fixed.has(i + 1) && back !== ns[i + 1].midi) continue;
           if (strong[i + 1] && !isTone(back, ns[i + 1].at)) continue;
@@ -1425,6 +1484,9 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           }
         }
       }
+      // Where the open ending finds no third or fifth within a fifth of the note before it at this anchor, a rung
+      // either side (W2 slice b: Lo-fi at Tension 0, seed 1871238375, fell back to version 3 for want of one).
+      if (!got && !copiedHere) got = one(-1) ?? one(1);
       if (!got) return null;
       const { unit, dev } = got;
       if (unit.plain) plain++;
@@ -1581,9 +1643,10 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
       if (!strong[last - 1] && j >= 0 && Math.abs(st.indexOf(pen) - j) !== 1) {
         const d = sign(pen - ns[last - 2].midi) || 1;
         const cand = st[j + d] ?? st[j - d];
-        // At Tension 0 no note leaves the chord (W2, 4.2 step 4, 4.10): the approach only where it is a chord tone.
+        // At Tension 0 no note leaves the chord (W2, 4.2 step 4, 4.10): the approach only where it is a chord tone, and
+        // then a tone, which `followEnding` leaves where it is (W2 slice b: it moved Breakbeat's D over B minor to A).
         const fits = (c: number): boolean => a.k.tension > 0 || a.input.chordAt(ns[last - 1].at).map(pc).includes(pc(c));
-        if (cand !== undefined && fits(cand) && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: "passing" };
+        if (cand !== undefined && fits(cand) && Math.abs(cand - ns[last - 2].midi) <= MAX_LEAP && under(cand, ns[last - 1].at)) ns[last - 1] = { ...ns[last - 1], midi: cand, role: a.k.tension > 0 ? "passing" : "tone" };
       }
     }
     followEnding(ns, last, st, undefined, a.ctx.scale);

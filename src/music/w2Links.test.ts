@@ -16,7 +16,7 @@ import { GENERIC_PROFILES, leadProfile, type LeadProfile, type PlanInput, type P
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { owned } from "./owners.testkit.ts";
+
 import { STYLES } from "./styles.ts";
 
 const STYLES4: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
@@ -135,9 +135,9 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
     expect(strongFree).toBeGreaterThan(0);
   });
 
-  // W2 slice a: no link is free at Tension 0, and the closed ending's approach stays on the chord there, but generic
-  // Phrase, major, seed 182138 still sounds a non-chord tone at step 54 (another ending or guard path); slice b.
-  owned("w2Links:tension0-chord")("at Tension 0 no link is free and every onset is a chord tone, on the four generic profiles (three moods) and thirteen vibes, 64 seeds", () => {
+  // W2 slice b released it: generic Phrase, major, seed 182138 played a plain restatement's step back off the chord
+  // (a stair step after a tritone on a diminished triad); the restatement now turns such a leap the other way.
+  it("at Tension 0 no link is free and every onset is a chord tone, on the four generic profiles (three moods) and thirteen vibes, 64 seeds", () => {
     for (const [name, c] of CASES()) for (const seed of SEEDS64) expect(freeOf(motifOf(c, seed, 0)), `${name} ${seed}`).toBe(0);
     for (const style of STYLES4)
       for (const mood of ["dark", "major", "deep"] as const) {
