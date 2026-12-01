@@ -61,7 +61,9 @@ const MISSED: Record<string, string[]> = {
   drumAndBass: ["motifShape", "peakCount", "range (kept)", "motifRhythm"],
   // W2 slice b (4.2 step 6, the plain restatement's step back on the chord): Breakbeat no longer misses nctResolved,
   // Synthwave no longer misses cadencePair.
-  breakbeat: ["motifShape", "distinct", "nctShare", "motifRhythm"],
+  // W3 slice d (4.5: a developed slot always differs; 4.8: every Lock candidate tried): Breakbeat no longer misses
+  // distinct.
+  breakbeat: ["motifShape", "nctShare", "motifRhythm"],
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
   // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
   loFi: ["motifShape", "nctShare", "motifRhythm", "rest (kept)", "distinct"],

@@ -12,8 +12,8 @@ const pc = (m: number): number => ((m % 12) + 12) % 12;
 
 /** Version 4's Lock stream: 6000 plus the loop (MELODY-SPEC 3.1), none shared with version 3's 5000 plus the loop. */
 export const LOCK_STREAM = 6000;
-/** Candidates tried per kind of change before Lock leaves the line as it was (3.1: every retry loop capped). */
-export const LOCK_TRIES = 8;
+// W3 slice d (4.8, V1: "a change point that draws a change gets one"): LOCK_TRIES (8 candidates a kind) is gone;
+// every candidate is tried, in seeded order, bounded by the line's own notes.
 
 /** Index of each MIDI note on the song's scale (all octaves), for "one scale step" (section 6). */
 function scaleIndex(ctx: Pick<LineContext, "scale">): (m: number) => number {
@@ -60,7 +60,8 @@ export interface LockInput {
  * by one or two sixteenths, split or merged; or the ending moves: the closed one among root, third and fifth, the open
  * one between third and fifth. The first unit never changes while the phrase has more than one. A change is kept only
  * where `lineBreaks` counts no worse, no figure is left unresolved that was resolved, and the peak sounds in no more
- * units than before. Kinds in a random order; at most LOCK_TRIES candidates each. `change` is null where none held.
+ * units than before. Kinds in a random order; every candidate of each, in seeded order (W3 slice d, 4.8). `change` is null
+ * where none held.
  */
 export function changeMotifOne(line: Line, input: LockInput, rng: Rng, kinds: readonly LineChange[] = ["note", "onset", "ending"]): { line: Line; change: LineChange | null } {
   const { plan, ctx } = input;
@@ -136,7 +137,7 @@ export function changeMotifOne(line: Line, input: LockInput, rng: Rng, kinds: re
   if (openAt > 0 && unitOf(ns[openAt].at) >= 1) endCands(openAt, [1, 2], ns[last].midi);
   for (const kind of shuffled<LineChange>(["note", "onset", "ending"], rng)) {
     if (!kinds.includes(kind)) continue;
-    for (const f of shuffled(cands[kind], rng).slice(0, LOCK_TRIES)) {
+    for (const f of shuffled(cands[kind], rng)) {
       const notes = f();
       const l = notes && ok(notes);
       if (l) return { line: l, change: kind };

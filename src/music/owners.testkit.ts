@@ -23,8 +23,20 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // false: 6 of 132 (dark 185138, 470222; major 185138, 272247, 391032, 470222). Open (7.1), docs/reviews/W3.md.
   "leadMotifPhrase:restate-u4": "V3",
   // W2 slice a (links, 4.2): lines the links moved that W3's 4.3 to 4.8 work releases.
-  "leadMotifPhrase:variation-ends": "W3",
-  "leadMotifPhrase:variation-share": "W3",
+  // W3 slice d: still false on 5 cases of 960 (64 seeds): Phrase 4 bars 42596 falls back to version 3 at Variation 0;
+  // Phrase 8 bars 98029 and Roll 8 bars 105948, 240571, 272247 take the all-repeat attempt at Variation 1. Open, W3.md.
+  "leadMotifPhrase:variation-ends": "V3",
+  // W3 slice d built 4.5's "a developed slot always differs" (sequence by a rung, then tail on the last tone, then
+  // repeat; a move realised as 4.3's plain restatement where the statement is too); Roll still 122 of 576 (21.2%).
+  // Open (7.1), docs/reviews/W3.md.
+  "leadMotifPhrase:variation-share-roll": "V3",
+  // leadMotifW3d.test.ts. W3 slice d built 4.5's B (its move made of the second half only); still false at 64 seeds:
+  // B's first bar's moves (Lo-fi 47, Downtempo 34 of 64), Downtempo's floorShape null on 13. Open (7.1), W3.md.
+  "w3d:loFi:b-first-bar-moves": "V3",
+  "w3d:downtempo:b-first-bar-moves": "V3",
+  "w3d:downtempo:floor-not-null": "V3",
+  // W3 slice d built 4.8's "every candidate tried"; Deep techno at Lock 0: every change point changes a note on 51 of 64.
+  "w3d:deepTechno:lock0": "V3",
   // m5Profiles.test.ts
   "m5:deepTechno:bands": "W4",
   "m5:deepTechno:bands-lock": "W4",
@@ -51,17 +63,17 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m6:progressive:rise": "W4",
   "m6:progressive:peak": "W4",
   // W3 slice c released Range, Phrase and Register fallbacks on the twelve vibes but Drum and bass Register (V3).
-  "knobs:progressive:variation": "W3",
   // W3 slice c built 4.7's order at Register's edge; still 3 / 3 fallbacks (seeds 1, 182138, 356356 at both ends, a
   // window of 20 semitones): the one peak cannot be held. Open (7.1), docs/reviews/W3.md.
   "knobs:drumAndBass:register": "V3",
   "fallbacks:drumAndBass:register": "V3",
-  "knobs:drumAndBass:variation": "W3",
-  "knobs:breakbeat:variation": "W3",
-  "knobs:loFi:variation": "W3",
+  // W3 slice d built 4.5's "a developed slot always differs"; Drum and bass Variation 47 of 64 (42 before). Open, W3.md.
+  "knobs:drumAndBass:variation": "V3",
   // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the twelve
   // vibes; W3's knob-end fallbacks name Shape, Range, Phrase and Register, not Tension (W2 fix, S3).
   "knobs:loFi:tension": "W4",
+  // W3 slice d: B keeps A's first half (4.5); Downtempo's Tension 45 of 64 (fallbacks 0 / 0). W4 sets `tension`.
+  "knobs:downtempo:tension": "W4",
   // m7Profiles.test.ts
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",

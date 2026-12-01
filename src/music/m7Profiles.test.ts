@@ -76,10 +76,11 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
     const b = melodyOf("downtempo").bands4.motifShape!;
     // A, B: B keeps A's first half (4.5, V1), so the low end is judged on that half on every seed.
     for (const r of rows) expect(r.floorJudged, `seed ${r.seed}`).toBe(true);
-    // Until W3 builds 4.5's B, B's first half does not restate A's: 7 of 8 seeds sit under the low end or have no
-    // position to compare (a null floorShape, a miss on a judged form), and motifShape is among the misses that "no
-    // band misses beyond..." reads. The miss is held by downtempo:bands (W4); the planner work is W3's (4.5).
-    expect(rows.filter((r) => r.floorShape === null || r.floorShape < b[0]).length).toBe(7);
+    // W3 slice d built 4.5's B (its move made of the second half; the first half A's): 5 of 8 seeds still sit under
+    // the low end or have no position to compare (a null floorShape, a miss on a judged form; 7 before), and motifShape
+    // is among the misses that "no band misses beyond..." reads. The miss is held by downtempo:bands (W4); the 64-seed
+    // numbers are in leadMotifW3d.test.ts and docs/reviews/W3.md (Open).
+    expect(rows.filter((r) => r.floorShape === null || r.floorShape < b[0]).length).toBe(5);
     expect(missedNames(outside4(rows, STYLES.downtempo))).toContain("motifShape");
   });
 

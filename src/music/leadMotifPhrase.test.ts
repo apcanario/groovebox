@@ -182,32 +182,39 @@ describe("lead version 4: development moves (MELODY-SPEC 4.4)", () => {
 });
 
 describe("lead version 4: the guard in the phrase (MELODY-SPEC 4.4, 4.3)", () => {
-  it("a developed unit that breaks 4.3 in a phrase plays as repeat, the motif's rhythm as stated, one case per move", () => {
+  // W3 slice d (4.5, V1: a developed slot always differs): was "plays as repeat"; now the slot's other moves, then
+  // `sequence` by one rung, then `tail` on its last tone alone, and only then `repeat`, played from the motif as stated.
+  it("a developed unit that breaks 4.3 in a phrase plays sequence by a rung or tail on its last tone before repeat, one case per move", () => {
     // Roll's a′ slots take any move: a profile weighting one move alone draws it there at Variation 1.
+    const fell: Record<string, number> = { sequence: 0, tail: 0, repeat: 0 };
     for (const mv of ["sequence", "tail", "displace", "split", "merge", "fragment", "invert", "augment", "answer", "rest"] as Move[]) {
       const mel: MelodyDef = { ...GENERIC_MELODY.roll, moves: { repeat: 1, [mv]: 1 } };
-      let reverted = 0;
-      let kept = 0;
+      let other = 0;
       for (const mood of MOODS)
         for (const bars of [4, 8])
           for (const seed of SEEDS64) {
-            if (reverted >= 3 && kept >= 1) break;
+            if (other >= 6) break;
             const r = plan("roll", seed, progression(mood), { phrase: bars, variation: 1 }, mel);
             const p = r.plan;
             if (!p) continue;
             p.form.forEach((f, u) => {
               if (f.slot === "a" || p.drawn[u][0] !== mv) return;
-              if (p.moves[u][0] === mv) return void kept++;
+              if (p.moves[u][0] === mv) return;
               const tag = `${mv} ${mood} ${bars} ${seed} unit ${u}`;
-              expect(p.moves[u], tag).toEqual(["repeat"]);
-              // Played from the motif as stated: its onsets and lengths (the last unit carries the closed ending).
-              if (u < p.units - 1) expect(unitNotes(r, u).map(({ at, len }) => ({ at, len })), tag).toEqual(p.motif.notes.map(({ at, len }) => ({ at, len })));
-              reverted++;
+              expect(["sequence", "tail", "repeat"], tag).toContain(p.moves[u][0]);
+              fell[p.moves[u][0]]++;
+              other++;
+              // `repeat`: played from the motif as stated, its onsets and lengths (the last unit carries the ending).
+              if (p.moves[u][0] === "repeat" && u < p.units - 1)
+                expect(unitNotes(r, u).map(({ at, len }) => ({ at, len })), tag).toEqual(p.motif.notes.map(({ at, len }) => ({ at, len })));
             });
           }
-      expect(reverted, mv).toBeGreaterThan(0);
+      if (mv !== "sequence") expect(other, mv).toBeGreaterThan(0);
     }
-  });
+    // Measured at W3 slice d (six cases a move at most): 31 fell to `sequence`, 0 to `tail`, 29 to `repeat` (Roll's
+    // units realised as 4.3's plain restatement at the window's edge, where every move plays the statement's notes).
+    expect(fell.sequence).toBeGreaterThan(0);
+  }, 30000);
 });
 
 // ---- 4.5 ------------------------------------------------------------------------------------------------------------
@@ -330,29 +337,31 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
         }
   });
 
-  // W2 slice a (links, 4.2): Roll 0.2326 over its 0.23 bound; a developed slot always differs is W3's (4.5).
-  owned("leadMotifPhrase:variation-share")("at Variation 1 the developed slots are played developed, but for the share 4.4's guard reverts", () => {
-    // Counted as played (`moves`), not as drawn: a move that breaks 4.3 plays as repeat after the slot's other moves
-    // (and `sequence` the other way) are tried. Measured at 4 and 8 bars, three moods, 64 seeds: Hook 44 of 384
-    // (11.5%), Phrase 159 of 876 (18.2%), Roll 129 of 576 (22.4%), Drift 132 of 576 (22.9%); M4's knob test reads these.
-    const BOUND: Record<PlannedStyle, number> = { hook: 0.12, phrase: 0.19, roll: 0.23, drift: 0.235 };
-    for (const style of STYLES) {
-      let dev = 0;
-      let rep = 0;
-      for (const mood of MOODS)
-        for (const bars of [4, 8])
-          for (const seed of SEEDS64) {
-            const p = plan(style, seed, progression(mood), { phrase: bars, variation: 1 }).plan!;
-            p.form.forEach((f, u) => {
-              if (f.slot === "a" || f.slot === "A") return expect(p.moves[u]).toEqual(["repeat"]);
-              dev++;
-              if (p.moves[u][0] === "repeat") rep++;
-            });
-          }
+  // W3 slice d (4.5, V1: "a developed slot always differs"): was one test at the M4 bounds (Hook 0.12, Phrase 0.19, Roll
+  // 0.23, Drift 0.235), owned by W3; now 4.5's line, `repeat` on 2% of developed slots or fewer, one test a style.
+  // Measured at W3 slice d, 4 and 8 bars, three moods, 64 seeds: Hook 0 of 384, Phrase 12 of 876 (1.4%), Drift 4 of
+  // 576 (0.7%); Roll 122 of 576 (21.2%), open (V3, docs/reviews/W3.md).
+  const repeatShare = (style: PlannedStyle): { dev: number; rep: number } => {
+    let dev = 0;
+    let rep = 0;
+    for (const mood of MOODS)
+      for (const bars of [4, 8])
+        for (const seed of SEEDS64) {
+          const p = plan(style, seed, progression(mood), { phrase: bars, variation: 1 }).plan!;
+          p.form.forEach((f, u) => {
+            if (f.slot === "a" || f.slot === "A") return expect(p.moves[u]).toEqual(["repeat"]);
+            dev++;
+            if (p.moves[u][0] === "repeat") rep++;
+          });
+        }
+    return { dev, rep };
+  };
+  for (const style of STYLES)
+    (style === "roll" ? owned("leadMotifPhrase:variation-share-roll") : it)(`${style}: at Variation 1 a developed slot plays repeat on 2% of slots or fewer (4.5)`, () => {
+      const { dev, rep } = repeatShare(style);
       expect(dev, style).toBeGreaterThan(300);
-      expect(rep / dev, style).toBeLessThanOrEqual(BOUND[style]);
-    }
-  });
+      expect(rep / dev, style).toBeLessThanOrEqual(0.02);
+    }, 30000);
 });
 
 // ---- 4.6 ------------------------------------------------------------------------------------------------------------

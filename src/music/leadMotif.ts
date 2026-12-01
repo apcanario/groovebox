@@ -810,6 +810,51 @@ export function applyMove(move: Move, motif: Motif, melody: MelodyDef, rng: Rng)
 }
 
 /**
+ * `tail` on the motif's last tone alone (4.5, V1: a developed slot always differs; W3 slice d): its offset drawn again
+ * under 4.2's rules, to another rung. `repeat` where no other rung keeps them.
+ */
+export function tailLast(motif: Motif, melody: MelodyDef, rng: Rng): Developed {
+  const t = toneOffsets(motif.notes);
+  const same: Developed = { move: "repeat", motif, shift: 0 };
+  if (t.length < 2) return same;
+  const w = redrawTones(t, t.length - 1, melody, rng, (w) => w[w.length - 1] !== t[t.length - 1]);
+  if (!w) return same;
+  const m = clone(motif, setTones(motif.notes, w));
+  return motifOk(m, melody) ? { move: "tail", motif: m, shift: 0 } : same;
+}
+
+/**
+ * B in a two-unit Phrase keeps A's first half (4.5, V1; W3 slice d): `answer` redraws only the tones of the second
+ * half (the call is the motif's last tone, as `applyMove` reads it), `fragment` is the second half's first half twice;
+ * every other move is `applyMove`'s. The first half's notes are A's, onset for onset and offset for offset.
+ */
+export function halfMove(move: Move, motif: Motif, melody: MelodyDef, rng: Rng): Developed {
+  const ns = motif.notes;
+  const half = motif.steps / 2;
+  const same: Developed = { move: "repeat", motif, shift: 0 };
+  const done = (notes: MotifNote[]): Developed => {
+    const m = clone(motif, notes);
+    return motifOk(m, melody) && JSON.stringify(notes) !== JSON.stringify(ns) ? { move, motif: m, shift: 0 } : same;
+  };
+  if (move === "answer") {
+    const t = toneOffsets(ns);
+    const from = ns.filter((n) => n.role === "tone" && n.at < half).length;
+    if (from < 1 || from >= t.length) return same;
+    const call = t[t.length - 1];
+    const w = redrawTones(t, from, melody, rng, (w) => (call === 0 ? w[w.length - 1] !== 0 : sign(w[w.length - 1]) === -sign(call)));
+    return w ? done(setTones(ns, w)) : same;
+  }
+  if (move === "fragment") {
+    const q = half / 2;
+    const head = ns.filter((n) => n.at < half).map((n) => ({ ...n, len: Math.min(n.len, half - n.at) }));
+    const bit = ns.filter((n) => n.at >= half && n.at < half + q).map((n) => ({ ...n, len: Math.min(n.len, half + q - n.at) }));
+    if (!bit.length || bit[0].role !== "tone") return same;
+    return done([...head, ...bit, ...bit.map((n) => ({ ...n, at: n.at + q }))]);
+  }
+  return applyMove(move, motif, melody, rng);
+}
+
+/**
  * A move that leaves its unit breaking a rule of 4.3 (realised only as a plain restatement, or with leap breaks left)
  * is replaced by `repeat` (4.4): the unit is realised from the motif as stated instead.
  */
@@ -885,7 +930,8 @@ export function formMoves(style: PlannedStyle, form: readonly FormUnit[], variat
     const draw = rng.next();
     if (!on.has(i)) return ["repeat"];
     const cands = slotMoves(style, f.slot).filter((m) => (melody.moves[m] ?? 0) > 0);
-    if (!cands.length) return ["repeat"];
+    // A developed slot always differs (4.5, V1; W3 slice d): where the profile weights none of its moves, `sequence`.
+    if (!cands.length) return ["sequence"];
     const total = cands.reduce((s, m) => s + (melody.moves[m] ?? 0), 0);
     let r = draw * total;
     let pick = cands[cands.length - 1];
@@ -1387,8 +1433,11 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
   const devs = form.map((_, u) => {
     let d: Developed = { move: "repeat", motif, shift: 0 };
     const used: Move[] = [];
+    // B in a two-unit Phrase keeps A's first half (4.5, V1; Lo-fi, Downtempo): its move is made of the second half only.
+    const keepHalf = a.style === "phrase" && units === 2 && form[u].slot === "B" && motif.steps >= 32;
+    const mover = (mv: Move, m: Motif): Developed => (keepHalf ? halfMove(mv, m, melody, a.rng) : applyMove(mv, m, melody, a.rng));
     for (const mv of a.drawn[u]) {
-      const next = applyMove(mv, d.motif, melody, a.rng);
+      const next = mover(mv, d.motif);
       // A move that comes back as repeat leaves the moves before it standing (Hook's tail, then displace).
       d = { move: next.move === "repeat" ? d.move : next.move, motif: next.motif, shift: d.shift + next.shift };
       if (next.move !== "repeat") used.push(next.move);
@@ -1398,19 +1447,26 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
     // (Hook's tail and displace) one move at a time, then the other moves, then each drawing move drawn again (cap
     // MOTIF_DRAWS in all), `displace` last. Drawn once, before the passes.
     const alts: Developed[] = [];
-    if (d.move !== "repeat") {
+    // A developed slot always differs (4.5, V1; W3 slice d): a drawn move that came back as `repeat` is a slot to
+    // develop too, and after the slot's own moves it takes `sequence` by one rung (either way), then `tail` on its last
+    // tone alone; only then `repeat`, which `moves` records.
+    if (a.drawn[u][0] !== "repeat") {
       const seen = new Set<string>([JSON.stringify(d.motif.notes)]);
       const add = (x: Developed): void => {
         const key = JSON.stringify(x.motif.notes) + (x.move === "sequence" ? x.shift : "");
         if (x.move !== "repeat" && !seen.has(key)) alts.push(x), seen.add(key);
       };
       const lastDisplace = (xs: Move[]): Move[] => [...xs].sort((x, y) => (x === "displace" ? 1 : 0) - (y === "displace" ? 1 : 0));
-      if (a.drawn[u].length > 1) for (const mv of lastDisplace(a.drawn[u])) add(applyMove(mv, motif, melody, a.rng));
+      if (a.drawn[u].length > 1) for (const mv of lastDisplace(a.drawn[u])) add(mover(mv, motif));
       if (d.move === "sequence" && a.drawn[u].length === 1) alts.push({ ...d, shift: -d.shift });
       const others = slotMoves(a.style, form[u].slot).filter((mv) => mv !== a.drawn[u][0] && (melody.moves[mv] ?? 0) > 0);
-      for (const mv of others) add(applyMove(mv, motif, melody, a.rng));
+      for (const mv of others) add(mover(mv, motif));
       const redraw = lastDisplace([...new Set([...a.drawn[u], ...others])]).filter((mv) => mv !== "sequence" && mv !== "repeat");
-      for (let t = 1; t < MOTIF_DRAWS; t++) for (const mv of redraw) add(applyMove(mv, motif, melody, a.rng));
+      for (let t = 1; t < MOTIF_DRAWS; t++) for (const mv of redraw) add(mover(mv, motif));
+      // The way the contour moves into this unit first, so Shape stays heard (Lo-fi: Rise against Fall).
+      const way = u > 0 && a.rungs[u] < a.rungs[u - 1] ? -1 : 1;
+      for (const shift of [way, -way]) add({ move: "sequence", motif, shift });
+      add(tailLast(motif, melody, a.rng));
     }
     return { d, used: used.length ? used : (["repeat"] as Move[]), alts };
   });
@@ -1446,7 +1502,8 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
         // treated as a move that broke a rule: the slot's other moves are tried before `repeat`.
         // A unit that ends a half has its last pitch set by the ending (4.7), and a figure into it follows it, so
         // neither pitch is counted.
-        const stated = devs[u].d.move === "repeat" ? null : realiseWith(motif, 0, 0).notes;
+        const develop = devs[u].d.move !== "repeat" || devs[u].alts.length > 0;
+        const stated = develop ? realiseWith(motif, 0, 0).notes : null;
         const setByEnd = (i: number, n: number): boolean => form[u].cad !== null && (i === n - 1 || (i === n - 2 && stated![i].role !== "tone"));
         const asStated = (x: RealizedUnit): boolean =>
           stated !== null &&
@@ -1457,7 +1514,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
         const own: { d: Developed; used: Move[] } = yieldRepeat ? { d: { move: "repeat", motif, shift: 0 }, used: ["repeat"] } : devs[u];
         let g = guardMove(own.d, motif, (m, shift) => realiseWith(m, shift, 0));
         let dev: { d: Developed; used: Move[] } = own;
-        if (!yieldRepeat && devs[u].d.move !== "repeat" && (g.dev.move === "repeat" || asStated(g.unit))) {
+        if (!yieldRepeat && develop && (g.dev.move === "repeat" || asStated(g.unit))) {
           // First a move heard as developed; where none is, a move that keeps 4.3 (as before), else what was drawn.
           const reverted = g.dev.move === "repeat";
           if (reverted) dev = { d: g.dev, used: ["repeat"] };
@@ -1473,6 +1530,17 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
             }
             if (found) break;
           }
+          // W3 slice d (4.5, V1: a developed slot always differs): where the motif as stated is itself realised only
+          // as 4.3's plain restatement at this anchor, a move realised the same way, with no leap break, is no worse
+          // than `repeat`; the first whose notes are not the statement's is played.
+          if (!found && reverted && g.unit.plain > 0)
+            for (const alt of devs[u].alts) {
+              const x = realiseWith(alt.motif, alt.shift, 0);
+              if (x.breaks || asStated(x)) continue;
+              g = { dev: alt, unit: x };
+              dev = { d: alt, used: [alt.move] };
+              break;
+            }
         }
         let unit = g.unit;
         if (ceiling !== undefined && u !== peakUnit) {

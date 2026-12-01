@@ -49,16 +49,16 @@ const UNMET = new Set<string>([
   // late onset resting for what the phrase leaves) released Range on Deep techno, Minimal techno, Deep house, 2-step,
   // Progressive, Drum and bass and Lo-fi, Phrase on Deep techno, Minimal techno, Breakbeat and Dub techno, Deep house
   // Register and Lo-fi Shape: 0 / 0 fallbacks on each.
+  // W3 slice d (4.5: a developed slot always differs) released Variation on Progressive, Breakbeat and Lo-fi.
   // Minimal techno Busy 40 (W4).
   "minimalTechno:density",
-  // Progressive Variation 42 (W3 slice d).
-  "progressive:variation",
-  // Drum and bass Register fallbacks 3 / 3 (open, V3: docs/reviews/W3.md), Variation 42 (W3 slice d).
+  // Drum and bass Register fallbacks 2 / 2 (open, V3: docs/reviews/W3.md; 3 / 3 before W3 slice d), Variation 47 (open, V3; 42 before W3 slice d).
   "drumAndBass:register", "drumAndBass:variation",
-  // Breakbeat Variation 19 (W3 slice d).
-  "breakbeat:variation",
-  // Lo-fi Variation 15 (W3 slice d); Tension 52 of 64, fallbacks 0 / 6 (W2 slice a; W4).
-  "loFi:variation", "loFi:tension",
+  // Lo-fi Tension 52 of 64, fallbacks 0 / 6 (W2 slice a; W4).
+  "loFi:tension",
+  // Downtempo Tension 45 of 64, fallbacks 0 / 0 (W3 slice d: B keeps A's first half, 4.5, so B's second half alone
+  // tells the two ends apart; W4 sets `tension`, 5, and holds every knob audible on the twelve vibes).
+  "downtempo:tension",
   // Ambient's lines ended with V2: `melody: "v3"`, every knob exempt (W3 slice a).
 ]);
 const test = marked("knobs", UNMET);
