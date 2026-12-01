@@ -4,6 +4,8 @@ Written on 29 Nov 2026 in a Fable design chat (RUN.md section 6), on `238f2d5`. 
 
 **Revised on 1 Dec 2026 by row V1** (a Fable chat, RUN.md section 6), after bundles 11c to 11e built this spec and could not meet it: 69 lines were left as `it.fails`. `docs/reviews/V1.md` holds one decision per problem; section 12 lists every line of this file V1 changed, with why. Rows W1 to W4 (bundle 11g) build the revision. Where a row M1 to N3 cites a line section 12 names, the line as it stands now wins.
 
+**Revised again on 1 Dec 2026 by row V2** (a Fable chat), after W2 built links and its stop rule fired: 2 of the ten banded vibes reached both the `nctShare` floor and the kept Steps band, 8 were asked. `docs/reviews/V2.md` holds the measurements and one decision per carried line; section 13 lists every line of this file V2 changed. In short: version 3, the planner this spec replaces, passes both of those measures, so they are no longer what version 4 is held to; and no number stops the work again before Pedro has listened (7.1).
+
 Every number in sections 5 to 7 is a starting value: version 4 does not exist yet, so no band here has been tested against it. Whether any line it plays is good is Pedro's ear, through `#lab` (CLAUDE.md).
 
 ## 1. The problem
@@ -124,14 +126,14 @@ Files: `src/music/leadMotif.ts` (motif, realisation, moves, forms, contour, cade
 1. **Rhythm.** The cell's onsets inside the unit, after `busyCell` (as built, so Busy thins or fills the motif and every unit follows).
 2. **Pillars and links** (V1). A **pillar** is the unit's first onset and, where the unit holds three onsets or more, its last. `role: "tone"`, `offset` a whole number of ladder rungs from the unit's anchor. Every other onset is a **link**. A link is a tone on its own rung (an arpeggio note) unless step 4 frees it.
 3. **Shape.** The tones' offsets are a seeded walk under these rules: the first is 0; each is within the profile's `reach` (default 2 rungs) of the anchor; at least one move is not zero; no three equal offsets in a row; after a move of two rungs or more the next move goes back the other way; the net move (last minus first) is one of the profile's `net` values (default -1, 0, 1). In a Hook the Shape knob chooses the net move's sign (4.6).
-4. **Free links: Tension is a count, the seed says which** (V1; was a chance per weak onset between two fitting tones). A link is **eligible** when the onset after it is a tone, the link before it is not free, and a figure fits (below). Of the unit's `E` eligible links, `n = round(Tension x tension x E)` go free, clamped to 0 .. `E`, and at least 1 where `Tension x tension` is 0.15 or more and `E` is 1 or more (`tension` is the profile's multiplier, default 1). Off-beat links go first; a link on a beat goes free only while the unit's strong onsets on chord tones stay at or above the low end of the profile's kept `chordTones` band (spec 10.3), so the kept band holds by construction. With every `figures` weight 0 no link is ever free (Minimal techno). A free link takes its pitch from the tone it leads to, so it resolves by construction:
+4. **Free links: Tension is a count, the seed says which** (V1; was a chance per weak onset between two fitting tones). A link is **eligible** when the onset after it is a tone, the link before it is not free, and a figure fits (below). Of the unit's `E` eligible links, `n = round(Tension x tension x E)` go free, clamped to 0 .. `E`, and at least 1 where `Tension x tension` is 0.15 or more and `E` is 1 or more (`tension` is the profile's multiplier, default 1). Off-beat links go first; a link on a beat goes free only while the unit's strong onsets on chord tones stay at or above the low end of the profile's kept `chordTones` band (spec 10.3), so the kept band holds by construction. With every `figures` weight 0 no link is ever free (Minimal techno). A link is also eligible only while the motif with it free stays within `pitches[1]` (V2, as W2 built it, C59e): Tension frees links of the motif the seed drew and never pushes it past the profile's ceiling or into a redraw, so a motif at its ceiling has fewer eligible links, and the value that gives it more is `pitches[1]`. A free link takes its pitch from the tone it leads to, so it resolves by construction:
    - the note before it and the tone after it are equal: **neighbour** (one stair step above or below that tone, drawn);
    - they differ: **passing** (the stair note one step short of the tone after it, on the side the line comes from; where they are a third apart this is the classic passing tone, where they are further apart it is an approach note left by step);
    - the tone after it is on a new chord: **anticipation** (that tone, early) may be drawn instead;
    - the profile's `figures` weights choose where more than one fits; a weight of 0 forbids the kind;
    - a stair note more than one scale step from the tone it leads to (a pentatonic stair) is not a figure: the link stays a tone (as built, N1).
 5. **Accented figure.** Only where Tension is above 0.66 and the profile allows (`accented`): at most one tone per unit, never the unit's first or last onset, becomes an **appoggiatura** (one stair step above its rung), and the next onset takes the rung.
-6. **Enough pitches.** `pitches[0]` is read as no more than the unit's onsets. A motif with fewer distinct offsets and figures than that is drawn again (cap 8), then again with `reach` one rung wider (cap 8), then set to the fixed shape 0, +1, 0. The fixed shape is counted (`motifShapeFallbacks()`), reported per vibe, and held to 4 of 64 seeds at most on a banded vibe (section 7): a vibe that plays one fixed shape on most seeds has no motif, whatever its fallback count says.
+6. **Enough pitches.** `pitches[0]` is read as no more than the unit's onsets. A motif with fewer distinct offsets and figures than that is drawn again (cap 8), then again with `reach` one rung wider (cap 8), then set to the fixed shape 0, +1, 0. The fixed shape is counted (`motifShapeFallbacks()`), reported per vibe, and held to 4 of 64 seeds at most on a banded vibe (section 7): a vibe that plays one fixed shape on most seeds has no motif, whatever its fallback count says. The count of pitches is made on the motif with every eligible link free (V2, as W2 built it, C59d), so the same motif is drawn at every Tension and the knob changes only how many links go free. At a low Tension a motif may therefore sound fewer than `pitches[0]` pitches; what holds then is the phrase's `distinct` floor (7.1), judged at the style file's Tension.
 
 A motif is data: it holds no MIDI note. That is what lets it be restated.
 
@@ -182,6 +184,8 @@ The form assigns a move slot to each unit. `cad` marks the unit that ends a half
 - **Phrase** is spec 8.5's A, A varied, A, B. A′ is `sequence` or `tail`; B is `answer` or `fragment`, then the cadence. **In a two-unit Phrase (A, B: Lo-fi, Downtempo) B keeps A's first half** (V1): the unit's first bar is A's first bar on the new chord, and the answer or fragment is made of the second bar only, so a four-bar phrase states its motif and brings it back once. At U = 8 each half is a sentence (idea, idea varied, two developed units) and the two halves are a period [S3].
 - **Roll** has no top vibe in version 4's profiles; it gets a generic profile (a one-bar ladder zigzag with neighbour figures, `sequence` on every chord change, the octave where the profile allows).
 - **Drift** develops by `sequence` of one rung and `augment`; its figures are the held-over tone that steps down.
+- **Which of Drift's tones can be held** (V2; C59b, C59c). As W2 built it a tone was eligible only where it sounded over a bar line, or over a half bar and was not the unit's last, so a cell of one onset a bar had none to hold: Tension gave different notes on 31 of 64 seeds on the generic Drift and 24 on Dub techno, and no `melody` value moves a count of none. Now: a tone after the unit's first is eligible wherever it stands, the unit's last onset and a two-onset unit's second onset among them (V1's line, which was not built). Where it sounds over a bar line or a half bar it is split after that line, as built. Where it sounds over neither it must be four sixteenths or longer and is split at its middle. Either way the first part is the stair note above and the second the tone, two sixteenths or longer: an appoggiatura that steps down [S8]. Only the phrase's last onset is never held, because the ending owns its pitch (4.7). The count is 4.2 step 4's. This is built after 4.3's step-back rule: W2's trial of it failed only on two pins of the old rule (the steps back owed into the closed ending, which 4.3 no longer owes, and "not on the unit's last tone"), and those tests are rewritten with it (7.1).
+- **A Hook, Phrase or Roll unit of two onsets has no link** (V2): its second onset ends the unit, and a figure there would resolve into the next unit's first note, which a restatement may not bend (4.3).
 
 **Variation** (spec 8.5: how much the end of a phrase differs from its start). At 0 every `v` and primed slot is `repeat` and only the cadence differs. Rising, slots are developed from the last backwards; at 1 every slot not marked `a` or `A` is developed. In Hook it scales how much of the last unit changes: at 0 the ending note, at 1 its tail and one `displace`. **A developed slot always differs** (V1; 11 to 23% of developed slots still played `repeat`): where none of the slot's weighted moves fits, it takes `sequence` by one rung, then `tail` on its last tone alone, and only then `repeat`, which is counted.
 
@@ -231,7 +235,7 @@ Spec 10.3 holds word for word: a phrase loops unchanged; when Lock lets it chang
 - `leadProfile(...)` at version 4 returns the vibe's profile with its `melody` block; a vibe or style without one gets `GENERIC_MELODY[style]`.
 - `validateSong` accepts 4 through `LEAD_VERSIONS`; a version 3 jam survives a save and a load.
 - **Drone** sets `melody: "v3"`: version 4 plays version 3's planner for it (one or two held tones moving a step is not a motif).
-- **Ambient** keeps version 3's chain for its rhythm (cells of 7, 11 and 13 beats laid end to end); the unit is the chain cell. D2 under Decisions for Pedro (parallel loops, or the 64-bar line goes) is not touched here.
+- **Ambient** sets `melody: "v3"` too (V2; it kept version 3's chain for its rhythm and gave it version 4's pitches). Cells of 7, 11 and 13 beats laid end to end never line up, by spec 10.3, so there is no unit to restate: over 64 seeds `motifRhythm` is 0.08 and `motifShape` is null on 47. The chain dropped Drift's held tone on most seeds (Tension differed on 31 of 64) and Phrase fell back on 2. No section of any jam plays Ambient's lead (C41). The lab offers Ambient round 1 only, as it does Drone (`src/lab/lab.ts` reads `melody`). D2 under Decisions for Pedro (parallel loops, or the 64-bar line goes) is not touched here.
 
 ### 4.10 Every knob stays audible
 
@@ -241,7 +245,8 @@ Spec 8.5's test runs on version 4 for each planned style and each profile: at a 
 
 - **64 seeds** (1 + 7919 i), 32 bars, or four of the vibe's change points for Lock where that is longer. The knob is audible when the two ends give different notes on at least 48 of the 64 and neither end falls back to version 3 on any seed. 48 is a floor that holds (7.1).
 - **Shape's ends are Rise and Fall.** Shape is a selector, not a range; Free is the profile's own choice and may equal either.
-- **Exempt, by name:** Tension on a profile whose `figures` weights are all 0 (Minimal techno: no figures by design); every knob on `melody: "v3"` (Drone). Nothing else is exempt: a line that cannot be met is a planner fault or a spec question, not a mark.
+- **Exempt, by name:** Tension on a profile with no figure to play, which is one whose `figures` weights are all 0 (Minimal techno: no figures by design) or whose pool is one chord (Deep techno, V2: spec 10.3 gives it root, flat third, fifth and flat seventh, its tonic seventh chord, with one pair a scale step apart; a figure exists on 31 of 64 seeds and no value changes that; the count is printed in the table, not judged); every knob on `melody: "v3"` (Drone, and Ambient since V2). Nothing else is exempt: a line that cannot be met is a planner fault or a spec question, and since V2 it is listed as open with its numbers (7.1), not marked and left.
+- **Tension's line is the floor on "not only the chord"** (V2, 7.1). At Tension 0 every onset is a chord tone (tested since W2). So the two ends differing on 48 seeds means that on 48 seeds the line leaves the chord when the knob asks it to. A share of notes off the chord at one knob position is a default, not a floor.
 
 | Knob | In version 4 |
 |---|---|
@@ -269,7 +274,7 @@ melody?: "v3" | {
   stride?: number;              // rungs an anchor may move between units (2)
   peak?: "once" | "any";
   figures: { passing: number; neighbour: number; anticipation: number };  // weights among the kinds that fit; all 0: no free link
-  tension?: number;             // multiplies Tension in 4.2's count of free links (1)
+  tension?: number;             // multiplies Tension in 4.2's count of free links (1; 0.5 .. 3); see below
   accented?: boolean;
   closed?: "root" | "high";
   bands4: Partial<Record<MelodyMeasure | MeasureName, Band>>;
@@ -290,13 +295,14 @@ The lead style, cells, pool, phrase, `changeBars` and `changes` are the profile'
 | 2-step | Hook, 4 | 2 bars, short and off the beat, 3 to 5 pitches | a, a′. Last unit: `displace` by a sixteenth | Zigzag inside the motif | Neighbour and passing, weak | Closed on root or third |
 | Breakbeat | Hook, 4 | 2 bars: call and response on the pentatonic, 4 to 6 pitches | a, a′. Last unit: `fragment` of the call | Arch inside the motif | Passing, weak | Open at bar 2, closed at bar 4 |
 | Lo-fi | Phrase, 4 | 2 bars, behind the beat, pentatonic, 4 to 6 pitches | A, B: A's first bar again, then `answer` and the cadence (4.5) | The style file's Shape, as set (Valley); no direction is claimed | Neighbour, weak | Closed on root or third by step down |
-| Ambient | Drift, 8 | A chain cell's 2 to 3 notes | `sequence` one rung, `augment`; the chain as built | Arch, slow | The held tone over a chord change | One ending; heard only in the lab |
+| Ambient | Drift, 8 | `melody: "v3"` (V2) | Version 3's planner | | | |
 | Drone | Drift, 8 | `melody: "v3"` | Version 3's planner | | | |
 | Downtempo | Phrase, 4 | 2 bars, 3 to 4 notes | A, B: A's first bar again, then `answer` or `fragment` (4.5) | Arch | Passing, weak | Closed on root; Lock: note or ending (as set) |
 | Synthwave | Hook, 4 | 1 bar of eighths, 5 to 7 pitches, `reach` 3 | a, a, a, a′: bars 1 to 3 the same onsets, their played lengths judged at Slide 0. Last unit: `tail` | Arch inside the motif | Neighbour and passing, weak | Closed on root at bar 4 |
 
 - **2-step.** F4's close narrowed its lead (Range 0.05, Note length 0.65, commit `a3b40e8`) so its drop measures wider. Version 4 keeps those knob values. Any row that makes version 4 the default for 2-step runs smoke part drop-3 on it (row M9).
-- **Progressive, Dub techno, Ambient and Drone** play no layer in Lead mode in any section (C41). Their profiles are heard only in `#lab`, as today. **So no band is claimed for them** (V1): Progressive, Dub techno and Ambient keep their `melody` blocks and are held to the lines that keep a planner honest (0 of 64 fallbacks, the floors, no unresolved figure, every knob audible by 4.10), their measures are printed in the table, and the lab is their only judge. The ten **banded vibes** are the other ten of the table above.
+- **Progressive, Dub techno, Ambient and Drone** play no layer in Lead mode in any section (C41). Their profiles are heard only in `#lab`, as today. **So no band is claimed for them** (V1): Progressive and Dub techno keep their `melody` blocks and are held to the lines that keep a planner honest (0 of 64 fallbacks, the floors, no unresolved figure, every knob audible by 4.10), their measures are printed in the table, and the lab is their only judge. Ambient and Drone play version 3's planner (4.9). The ten **banded vibes** are the other ten of the table above; **twelve vibes have a block** (V2: thirteen before Ambient left).
+- **`tension`: about half the links by default** (V2). The count of 4.2 is linear, so at the usual Tension of 0.35 a third of a unit's eligible links go free, and the line is the chord's arpeggio with a recurring shape (Melodic techno: a third is 0.40 of its note-to-note pairs, a step 0.19). Synthwave at `tension` 2.5 frees nearly all of them and reads as a line moving by step (a step 0.59), with the same `floorShape`. That default came from the formula, not from a decision. So W4 sets each block's `tension` to the lowest of 1, 1.5, 2, 2.5 and 3 at which Tension x `tension` is 0.5 or more at the style file's Tension (0.35 gives 1.5, 0.2 gives 2.5, 0.5 gives 1), never under the value W2 set, and only where it costs no knob line and no fallback; where it costs one, the highest value under it that costs none, listed. Minimal techno has no figures and is left. A starting value like every other here: after H9 one number per vibe makes version 4 plainer or freer.
 
 ## 6. Measures
 
@@ -321,7 +327,7 @@ The lead style, cells, pool, phrase, `changeBars` and `changes` are the profile'
 
 `motifShape` has a second reading, `floorShape`, used for its low end (7.1): the same measure over the units that can restate the motif. It lives in `src/music/melodyAudit.ts` (row W1), not in a test helper, and every table prints both.
 
-`density`, `syncopation` and `nctStrong` are reported, not banded (V1, section 7).
+`density`, `syncopation` and `nctStrong` are reported, not banded (V1, section 7). Spec 10.3's `steps` is reported beside them for version 4 (V2, 6.1).
 
 `motifRhythm` and `motifShape` are reported together and banded together: recurrence with a ceiling below 1 on at least one of them wherever the form develops a unit, so plain repetition cannot pass as development [S2].
 
@@ -331,13 +337,13 @@ No existing threshold or test changes. `leadProfiles.test.ts`, `leadAudit.test.t
 
 | Spec 10.3 measure | For version 4 | Why |
 |---|---|---|
-| Steps | **Kept**, the vibe's band unchanged | "Mostly steps" and the leap rule are spec 10.3 and hold. |
-| Chord tones on strong onsets | **Kept**, the band unchanged, and `nctShare`, `nctResolved`, `nctStrong` added | The floor stays: strong onsets take chord tones. With a floor and no ceiling, a line of nothing but chord tones passes; eight vibes sit at 0.84 or more of all onsets (1.2). `nctShare` adds the missing floor on tension, `nctResolved` its release. |
+| Steps | **Reported, not judged** (V2; was kept, the vibe's band unchanged). The leap rule is kept and tested (`lineBreaks`, 4.3) | Spec 10.3's "mostly steps" bullet is a leap rule: a fifth at most, then the step back. That holds. The band beside it was set around version 3's lines, and version 3 sits inside it on 54 to 64 of 64 seeds on every vibe by stepping between a chord tone and its neighbour and back (`docs/reviews/V2.md`). That wobble is what section 1 sets out to replace, so the band cannot be what version 4 is held to. With every block value at its end, version 4 sits inside it on 23 of 64 seeds on Melodic techno and 8 on 2-step. |
+| Chord tones on strong onsets | **Kept**, the band unchanged, and `nctShare`, `nctResolved`, `nctStrong` added | The floor stays: strong onsets take chord tones. With a floor and no ceiling, a line of nothing but chord tones passes; eight vibes sit at 0.84 or more of all onsets (1.2). `nctShare` measures the tension, `nctResolved` its release. (V2: `nctShare` is a band set from the table, with no floor of its own; the floor on "not only the chord" is Tension's knob line, 4.10.) |
 | Bar reuse | **Replaced** by `motifRhythm` and `motifShape`; not banded for version 4 | It compares each bar's onsets with bar 1's and nothing of pitch. Over two-bar cells it reads 3/7 in an 8-bar phrase and 1/3 in a 4-bar one whatever the line does (eight vibes sit on 0.43 or 0.33 with no spread over the seeds, `F4-after.md`), so those bands were set around the cell length, not the line. `displace`, `fragment` and `rest` change a bar's rhythm on purpose. |
 | Range | **Kept**, the band unchanged | |
 | Rest | **Kept**, the band unchanged | |
 
-Where version 4 cannot sit inside a kept band, the row reports it in Carried with the numbers. The band is not moved.
+Where version 4 cannot sit inside a kept band (chord tones, range, rest), the row reports it in Carried with the numbers. The band is not moved.
 
 ## 7. Bands for version 4
 
@@ -360,7 +366,7 @@ Starting values, to be tested over the audit's 8 seeds (first phrase, and the ph
 | Downtempo | 0.5 .. 1 | 0.6 .. 1 | 4 .. 7 | 0.05 .. 0.3 | 0.85 .. 1 | 1.5 .. 3 | 0 .. 0.5 | endClosed 6 of 8 |
 | Synthwave | 0.8 .. 1 | 0.7 .. 1 | 5 .. 8 | 0.15 .. 0.4 | 0.85 .. 1 | 4 .. 6.5 | 0.05 .. 0.4 | cadencePair 6 of 8 |
 
-Also for every banded vibe: `endLong` 1 .. 4; the fallback to version 3's planner used on 0 of 64 seeds; the fixed motif shape (4.2 step 6) on 4 of 64 at most; and the kept bands of 6.1.
+Also for every banded vibe: `endLong` 1 .. 4; the fallback to version 3's planner used on 0 of 64 seeds; the fixed motif shape (4.2 step 6) on 4 of 64 at most; and the kept bands of 6.1 (chord tones, range, rest).
 
 **What V1 took out of this table, and why.** The numbers stay printed above as the record of what was first asked; these are no longer judged:
 
@@ -370,16 +376,24 @@ Also for every banded vibe: `endLong` 1 .. 4; the fallback to version 3's planne
 - **Lo-fi's direction** (section 5). **Melodic techno's peakAt** now starts at 0.25, not 0.4: its form climbs in A′ (bars 3 and 4), which the old band forbade.
 - **The values of `nctShare` and of the kept Steps band are the two the old planner could not reach on any vibe.** They are not loosened here: links (4.2) are what must reach them, and row W2 stops the bundle if they do not (its stop rule). Row W4 then sets every banded value once from the measured table, inside 7.1.
 
+**What V2 took out, and why** (`docs/reviews/V2.md`). W2 built links and its stop rule fired: 2 of 10 vibes. Measured then, on the same 64 seeds:
+
+- **Version 3 passes both measures.** It sits inside the kept Steps band on 54 to 64 of 64 seeds on every vibe and has `nctShare` of 0.05 or more on 51 to 64 seeds on eight vibes of ten. It is the planner section 1 replaces. A measure it passes does not say what was wrong with it.
+- **No `melody` value reaches them.** At Tension 1, `tension` 3, both figure kinds weighted and `pitches[1]` 12, four vibes of ten meet the stop rule's two lines.
+- So **the kept Steps band is not judged on version 4** (6.1), and **`nctShare` has no floor** (7.1): W4 sets its band from the table with the others, and its low end may be 0. The stop rule is gone with them.
+- **Ambient's row** is version 3's planner (4.9).
+
 ### 7.1 Rules for setting them
 
 Bands written before the thing they judge can be bent to fit it. So:
 
-- **Floors that hold.** For a banded vibe: `motifShape`'s low end is never under 0.6; `distinct`'s never under 3 (2 for Minimal techno); `nctShare`'s never under 0.05 at the style file's Tension (0 for Minimal techno); a knob is audible on 48 of 64 seeds or more (4.10). The first two say in numbers what Pedro said in words (a motif, more than two notes); the third is "not only the chord". Moving any is a spec change, for a Fable chat, not a builder's. `motifShape`'s low end is judged on `floorShape` (section 6): a Phrase's `B` redraws the shape by design and is left out where the form has other units to judge; in a two-unit Phrase (A, B: Lo-fi, Downtempo) B's first half restates A's (4.5) and the floor is judged on that half (V1; N2 had left these two vibes with no floor at all). The high end is judged on every unit.
+- **Floors that hold.** For a banded vibe: `motifShape`'s low end is never under 0.6; `distinct`'s never under 3 (2 for Minimal techno); a knob is audible on 48 of 64 seeds or more (4.10). The first two say in numbers what Pedro said in words (a motif, more than two notes); the third, on Tension, is "not only the chord". Moving any is a spec change, for a Fable chat, not a builder's. (V2 took out a fourth, `nctShare` never under 0.05 at the style file's Tension: version 3 clears it on eight vibes of ten, version 4 cannot on five whatever the block holds, and a share at one knob position is a default. Tension's line says the same thing in a way that can fail.) `motifShape`'s low end is judged on `floorShape` (section 6): a Phrase's `B` redraws the shape by design and is left out where the form has other units to judge; in a two-unit Phrase (A, B: Lo-fi, Downtempo) B's first half restates A's (4.5) and the floor is judged on that half (V1; N2 had left these two vibes with no floor at all). The high end is judged on every unit.
 - **Version 3 must fail.** For each banded vibe a test asserts that version 3, on the same seeds and style file, falls outside at least one `bands4` band (as F3 did for version 1). A profile whose bands version 3 passes says nothing new.
 - **A band may move only inside its row.** The builder of M5 to M7 may move a starting value, within the floors, before the row closes; each move is listed with the measured table in the row's review file and under Choices. After the row closes a band is a threshold like any other and is never loosened. **V1 opens this once more, for row W4 only:** the planner under the bands changed (4.2), so W4 sets each banded value from W3's measured 64-seed table, inside the floors, every move listed with its before, after and the table row that argues it. A band set there must still fail version 3, and must not be wider than twice the spread the 64 seeds show.
-- **Bands follow the planner, not the other way round.** Bundles 11d and 11e tuned about 250 `melody` values against bands written before any planner existed, and released five lines. A band no value of the block can move is a spec fault and goes back to a Fable chat with its numbers; it is not tuned against, and it is not left as a mark.
+- **Bands follow the planner, not the other way round.** Bundles 11d and 11e tuned about 250 `melody` values against bands written before any planner existed, and released five lines. A band no value of the block can move is a spec fault; it is not tuned against, and it is not left as a mark with no owner (V2: where it goes is the next rule).
+- **A line that cannot be made true is listed, and the work goes on to the ear** (V2; this replaces W2's and W4's stop rules). The melody work has stopped twice for a design chat on measures that, once measured, did not separate version 3 from version 4. Nothing outside `#lab` plays version 4, and M9 moves a vibe to it only on Pedro's taps, so an unmet line costs him nothing while a third stop costs another round before he has heard a note. So: when the fix a row names for a line is built and measured and the line is still false, the builder stops tuning it (twenty values at most), writes its numbers and what was tried in the row's review file, and gives its mark the owner `V3`; the table lists it as open and the main chat adds it to C60 in Carried. A line may be listed only after its named fix is built; the reviewer checks that. W4 then closes, H9 runs, and V3 is a row in Later that runs only if Pedro asks for it once he has listened.
 - **Tests of version 4 follow this file.** Where V1 changed a line, the test of version 4 that held the old line is rewritten to the new one in the row that builds it, and listed with its old and new assertion in the row's review file. This covers only version 4's own tests (`leadMotif*.test.ts`, `leadV4.test.ts`, `m5` to `m7Profiles.test.ts`, `n3After.test.ts`, `melodyAudit` tests). Tests, fixtures, tables and thresholds of versions 1 to 3, of the lab's round 1 and of the smoke are never edited.
-- **No mark without an owner.** An `it.fails` names the open row that will release it. After W4 none is left; a line still unmet is in Carried with its numbers and the bundle stops for a Fable chat.
+- **No mark without an owner.** An `it.fails` names the open row that will release it. After W4 none is owned by a W row; any still left is owned by `V3`, is in Carried (C60) with its numbers and what was tried, and is named in README and in the reply (V2; was: the bundle stops for a Fable chat).
 - **64 seeds.** The rerun's misses are listed for Carried; no band is widened to take one in (as F3 and F4). The knob lines and the fallback counts are judged on the 64 themselves (4.10).
 - **After Lock.** "The phrase after four change points" is judged on every loop up to the fourth change point, at the style file's Lock and at Lock 0, not on the fourth alone (which repeated loop 0 on 39 of 40 seeds, so it judged nothing).
 - **The numbers say whether a line has a motif, a direction and a release.** They do not say it is good.
@@ -405,7 +419,7 @@ Bands written before the thing they judge can be bent to fit it. So:
 - **Stored** in the same store under a new key shape, `vibe:index:r2`: `{ order: [vA, vB, vC], A?, B?, C?, best?, same? }`. The order is stored with the verdicts, so the tally unmasks them, as `newSide` does in round 1. `parseStore` accepts both shapes and drops anything else.
 - **Tally.** A second line beside round 1's: per vibe with a verdict, then the total, for each of v1, v3 and v4: kept, killed, best; and the count of seeds marked Same.
 - **Lead forward,** one switch for the whole page, off by default: the lab's song plays with the Synth and the other layer off in its section, so the lead is heard over drums and bass. It applies to every side alike and changes no level or patch. It answers "too quiet to judge" without touching the mix. Stored in the page's state only.
-- **Drone** shows a note that versions 3 and 4 are the same planner there, and offers round 1 only.
+- **Drone** shows a note that versions 3 and 4 are the same planner there, and offers round 1 only. So does **Ambient** since V2 (4.9).
 - A round switch at the top chooses which round's rows are shown; round 2 is the default. Both tally lines always show.
 
 ### 8.3 Copy results
@@ -446,6 +460,14 @@ Added by V1 (bundle 11g; full text in `docs/BACKLOG.md`):
 | W3 | Statements, endings and knob ends (4.3, 4.5 to 4.8) | Only in `#lab` |
 | W4 | The ten banded profiles retuned, bands set once from the table, no mark left | Only in `#lab` |
 
+Changed by V2 (full text in `docs/BACKLOG.md`):
+
+| Row | What | Sound changes |
+|---|---|---|
+| W3 | Gains a first slice, V2's lines that change no planner code (Ambient on `"v3"`, Deep techno's Tension exempt, the kept Steps band and the `nctShare` floor out of the tests), and Drift's held tone (4.5) in its second | Only in `#lab` |
+| W4 | No stop rule. Three floors, bands from the table, `tension` at about half the links, any line still false listed as open (owner V3, C60) | Only in `#lab` |
+| V3 | In Later: a Fable chat on the open lines and the round 2 tally, only when Pedro asks | No |
+
 Until M9, version 4 is heard only in `#lab`. M9 runs only when the starter's `Notes:` line carries a round 2 tally.
 
 ## 10. Choices for Pedro's veto
@@ -478,6 +500,16 @@ Added by V1 (1 Dec 2026), same rule: taken, he vetoes.
 21. **A four-bar Phrase brings its first bar back in B** (4.5), so Lo-fi and Downtempo have a motif to recognise.
 22. **Section 5 takes N3's four measured values:** Melodic techno's B `fragment` 3, `answer` 1; 2-step's passing figure; `accented` on Progressive and Drum and bass; Synthwave `reach` 3.
 23. **Drift's claim is smaller:** its four cells hold 20 motifs, so 16 seeds give at least 8 different ones, not 16. No new cells (choice 12 stands).
+
+Added by V2 (1 Dec 2026), same rule: taken, he vetoes.
+
+24. **Version 4 is not judged on the kept Steps band** (6.1). Version 3 passes it by stepping between two notes; the leap rule stays. Override if: he wants version 4 held to "mostly steps" as a number; then the band needs a planner whose notes between chord tones walk the scale, which is a new design.
+25. **`nctShare` has no floor; Tension's knob line is the floor on "not only the chord"** (4.10, 7.1).
+26. **About half of a unit's links go free at the style file's Tension** (section 5, `tension`). Version 4 will leave the chord more in the lab than it does today. Override if: it sounds busy or wrong; one number per vibe takes it back.
+27. **Ambient plays version 3's planner under version 4, as Drone does** (4.9). Only the lab changes: Ambient offers round 1 only. Override if: he wants a version 4 line for Ambient, which needs D2 settled first.
+28. **No number stops the melody work again before he listens** (7.1). A line still false after its fix is built is listed as open and the bundle goes on to H9; V3 runs only if he asks. Override if: he wants every floor met before he spends time in the lab; then V3 opens on W4's list.
+29. **Deep techno's Tension is exempt** (4.10): four pool notes, all of one chord. Override if: he moves Deep techno to version 4 and the knob feels dead; then figures may leave the pool at high Tension, a spec change.
+30. **Drift's held tone needs no bar line, and a Hook unit of two onsets gets no link** (4.5).
 
 ## 11. Sources
 
@@ -518,3 +550,20 @@ Opened and not used: Ableton's "Linear Rhythm in Melodies" (it is about splittin
 | 7 | Bands for thirteen vibes over twelve measures | Density, syncopation, `nctStrong`, the three lab-only rows and Lo-fi's direction reported only; Melodic techno's peakAt from 0.25; the fixed shape capped |
 | 7.1 | Two floors; bands move in M5 to M7 only; the fourth change point | Four floors; W4 sets bands once from the table; tests of version 4 follow the spec; no mark without an owner; every loop after Lock |
 | 9, 10 | Nine rows, fourteen choices | W1 to W4; choices 15 to 23 |
+
+## 13. What V2 changed (1 Dec 2026)
+
+`git diff d3ba93a -- docs/MELODY-SPEC.md` shows the old text of each. The measurements and the decision behind each, with the carried line it answers (C59), are in `docs/reviews/V2.md`.
+
+| Where | Was | Now |
+|---|---|---|
+| 4.2 step 4 | Unsaid: W2's builder made `pitches[1]` part of "a figure fits" | Said, as built |
+| 4.2 step 6 | Unsaid: W2's builder counted `pitches[0]` with every eligible link free | Said, as built; the phrase's `distinct` floor is what holds at a low Tension |
+| 4.5 | Drift's held tone only over a bar line or a half bar, never on a unit's last onset | Any tone of four sixteenths or more, the unit's last among them; never the phrase's last onset. A Hook, Phrase or Roll unit of two onsets has no link |
+| 4.9, 5, 8.2 | Ambient: version 3's chain with version 4's pitches | Ambient `melody: "v3"`; twelve vibes have a block; the lab offers it round 1 only |
+| 4.10 | Two exemptions; a line that cannot be met is not a mark | Deep techno's Tension exempt by name; Tension's line is the floor on "not only the chord"; an unmet line is listed as open |
+| 5 | `tension` 1 unless W2 set it | About half the links free at the style file's Tension, set by W4 |
+| 6, 6.1 | Steps kept, the vibe's band unchanged | Steps reported; the leap rule kept. `nctShare` a band with no floor of its own |
+| 7 | `nctShare` and kept Steps "not loosened", W2 stops the bundle if links do not reach them | Both out of what version 4 is held to, with the numbers that say why |
+| 7.1 | Four floors; an unmet line stops the bundle for a Fable chat; after W4 no mark | Three floors; an unmet line is listed as open, owner `V3`, and the bundle goes on to H9; after W4 no mark owned by a W row |
+| 9, 10 | W3, W4 as V1 wrote them; choices to 23 | W3 and W4 as rewritten, V3 in Later; choices 24 to 30 |
