@@ -72,7 +72,7 @@ Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3
 
 ## Where it is going
 
-**Next, V1, then bundle 12** (bundle 11e is built: N1 to N3, `docs/MELODY-SPEC.md`): the fixes bundle 11d left. Its profiles for the fourteen top vibes follow the spec; N1 built the missing planner features (Minimal techno's endings, Drum and bass's big leap, Ambient's rhythm chain, Roll's sequence, figures that resolve), but the planner still cannot meet most of the bands (C56), and the spec contradicted itself in six places. N2 settled six of them in the spec (Lo-fi's Shape pick is not applied: it would change version 3's Lo-fi line), and N3 retuned the profiles; most band lines stay unmet and carried (C56, C57), and V1 settles them before bundle 12 starts. Bundle 11d built the lab's second round: `#lab` plays versions 1, 3 and 4 of the same seed side by side, with Keep, Kill, Best and Same and a Copy results button; what a new jam plays does not change. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Bundle 13 runs on Pedro's notes: Retouch (row G7) from playing the app, and M9, which moves new jams to lead version 4 vibe by vibe from his round 2 tally. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
+**Next, bundle 11g, then bundle 12** (`docs/MELODY-SPEC.md`, `docs/reviews/V1.md`): lead version 4 as bundles 11c to 11e built it follows a spec it could not meet. Its motif is made of chord tones only, so it could reach neither the share of notes outside the chord nor the "mostly steps" band, whatever the profiles were set to; and several of its tests judged less than they said. V1, a design chat on 1 Dec 2026, revised the spec and wrote bundle 11g (W1 to W4): an audit that can fail, a motif that leaves the chord through links with Tension counting how many, statements and endings that hold, then ten profiles retuned with no unmet line left marked. Only `#lab` plays version 4 until Pedro's round 2 tally (H9, after bundle 11g). Bundle 11d built the lab's second round: `#lab` plays versions 1, 3 and 4 of the same seed side by side, with Keep, Kill, Best and Same and a Copy results button; what a new jam plays does not change. Then bundle 12 (F5 to F7): the harmony pad, a touch surface that moves the pitch of the whole piece inside the current chord; Perform sizing for the Legion Y700; and Signature, a 25th vibe. Bundle 13 runs on Pedro's notes: Retouch (row G7) from playing the app, and M9, which moves new jams to lead version 4 vibe by vibe from his round 2 tally. Bundles 7b, 8 (tablet) and 9 (the APK) are done.
 
 The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 
@@ -109,10 +109,11 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | N1 | Melody fixes: the planner's missing features (Minimal techno's endings, Drum and bass's big leap, Ambient's chain, Roll's sequence, non-chord-tone figures) | Done (30 Nov 2026), most unmet lines carried (C56); heard only in `#lab` |
 | N2 | The spec's conflicts settled (seven lines of `docs/MELODY-SPEC.md`) | Done (30 Nov 2026); no app code changed |
 | N3 | The fourteen profiles retuned; `docs/reviews/N3-after.md` is the table of fourteen | Done (1 Dec 2026), most Done-when lines still unmet and carried (C57); heard only in `#lab` |
-| V1 | A Fable chat that settles what bundle 11e leaves and rewrites the rows that follow | Planned, builds nothing |
-| F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), not started |
+| V1 | A Fable chat that settled what bundle 11e left: `docs/MELODY-SPEC.md` revised (its section 12), bundle 11g written | Done (1 Dec 2026); built nothing, `docs/reviews/V1.md` |
+| W1 to W4 | Melody, settled: the audit, links (a motif that leaves the chord), statements and endings, ten profiles retuned | Planned (bundle 11g), next; heard only in `#lab` |
+| F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), waits for bundle 11g |
 | G7 | Retouch from Pedro's notes | Always open |
-| M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9, deferred until after bundle 11e) |
+| M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9, after bundle 11g) |
 
 `docs/BACKLOG.md` is the live version of this table.
 

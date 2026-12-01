@@ -80,3 +80,7 @@ Process problems:
 
 - Bundle 12 (F5 to F7) waits for V1.
 - N3's Done-when ("the first six lines of M5's Done-when hold for every vibe the planner can now meet") is mostly unreachable until the spec questions above are decided; V1 decides them, and a new bundle (11g) then builds and retunes on the settled spec.
+
+## Settled
+
+V1, 1 Dec 2026: every entry above has a decision in `docs/reviews/V1.md`, and its work, where it has any, is a row of bundle 11g (W1 to W4). This file is closed; nothing is appended to it.

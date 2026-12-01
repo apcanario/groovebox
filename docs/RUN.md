@@ -9,6 +9,8 @@ Groovebox, next bundle. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5
 
 Pedro may add a third line starting `Notes:` with what he heard on the phone.
 
+**A row marked "Fable chat" in the backlog (a V row) is never worked from this starter.** A chat that finds one as the next open row builds nothing, says so in one line and gives that row's own prompt (section 5, Next). V rows run first: no bundle after an open V row is started.
+
 ## 1. The main chat is thin
 
 - It runs on Sonnet 5.5. It records the model it actually ran as.
@@ -58,7 +60,7 @@ For each row of the bundle, in order:
 
 ## 4. Close the row
 
-1. The chat runs `npm run check` and the full smoke (`npm run smoke`) itself, once per row; the ledger skips parts already green on their own fingerprints. Both must pass.
+1. The chat runs `npm run check` and the full smoke (`npm run smoke`) itself, once per row; the ledger skips parts already green on their own fingerprints. Both must pass. The smoke is run in the foreground and polled until it ends, or by one fresh agent whose whole job it is; never detached: a process the chat leaves running dies a few minutes after its reply (bundle 11e lost two full smokes that way). A close can take 80 minutes of polling; if a restart kills it, run it again and the ledger keeps the green parts.
 2. Update `docs/BACKLOG.md`: move the row to Done. Add anything found but not fixed to **Carried**, with the row it belongs to.
 3. Update `README.md` as `CLAUDE.md` says: what the app does today, and the status table. A row that changes anything stated in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md.
 4. Add the row to `docs/CHANGELOG.md`: date, row, models that ran, what changed, script results, choices taken.
@@ -98,8 +100,8 @@ One reply at the end of the chat, in this order:
 3. **Choices:** each open choice taken, one line each, so Pedro can veto.
 4. **Listen for:** three to five specific things to try on the phone, each a thing he can hear or feel. This is the only test that matters.
 5. **For Pedro by hand:** only what no agent can do. Repeat every open item from the backlog's By-hand list until he says it is done.
-6. **Next:** always the last thing in the reply, never left out, also when the chat stopped early. One line naming the next open bundle and what it builds, then the starter in a code block with an empty third line `Notes:` for Pedro to fill. Everything the next chat must fix is already in the backlog's Carried list, so the starter never changes. When every row before G7 is Done, the next bundle is G7 Retouch, and the line says it needs his notes to run.
+6. **Next:** always the last thing in the reply, never left out, also when the chat stopped early. **A V row comes first.** If the first row not in Done is a Fable chat (V1, or a V row a stop rule has moved into a bundle, as W2's and W4's do with V2), Next is one line naming that row and what it settles, then that row's own prompt from `docs/BACKLOG.md` in a code block, and the line says it runs on Fable and that no Sonnet chat runs before it; the starter is not given. Otherwise: one line naming the next open bundle and what it builds, then the starter in a code block with an empty third line `Notes:` for Pedro to fill. Everything the next chat must fix is already in the backlog's Carried list, so the starter never changes. When every row before G7 is Done, the next bundle is G7 Retouch, and the line says it needs his notes to run.
 
 ## 6. When to leave this model
 
-Building a row from the spec does not need Fable. Use a Fable chat only when the spec itself has to change shape: a new instrument, a different screen model, a new way of generating notes. That chat rewrites `docs/SPEC.md` and the backlog rows, and builds nothing.
+Building a row from the spec does not need Fable. Use a Fable chat only when the spec itself has to change shape: a new instrument, a different screen model, a new way of generating notes. That chat rewrites `docs/SPEC.md` (or `docs/MELODY-SPEC.md`) and the backlog rows, and builds nothing. It is also where a build bundle sends what it cannot meet: a row whose Done-when line no value or fix inside the row can make true does not keep trying and does not leave a mark; it carries the numbers and stops for a V row (V1 on 1 Dec 2026, `docs/reviews/V1.md`). A V row closes with `npm run check` only, since it changes no file the smoke reads, a line in the changelog, and a Next that gives the starter.
