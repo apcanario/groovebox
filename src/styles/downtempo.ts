@@ -34,7 +34,7 @@ export default {
     bands: { steps: [0.45, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [1, 9], rest: [0.45, 0.85] },
   },
   // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase, a 2-bar motif of 3 to 4 notes, A, B
-  // (answer or rest); Free an arch; passing figures, weak; closed on root.
+  // (answer); Free an arch; passing figures, weak; closed on root.
   melody: {
     motifBars: 2,
     pitches: [3, 4],

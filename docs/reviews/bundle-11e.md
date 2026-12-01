@@ -73,3 +73,10 @@ Head `d141334` (main). Player: Opus 5.5, fresh. Read: `CLAUDE.md`, `docs/RUN.md`
 **F4. MINOR. README's "Next" paragraph reads as if all of N2's picks landed.** Where: `README.md:75` ("the spec contradicts itself in six places; N2 settled the conflicts and N3 retuned the profiles"). Evidence: Lo-fi's Shape `fall` is in the spec (section 5) but not in `src/styles/loFi.ts` (still `valley`; `loFi:shape-fall` `it.fails`). The sentence also mixes "N1 built ... but the planner still cannot meet" with the later rows in one run. Fix (main chat): one clause, "N2 settled six of them in the spec (Lo-fi's Shape pick is not applied: it would change version 3's Lo-fi line)".
 
 Not findings (already in the handoff, checked true on this head): the 4-seed knob judge against 64 seeds; the L4 loop that repeats L0; the fallback shape 0, +1, 0 that no test counts; `m4fixtures` replaying stored knobs (true today, scratch check above, but still not guarded by a test); Lo-fi's Shape against version 3; the picks past section 5 (Melodic techno `answer`, 2-step `passing`, `accented` on Progressive and Drum and bass, Synthwave `reach` 3).
+
+## Fixes applied
+
+- F1: CHANGELOG N3 line and BACKLOG Done N3 now agree with K2: `kick` failed twice (zero crossings, then a late Click onset), passed on the third run; `core` once.
+- F2: C56(h) closed by N3.
+- F3: `src/styles/downtempo.ts` comment reads "(answer)"; nothing else in the file changed.
+- F4: README "Next" says N2 settled six conflicts in the spec and Lo-fi's Shape pick is not applied (it would change version 3's Lo-fi line).
