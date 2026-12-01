@@ -52,6 +52,8 @@ export interface Motif {
   notes: MotifNote[];
   draws: number;
   fallback: boolean;
+  /** E of 4.2 step 4: the accepted draw's eligible links (absent on the fixed shape and on hand-made motifs). */
+  eligible?: number;
 }
 
 export { GENERIC_MELODY } from "./melodyGeneric.ts";
@@ -217,7 +219,7 @@ export const FREE_AT_LEAST = 0.15;
 export const isPillar = (i: number, n: number): boolean => i === 0 || (n >= 3 && i === n - 1);
 
 /** One draw of 4.2 steps 3 to 5 over the unit's onsets; null when it breaks a rule. */
-function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape, chordFloor?: number): MotifNote[] | null {
+function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: number, melody: MelodyDef, rng: Rng, lean?: LeadShape, chordFloor?: number, out?: { eligible: number }): MotifNote[] | null {
   const n = ons.length;
   const reach = Math.max(0, Math.floor(melody.reach ?? 2));
   const net = melody.net ?? [-1, 0, 1];
@@ -290,6 +292,7 @@ function drawOnce(ons: readonly Onset[], strong: readonly boolean[], tension: nu
     if (strong[i]) onStrong++;
   }
   const free = freeLinks(t, melody.tension ?? 1, chosen.length);
+  if (out) out.eligible = chosen.length;
   for (let k = chosen.length - 1; k >= free; k--) notes[chosen[k]] = kept[k];
   let strongLeft = strongFree - chosen.slice(0, free).filter((i) => strong[i]).length;
   // Step 5: one structural onset, not the first or last, may become an appoggiatura; the next onset takes its rung.
@@ -361,9 +364,10 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
   let draws = 0;
   while (draws < MOTIF_DRAWS) {
     draws++;
-    const notes = drawOnce(ons, strong, knobs.tension, melody, rng, lean, chordFloor);
+    const e = { eligible: 0 };
+    const notes = drawOnce(ons, strong, knobs.tension, melody, rng, lean, chordFloor, e);
     const p = notes ? motifPitches(notes) : 0;
-if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false };
+    if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false, eligible: e.eligible };
   }
   shapeFallbacks++;
   return {
