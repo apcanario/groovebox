@@ -137,7 +137,7 @@ describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary 
         for (let b = 0; b < bars; b += 8) {
           const from = 16 * (bars * l + b);
           const ns = all.filter((n) => n.at >= from && n.at < from + 128);
-          const leaps = ns.map((n, j) => j).filter((j) => j > 0 && Math.abs(ns[j].midi - ns[j - 1].midi) >= 8);
+          const leaps = ns.map((_, j) => j).filter((j) => j > 0 && Math.abs(ns[j].midi - ns[j - 1].midi) >= 8);
           if (leaps.length !== 1) off.push(`${seed} L${l} b${b}: ${leaps.length}`);
           for (const j of leaps) {
             const at = ns[j].at - 16 * bars * l;

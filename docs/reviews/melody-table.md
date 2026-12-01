@@ -219,12 +219,14 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | Synthwave: bands after Lock (motifRhythm 29, motifShape 60) | `m6:synthwave:bands-lock` | W4 |
 | Synthwave: 64-seed misses over 8 of 64 (motifShape 28, nctShare 10) | `m6:synthwave:bands` | W4 |
 | Minimal techno: Busy audible (differ 40 of 64, fallbacks 0 / 0) | `knobs:minimalTechno:density` | W4 |
-| Drum and bass: register audible (differ 64 of 64, fallbacks 2 / 2) | `knobs:drumAndBass:register` | V3 |
-| Drum and bass: variation audible (differ 47 of 64, fallbacks 0 / 0) | `knobs:drumAndBass:variation` | V3 |
+| Drum and bass: register audible (differ 64 of 64, fallbacks 2 / 2) | `knobs:drumAndBass:register` | W4 |
+| Drum and bass: variation audible (differ 47 of 64, fallbacks 0 / 0) | `knobs:drumAndBass:variation` | W4 |
 | Lo-fi: tension audible (differ 62 of 64, fallbacks 0 / 6) | `knobs:loFi:tension` | W4 |
 | Downtempo: tension audible (differ 45 of 64, fallbacks 0 / 0) | `knobs:downtempo:tension` | W4 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:restate-u4` | V3 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:variation-ends` | V3 |
+| marked in its test (`it.fails`) | `leadMotifPhrase:hook-shape` | V3 |
+| marked in its test (`it.fails`) | `leadMotifPhrase:u16-third` | V3 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:variation-share-roll` | V3 |
 | marked in its test (`it.fails`) | `w3d:loFi:b-first-bar-moves` | V3 |
 | marked in its test (`it.fails`) | `w3d:downtempo:b-first-bar-moves` | V3 |
@@ -233,5 +235,5 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | marked in its test (`it.fails`) | `m5:melodicTechno:peak` | W4 |
 | marked in its test (`it.fails`) | `m6:progressive:rise` | W4 |
 | marked in its test (`it.fails`) | `m6:progressive:peak` | W4 |
-| marked in its test (`it.fails`) | `fallbacks:drumAndBass:register` | V3 |
+| marked in its test (`it.fails`) | `fallbacks:drumAndBass:register` | W4 |
 
