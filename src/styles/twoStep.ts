@@ -33,11 +33,13 @@ export default {
     changeBars: 8,
     bands: { steps: [0.5, 1], chordTones: [0.6, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.5, 0.9] },
   },
-  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A two-bar motif, short and off the beat, 3 to 5
-  // pitches, a, a′ with one onset displaced a sixteenth; zigzag inside the motif; weak neighbour figures; closed on the
-  // root or third. The knobs F4 narrowed (Range 0.05, Note length 0.65) stay.
+  // Version 4's profile (M5; W4 slice a kept it, MELODY-SPEC 5), read only by version 4 (`#lab`). A two-bar motif,
+  // short and off the beat, 3 to 5 pitches, a, a′ with one onset displaced a sixteenth; zigzag inside the motif; weak
+  // neighbour and passing links, most free at the file's Tension (`tension` 2); closed on the root or third. The knobs
+  // F4 narrowed (Range 0.05, Note length 0.65) stay.
   melody: {
     // `tension` 2 (W2 slice c, docs/reviews/W2.md): nctShare 0.05 or more on 45 of 64 (26 at 1), 64 seeds at the file's Tension.
+    // W4 slice a (MELODY-SPEC 5): Tension 0.45 makes 1.5 the rule's value (0.675), under W2's 2, so 2 stays (0.9).
     tension: 2,
     motifBars: 2,
     pitches: [3, 5],

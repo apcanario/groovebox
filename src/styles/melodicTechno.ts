@@ -32,14 +32,23 @@ export default {
     changeBars: 8,
     bands: { steps: [0.6, 1], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [4, 12], rest: [0.15, 0.5] },
   },
-  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A two-bar motif of 5 to 8 pitches: A, A′
-  // (sequence up), A, B (fragment, then the cadence); arch, one peak; weak passing and neighbour figures, one accented
-  // allowed; open on the fifth at bar 4, closed on the root at bar 8. cadencePair's band is the share of the 8 seeds.
+  // Version 4's profile (M5; retuned W4 slice a, MELODY-SPEC 5), read only by version 4 (`#lab`). A two-bar motif of 5
+  // to 8 pitches that climbs a rung within a narrow reach: A, A′ (sequence up or its tail drawn again), A, B (mostly
+  // fragment, then the cadence); arch, one peak, after the first A; weak passing and neighbour links, about half free
+  // at the file's Tension (`tension` 1.5), one accented allowed; open on the fifth at bar 4, closed on the root at bar 8.
   melody: {
+    // `tension` 1.5 (W4 slice a, MELODY-SPEC 5): Tension 0.4 x 1.5 = 0.6, about half the links free; no knob line or
+    // fallback cost (docs/reviews/W4.md).
+    tension: 1.5,
     motifBars: 2,
     pitches: [5, 8],
+    // W4 slice a, choices (docs/reviews/W4.md "Choices"): `reach` 1 and `net` [1] (the motif climbs a rung within a
+    // narrow reach) put the peak after A, bars 3 to 8, on 8 of 8 seeds (61 of 64; 5 of 8 before); `tail` beside
+    // `sequence` for A′ (4.5 allows either) keeps Variation audible with them (50 of 64; 44 without it).
+    reach: 1,
+    net: [1],
     // N3: B is mostly `fragment` (section 5), `answer` a quarter of the time (4.5 allows it), so Variation is audible.
-    moves: { sequence: 1, fragment: 3, answer: 1 },
+    moves: { sequence: 1, tail: 1, fragment: 3, answer: 1 },
     contours: { arch: 1 },
     peak: "once",
     figures: { passing: 1, neighbour: 1, anticipation: 0 },

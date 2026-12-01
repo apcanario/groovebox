@@ -37,7 +37,8 @@ const melodyOf = (id: string): MelodyDef => {
  */
 const UNMET = new Set<string>([
   "deepTechno:bands", "deepTechno:bands-lock",
-  "melodicTechno:bands", "melodicTechno:bands-lock", "melodicTechno:peak",
+  // W4 slice a released Melodic techno's peak: `reach` 1, `net` [1] and `tail` beside `sequence` (docs/reviews/W4.md).
+  "melodicTechno:bands", "melodicTechno:bands-lock",
   "minimalTechno:bands", "minimalTechno:bands-lock",
   "deepHouse:bands", "deepHouse:bands-lock",
   "twoStep:bands", "twoStep:bands-lock",
@@ -57,7 +58,8 @@ const MISSED: Record<string, string[]> = {
   // techno cadencePair, Minimal techno nctResolved. In: Melodic techno peakCount and distinct (Lock 0), Deep house
   // distinct.
   deepTechno: ["motifShape", "nctShare", "endLong"],
-  melodicTechno: ["nctShare", "peakAt", "motifShape", "peakCount", "distinct"],
+  // W4 slice a (Melodic techno's `reach` 1, `net` [1], `tail`): out, peakAt and distinct.
+  melodicTechno: ["nctShare", "motifShape", "peakCount"],
   minimalTechno: ["motifShape", "motifRhythm", "endClosed", "distinct", "range (kept)"],
   deepHouse: ["nctShare", "motifShape", "motifRhythm", "distinct"],
   twoStep: ["motifShape", "nctShare", "motifRhythm", "rest (kept)"],

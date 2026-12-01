@@ -34,10 +34,13 @@ export default {
     changeBars: 8,
     bands: { steps: [0.5, 1], chordTones: [0.8, 1], barReuse: [0.3, 0.7], range: [2, 9], rest: [0.4, 0.85] },
   },
-  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A two-bar call and answer of 4 to 6 pitches on
-  // the minor pentatonic, a, a′ with the answer's tail drawn again; arch inside the motif; weak passing figures; the
-  // answer open at bar 2, closed at bar 4. cadencePair's band is the share of the 8 seeds.
+  // Version 4's profile (M5; retuned W4 slice a, MELODY-SPEC 5), read only by version 4 (`#lab`). A two-bar call and
+  // answer of 4 to 6 pitches on the minor pentatonic, a, a′ with the answer's tail drawn again; arch inside the motif;
+  // weak passing links, about half free at the file's Tension (`tension` 1.5); the answer open at bar 2, closed at bar 4.
   melody: {
+    // `tension` 1.5 (W4 slice a, MELODY-SPEC 5): Tension 0.35 x 1.5 = 0.525, about half the links free; no knob line
+    // or fallback cost (docs/reviews/W4.md).
+    tension: 1.5,
     motifBars: 2,
     pitches: [4, 6],
     moves: { tail: 1 },

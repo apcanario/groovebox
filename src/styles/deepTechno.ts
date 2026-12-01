@@ -36,10 +36,14 @@ export default {
     changes: ["note"],
     bands: { steps: [0, 0.75], chordTones: [0.75, 1], barReuse: [0.66, 1], range: [2, 7], rest: [0.3, 0.9] },
   },
-  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A one-bar motif of 3 to 4 pitches on the pool,
-  // a, a, a, a′ with the last unit's tail drawn again; the pool's tone outside the chord as a weak neighbour or passing
-  // figure; open at bar 2, closed on the root at bar 4. cadencePair and endClosed bands are the share of the 8 seeds.
+  // Version 4's profile (M5; retuned W4 slice a, MELODY-SPEC 5), read only by version 4 (`#lab`). A one-bar motif of 3
+  // to 4 pitches on the pool: pillars on chord tones, links between them; a, a, a, a′ with the last unit's tail drawn
+  // again; the pool's tone outside the chord as a weak neighbour or passing link, about half the links free at the
+  // file's Tension (`tension` 2.5); open at bar 2, closed on the root at bar 4; Lock changes one note every 8 bars.
   melody: {
+    // `tension` 2.5 (W4 slice a, MELODY-SPEC 5): Tension 0.2 x 2.5 = 0.5, about half the links free; no knob line or
+    // fallback cost (docs/reviews/W4.md). Tension itself is exempt by name (4.10).
+    tension: 2.5,
     motifBars: 1,
     pitches: [3, 4],
     moves: { tail: 1 },

@@ -50,14 +50,15 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m5:deepTechno:bands-lock": "W4",
   "m5:melodicTechno:bands": "W4",
   "m5:melodicTechno:bands-lock": "W4",
-  "m5:melodicTechno:peak": "W4",
   "m5:minimalTechno:bands": "W4",
   "m5:minimalTechno:bands-lock": "W4",
   "m5:deepHouse:bands": "W4",
   "m5:deepHouse:bands-lock": "W4",
   "m5:twoStep:bands": "W4",
   "m5:twoStep:bands-lock": "W4",
-  "knobs:minimalTechno:density": "W4",
+  // W4 slice a retuned the block and Busy is 40 of 64 on every value tried (12; the cells' onsets decide it, not the
+  // block). Open (7.1), docs/reviews/W4.md.
+  "knobs:minimalTechno:density": "V3",
   // m6Profiles.test.ts
   "m6:drumAndBass:bands": "W4",
   "m6:drumAndBass:bands-lock": "W4",

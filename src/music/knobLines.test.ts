@@ -50,7 +50,7 @@ const UNMET = new Set<string>([
   // Progressive, Drum and bass and Lo-fi, Phrase on Deep techno, Minimal techno, Breakbeat and Dub techno, Deep house
   // Register and Lo-fi Shape: 0 / 0 fallbacks on each.
   // W3 slice d (4.5: a developed slot always differs) released Variation on Progressive, Breakbeat and Lo-fi.
-  // Minimal techno Busy 40 (W4).
+  // Minimal techno Busy 40 (W4 slice a: 40 on every one of 12 block values tried; open, owner V3, docs/reviews/W4.md).
   "minimalTechno:density",
   // Drum and bass Register fallbacks 2 / 2 (seeds 182138, 356356; 3 / 3 before W3 slice d), Variation 47 (42 before W3
   // slice d): W3's fixes built and measured (docs/reviews/W3.md); owner W4, whose retune of the block holds them (W3 fix, S1).

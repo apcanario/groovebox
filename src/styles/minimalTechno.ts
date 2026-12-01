@@ -34,9 +34,9 @@ export default {
     changes: ["note", "ending"],
     bands: { steps: [0, 0.5], chordTones: [0.75, 1], barReuse: [0.66, 1], range: [1, 4], rest: [0.6, 0.95] },
   },
-  // M5 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. A one-bar motif of 2 to 3 pitches on root, flat
-  // third and fifth, a, a, a, a′ with one onset displaced in the last unit; no figures by design; closed on the root.
-  // endClosed's band is the share of the 8 seeds.
+  // Version 4's profile (M5; W4 slice a left it, MELODY-SPEC 5), read only by version 4 (`#lab`). A one-bar motif of 2
+  // to 3 pitches on root, flat third and fifth, a, a, a, a′ with one onset displaced in the last unit; no figures by
+  // design (Tension exempt, `tension` left); closed on the root; Lock changes a note or the ending.
   melody: {
     motifBars: 1,
     pitches: [2, 3],
