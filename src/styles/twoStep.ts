@@ -43,6 +43,9 @@ export default {
     tension: 2,
     motifBars: 2,
     pitches: [3, 5],
+    // W4 slice a, a choice (docs/reviews/W4.md "Choices"): `net` [-1, 1], the motif always ends a rung off where it
+    // began; floorShape under 0.6 on 22 of 64 (34 before).
+    net: [-1, 1],
     moves: { displace: 1 },
     contours: { zigzag: 1 },
     peak: "any",

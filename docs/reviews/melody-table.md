@@ -9,13 +9,13 @@ Seeds: the audit's (`auditLead`: the style file's seed, then New idea), first ph
 | Vibe | Lead | Phrase | Unit | fb | fixed | motifRhythm | motifShape | floorShape | distinct | direction | peakAt | peakCount | nctShare | nctResolved | nctStrong | density | syncopation | endLong | endClosed | cadencePair | steps |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Deep techno | hook | 4 | 1 | 0 | 0 | 0.89 (0.83..1.00) | 0.17 (0.00..0.50) | 0.17 (0.00..0.50) | 3.0 (3..3) | -0.54 (-4.00..1.00) | 0.11 (0.03..0.19) | 1.8 (1..2) | 0.06 (0.00..0.17) | 1.00 (1.00..1.00), none 4 | 0.00 (0.00..0.00), none 4 | 2.31 (1.75..3.00) | 0.56 (0.36..0.67) | 1.63 (0.75..2.00) | 8 of 8 | 8 of 8 | 0.19 (0.00..0.50) |
-| Melodic techno | phrase | 8 | 2 | 0 | 0 | 0.88 (0.85..0.93) | 0.67 (0.29..0.87) | 0.80 (0.33..1.00) | 8.5 (7..10) | -2.16 (-4.18..1.89) | 0.27 (0.00..0.56) | 2.0 (1..4) | 0.09 (0.00..0.19) | 1.00 (1.00..1.00), none 1 | 0.00 (0.00..0.00), none 1 | 4.45 (3.63..4.88) | 0.17 (0.08..0.45) | 2.31 (1.67..2.50) | 8 of 8 | 8 of 8 | 0.26 (0.05..0.48) |
+| Melodic techno | phrase | 8 | 2 | 0 | 0 | 0.89 (0.85..0.93) | 0.76 (0.51..1.00) | 0.84 (0.61..1.00) | 7.9 (6..10) | 2.72 (1.00..3.50) | 0.47 (0.27..0.66) | 3.8 (2..6) | 0.15 (0.03..0.24) | 1.00 (1.00..1.00) | 0.07 (0.00..0.57) | 4.45 (3.63..5.00) | 0.17 (0.08..0.45) | 2.31 (1.67..2.50) | 8 of 8 | 8 of 8 | 0.43 (0.32..0.59) |
 | Minimal techno | hook | 4 | 1 | 0 | 0 | 0.79 (0.75..0.89) | 0.40 (0.00..0.50) | 0.40 (0.00..0.50) | 2.4 (2..3) | 1.22 (-2.00..4.00) | 0.15 (0.05..0.50) | 5.6 (2..8) | 0.00 (0.00..0.00) | none (8) | none (8) | 2.72 (2.00..3.00) | 0.43 (0.36..0.64) | 2.63 (2.00..3.00) | 0 of 8 | 0 of 8 | 0.00 (0.00..0.00) |
 | Dub techno | drift | 8 | 2 | 0 | 0 | 0.79 (0.78..0.89) | 0.96 (0.67..1.00) | 0.96 (0.67..1.00) | 6.0 (6..6) | -3.54 (-3.67..-2.67) | 0.06 (0.00..0.09) | 1.0 (1..1) | 0.30 (0.27..0.30) | 1.00 (1.00..1.00) | 0.88 (0.00..1.00) | 1.27 (1.25..1.38) | 0.26 (0.00..1.00) | 3.51 (2.25..4.00) | 7 of 8 | 8 of 8 | 0.98 (0.88..1.00) |
-| Deep house | hook | 4 | 2 | 0 | 0 | 0.85 (0.78..1.00) | 0.54 (0.17..0.86) | 0.54 (0.17..0.86) | 4.8 (3..6) | -0.30 (-3.40..3.17) | 0.21 (0.03..0.58) | 4.9 (1..8) | 0.07 (0.00..0.13) | 1.00 (1.00..1.00), none 1 | 0.00 (0.00..0.00), none 1 | 4.16 (4.00..4.50) | 0.47 (0.25..0.76) | 2.00 (2.00..2.00) | 8 of 8 | 8 of 8 | 0.52 (0.31..0.75) |
+| Deep house | hook | 4 | 2 | 0 | 0 | 0.85 (0.78..1.00) | 0.75 (0.50..0.88) | 0.75 (0.50..0.88) | 4.9 (3..6) | -1.48 (-4.20..2.60) | 0.25 (0.03..0.59) | 2.8 (1..5) | 0.01 (0.00..0.06) | 1.00 (1.00..1.00), none 7 | 0.00 (0.00..0.00), none 7 | 4.16 (4.00..4.50) | 0.47 (0.25..0.76) | 2.00 (2.00..2.00) | 8 of 8 | 8 of 8 | 0.38 (0.14..0.62) |
 | Progressive | phrase | 8 | 2 | 0 | 0 | 0.87 (0.83..0.90) | 0.76 (0.60..1.00) | 0.90 (0.75..1.00) | 7.4 (6..8) | 1.34 (-0.29..1.88) | 0.79 (0.36..0.88) | 1.3 (1..2) | 0.10 (0.00..0.19) | 1.00 (1.00..1.00), none 2 | 0.67 (0.00..1.00), none 2 | 3.17 (2.63..3.63) | 0.16 (0.00..0.38) | 1.88 (1.75..2.50) | 5 of 8 | 5 of 8 | 0.29 (0.13..0.46) |
 | Drum and bass | phrase | 8 | 2 | 0 | 0 | 0.81 (0.80..0.86) | 0.53 (0.39..0.75) | 0.72 (0.42..0.88) | 7.0 (6..8) | -0.02 (-1.00..1.13) | 0.29 (0.25..0.41) | 1.5 (1..2) | 0.19 (0.12..0.29) | 1.00 (1.00..1.00) | 0.63 (0.00..1.00) | 2.20 (1.75..3.13) | 0.25 (0.18..0.50) | 1.67 (1.50..1.80) | 8 of 8 | 8 of 8 | 0.43 (0.27..0.71) |
-| 2-step | hook | 4 | 2 | 0 | 0 | 0.66 (0.57..0.71) | 0.49 (0.33..0.83) | 0.49 (0.33..0.83) | 3.9 (3..4) | -0.73 (-1.33..1.67) | 0.18 (0.03..0.78) | 4.0 (1..6) | 0.04 (0.00..0.18) | 1.00 (1.00..1.00), none 5 | 0.00 (0.00..0.00), none 5 | 3.53 (2.75..4.25) | 0.83 (0.67..0.94) | 2.00 (2.00..2.00) | 8 of 8 | 8 of 8 | 0.29 (0.00..0.50) |
+| 2-step | hook | 4 | 2 | 0 | 0 | 0.66 (0.57..0.71) | 0.60 (0.40..0.83) | 0.60 (0.40..0.83) | 4.0 (4..4) | -0.85 (-1.20..0.00) | 0.10 (0.03..0.17) | 3.9 (1..6) | 0.06 (0.00..0.18) | 1.00 (1.00..1.00), none 3 | 0.00 (0.00..0.00), none 3 | 3.53 (2.75..4.25) | 0.83 (0.67..0.94) | 2.00 (2.00..2.00) | 8 of 8 | 8 of 8 | 0.37 (0.18..0.63) |
 | Breakbeat | hook | 4 | 2 | 0 | 0 | 0.88 (0.56..1.00) | 0.38 (0.25..0.67) | 0.38 (0.25..0.67) | 4.8 (4..6) | 1.74 (-0.50..3.80) | 0.31 (0.00..0.75) | 3.0 (2..6) | 0.11 (0.00..0.19) | 1.00 (1.00..1.00), none 2 | 0.17 (0.00..1.00), none 2 | 3.81 (3.50..4.00) | 0.30 (0.00..0.67) | 1.94 (1.50..3.00) | 8 of 8 | 8 of 8 | 0.37 (0.15..0.64) |
 | Lo-fi | phrase | 4 | 2 | 0 | 0 | 0.77 (0.67..0.86) | 0.64 (0.25..1.00) | 0.63 (0.00..1.00) | 4.8 (4..7) | 0.07 (-6.00..2.25) | 0.66 (0.05..0.84) | 1.3 (1..2) | 0.10 (0.08..0.15) | 1.00 (1.00..1.00) | 0.00 (0.00..0.00) | 2.94 (2.50..3.25) | 0.94 (0.69..1.00) | 1.36 (1.25..1.67) | 6 of 8 | 8 of 8 | 0.48 (0.29..0.57) |
 | Ambient | drift | 8 | v3 | 0 | 0 | 0.10 (0.00..0.24) | 1.00 (1.00..1.00), none 7 | 1.00 (1.00..1.00), none 7 | 3.8 (3..5) | 0.31 (-2.00..2.67) | 0.44 (0.00..0.78) | 2.0 (1..6) | 0.26 (0.11..0.44) | 0.93 (0.67..1.00) | 0.75 (0.00..1.00) | 1.14 (1.00..1.25) | 0.28 (0.11..0.50) | 1.27 (0.88..1.50) | 5 of 8 | 7 of 8 | 0.71 (0.50..1.00) |
@@ -28,13 +28,13 @@ Seeds: the audit's (`auditLead`: the style file's seed, then New idea), first ph
 | Vibe | Lead | Phrase | Unit | fb | fixed | motifRhythm | motifShape | floorShape | distinct | direction | peakAt | peakCount | nctShare | nctResolved | nctStrong | density | syncopation | endLong | endClosed | cadencePair | steps |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Deep techno | hook | 4 | 1 | 0 | 0 | 0.88 (0.83..1.00) | 0.16 (0.00..0.67) | 0.16 (0.00..0.67) | 3.1 (3..4) | -0.52 (-4.00..1.25) | 0.11 (0.00..0.22) | 1.9 (1..4) | 0.07 (0.00..0.17) | 1.00 (1.00..1.00), none 28 | 0.00 (0.00..0.00), none 28 | 2.45 (1.75..3.50) | 0.41 (0.00..0.67) | 1.70 (0.75..2.00) | 64 of 64 | 64 of 64 | 0.20 (0.00..0.50) |
-| Melodic techno | phrase | 8 | 2 | 0 | 0 | 0.89 (0.83..0.93) | 0.65 (0.27..1.00) | 0.77 (0.31..1.00) | 8.5 (4..11) | -1.37 (-5.18..4.36) | 0.33 (0.00..0.90) | 1.7 (1..7) | 0.08 (0.00..0.20) | 1.00 (1.00..1.00), none 5 | 0.07 (0.00..1.00), none 5 | 4.48 (3.50..5.00) | 0.15 (0.00..0.45) | 2.28 (1.67..2.50) | 64 of 64 | 64 of 64 | 0.25 (0.04..0.68) |
+| Melodic techno | phrase | 8 | 2 | 0 | 0 | 0.89 (0.83..0.93) | 0.78 (0.29..1.00) | 0.81 (0.33..1.00) | 8.2 (6..11) | 0.20 (-5.64..3.62) | 0.36 (0.00..0.78) | 3.3 (1..7) | 0.15 (0.00..0.25) | 1.00 (1.00..1.00), none 1 | 0.11 (0.00..1.00), none 1 | 4.48 (3.50..5.00) | 0.15 (0.00..0.45) | 2.30 (1.67..2.50) | 64 of 64 | 64 of 64 | 0.40 (0.04..0.63) |
 | Minimal techno | hook | 4 | 1 | 0 | 0 | 0.79 (0.75..0.89) | 0.38 (0.00..0.75) | 0.38 (0.00..0.75) | 2.4 (2..3) | 0.22 (-3.50..4.00) | 0.11 (0.00..0.56) | 4.8 (2..8) | 0.00 (0.00..0.00) | none (64) | none (64) | 2.32 (1.75..3.00) | 0.37 (0.00..0.67) | 2.25 (1.50..3.00) | 0 of 64 | 0 of 64 | 0.00 (0.00..0.00) |
 | Dub techno | drift | 8 | 2 | 0 | 0 | 0.80 (0.78..0.89) | 0.93 (0.67..1.00) | 0.93 (0.67..1.00) | 6.0 (6..6) | -3.61 (-4.00..-2.67) | 0.04 (0.00..0.09) | 1.0 (1..1) | 0.29 (0.27..0.30) | 1.00 (1.00..1.00) | 0.86 (0.00..1.00) | 1.28 (1.25..1.38) | 0.26 (0.00..1.00) | 3.34 (2.25..4.00) | 58 of 64 | 64 of 64 | 0.99 (0.88..1.00) |
-| Deep house | hook | 4 | 2 | 0 | 0 | 0.85 (0.73..1.00) | 0.63 (0.17..1.00) | 0.63 (0.17..1.00) | 5.1 (3..7) | -0.67 (-3.86..4.60) | 0.26 (0.02..0.69) | 4.2 (1..10) | 0.04 (0.00..0.13) | 1.00 (1.00..1.00), none 36 | 0.07 (0.00..1.00), none 36 | 4.28 (4.00..5.25) | 0.52 (0.25..0.81) | 2.02 (2.00..3.00) | 64 of 64 | 64 of 64 | 0.46 (0.19..0.77) |
+| Deep house | hook | 4 | 2 | 0 | 0 | 0.85 (0.73..1.00) | 0.76 (0.50..1.00) | 0.76 (0.50..1.00) | 5.1 (3..7) | -0.92 (-5.20..4.20) | 0.35 (0.02..0.91) | 2.5 (1..5) | 0.03 (0.00..0.13) | 1.00 (1.00..1.00), none 37 | 0.00 (0.00..0.00), none 37 | 4.28 (4.00..5.25) | 0.52 (0.25..0.81) | 2.02 (2.00..3.00) | 64 of 64 | 64 of 64 | 0.37 (0.08..0.62) |
 | Progressive | phrase | 8 | 2 | 0 | 0 | 0.88 (0.83..0.96) | 0.77 (0.58..1.00) | 0.90 (0.70..1.00) | 7.4 (6..9) | 1.67 (-0.29..3.13) | 0.80 (0.30..0.90) | 1.3 (1..3) | 0.10 (0.00..0.19) | 1.00 (1.00..1.00), none 11 | 0.36 (0.00..1.00), none 11 | 3.24 (2.63..3.88) | 0.13 (0.00..0.38) | 1.80 (1.43..2.50) | 45 of 64 | 45 of 64 | 0.31 (0.04..0.48) |
 | Drum and bass | phrase | 8 | 2 | 0 | 0 | 0.86 (0.80..0.93) | 0.60 (0.28..0.89) | 0.76 (0.25..1.00) | 7.4 (5..10) | -0.43 (-6.60..5.75) | 0.36 (0.09..0.80) | 1.4 (1..4) | 0.19 (0.11..0.37) | 1.00 (1.00..1.00) | 0.46 (0.00..1.00) | 2.43 (1.75..3.25) | 0.30 (0.18..0.50) | 1.50 (1.17..1.80) | 51 of 64 | 64 of 64 | 0.46 (0.26..0.81) |
-| 2-step | hook | 4 | 2 | 0 | 0 | 0.64 (0.57..0.75) | 0.47 (0.00..0.83) | 0.47 (0.00..0.83) | 3.8 (3..4) | -0.26 (-1.40..2.00) | 0.18 (0.02..0.78) | 3.8 (1..7) | 0.04 (0.00..0.20) | 1.00 (1.00..1.00), none 33 | 0.02 (0.00..0.50), none 33 | 3.57 (2.75..4.25) | 0.81 (0.60..1.00) | 2.00 (2.00..2.00) | 64 of 64 | 64 of 64 | 0.30 (0.00..0.71) |
+| 2-step | hook | 4 | 2 | 0 | 0 | 0.64 (0.57..0.75) | 0.56 (0.00..1.00) | 0.56 (0.00..1.00) | 4.0 (3..4) | -0.50 (-1.40..0.67) | 0.11 (0.02..0.44) | 4.2 (1..7) | 0.06 (0.00..0.18) | 1.00 (1.00..1.00), none 18 | 0.00 (0.00..0.00), none 18 | 3.57 (2.75..4.25) | 0.81 (0.60..1.00) | 2.00 (2.00..2.00) | 64 of 64 | 64 of 64 | 0.33 (0.00..0.69) |
 | Breakbeat | hook | 4 | 2 | 0 | 0 | 0.87 (0.36..1.00) | 0.36 (0.00..1.00) | 0.36 (0.00..1.00) | 4.9 (4..7) | 0.81 (-5.40..4.20) | 0.24 (0.00..0.75) | 2.4 (1..6) | 0.11 (0.00..0.27) | 1.00 (1.00..1.00), none 8 | 0.04 (0.00..1.00), none 8 | 3.88 (3.50..4.25) | 0.39 (0.00..0.67) | 1.92 (1.50..4.00) | 64 of 64 | 64 of 64 | 0.38 (0.07..0.75) |
 | Lo-fi | phrase | 4 | 2 | 0 | 0 | 0.79 (0.67..0.86) | 0.69 (0.25..1.00) | 0.77 (0.00..1.00) | 4.8 (4..7) | -0.05 (-6.25..4.75) | 0.58 (0.05..0.84) | 1.3 (1..3) | 0.08 (0.00..0.15) | 1.00 (1.00..1.00), none 10 | 0.02 (0.00..1.00), none 10 | 3.04 (2.50..3.25) | 0.89 (0.69..1.00) | 1.44 (1.25..2.50) | 45 of 64 | 64 of 64 | 0.44 (0.00..0.78) |
 | Ambient | drift | 8 | v3 | 0 | 0 | 0.08 (0.00..0.29) | 0.24 (0.00..1.00), none 47 | 0.24 (0.00..1.00), none 47 | 4.2 (2..6) | 1.36 (-2.00..4.00) | 0.52 (0.00..0.86) | 1.9 (1..7) | 0.25 (0.10..0.56) | 0.90 (0.33..1.00) | 0.66 (0.00..1.00) | 1.23 (1.00..1.50) | 0.33 (0.11..0.63) | 1.18 (0.75..1.71) | 20 of 64 | 40 of 64 | 0.75 (0.33..1.00) |
@@ -59,16 +59,16 @@ Seeds: the audit's (`auditLead`: the style file's seed, then New idea), first ph
 | Deep techno | range (kept) | 2 .. 7 | 0 of 8 | 0 of 128 | 0 of 64 |
 | Deep techno | rest (kept) | 0.3 .. 0.9 | 0 of 8 | 0 of 128 | 0 of 64 |
 | Melodic techno | motifRhythm | 0.6 .. 0.95 | 0 of 8 | 0 of 64 | 0 of 64 |
-| Melodic techno | motifShape | 0.6 .. 0.95 | 1 of 8 | 9 of 64 | 12 of 64 |
-| Melodic techno | distinct | 6 .. 10 | 0 of 8 | 3 of 64 | 5 of 64 |
-| Melodic techno | peakAt | 0.25 .. 0.9 | 3 of 8 | 28 of 64 | 26 of 64 |
-| Melodic techno | peakCount | 1 .. 2 | 2 of 8 | 24 of 64 | 10 of 64 |
-| Melodic techno | nctShare | 0.2 .. 0.45 | 8 of 8 | 64 of 64 | 63 of 64 |
+| Melodic techno | motifShape | 0.6 .. 0.95 | 1 of 8 | 8 of 64 | 20 of 64 |
+| Melodic techno | distinct | 6 .. 10 | 0 of 8 | 0 of 64 | 7 of 64 |
+| Melodic techno | peakAt | 0.25 .. 0.9 | 0 of 8 | 0 of 64 | 3 of 64 |
+| Melodic techno | peakCount | 1 .. 2 | 7 of 8 | 53 of 64 | 37 of 64 |
+| Melodic techno | nctShare | 0.2 .. 0.45 | 6 of 8 | 48 of 64 | 48 of 64 |
 | Melodic techno | nctResolved | 0.85 .. 1 | 0 of 8 | 0 of 64 | 0 of 64 |
 | Melodic techno | endLong | 1 .. 4 | 0 of 8 | 0 of 64 | 0 of 64 |
 | Melodic techno | cadencePair | 0.75 .. 1 | inside | inside | inside |
 | Melodic techno | chordTones (kept) | 0.6 .. 1 | 0 of 8 | 0 of 64 | 0 of 64 |
-| Melodic techno | range (kept) | 4 .. 12 | 0 of 8 | 0 of 64 | 2 of 64 |
+| Melodic techno | range (kept) | 4 .. 12 | 0 of 8 | 0 of 64 | 0 of 64 |
 | Melodic techno | rest (kept) | 0.15 .. 0.5 | 0 of 8 | 0 of 64 | 0 of 64 |
 | Minimal techno | motifRhythm | 0.8 .. 1 | 5 of 8 | 80 of 128 | 36 of 64 |
 | Minimal techno | motifShape | 0.7 .. 1 | 8 of 8 | 128 of 128 | 60 of 64 |
@@ -81,9 +81,9 @@ Seeds: the audit's (`auditLead`: the style file's seed, then New idea), first ph
 | Minimal techno | range (kept) | 1 .. 4 | 1 of 8 | 45 of 128 | 4 of 64 |
 | Minimal techno | rest (kept) | 0.6 .. 0.95 | 0 of 8 | 0 of 128 | 0 of 64 |
 | Deep house | motifRhythm | 0.7 .. 1 | 0 of 8 | 25 of 128 | 0 of 64 |
-| Deep house | motifShape | 0.65 .. 1 | 4 of 8 | 79 of 128 | 26 of 64 |
-| Deep house | distinct | 4 .. 7 | 2 of 8 | 32 of 128 | 5 of 64 |
-| Deep house | nctShare | 0.1 .. 0.35 | 6 of 8 | 101 of 128 | 55 of 64 |
+| Deep house | motifShape | 0.65 .. 1 | 2 of 8 | 48 of 128 | 11 of 64 |
+| Deep house | distinct | 4 .. 7 | 1 of 8 | 16 of 128 | 1 of 64 |
+| Deep house | nctShare | 0.1 .. 0.35 | 8 of 8 | 128 of 128 | 61 of 64 |
 | Deep house | nctResolved | 0.85 .. 1 | 0 of 8 | 0 of 128 | 0 of 64 |
 | Deep house | endLong | 1 .. 4 | 0 of 8 | 0 of 128 | 0 of 64 |
 | Deep house | cadencePair | 0.75 .. 1 | inside | inside | inside |
@@ -102,9 +102,9 @@ Seeds: the audit's (`auditLead`: the style file's seed, then New idea), first ph
 | Drum and bass | range (kept) | 6 .. 12 | 1 of 8 | 5 of 64 | 6 of 64 |
 | Drum and bass | rest (kept) | 0 .. 0.3 | 0 of 8 | 0 of 64 | 0 of 64 |
 | 2-step | motifRhythm | 0.65 .. 1 | 2 of 8 | 63 of 128 | 27 of 64 |
-| 2-step | motifShape | 0.65 .. 1 | 7 of 8 | 100 of 128 | 50 of 64 |
+| 2-step | motifShape | 0.65 .. 1 | 5 of 8 | 82 of 128 | 43 of 64 |
 | 2-step | distinct | 3 .. 5 | 0 of 8 | 0 of 128 | 0 of 64 |
-| 2-step | nctShare | 0.1 .. 0.35 | 7 of 8 | 112 of 128 | 59 of 64 |
+| 2-step | nctShare | 0.1 .. 0.35 | 7 of 8 | 105 of 128 | 57 of 64 |
 | 2-step | nctResolved | 0.85 .. 1 | 0 of 8 | 0 of 128 | 0 of 64 |
 | 2-step | endLong | 1 .. 4 | 0 of 8 | 0 of 128 | 0 of 64 |
 | 2-step | chordTones (kept) | 0.6 .. 1 | 0 of 8 | 0 of 128 | 0 of 64 |
@@ -170,13 +170,13 @@ By the harness (MELODY-SPEC 4.10): seeds 1 + 7919 i, 32 bars (Lock: four change 
 | Vibe | Busy | lock | shape | range | register | tension | noteLength | phrase | variation | repeats | slide | accent |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Deep techno | 64 | 64 | 55 | 64 | 64 | exempt (31) | 64 | 64 | 50 | 64 | 64 | 64 |
-| Melodic techno | 64 | 64 | 63 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
+| Melodic techno | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 50 | 64 | 64 | 64 |
 | Minimal techno | 40 (not audible) | 64 | 60 | 64 | 64 | exempt | 64 | 64 | 62 | 64 | 64 | 64 |
 | Dub techno | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
-| Deep house | 64 | 64 | 64 | 64 | 64 | 59 | 64 | 64 | 64 | 64 | 64 | 64 |
+| Deep house | 64 | 64 | 64 | 64 | 64 | 61 | 64 | 64 | 64 | 64 | 64 | 64 |
 | Progressive | 64 | 64 | 62 | 64 | 64 | 64 | 64 | 64 | 53 | 64 | 64 | 64 |
 | Drum and bass | 64 | 64 | 59 | 64 | 64, fb 2 / 2 (not audible) | 64 | 64 | 64 | 47 (not audible) | 64 | 64 | 64 |
-| 2-step | 64 | 64 | 63 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
+| 2-step | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
 | Breakbeat | 64 | 64 | 64 | 64 | 64 | 63 | 64 | 64 | 64 | 64 | 64 | 64 |
 | Lo-fi | 64 | 64 | 62 | 64 | 64 | 62, fb 0 / 6 (not audible) | 64 | 64 | 64 | 64 | 64 | 64 |
 | Downtempo | 64 | 64 | 64 | 56 | 64 | 45 (not audible) | 64 | 64 | 58 | 64 | 64 | 64 |
@@ -191,21 +191,21 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | Deep techno: bands, 8 seeds (motifShape 8, nctShare 4, endLong 1) | `m5:deepTechno:bands` | W4 |
 | Deep techno: bands after Lock (motifShape 64, nctShare 32, endLong 8) | `m5:deepTechno:bands-lock` | W4 |
 | Deep techno: 64-seed misses over 8 of 64 (motifShape 64, nctShare 28) | `m5:deepTechno:bands` | W4 |
-| Melodic techno: bands, 8 seeds (motifShape 1, peakAt 3, peakCount 2, nctShare 8) | `m5:melodicTechno:bands` | W4 |
-| Melodic techno: bands after Lock (motifShape 9, distinct 3, peakAt 28, peakCount 24, nctShare 64) | `m5:melodicTechno:bands-lock` | W4 |
-| Melodic techno: 64-seed misses over 8 of 64 (motifShape 12, peakAt 26, peakCount 10, nctShare 63) | `m5:melodicTechno:bands` | W4 |
+| Melodic techno: bands, 8 seeds (motifShape 1, peakCount 7, nctShare 6) | `m5:melodicTechno:bands` | W4 |
+| Melodic techno: bands after Lock (motifShape 8, peakCount 53, nctShare 48) | `m5:melodicTechno:bands-lock` | W4 |
+| Melodic techno: 64-seed misses over 8 of 64 (motifShape 20, peakCount 37, nctShare 48) | `m5:melodicTechno:bands` | W4 |
 | Minimal techno: bands, 8 seeds (motifRhythm 5, motifShape 8, endClosed, range (kept) 1) | `m5:minimalTechno:bands` | W4 |
 | Minimal techno: bands after Lock (motifRhythm 80, motifShape 128, distinct 2, endClosed, range (kept) 45) | `m5:minimalTechno:bands-lock` | W4 |
 | Minimal techno: 64-seed misses over 8 of 64 (motifRhythm 36, motifShape 60) | `m5:minimalTechno:bands` | W4 |
-| Deep house: bands, 8 seeds (motifShape 4, distinct 2, nctShare 6) | `m5:deepHouse:bands` | W4 |
-| Deep house: bands after Lock (motifRhythm 25, motifShape 79, distinct 32, nctShare 101) | `m5:deepHouse:bands-lock` | W4 |
-| Deep house: 64-seed misses over 8 of 64 (motifShape 26, nctShare 55) | `m5:deepHouse:bands` | W4 |
+| Deep house: bands, 8 seeds (motifShape 2, distinct 1, nctShare 8) | `m5:deepHouse:bands` | W4 |
+| Deep house: bands after Lock (motifRhythm 25, motifShape 48, distinct 16, nctShare 128) | `m5:deepHouse:bands-lock` | W4 |
+| Deep house: 64-seed misses over 8 of 64 (motifShape 11, nctShare 61) | `m5:deepHouse:bands` | W4 |
 | Drum and bass: bands, 8 seeds (motifShape 1, range (kept) 1) | `m6:drumAndBass:bands` | W4 |
 | Drum and bass: bands after Lock (motifRhythm 5, motifShape 19, peakCount 3, range (kept) 5) | `m6:drumAndBass:bands-lock` | W4 |
 | Drum and bass: 64-seed misses over 8 of 64 (motifShape 10) | `m6:drumAndBass:bands` | W4 |
-| 2-step: bands, 8 seeds (motifRhythm 2, motifShape 7, nctShare 7) | `m5:twoStep:bands` | W4 |
-| 2-step: bands after Lock (motifRhythm 63, motifShape 100, nctShare 112, rest (kept) 3) | `m5:twoStep:bands-lock` | W4 |
-| 2-step: 64-seed misses over 8 of 64 (motifRhythm 27, motifShape 50, nctShare 59) | `m5:twoStep:bands` | W4 |
+| 2-step: bands, 8 seeds (motifRhythm 2, motifShape 5, nctShare 7) | `m5:twoStep:bands` | W4 |
+| 2-step: bands after Lock (motifRhythm 63, motifShape 82, nctShare 105, rest (kept) 3) | `m5:twoStep:bands-lock` | W4 |
+| 2-step: 64-seed misses over 8 of 64 (motifRhythm 27, motifShape 43, nctShare 57) | `m5:twoStep:bands` | W4 |
 | Breakbeat: bands, 8 seeds (motifRhythm 1, motifShape 7, nctShare 3) | `m6:breakbeat:bands` | W4 |
 | Breakbeat: bands after Lock (motifRhythm 21, motifShape 116, nctShare 48) | `m6:breakbeat:bands-lock` | W4 |
 | Breakbeat: 64-seed misses over 8 of 64 (motifShape 58, nctShare 28) | `m6:breakbeat:bands` | W4 |
@@ -218,7 +218,7 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | Synthwave: bands, 8 seeds (motifShape 4) | `m6:synthwave:bands` | W4 |
 | Synthwave: bands after Lock (motifRhythm 29, motifShape 60) | `m6:synthwave:bands-lock` | W4 |
 | Synthwave: 64-seed misses over 8 of 64 (motifShape 28, nctShare 10) | `m6:synthwave:bands` | W4 |
-| Minimal techno: Busy audible (differ 40 of 64, fallbacks 0 / 0) | `knobs:minimalTechno:density` | W4 |
+| Minimal techno: Busy audible (differ 40 of 64, fallbacks 0 / 0) | `knobs:minimalTechno:density` | V3 |
 | Drum and bass: register audible (differ 64 of 64, fallbacks 2 / 2) | `knobs:drumAndBass:register` | W4 |
 | Drum and bass: variation audible (differ 47 of 64, fallbacks 0 / 0) | `knobs:drumAndBass:variation` | W4 |
 | Lo-fi: tension audible (differ 62 of 64, fallbacks 0 / 6) | `knobs:loFi:tension` | W4 |
@@ -232,7 +232,6 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | marked in its test (`it.fails`) | `w3d:downtempo:b-first-bar-moves` | V3 |
 | marked in its test (`it.fails`) | `w3d:downtempo:floor-not-null` | V3 |
 | marked in its test (`it.fails`) | `w3d:deepTechno:lock0` | V3 |
-| marked in its test (`it.fails`) | `m5:melodicTechno:peak` | W4 |
 | marked in its test (`it.fails`) | `m6:progressive:rise` | W4 |
 | marked in its test (`it.fails`) | `m6:progressive:peak` | W4 |
 | marked in its test (`it.fails`) | `fallbacks:drumAndBass:register` | W4 |

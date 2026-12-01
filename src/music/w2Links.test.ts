@@ -243,7 +243,9 @@ describe("W2 slice c: melody.tension in a style file", () => {
     for (const t of [0.5, 1, 2.5, 3]) expect(checkMelodyBlock({ ...m, tension: t })).toEqual([]);
     for (const t of [0, 0.4, 3.1, Number.NaN]) expect(checkMelodyBlock({ ...m, tension: t })).toContain("melody.tension: a multiplier 0.5..3");
     const set = Object.entries(STYLES).filter(([, d]) => typeof d.melody === "object" && (d.melody as MelodyDef).tension !== undefined);
-    expect(set.map(([id]) => id).sort()).toEqual(["breakbeat", "drumAndBass", "synthwave", "twoStep"]);
+    // W4 slice a (MELODY-SPEC 5, V2: W4 sets `tension` on every block but Minimal techno): Deep techno, Melodic techno
+    // and Deep house join W2's four (docs/reviews/W4.md, rewritten tests).
+    expect(set.map(([id]) => id).sort()).toEqual(["breakbeat", "deepHouse", "deepTechno", "drumAndBass", "melodicTechno", "synthwave", "twoStep"]);
   });
 });
 
