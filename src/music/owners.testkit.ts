@@ -5,14 +5,18 @@
  * (w1Harness.test.ts greps for it); a key with no owner registers a test that fails, naming the key.
  *
  * W2: links and Tension (4.2). W3: statements, endings, knob-end fallbacks, Hook's Shape, Variation, Lock (4.3, 4.5 to
- * 4.8). W4: the bands and every line left on the profiles (sections 5, 7).
+ * 4.8). W4: the bands and every line left on the profiles (sections 5, 7). V3 (Later, added by V2): a line still false
+ * after the fix its row names is built, listed as open with its numbers in the row's review file and in C60 (7.1).
+ *
+ * V2 closed (W3 slice a): Deep techno's Tension (exempt by name, 4.10), Ambient's Tension and Phrase (`melody: "v3"`,
+ * 4.9); `nctShare`'s floor and the kept Steps band left the tests (6.1, 7.1). Dub techno's Tension moved from W4 to W3.
  */
 import { it } from "vitest";
 
-export type Owner = "W2" | "W3" | "W4";
+export type Owner = "W2" | "W3" | "W4" | "V3";
 
 export const OWNERS: Readonly<Record<string, Owner>> = {
-  // knobLines.test.ts: the knob lines of the four generic profiles and the thirteen vibes (harness, 64 seeds).
+  // knobLines.test.ts: the knob lines of the four generic profiles and the twelve vibes (harness, 64 seeds).
   // W2 slice b: Drift's held tone as a count, 31 of 64 (the held tone needs a bar or half bar to hold over and a tone of
   // two sixteenths after it; a unit's last onset is never split). W3, whose Done-when holds every knob audible on the
   // four generic profiles (W2 fix, S2). No block value moves it: V2 (W2.md, For Carried).
@@ -38,9 +42,6 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m5:twoStep:bands": "W4",
   "m5:twoStep:bands-lock": "W4",
   "knobs:deepTechno:range": "W3",
-  // W2 slice b: 31 of 64 (the kept chordTones cap and pitches 3 .. 4 leave E = 0 on many units). No block value moves
-  // it: V2 (W2.md, For Carried); W4 until V2 decides.
-  "knobs:deepTechno:tension": "W4",
   "knobs:deepTechno:phrase": "W3",
   "knobs:minimalTechno:density": "W4",
   "knobs:minimalTechno:range": "W3",
@@ -71,20 +72,16 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "knobs:loFi:shape": "W3",
   "knobs:loFi:range": "W3",
   "knobs:loFi:variation": "W3",
-  // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the thirteen
+  // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the twelve
   // vibes; W3's knob-end fallbacks name Shape, Range, Phrase and Register, not Tension (W2 fix, S3).
   "knobs:loFi:tension": "W4",
   // m7Profiles.test.ts
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",
   "knobs:dubTechno:phrase": "W3",
-  // W2 slice b: 31 of 64 (the chain's onsets, 4.9, drop the held tone on most seeds). No block value moves it: V2
-  // (W2.md, For Carried); W4 until V2 decides.
-  "knobs:ambient:tension": "W4",
   // W2 slice b: 24 of 64 (two-onset units whose second onset holds over no bar line, Half and Answer: no held tone).
-  // No block value moves it: V2 (W2.md, For Carried); W4 until V2 decides.
-  "knobs:dubTechno:tension": "W4",
-  "knobs:ambient:phrase": "W3",
+  // V2: Drift's held tone needs no bar line (4.5), built in W3 slice b; moved from W4 to W3.
+  "knobs:dubTechno:tension": "W3",
   // melodyTable.testkit.ts: the fixed motif shape over 4 of 64 on a banded vibe (4.2 step 6) was W2's; W2 slice b
   // released all four (Deep techno, Breakbeat, Lo-fi, Synthwave: 0 of 64 at the style files' knobs).
 };

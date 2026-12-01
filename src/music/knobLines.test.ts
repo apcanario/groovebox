@@ -1,9 +1,10 @@
 /**
  * Every knob stays audible (spec 8.5, MELODY-SPEC 4.10; row W1): the knob lines of version 4's four generic profiles
- * (Hook, Phrase, Roll, Drift) and of the thirteen vibes with a `melody` block, by the one harness
+ * (Hook, Phrase, Roll, Drift) and of the twelve vibes with a `melody` block (V2: Ambient is "v3"), by the one harness
  * (knobHarness.testkit.ts) and nothing else: 64 seeds 1 + 7919 i, 32 bars (Lock over four change points), Shape at Rise
  * and Fall; audible when the ends differ on 48 of 64 or more and neither end falls back on any seed; exempt by name:
- * Minimal techno's Tension and Drone's every knob.
+ * Minimal techno's Tension, Deep techno's Tension (V2; its count printed in the table) and every knob of Drone and Ambient
+ * (`melody: "v3"`).
  *
  * The run takes about 90 s of CPU, which put `npm run check` past three minutes (W1: 3 min 4 s with it), so it is kept
  * out of `check` and run by `npm run knobs` (KNOBS=1). Under `check` only the owners line below runs and the knob
@@ -22,11 +23,11 @@ const PLANNED: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
 /** leadV4.test.ts's base and song for the generic profiles. */
 const BASE: LeadParams = { ...PRINT_BASE, variation: 0.5 };
 const SONG: Playback = { key: "A", mood: "house", degrees: [0, 5, 3, 4] };
-/** The thirteen vibes with a version 4 `melody` block (Drone's is "v3"). */
+/** The twelve vibes with a version 4 `melody` block (Drone's and, since V2, Ambient's are "v3"). */
 export const KNOB_VIBES = [
   "deepTechno", "melodicTechno", "minimalTechno", "deepHouse", "twoStep",
   "progressive", "drumAndBass", "breakbeat", "loFi", "synthwave",
-  "dubTechno", "ambient", "downtempo",
+  "dubTechno", "downtempo",
 ] as const;
 
 /**
@@ -44,9 +45,8 @@ const UNMET = new Set<string>([
   // W2 slice b (4.2 step 6 and Drift's held tone as a count) released Drift Variation, Deep techno Lock and Shape, Deep
   // house Shape, Breakbeat Register, Lo-fi Busy, Synthwave Shape, Dub techno Variation. Drift Tension 31 (W3; no block value moves it: V2).
   "drift:tension",
-  // Deep techno Tension 31 (the kept chordTones cap and pitches 3 .. 4 leave E = 0 on many units: W4; no block value moves it: V2), Range fallbacks
-  // 64 / 0, Phrase 0 / 64.
-  "deepTechno:tension", "deepTechno:range", "deepTechno:phrase",
+  // Deep techno Range fallbacks 64 / 0, Phrase 0 / 64. Its Tension (31) is exempt by name since V2 (4.10; W3 slice a).
+  "deepTechno:range", "deepTechno:phrase",
   // Minimal techno Busy 40; Range fallbacks 64 / 0, Phrase 0 / 64 (Tension exempt by name).
   "minimalTechno:density", "minimalTechno:range", "minimalTechno:phrase",
   // Deep house fallbacks: Range 64 / 0, Register 42 / 42.
@@ -61,10 +61,9 @@ const UNMET = new Set<string>([
   "breakbeat:phrase", "breakbeat:variation",
   // Lo-fi Shape 0 / 11, Range 8 / 0, Variation 15; Tension 52 of 64, fallbacks 0 / 6 (W2 slice a).
   "loFi:shape", "loFi:range", "loFi:variation", "loFi:tension",
-  // Dub techno Tension 24 (W4; no block value moves it: V2), Phrase fallbacks 13 / 0.
+  // Dub techno Tension 24 (W3 slice b: Drift's held tone with no bar line, V2), Phrase fallbacks 13 / 0.
   "dubTechno:tension", "dubTechno:phrase",
-  // Ambient Tension 31 (the chain's onsets drop the held tone: W4; no block value moves it: V2), Phrase fallbacks 2 / 0 (C49d).
-  "ambient:tension", "ambient:phrase",
+  // Ambient's lines ended with V2: `melody: "v3"`, every knob exempt (W3 slice a).
 ]);
 const test = marked("knobs", UNMET);
 const RUN = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.KNOBS === "1";
@@ -94,7 +93,8 @@ describe.runIf(RUN)("every knob is audible on version 4 (4.10, 64 seeds; npm run
         });
     });
 
-  it("Drone: every knob is exempt by name (melody \"v3\")", () => {
-    for (const [key] of KNOB_ENDS) expect(knobVerdict(measureKnob(vibeKnobCase("drone"), key, [1])), key).toMatch(/^exempt/);
-  });
+  for (const id of ["drone", "ambient"])
+    it(`${id}: every knob is exempt by name (melody "v3")`, () => {
+      for (const [key] of KNOB_ENDS) expect(knobVerdict(measureKnob(vibeKnobCase(id), key, [1])), key).toMatch(/^exempt/);
+    });
 });

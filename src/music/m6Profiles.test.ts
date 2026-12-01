@@ -58,13 +58,14 @@ const UNMET = new Set<string>([
  */
 const MISSED: Record<string, string[]> = {
   // W2 slice a (links, 4.2): Drum and bass no longer misses nctShare or distinct; Lo-fi gains distinct (Lock 0).
-  drumAndBass: ["motifShape", "peakCount", "steps (kept)", "range (kept)", "motifRhythm"],
+  drumAndBass: ["motifShape", "peakCount", "range (kept)", "motifRhythm"],
   // W2 slice b (4.2 step 6, the plain restatement's step back on the chord): Breakbeat no longer misses nctResolved,
   // Synthwave no longer misses cadencePair.
-  breakbeat: ["motifShape", "distinct", "nctShare", "motifRhythm", "steps (kept)"],
+  breakbeat: ["motifShape", "distinct", "nctShare", "motifRhythm"],
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
   // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
-  loFi: ["motifShape", "nctShare", "steps (kept)", "motifRhythm", "rest (kept)", "distinct"],
+  loFi: ["motifShape", "nctShare", "motifRhythm", "rest (kept)", "distinct"],
+  // W3 slice a: "steps (kept)" left Drum and bass, Breakbeat and Lo-fi; kept Steps is not judged on version 4 (6.1, V2).
   // W2 slice c (`melody.tension` 2.5): Synthwave no longer misses nctShare or steps (kept).
   synthwave: ["motifRhythm", "motifShape"],
 };

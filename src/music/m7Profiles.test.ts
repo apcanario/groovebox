@@ -24,7 +24,8 @@ import { marked, unowned } from "./owners.testkit.ts";
 import { LAB_ONLY, afterLockMisses, everyOf, outside4 } from "./profiles4.testkit.ts";
 import { STYLES, TOP_IDS, checkStyle } from "./styles.ts";
 
-export const M7_VIBES = ["dubTechno", "ambient", "downtempo"] as const;
+/** M7's vibes with a version 4 block (V2: Ambient's `melody` is "v3", tested beside Drone's below; W3 slice a). */
+export const M7_VIBES = ["dubTechno", "downtempo"] as const;
 
 const melodyOf = (id: string): MelodyDef => {
   const m = STYLES[id].melody;
@@ -35,10 +36,11 @@ const melodyOf = (id: string): MelodyDef => {
 
 /**
  * Lines version 4 does not meet (M7; knob lines in knobLines.test.ts since W1). Each goes red once it holds;
- * each has its owner in owners.testkit.ts. Dub techno and Ambient are lab only (MELODY-SPEC 5, 7; V1): no band line.
+ * each has its owner in owners.testkit.ts. Dub techno is lab only (MELODY-SPEC 5, 7; V1): no band line.
  */
 const UNMET = new Set<string>([
-  // Downtempo (after N1 slice c): nctShare 8, kept Steps 5, distinct 1; motifShape 7 (7.1, B's first half, W1 slice a).
+  // Downtempo (after N1 slice c): nctShare 8, distinct 1; motifShape 7 (7.1, B's first half, W1 slice a). Kept Steps
+  // is not judged on version 4 since V2 (6.1; W3 slice a).
   "downtempo:bands", "downtempo:bands-lock",
 ]);
 
@@ -50,16 +52,14 @@ const UNMET = new Set<string>([
  * UNMET (W4), tested below.
  */
 const MISSED: Record<string, string[]> = {
-  // W2 slice a (links, 4.2): Downtempo no longer misses distinct.
-  downtempo: ["motifShape", "nctShare", "steps (kept)", "endClosed"],
+  // W2 slice a (links, 4.2): Downtempo no longer misses distinct. W3 slice a: kept Steps is not judged (6.1, V2).
+  downtempo: ["motifShape", "nctShare", "endClosed"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m7", UNMET);
 
 const full = (ns: PlayedNote[]): string =>
   ns.map((n) => `${n.at}:${n.midi}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}:${n.glideFrom ?? ""}`).join(" ");
-/** A note with its pitch left out (and the glide, which only says where the pitch came from). */
-const rhythm = (ns: PlayedNote[]): string => ns.map((n) => `${n.at}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}`).join(" ");
 function loopLine(ns: PlayedNote[], steps: number, l: number): Line {
   return { steps, notes: ns.filter((n) => Math.floor(n.at / steps) === l).map((n) => ({ at: n.at % steps, len: Math.round(n.len), accent: false, midi: n.midi })) };
 }
@@ -153,37 +153,25 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
     expect(points, "Lock changed something").toBeGreaterThan(0);
   });
 
-  test("ambient", "chain")("Ambient: its onsets are version 3's on the same seeds, step for step; only pitches differ (4.9)", () => {
-    const { gen, song } = auditLead("ambient");
-    const bars = 4 * phraseBars(gen);
-    let differ = 0;
-    for (const seed of seedsOf("ambient")) {
-      resetMotifFallbacks();
-      const v4 = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "ambient" });
-      expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
-      const v3 = playLead({ ...gen, seed }, bars, song, { version: 3, vibe: "ambient" });
-      expect(rhythm(v4), `seed ${seed}`).toBe(rhythm(v3));
-      if (full(v4) !== full(v3)) differ++;
-    }
-    expect(differ, "version 4 changes the pitches on some seed").toBeGreaterThan(0);
-  });
+  for (const id of ["drone", "ambient"]) {
+    const name = STYLES[id].name;
+    it(`${name}: melody is "v3", with no bands4 (4.9; Ambient since V2)`, () => {
+      expect(STYLES[id].melody).toBe("v3");
+    });
 
-  it("Drone: melody is \"v3\", with no bands4", () => {
-    expect(STYLES.drone.melody).toBe("v3");
-  });
-
-  it("Drone at version 4 plays version 3's notes, note for note (8 seeds, four phrases, Lock and knob ends)", () => {
-    const { gen, song } = auditLead("drone");
-    const bars = 4 * phraseBars(gen);
-    for (const seed of seedsOf("drone"))
-      for (const over of [{}, { lock: 0 }, { lock: 1 }, { tension: 1 }, { density: 1 }, { shape: "free" as const }, { phrase: 4 as const }]) {
-        const p = { ...gen, seed, ...over };
-        resetMotifFallbacks();
-        const v4 = playLead(p, bars, song, { version: 4, vibe: "drone" });
-        expect(motifFallbacks(), "Drone does not go through the motif planner").toBe(0);
-        expect(full(v4), `seed ${seed} ${JSON.stringify(over)}`).toBe(full(playLead(p, bars, song, { version: 3, vibe: "drone" })));
-      }
-  });
+    it(`${name} at version 4 plays version 3's notes, note for note (8 seeds, four phrases, Lock and knob ends)`, () => {
+      const { gen, song } = auditLead(id);
+      const bars = 4 * phraseBars(gen);
+      for (const seed of seedsOf(id))
+        for (const over of [{}, { lock: 0 }, { lock: 1 }, { tension: 1 }, { density: 1 }, { shape: "free" as const }, { phrase: 4 as const }]) {
+          const p = { ...gen, seed, ...over };
+          resetMotifFallbacks();
+          const v4 = playLead(p, bars, song, { version: 4, vibe: id });
+          expect(motifFallbacks(), `${name} does not go through the motif planner`).toBe(0);
+          expect(full(v4), `seed ${seed} ${JSON.stringify(over)}`).toBe(full(playLead(p, bars, song, { version: 3, vibe: id })));
+        }
+    });
+  }
 
   describe("checkLeadProfile reads the melody block", () => {
     it("all fourteen top vibes' style files validate, melody blocks included", () => {

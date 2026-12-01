@@ -11,7 +11,8 @@ import type { LeadParams } from "./lead.ts";
 import { auditLead } from "./leadAudit.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { KNOB_ENDS, defaultPlay, knobVerdict, measureKnob, vibeKnobCase, type KnobPlay } from "./knobHarness.testkit.ts";
+import { KNOB_ENDS, defaultPlay, knobExempt, knobVerdict, measureKnob, vibeKnobCase, type KnobPlay } from "./knobHarness.testkit.ts";
+import { BLOCK_IDS, knobsSection } from "./melodyTable.testkit.ts";
 import { OWNERS, ownerBody, unowned } from "./owners.testkit.ts";
 import { DROPPED, NOT_JUDGED, afterLockMisses, everyOf } from "./profiles4.testkit.ts";
 import { STYLES, TOP_IDS } from "./styles.ts";
@@ -61,11 +62,28 @@ describe("the knob harness (MELODY-SPEC 4.10)", () => {
     expect(measureKnob(dt, "accent", [1]).bars).toBe(32);
   });
 
-  it("exempts by name only: Minimal techno's Tension and Drone's every knob", () => {
+  it("exempts by name only: Minimal techno's and Deep techno's Tension, and every knob of Drone and Ambient (melody \"v3\")", () => {
     expect(knobVerdict(measureKnob(vibeKnobCase("minimalTechno"), "tension", [1]))).toMatch(/^exempt/);
-    expect(knobVerdict(measureKnob(vibeKnobCase("drone"), "accent", [1]))).toMatch(/^exempt/);
-    for (const id of TOP_IDS.filter((x) => x !== "minimalTechno" && x !== "drone"))
-      for (const [key] of KNOB_ENDS) expect(measureKnob(vibeKnobCase(id), key, []).exempt, `${id} ${key}`).toBeNull();
+    expect(knobVerdict(measureKnob(vibeKnobCase("deepTechno"), "tension", [1]))).toMatch(/^exempt/);
+    for (const id of ["drone", "ambient"]) for (const [key] of KNOB_ENDS) expect(measureKnob(vibeKnobCase(id), key, []).exempt, `${id} ${key}`).not.toBeNull();
+    for (const id of TOP_IDS.filter((x) => x !== "drone" && x !== "ambient"))
+      for (const [key] of KNOB_ENDS) {
+        const named = key === "tension" && (id === "minimalTechno" || id === "deepTechno");
+        expect(measureKnob(vibeKnobCase(id), key, []).exempt !== null, `${id} ${key}`).toBe(named);
+      }
+  });
+
+  it("Deep techno's Tension is exempt and still counted, and the table prints its count; a figureless exemption prints none (4.10, V2)", () => {
+    const r = measureKnob(vibeKnobCase("deepTechno"), "tension", [1, 7920]);
+    expect(r.exempt).not.toBeNull();
+    expect(r.differ).toBeGreaterThanOrEqual(0);
+    const ti = KNOB_ENDS.findIndex(([k]) => k === "tension");
+    const knobs = Object.fromEntries(
+      BLOCK_IDS.map((id) => [id, KNOB_ENDS.map(([k]) => ({ key: k, bars: 32, differ: 31, fbMin: 0, fbMax: 0, exempt: knobExempt(k, STYLES[id].melody, id), audible: true }))]),
+    );
+    const row = (name: string) => knobsSection(knobs).split("\n").find((l) => l.startsWith(`| ${name} |`))!.split(" | ");
+    expect(row(STYLES.deepTechno.name)[ti + 1]).toBe("exempt (31)");
+    expect(row(STYLES.minimalTechno.name)[ti + 1]).toBe("exempt");
   });
 });
 
@@ -161,8 +179,8 @@ describe("no mark without an owner (MELODY-SPEC 7.1)", () => {
     expect(ran).toBe(true);
   });
 
-  it("every owner is W2, W3 or W4", () => {
-    for (const [k, v] of Object.entries(OWNERS)) expect(["W2", "W3", "W4"], k).toContain(v);
+  it("every owner is W2, W3, W4 or V3 (V3: a line listed as open, 7.1, V2)", () => {
+    for (const [k, v] of Object.entries(OWNERS)) expect(["W2", "W3", "W4", "V3"], k).toContain(v);
   });
 
   it("no test file of src/ holds a bare it.fails: marks go through owned or marked", () => {

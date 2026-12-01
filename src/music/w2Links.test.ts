@@ -24,7 +24,8 @@ import { BLOCK_IDS } from "./melodyTable.testkit.ts";
 const STYLES4: PlannedStyle[] = ["hook", "phrase", "roll", "drift"];
 const SEEDS64 = Array.from({ length: 64 }, (_, i) => 1 + 7919 * i);
 const BANDED = ["deepTechno", "melodicTechno", "minimalTechno", "deepHouse", "drumAndBass", "twoStep", "breakbeat", "loFi", "downtempo", "synthwave"];
-const THIRTEEN = [...BANDED, "progressive", "dubTechno", "ambient"];
+/** The twelve vibes with a version 4 block (V2, W3 slice a: Ambient left them, `melody: "v3"`). */
+const TWELVE = [...BANDED, "progressive", "dubTechno"];
 const pc = (m: number): number => ((m % 12) + 12) % 12;
 const FREE = new Set(["passing", "neighbour", "anticipation"]);
 const freeOf = (m: Motif): number => m.notes.filter((n) => FREE.has(n.role)).length;
@@ -45,7 +46,7 @@ function motifOf(c: { k: LeadKnobs; profile: LeadProfile; melody: MelodyDef }, s
 }
 const CASES = (): [string, { k: LeadKnobs; profile: LeadProfile; melody: MelodyDef }][] => [
   ...STYLES4.map((s): [string, ReturnType<typeof genericCase>] => [`generic ${s}`, genericCase(s)]),
-  ...THIRTEEN.map((id): [string, ReturnType<typeof vibeCase>] => [id, vibeCase(id)]),
+  ...TWELVE.map((id): [string, ReturnType<typeof vibeCase>] => [id, vibeCase(id)]),
 ];
 
 describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
@@ -76,7 +77,7 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
     expect(figureRoles(16, -1, 0)).toEqual(["passing", "anticipation"]);
   });
 
-  it("the free links of a unit are round(Tension x tension x E) clamped, with the floor of one, on 64 seeds at Tension 0.2, 0.5 and 1 (generic profiles and thirteen vibes)", () => {
+  it("the free links of a unit are round(Tension x tension x E) clamped, with the floor of one, on 64 seeds at Tension 0.2, 0.5 and 1 (generic profiles and twelve vibes)", () => {
     for (const [name, c] of CASES())
       for (const t of [0.2, 0.5, 1])
         for (const seed of SEEDS64) {
@@ -91,7 +92,8 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
     // E is read as the tones Tension 1 holds on the same draw: `held` counts every holdable tone, and a split that no
     // longer fits beside another is skipped (1 seed of Ambient at Tension 1, W2 fix), so `held` is E's upper bound.
     const drift = CASES().filter(([, c]) => c.profile.style === "drift");
-    expect(drift.length).toBeGreaterThanOrEqual(3);
+    // Generic Drift and Dub techno (W3 slice a: Ambient's `melody` is "v3", V2).
+    expect(drift.length).toBeGreaterThanOrEqual(2);
     const holds = (c: ReturnType<typeof genericCase>, seed: number, t: number, at: number): { m: Motif; n: number } => {
       const fit = c.profile.cells.filter((x) => x.styles.includes(c.profile.style));
       const rng = motifRng(seed);
@@ -115,7 +117,7 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
     expect(some).toBeGreaterThan(0);
   });
 
-  it("every eligible link is counted: at Tension 1, tension 1 and pitches [1, 99], a motif with no free link has no link a kind fits and step 3's walk keeps when freed (generic profiles and thirteen vibes, 64 seeds)", () => {
+  it("every eligible link is counted: at Tension 1, tension 1 and pitches [1, 99], a motif with no free link has no link a kind fits and step 3's walk keeps when freed (generic profiles and twelve vibes, 64 seeds)", () => {
     // E is what drawOnce reports itself; this reads it from outside. At Tension 1 every eligible link goes free, so a
     // motif with none free must have no link that a kind with a weight above 0 fits and whose freeing keeps the walk
     // (MELODY-SPEC 4.2 steps 3 and 4). Only such motifs are judged: where links went free, the walk a later link was
@@ -199,7 +201,7 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
 
   // W2 slice b released it: generic Phrase, major, seed 182138 played a plain restatement's step back off the chord
   // (a stair step after a tritone on a diminished triad); the restatement now turns such a leap the other way.
-  it("at Tension 0 no link is free and every onset is a chord tone, on the four generic profiles (three moods) and thirteen vibes, 64 seeds", () => {
+  it("at Tension 0 no link is free and every onset is a chord tone, on the four generic profiles (three moods) and twelve vibes, 64 seeds", () => {
     for (const [name, c] of CASES()) for (const seed of SEEDS64) expect(freeOf(motifOf(c, seed, 0)), `${name} ${seed}`).toBe(0);
     for (const style of STYLES4)
       for (const mood of ["dark", "major", "deep"] as const) {
@@ -210,7 +212,7 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
           for (const n of r.line.notes) expect(input.chordAt(n.at).map(pc), `${style} ${mood} ${seed} at ${n.at}`).toContain(pc(n.midi));
         }
       }
-    for (const id of THIRTEEN) {
+    for (const id of TWELVE) {
       const { gen, song } = auditLead(id);
       const bars = phraseBars(gen);
       const chordAt = (s: number): number[] => buildChord(song.key, song.mood, song.degrees[Math.floor(s / 16) % song.degrees.length]).tones.map(pc);
@@ -245,9 +247,9 @@ describe("W2 slice c: melody.tension in a style file", () => {
   });
 });
 
-describe("W2 Done-when: no unresolved link on the thirteen vibes, before or after Lock", () => {
+describe("W2 Done-when: no unresolved link on the twelve vibes, before or after Lock", () => {
   // The generic profiles' line is leadV4.test.ts's (the planned phrase, and 16 Lock changes at Lock 0). Here the
-  // thirteen vibes with a block, through the lead, as the audit hears it (`nctResolved` < 1: a non-chord tone not left
+  // twelve vibes with a block (W3 slice a: Ambient is "v3"), through the lead, as the audit hears it (`nctResolved` < 1: a non-chord tone not left
   // by step to a chord tone): 64 seeds at Tension 0.35, 0.5 and 1, the first phrase at the style file's Lock and
   // every phrase through the 16th Lock change at Lock 0. A change point comes every `changeLoops` loops: every style
   // file has changeBars 8, so 1 loop on the 8-bar vibes and 2 on the 4-bar vibes (32 phrases there, 16 changes).

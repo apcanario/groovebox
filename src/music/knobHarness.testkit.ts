@@ -72,10 +72,18 @@ export interface KnobResult {
 export const fullNotes = (ns: readonly PlayedNote[]): string =>
   ns.map((n) => `${n.at}:${n.midi}:${n.vel.toFixed(4)}:${n.len.toFixed(4)}:${n.accent ?? ""}:${n.repeat ?? ""}:${n.glideFrom ?? ""}`).join(" ");
 
-/** 4.10's two exemptions; null when the knob is judged. */
-export function knobExempt(key: keyof LeadParams, melody: MelodyDef | "v3" | undefined): string | null {
+/**
+ * Vibes whose Tension is exempt by name (MELODY-SPEC 4.10, V2): Deep techno's pool is its tonic seventh chord, with one
+ * pair a scale step apart, so a figure exists on about half the seeds and no value changes that. The count is still
+ * measured and printed in the table; it is not judged.
+ */
+export const TENSION_EXEMPT: Readonly<Record<string, string>> = { deepTechno: "Tension: the pool is one chord" };
+
+/** 4.10's exemptions; null when the knob is judged. */
+export function knobExempt(key: keyof LeadParams, melody: MelodyDef | "v3" | undefined, vibe?: string): string | null {
   if (melody === "v3") return 'melody "v3": version 3\'s planner';
   if (key === "tension" && melody && Object.values(melody.figures).every((w) => w === 0)) return "Tension: figures all 0";
+  if (key === "tension" && vibe && TENSION_EXEMPT[vibe]) return TENSION_EXEMPT[vibe];
   return null;
 }
 
@@ -97,7 +105,7 @@ export function measureKnob(c: KnobCase, key: keyof LeadParams, seeds: readonly 
   const ends = KNOB_ENDS.find((k) => k[0] === key);
   if (!ends) throw new Error(`${String(key)}: not a knob`);
   const bars = knobBars(c, key);
-  const exempt = knobExempt(key, c.melody);
+  const exempt = knobExempt(key, c.melody, c.vibe);
   const play = c.play ?? defaultPlay(c.song, c.vibe);
   let differ = 0;
   let fbMin = 0;

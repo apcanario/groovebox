@@ -57,10 +57,11 @@ const MISSED: Record<string, string[]> = {
   // techno cadencePair, Minimal techno nctResolved. In: Melodic techno peakCount and distinct (Lock 0), Deep house
   // distinct.
   deepTechno: ["motifShape", "nctShare", "endLong"],
-  melodicTechno: ["nctShare", "peakAt", "steps (kept)", "motifShape", "peakCount", "distinct"],
+  melodicTechno: ["nctShare", "peakAt", "motifShape", "peakCount", "distinct"],
   minimalTechno: ["motifShape", "motifRhythm", "endClosed", "distinct", "range (kept)"],
-  deepHouse: ["nctShare", "motifShape", "steps (kept)", "motifRhythm", "distinct"],
-  twoStep: ["motifShape", "nctShare", "motifRhythm", "steps (kept)", "rest (kept)"],
+  deepHouse: ["nctShare", "motifShape", "motifRhythm", "distinct"],
+  twoStep: ["motifShape", "nctShare", "motifRhythm", "rest (kept)"],
+  // W3 slice a: "steps (kept)" left Melodic techno, Deep house and 2-step; kept Steps is not judged on version 4 (6.1, V2).
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m5", UNMET);

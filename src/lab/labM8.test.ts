@@ -70,8 +70,8 @@ describe("M8: what must not move (8.1)", () => {
 });
 
 describe("M8: round 2 (8.2)", () => {
-  it("Drone alone has round 1 only", () => {
-    expect(VIBES.filter((v) => !hasRound2(STYLES[v]))).toEqual(["drone"]);
+  it("Drone and Ambient have round 1 only (melody \"v3\"; Ambient since V2, MELODY-SPEC 4.9)", () => {
+    expect(VIBES.filter((v) => !hasRound2(STYLES[v])).sort()).toEqual(["ambient", "drone"]);
   });
 
   it("the order is the same on every visit, a permutation of 1, 3 and 4, and uses all six orders across the page", () => {

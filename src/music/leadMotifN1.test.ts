@@ -260,21 +260,20 @@ describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 s
 describe("lead version 4 planner, N1 slice d: Ambient's chain (MELODY-SPEC 4.9, C54c)", () => {
   const rhythmOf = (ns: { at: number; len: number; accent?: boolean }[]): string => ns.map((n) => `${n.at}:${n.len.toFixed(4)}:${n.accent ?? ""}`).join(" ");
 
-  it("Ambient's version 4 onsets are version 3's, step for step, on the first phrase of 64 seeds, with no fallback (onsets differed on 8 of 8 audit seeds before)", () => {
+  // W3 slice a (V2, 4.9): Ambient's `melody` is "v3", so version 4 plays version 3's notes there; the chain path of
+  // planMotifPhrase is no longer reached by a style file, and onChain stays tested on its own below.
+  it("Ambient's version 4 notes are version 3's, note for note, on the first phrase of 64 seeds, with no fallback (melody \"v3\", V2)", () => {
     const { gen, song } = auditLead("ambient");
     const bars = phraseBars(gen);
-    let differ = 0;
     const bad: number[] = [];
     for (const { seed } of melodyAudit4("ambient", 64, { version: 3 })) {
       resetMotifFallbacks();
       const v4 = playLead({ ...gen, seed }, bars, song, { version: 4, vibe: "ambient" });
       expect(motifFallbacks(), `seed ${seed}: fell back to version 3`).toBe(0);
       const v3 = playLead({ ...gen, seed }, bars, song, { version: 3, vibe: "ambient" });
-      if (rhythmOf(v4) !== rhythmOf(v3)) bad.push(seed);
-      if (v4.map((n) => n.midi).join() !== v3.map((n) => n.midi).join()) differ++;
+      if (rhythmOf(v4) !== rhythmOf(v3) || v4.map((n) => n.midi).join() !== v3.map((n) => n.midi).join()) bad.push(seed);
     }
     expect(bad).toEqual([]);
-    expect(differ, "the pitches are version 4's on some seed").toBeGreaterThan(0);
   });
 
   it("onChain lays a planned line's pitches on a chain's onsets: the pitch sounding at each step, a strong onset on its chord, the closed ending last, moves within a fifth", () => {

@@ -40,20 +40,9 @@ export default {
     chain: true,
     bands: { steps: [0.4, 1], chordTones: [0.4, 1], range: [1, 6], rest: [0.1, 0.5] },
   },
-  // M7 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Drift over the chain cell's 2 to 3 notes,
-  // sequence one rung and augment; Free a slow arch; the held tone over a chord change; one ending. The rhythm stays
-  // version 3's chain (4.9); D2 is not touched.
-  melody: {
-    pitches: [2, 3],
-    moves: { sequence: 2, augment: 1 },
-    contours: { arch: 1 },
-    stride: 1,
-    peak: "any",
-    figures: { passing: 0, neighbour: 0, anticipation: 1 },
-    accented: false,
-    closed: "root",
-    bands4: {},
-  },
+  // V2, W3 slice a (MELODY-SPEC 4.9, 5): version 4 plays version 3's planner here, as on Drone; no bands4. Its chain of
+  // 7, 11 and 13 beats never lines up, so version 4 has no unit to restate (motifRhythm 0.08, motifShape null on 47 of 64).
+  melody: "v3",
   // P9: long echoes on the keys and the lead, the pad chorused and slowly talking.
   fx: {
     drums: [{ effect: "echo" }, { effect: "gate" }],

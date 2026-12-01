@@ -15,6 +15,12 @@ import { STYLES } from "./styles.ts";
 const COUNTED = ["cadencePair", "endClosed"];
 /** Reported, not judged (MELODY-SPEC 6, 7; V1): a bands4 entry of these is refused by the dropped-bands test. */
 export const NOT_JUDGED = ["density", "syncopation", "nctStrong"];
+/**
+ * Kept bands of the lead profile that version 4 is not held to (MELODY-SPEC 6.1): bar reuse, replaced by motifRhythm
+ * and motifShape; Steps, reported and not judged since V2 (version 3 sits inside it on 54 to 64 of 64 seeds on every
+ * vibe; row W3 slice a).
+ */
+export const KEPT_NOT_JUDGED: readonly string[] = ["barReuse", "steps"];
 /** The three vibes no jam plays in Lead mode: no band is claimed for them (MELODY-SPEC 5, 7; V1). */
 export const LAB_ONLY = ["progressive", "dubTechno", "ambient"];
 /** The bands V1 dropped from section 7, per vibe ("*": every band). */
@@ -70,7 +76,7 @@ export function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): str
   }
   for (const k of MEASURES) {
     const b = def.lead!.bands[k];
-    if (!b || k === "barReuse") continue; // replaced by motifRhythm and motifShape at version 4 (MELODY-SPEC 6.1)
+    if (!b || KEPT_NOT_JUDGED.includes(k)) continue; // MELODY-SPEC 6.1: bar reuse replaced, Steps reported (V2)
     for (const r of rows) check(k, r.lead[k], b, ` seed ${r.seed} (kept)`);
   }
   return out;

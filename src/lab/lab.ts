@@ -223,7 +223,7 @@ export function seedKey2(vibe: string, index: number): string {
   return `${vibe}:${index}:r2`;
 }
 
-/** Whether a vibe offers round 2: not where version 4 plays version 3's planner (Drone, `melody: "v3"`). */
+/** Whether a vibe offers round 2: not where version 4 plays version 3's planner (Drone and Ambient, `melody: "v3"`). */
 export function hasRound2(def: { melody?: unknown } | undefined): boolean {
   return !!def && def.melody !== "v3";
 }
