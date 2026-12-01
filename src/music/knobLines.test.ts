@@ -40,11 +40,11 @@ const UNMET = new Set<string>([
   // W2 slice a (links, 4.2 step 4: Tension a count) released Hook and Roll Tension, Synthwave and Downtempo Tension,
   // and, as the motifs the new draw gives, Drift Range, Deep techno Variation, Melodic techno Range, Deep house Phrase,
   // Drum and bass Tension. It turned red, measured at W2 slice a: Drum and bass and Breakbeat Register (fallbacks 2 / 2,
-  // W3), Drum and bass Variation (45, W3), Lo-fi Tension (fallbacks 0 / 6 at Tension 1, W3: knob-end fallbacks).
+  // W3), Drum and bass Variation (45, W3), Lo-fi Tension (fallbacks 0 / 6 at Tension 1, W4: every knob audible on the vibes; W2 fix).
   // W2 slice b (4.2 step 6 and Drift's held tone as a count) released Drift Variation, Deep techno Lock and Shape, Deep
-  // house Shape, Breakbeat Register, Lo-fi Busy, Synthwave Shape, Dub techno Variation. Drift Tension 31 (W4).
+  // house Shape, Breakbeat Register, Lo-fi Busy, Synthwave Shape, Dub techno Variation. Drift Tension 31 (W3; no block value moves it: V2).
   "drift:tension",
-  // Deep techno Tension 31 (the kept chordTones cap and pitches 3 .. 4 leave E = 0 on many units: W4), Range fallbacks
+  // Deep techno Tension 31 (the kept chordTones cap and pitches 3 .. 4 leave E = 0 on many units: W4; no block value moves it: V2), Range fallbacks
   // 64 / 0, Phrase 0 / 64.
   "deepTechno:tension", "deepTechno:range", "deepTechno:phrase",
   // Minimal techno Busy 40; Range fallbacks 64 / 0, Phrase 0 / 64 (Tension exempt by name).
@@ -61,9 +61,9 @@ const UNMET = new Set<string>([
   "breakbeat:phrase", "breakbeat:variation",
   // Lo-fi Shape 0 / 11, Range 8 / 0, Variation 15; Tension 52 of 64, fallbacks 0 / 6 (W2 slice a).
   "loFi:shape", "loFi:range", "loFi:variation", "loFi:tension",
-  // Dub techno Tension 24 (W4), Phrase fallbacks 13 / 0.
+  // Dub techno Tension 24 (W4; no block value moves it: V2), Phrase fallbacks 13 / 0.
   "dubTechno:tension", "dubTechno:phrase",
-  // Ambient Tension 31 (the chain's onsets drop the held tone: W4), Phrase fallbacks 2 / 0 (C49d).
+  // Ambient Tension 31 (the chain's onsets drop the held tone: W4; no block value moves it: V2), Phrase fallbacks 2 / 0 (C49d).
   "ambient:tension", "ambient:phrase",
 ]);
 const test = marked("knobs", UNMET);

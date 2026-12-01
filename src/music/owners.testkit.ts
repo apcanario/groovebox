@@ -14,8 +14,9 @@ export type Owner = "W2" | "W3" | "W4";
 export const OWNERS: Readonly<Record<string, Owner>> = {
   // knobLines.test.ts: the knob lines of the four generic profiles and the thirteen vibes (harness, 64 seeds).
   // W2 slice b: Drift's held tone as a count, 31 of 64 (the held tone needs a bar or half bar to hold over and a tone of
-  // two sixteenths after it; a unit's last onset is never split): W4.
-  "knobs:drift:tension": "W4",
+  // two sixteenths after it; a unit's last onset is never split). W3, whose Done-when holds every knob audible on the
+  // four generic profiles (W2 fix, S2). No block value moves it: V2 (W2.md, For Carried).
+  "knobs:drift:tension": "W3",
   // Other version 4 planner lines.
   "leadMotifPhrase:restate-u4": "W3",
   "leadMotifN1:leap-at-boundary": "W3",
@@ -37,7 +38,8 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m5:twoStep:bands": "W4",
   "m5:twoStep:bands-lock": "W4",
   "knobs:deepTechno:range": "W3",
-  // W2 slice b: 31 of 64 (the kept chordTones cap and pitches 3 .. 4 leave E = 0 on many units: W4's block).
+  // W2 slice b: 31 of 64 (the kept chordTones cap and pitches 3 .. 4 leave E = 0 on many units). No block value moves
+  // it: V2 (W2.md, For Carried); W4 until V2 decides.
   "knobs:deepTechno:tension": "W4",
   "knobs:deepTechno:phrase": "W3",
   "knobs:minimalTechno:density": "W4",
@@ -69,14 +71,18 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "knobs:loFi:shape": "W3",
   "knobs:loFi:range": "W3",
   "knobs:loFi:variation": "W3",
-  "knobs:loFi:tension": "W3",
+  // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the thirteen
+  // vibes; W3's knob-end fallbacks name Shape, Range, Phrase and Register, not Tension (W2 fix, S3).
+  "knobs:loFi:tension": "W4",
   // m7Profiles.test.ts
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",
   "knobs:dubTechno:phrase": "W3",
-  // W2 slice b: 31 of 64 (the chain's onsets, 4.9, drop the held tone on most seeds: W4, Ambient's knob lines).
+  // W2 slice b: 31 of 64 (the chain's onsets, 4.9, drop the held tone on most seeds). No block value moves it: V2
+  // (W2.md, For Carried); W4 until V2 decides.
   "knobs:ambient:tension": "W4",
-  // W2 slice b: 24 of 64 (two-onset units whose second onset holds over no bar line, Half and Answer: no held tone): W4.
+  // W2 slice b: 24 of 64 (two-onset units whose second onset holds over no bar line, Half and Answer: no held tone).
+  // No block value moves it: V2 (W2.md, For Carried); W4 until V2 decides.
   "knobs:dubTechno:tension": "W4",
   "knobs:ambient:phrase": "W3",
   // melodyTable.testkit.ts: the fixed motif shape over 4 of 64 on a banded vibe (4.2 step 6) was W2's; W2 slice b

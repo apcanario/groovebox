@@ -249,11 +249,11 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | Breakbeat: variation audible (differ 12 of 64, fallbacks 0 / 0) | `knobs:breakbeat:variation` | W3 |
 | Lo-fi: shape audible (differ 64 of 64, fallbacks 0 / 1) | `knobs:loFi:shape` | W3 |
 | Lo-fi: range audible (differ 64 of 64, fallbacks 18 / 0) | `knobs:loFi:range` | W3 |
-| Lo-fi: tension audible (differ 52 of 64, fallbacks 0 / 6) | `knobs:loFi:tension` | W3 |
+| Lo-fi: tension audible (differ 52 of 64, fallbacks 0 / 6) | `knobs:loFi:tension` | W4 |
 | Lo-fi: variation audible (differ 0 of 64, fallbacks 0 / 0) | `knobs:loFi:variation` | W3 |
 | Ambient: tension audible (differ 31 of 64, fallbacks 0 / 0) | `knobs:ambient:tension` | W4 |
 | Ambient: phrase audible (differ 64 of 64, fallbacks 2 / 0) | `knobs:ambient:phrase` | W3 |
-| marked in its test (`it.fails`) | `knobs:drift:tension` | W4 |
+| marked in its test (`it.fails`) | `knobs:drift:tension` | W3 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:restate-u4` | W3 |
 | marked in its test (`it.fails`) | `leadMotifN1:leap-at-boundary` | W3 |
 | marked in its test (`it.fails`) | `leadMotifN1:no-step-back-owed` | W3 |

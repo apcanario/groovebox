@@ -58,6 +58,8 @@ export interface Motif {
   pitches?: number;
   /** The `reach` the motif was drawn with where 4.2 step 6 widened it (one rung over the profile's); absent otherwise. */
   reach?: number;
+  /** E of Drift's held tone (`suspendMotif`): the tones that could be held; absent on a motif not passed through it. */
+  held?: number;
 }
 
 export { GENERIC_MELODY } from "./melodyGeneric.ts";
@@ -127,7 +129,7 @@ export function motifPitches(notes: readonly MotifNote[]): number {
 }
 
 /** Whether a run of tone offsets keeps 4.2 step 3's rules (the `net` rule only when `whole`). */
-function walkOk(t: readonly number[], reach: number, net: readonly number[], whole: boolean): boolean {
+export function walkOk(t: readonly number[], reach: number, net: readonly number[], whole: boolean): boolean {
   if (t[0] !== 0) return false;
   for (let i = 0; i < t.length; i++) {
     if (Math.abs(t[i]) > reach) return false;
@@ -433,7 +435,7 @@ export function suspendMotif(motif: Motif, tension: number, melody: MelodyDef, r
     const next = split(notes, i);
     if (fits(next)) notes = next;
   }
-  return notes.length === ns.length ? motif : { ...motif, notes };
+  return { ...motif, notes: notes.length === ns.length ? motif.notes : notes, held: order.length };
 }
 
 // ---- 4.3: realising a unit ------------------------------------------------------------------------------------------

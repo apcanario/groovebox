@@ -11,8 +11,8 @@ import { nextSeed } from "./lead.ts";
 import { auditLead } from "./leadAudit.ts";
 import { leadKnobs, strongOnsets, type LeadKnobs } from "./leadKit.ts";
 import { measurePhrase } from "./leadMeasure.ts";
-import { drawMotif, figureRoles, FREE_AT_LEAST, freeLinks, GENERIC_MELODY, isPillar, motifCell, motifRng, planMotifPhrase, type Motif } from "./leadMotif.ts";
-import { checkMelodyBlock, GENERIC_PROFILES, leadProfile, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
+import { drawMotif, figureRoles, suspendMotif, toneOffsets, triadFeasible, walkOk, FREE_AT_LEAST, freeLinks, GENERIC_MELODY, isPillar, motifCell, motifRng, planMotifPhrase, type Motif } from "./leadMotif.ts";
+import { changeLoops, checkMelodyBlock, GENERIC_PROFILES, leadProfile, type LeadProfile, type PlanInput, type PlannedStyle } from "./leadPlanned.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { scalePitchClasses } from "./scales.ts";
@@ -85,6 +85,66 @@ describe("W2 slice a: links (MELODY-SPEC 4.2 as V1 rewrote it)", () => {
           expect(m.eligible, `${name} ${seed}`).toBeTypeOf("number");
           expect(freeOf(m), `${name} ${seed} T${t} E${m.eligible}`).toBe(freeLinks(t, c.melody.tension ?? 1, m.eligible as number));
         }
+  });
+
+  it("Drift's held tones are round(Tension x tension x E) of its E holdable tones, on 64 seeds at Tension 0.2, 0.5 and 1 (generic Drift and the Drift vibes)", () => {
+    // E is read as the tones Tension 1 holds on the same draw: `held` counts every holdable tone, and a split that no
+    // longer fits beside another is skipped (1 seed of Ambient at Tension 1, W2 fix), so `held` is E's upper bound.
+    const drift = CASES().filter(([, c]) => c.profile.style === "drift");
+    expect(drift.length).toBeGreaterThanOrEqual(3);
+    const holds = (c: ReturnType<typeof genericCase>, seed: number, t: number, at: number): { m: Motif; n: number } => {
+      const fit = c.profile.cells.filter((x) => x.styles.includes(c.profile.style));
+      const rng = motifRng(seed);
+      const d = drawMotif(motifCell(fit, seed), { busy: c.k.busy, tension: t }, c.melody, rng, undefined, c.profile.chordFloor);
+      const melody = d.reach !== undefined ? { ...c.melody, reach: d.reach } : c.melody;
+      const m = suspendMotif(d, at, melody, rng);
+      const ap = (ns: readonly { role: string }[]): number => ns.filter((n) => n.role === "appoggiatura").length;
+      return { m, n: ap(m.notes) - ap(d.notes) };
+    };
+    let some = 0;
+    for (const [name, c] of drift)
+      for (const t of [0.2, 0.5, 1])
+        for (const seed of SEEDS64) {
+          const { m, n } = holds(c, seed, t, t);
+          const e = holds(c, seed, t, 1).n;
+          expect(m.held, `${name} ${seed}`).toBeTypeOf("number");
+          expect(e, `${name} ${seed}`).toBeLessThanOrEqual(m.held as number);
+          expect(n, `${name} ${seed} T${t} E${e}`).toBe(freeLinks(t, c.melody.tension ?? 1, e));
+          some += n;
+        }
+    expect(some).toBeGreaterThan(0);
+  });
+
+  it("every eligible link is counted: at Tension 1, tension 1 and pitches [1, 99], a motif with no free link has no link a kind fits and step 3's walk keeps when freed (generic profiles and thirteen vibes, 64 seeds)", () => {
+    // E is what drawOnce reports itself; this reads it from outside. At Tension 1 every eligible link goes free, so a
+    // motif with none free must have no link that a kind with a weight above 0 fits and whose freeing keeps the walk
+    // (MELODY-SPEC 4.2 steps 3 and 4). Only such motifs are judged: where links went free, the walk a later link was
+    // judged on held tones since freed (their offsets are gone), so the greedy order cannot be read back from outside.
+    // No `chordFloor`, no appoggiatura (W2 fix, M2).
+    let judged = 0;
+    let links = 0;
+    for (const [name, c] of CASES()) {
+      const melody: MelodyDef = { ...c.melody, pitches: [1, 99], tension: 1, accented: false };
+      const net = melody.net ?? [-1, 0, 1];
+      const fit = c.profile.cells.filter((x) => x.styles.includes(c.profile.style));
+      for (const seed of SEEDS64) {
+        const m = drawMotif(motifCell(fit, seed), { busy: c.k.busy, tension: 1 }, melody, motifRng(seed));
+        if (m.fallback || freeOf(m) > 0) continue;
+        judged++;
+        const ns = m.notes;
+        const reach = m.reach ?? Math.max(0, Math.floor(melody.reach ?? 2));
+        ns.forEach((_, i) => {
+          if (isPillar(i, ns.length) || i + 1 >= ns.length) return;
+          links++;
+          const kinds = figureRoles(ns[i + 1].at, ns[i - 1].offset, ns[i + 1].offset).filter((r) => melody.figures[r] > 0);
+          const without = toneOffsets(ns.filter((_, j) => j !== i));
+          const keeps = walkOk(without, reach, net, true) && triadFeasible(without);
+          expect(kinds.length > 0 && keeps, `${name} ${seed} link ${i}`).toBe(false);
+        });
+      }
+    }
+    expect(judged).toBeGreaterThan(0);
+    expect(links).toBeGreaterThan(0);
   });
 
   it("no free link is a pillar or stands beside another, and each leads to a tone in its unit", () => {
@@ -189,11 +249,15 @@ describe("W2 Done-when: no unresolved link on the thirteen vibes, before or afte
   // The generic profiles' line is leadV4.test.ts's (the planned phrase, and 16 Lock changes at Lock 0). Here the
   // thirteen vibes with a block, through the lead, as the audit hears it (`nctResolved` < 1: a non-chord tone not left
   // by step to a chord tone): 64 seeds at Tension 0.35, 0.5 and 1, the first phrase at the style file's Lock and
-  // phrases 1 to 16 at Lock 0 (a change point every loop or less). Measured 0 on every vibe (W2 slice c).
-  it("no seed holds an unresolved link at Tension 0.35, 0.5 and 1, first phrase and 16 phrases at Lock 0", () => {
-    const loops = Array.from({ length: 16 }, (_, i) => i + 1);
+  // every phrase through the 16th Lock change at Lock 0. A change point comes every `changeLoops` loops: every style
+  // file has changeBars 8, so 1 loop on the 8-bar vibes and 2 on the 4-bar vibes (32 phrases there, 16 changes).
+  // Measured 0 on every vibe (W2 slice c; the 16 changes on the 4-bar vibes, W2 fix).
+  it("no seed holds an unresolved link at Tension 0.35, 0.5 and 1, first phrase and after each of 16 Lock changes at Lock 0", () => {
     const bad: string[] = [];
-    for (const id of BLOCK_IDS)
+    for (const id of BLOCK_IDS) {
+      const { gen } = auditLead(id);
+      const every = changeLoops(vibeCase(id).profile, phraseBars(gen));
+      const loops = Array.from({ length: 16 * every }, (_, i) => i + 1);
       for (const tension of [0.35, 0.5, 1]) {
         const play: typeof playLead = (g, ...rest) => playLead({ ...g, tension }, ...rest);
         const off = (rows: { seed: number; melody: { nctResolved: number | null } }[], at: string) => {
@@ -202,6 +266,7 @@ describe("W2 Done-when: no unresolved link on the thirteen vibes, before or afte
         off(melodyAudit4Loops(id, 64, { play, loops: [0] })[0], "first");
         melodyAudit4Loops(id, 64, { play, lock: 0, loops }).forEach((rows, i) => off(rows, `Lock 0 loop ${i + 1}`));
       }
+    }
     expect(bad).toEqual([]);
   }, 300000);
 });
