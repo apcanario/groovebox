@@ -51,6 +51,13 @@ What it shows:
 - **The highest note comes back about three times a phrase** in eight vibes. There is no peak.
 - Pedro heard one or two notes a bar; the count is 2 to 6 onsets a bar in every vibe but Dub techno, Ambient and Drone. Repeated pitches and short notes may account for the difference; the measure does not say.
 
+### 1.3 The goal, in Pedro's words (1 Dec 2026, after V2)
+
+- **Themes.** A lead should be a melodic theme that repeats and evolves, not notes that never come back. Some genres can wander; most live on a theme. And the player can reshuffle when he wants the jam to move on.
+- **What the first lab round was like.** Many sides were hard to hear, the lead muffled in the mix. Others were right over the chords and completely boring.
+- This is what version 4 is built as: a motif, restated and developed (4.2 to 4.5); Lock changes one thing and never the first statement (4.8); New idea draws a new theme (spec 10.3). The floor that stands for it is `motifShape` (7.1). "Right over the chords and boring" is what the two measures V2 dropped rewarded.
+- It also sets how the lab asks (8.5): few pairs, the lead audible, and one question, which side has a theme.
+
 ## 2. Research
 
 Paraphrased. Each line names its source in section 11. A claim with no source is marked unsourced. Nothing here is a claim about how version 4 will sound.
@@ -435,6 +442,21 @@ Bands written before the thing they judge can be bent to fit it. So:
 - `lab.test.ts`: the pinned `labSeeds`; the round 1 tally fixture; round 2's order uses all six orders across the fourteen vibes and is the same every visit; the three sides of a seed are the same song but for `leadVersion`; a round 2 entry survives a reload; `parseStore` keeps both shapes and drops a malformed one; the round 2 tally unmasks by the stored order.
 - Smoke core, `walk_lab`: versions 1, 3 and 4 all sound on Deep techno's first seed; Best and Same are stored and survive a reload; Copy results puts the stored string on the clipboard; only `groovebox.lab` is written; no control under 48 px at 360 x 640 and 1280 x 800.
 
+### 8.5 The short round (V2, 1 Dec 2026)
+
+Round 2 over twelve vibes is 96 seeds of three sides, 288 plays and up to five taps a seed. That is too long to finish and too much for an ear to stay fair through. The short round is the one Pedro is asked to do (H9); rounds 1 and 2 stay as they are, for depth on a vibe when wanted.
+
+- **Two sides, versions 3 and 4.** Round 1 already compared 1 with 3. Order per pair from a new stream (`LAB_STREAM3`, 7303); blind, as before.
+- **Ten vibes, three seeds each: 30 pairs at most.** The ten banded vibes (section 5): the four whose lead no jam plays, or that play version 3's planner either way, are left out. Seeds are the first three of `labSeeds(vibe)`, which is not touched.
+- **A vibe ends early.** When its first two pairs get the same answer the third is not shown. So 20 to 30 pairs.
+- **Each side plays 8 bars and stops**, long enough for the theme to come back once (a 4-bar phrase twice; inside an 8-bar phrase A returns in bar 5). Play again is allowed. As an estimate, not measured: 11 to 16 seconds a side, so 8 to 16 minutes of sound for the whole round.
+- **One question, one tap a pair:** "Which one has a theme?" with A, B, Same (cannot tell them apart) and Neither (both boring). No Keep or Kill.
+- **The lead is audible by default.** Lead forward (8.2) is on, and so is **Bright lead**, a second switch: in the lab's copy of the song only, the lead layer's filter is opened to a fixed setting and its level raised by a fixed amount, the same on both sides. It is for judging notes, not the patch; the jam's sound is not changed and nothing is saved. Both switches can be turned off, and Bright lead is offered in rounds 1 and 2 as well, off by default there.
+- **Resumable.** Every tap is stored at once under `vibe:index:r3` as `{ order: [vA, vB], pick?: "A" | "B" | "same" | "neither" }`; the page shows "pair n of 30" and opens at the first pair with no pick. `parseStore` keeps all three shapes.
+- **Tally.** A third line: per vibe and in total, picks for v3, picks for v4, Same, Neither. Copy results is unchanged (the raw store).
+- **What M9 does with it:** a vibe moves to version 4 when version 4 is picked on two of its pairs. Two answers of Neither put the vibe in C60 as "boring on both planners", for V3. Anything else stays on 3.
+- **Checks:** `lab.test.ts`: the three seeds are `labSeeds`' first three; the two sides are one song but for `leadVersion`; the early end; a pick survives a reload; the tally unmasks by the stored order; Bright lead changes the lab's song only and both sides alike. Smoke core, `walk_lab`: both sides sound on Deep techno's first pair and stop after 8 bars; a pick is stored; only `groovebox.lab` is written; no control under 48 px at 360 x 640 and 1280 x 800.
+
 ## 9. Slices
 
 Nine rows, each one slice for one builder (60 minutes, RUN.md 3b), then a reviewer and a fixer as any row. Full text in `docs/BACKLOG.md`, bundles 11c and 11d and row M9.
@@ -466,7 +488,8 @@ Changed by V2 (full text in `docs/BACKLOG.md`):
 |---|---|---|
 | W3 | Gains a first slice, V2's lines that change no planner code (Ambient on `"v3"`, Deep techno's Tension exempt, the kept Steps band and the `nctShare` floor out of the tests), and Drift's held tone (4.5) in its second | Only in `#lab` |
 | W4 | No stop rule. Three floors, bands from the table, `tension` at about half the links, any line still false listed as open (owner V3, C60) | Only in `#lab` |
-| V3 | In Later: a Fable chat on the open lines and the round 2 tally, only when Pedro asks | No |
+| W5 | The lab's short round and Bright lead (8.5), after W4, so H9 is 30 pairs at most | Only in `#lab` |
+| V3 | In Later: a Fable chat on the open lines and the tally, only when Pedro asks | No |
 
 Until M9, version 4 is heard only in `#lab`. M9 runs only when the starter's `Notes:` line carries a round 2 tally.
 
@@ -510,6 +533,10 @@ Added by V2 (1 Dec 2026), same rule: taken, he vetoes.
 28. **No number stops the melody work again before he listens** (7.1). A line still false after its fix is built is listed as open and the bundle goes on to H9; V3 runs only if he asks. Override if: he wants every floor met before he spends time in the lab; then V3 opens on W4's list.
 29. **Deep techno's Tension is exempt** (4.10): four pool notes, all of one chord. Override if: he moves Deep techno to version 4 and the knob feels dead; then figures may leave the pool at high Tension, a spec change.
 30. **Drift's held tone needs no bar line, and a Hook unit of two onsets gets no link** (4.5).
+
+31. **H9 is the short round** (8.5): versions 3 and 4, ten vibes, three seeds, one tap a pair, a vibe ending early on two equal answers. Override if: he wants version 1 in the comparison or more seeds; round 2 is still there.
+32. **Bright lead and Lead forward are on by default in the short round.** He judges notes on a lead he can hear; the patch as the jam plays it is judged in H8, not here.
+33. **The question is "which one has a theme?", with Neither as an answer.** Two Neithers send a vibe to V3 as boring on both planners.
 
 ## 11. Sources
 
@@ -567,3 +594,4 @@ Opened and not used: Ableton's "Linear Rhythm in Melodies" (it is about splittin
 | 7 | `nctShare` and kept Steps "not loosened", W2 stops the bundle if links do not reach them | Both out of what version 4 is held to, with the numbers that say why |
 | 7.1 | Four floors; an unmet line stops the bundle for a Fable chat; after W4 no mark | Three floors; an unmet line is listed as open, owner `V3`, and the bundle goes on to H9; after W4 no mark owned by a W row |
 | 9, 10 | W3, W4 as V1 wrote them; choices to 23 | W3 and W4 as rewritten, V3 in Later; choices 24 to 30 |
+| 1.3, 8.5 | No statement of the goal; H9 was round 2, 288 plays over twelve vibes | Pedro's goal in his words (themes that repeat and evolve, a reshuffle); the short round (30 pairs at most, one tap, Bright lead), row W5; choices 31 to 33 |

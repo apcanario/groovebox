@@ -114,6 +114,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | W2 | Melody, settled: links, a motif that leaves the chord, Tension counting how many; `melody.tension` on four vibes | Done (1 Dec 2026), stopped by its own stop rule (2 of 10 vibes, 8 needed), lines carried (C59); heard only in `#lab` |
 | V2 | A Fable chat that settled what W2 left (C59): `docs/MELODY-SPEC.md` revised (its section 13), W3 and W4 rewritten, no stop rule left | Done (1 Dec 2026); built nothing, `docs/reviews/V2.md` |
 | W3, W4 | Melody, settled: V2's lines, statements and endings, ten profiles retuned, what stays false listed as open | Next (bundle 11g); heard only in `#lab` |
+| W5 | The lab's short round (versions 3 and 4, 30 pairs at most, one tap a pair) and a Bright lead switch | Planned (bundle 11g, after W4); only `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), waits for bundle 11g |
 | G7 | Retouch from Pedro's notes | Always open |
 | M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9, after bundle 11g) |
