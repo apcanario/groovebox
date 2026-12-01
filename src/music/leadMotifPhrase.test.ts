@@ -218,11 +218,17 @@ const TABLE: Record<PlannedStyle, Record<number, string>> = {
   roll: { 1: "a!", 2: "a~ a′!", 4: "a a~ a a′!", 8: "a a a a′~ a a a a′!" },
   drift: { 1: "a!", 2: "a~ a′!", 4: "a v~ a v!", 8: "a v a v~ a v a v!" },
 };
+// U = 16 (4.5, V1; W3 slice c): the U = 8 form twice, the first time ending open (Phrase: on the third), the second
+// closed; Hook's first time keeps its last unit stated (only the phrase's last unit is developed).
+TABLE.hook[16] = "a a a a a a a a~ a a a a a a a a′!";
+TABLE.phrase[16] = "A A′ v v A A′ v B~ A A′ v v A A′ v B!";
+TABLE.roll[16] = "a a a a′ a a a a′~ a a a a′ a a a a′!";
+TABLE.drift[16] = "a v a v a v a v~ a v a v a v a v!";
 const show = (style: PlannedStyle, u: number): string => formOf(style, u).map((f) => f.slot + (f.cad === "open" ? "~" : f.cad === "closed" ? "!" : "")).join(" ");
 
 describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
   it("each form puts its slots and endings where 4.5's table does, for every style and U", () => {
-    for (const style of STYLES) for (const u of [1, 2, 4, 8]) expect(show(style, u), `${style} U=${u}`).toBe(TABLE[style][u]);
+    for (const style of STYLES) for (const u of [1, 2, 4, 8, 16]) expect(show(style, u), `${style} U=${u}`).toBe(TABLE[style][u]);
   });
 
   it("each slot takes the moves 4.5 names, in every style, U and seed", () => {
@@ -231,7 +237,7 @@ describe("lead version 4: forms (MELODY-SPEC 4.5)", () => {
     expect(slotMoves("drift", "v")).toEqual(["sequence", "augment"]);
     for (const style of STYLES) for (const s of ["a", "A"] as Slot[]) expect(slotMoves(style, s)).toEqual(["repeat"]);
     for (const style of STYLES)
-      for (const u of [1, 2, 4, 8])
+      for (const u of [1, 2, 4, 8, 16])
         for (const seed of SEEDS16) {
           const form = formOf(style, u);
           const mel = GENERIC_MELODY[style];

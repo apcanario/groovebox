@@ -3323,7 +3323,7 @@ def walk_lab(browser, failures: list) -> None:
     vibes with 8 seeds each, a viewport readout and the reach test. Round 1 (pinned to version 3): both sides of Deep
     techno's first seed play (versions 1 and 3), Keep on A is stored, and after a reload the round 1 tally still counts
     it. Round 2 (the default): versions 1, 3 and 4 each sound on Deep techno's first seed, read on the lead layer (C55c); Best and Same are stored and
-    survive a reload; Drone offers round 1 only. Copy results puts the stored string on the clipboard, and the fallback
+    survive a reload; Drone and Ambient offer round 1 only. Copy results puts the stored string on the clipboard, and the fallback
     box appears, selected, when the clipboard refuses. The lab writes nothing but its own key: no song store. No control
     is under 48 px at 1280 x 800 and at 360 x 640; at 360 x 640 no button label overflows or wraps and the document is
     no wider than the viewport, in both rounds and with the fallback box (M8 S2)."""
@@ -3350,11 +3350,12 @@ def walk_lab(browser, failures: list) -> None:
         if page.evaluate(f"{E}.round()") != 2:
             failures.append("lab: round 2 is not the default")
         only1 = page.evaluate("[...document.querySelectorAll('[data-lab-only1]')].map(e => e.closest('[data-lab-vibe]').dataset.labVibe)")
-        if only1 != ["drone"]:
-            failures.append(f"lab: the round-1-only note is on {only1}, not on Drone alone")
+        # W3 c: Ambient's melody is "v3" since V2 (MELODY-SPEC 4.9, 8.2), so the note is on Ambient and Drone.
+        if sorted(only1) != ["ambient", "drone"]:
+            failures.append(f"lab: the round-1-only note is on {only1}, not on Ambient and Drone")
         n2 = page.evaluate("document.querySelectorAll('[data-lab-play*=\":r2:\"]').length")
-        if n2 != (len(vibes) - 1) * 8 * 3:
-            failures.append(f"lab: round 2 shows {n2} play buttons, not 8 seeds of A, B and C for {len(vibes) - 1} vibes")
+        if n2 != (len(vibes) - 2) * 8 * 3:
+            failures.append(f"lab: round 2 shows {n2} play buttons, not 8 seeds of A, B and C for {len(vibes) - 2} vibes")
         if page.evaluate("document.querySelectorAll('[data-lab-play^=\"drone:\"]:not([data-lab-play*=\":r2:\"])').length") != 16:
             failures.append("lab: Drone does not offer round 1 in the round 2 view")
         small = page.evaluate(LAB_SMALL)

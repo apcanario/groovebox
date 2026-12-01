@@ -37,14 +37,7 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m5:deepHouse:bands-lock": "W4",
   "m5:twoStep:bands": "W4",
   "m5:twoStep:bands-lock": "W4",
-  "knobs:deepTechno:range": "W3",
-  "knobs:deepTechno:phrase": "W3",
   "knobs:minimalTechno:density": "W4",
-  "knobs:minimalTechno:range": "W3",
-  "knobs:minimalTechno:phrase": "W3",
-  "knobs:deepHouse:range": "W3",
-  "knobs:deepHouse:register": "W3",
-  "knobs:twoStep:range": "W3",
   // m6Profiles.test.ts
   "m6:drumAndBass:bands": "W4",
   "m6:drumAndBass:bands-lock": "W4",
@@ -57,15 +50,14 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // W2 slice a (links, 4.2): Progressive's rise and late peak on one seed (lab only).
   "m6:progressive:rise": "W4",
   "m6:progressive:peak": "W4",
-  "knobs:progressive:range": "W3",
+  // W3 slice c released Range, Phrase and Register fallbacks on the twelve vibes but Drum and bass Register (V3).
   "knobs:progressive:variation": "W3",
-  "knobs:drumAndBass:range": "W3",
-  "knobs:drumAndBass:register": "W3",
+  // W3 slice c built 4.7's order at Register's edge; still 3 / 3 fallbacks (seeds 1, 182138, 356356 at both ends, a
+  // window of 20 semitones): the one peak cannot be held. Open (7.1), docs/reviews/W3.md.
+  "knobs:drumAndBass:register": "V3",
+  "fallbacks:drumAndBass:register": "V3",
   "knobs:drumAndBass:variation": "W3",
-  "knobs:breakbeat:phrase": "W3",
   "knobs:breakbeat:variation": "W3",
-  "knobs:loFi:shape": "W3",
-  "knobs:loFi:range": "W3",
   "knobs:loFi:variation": "W3",
   // W2 slice b: 52 of 64 (fallbacks 0 / 6 at Tension 1). W4, whose Done-when holds every knob audible on the twelve
   // vibes; W3's knob-end fallbacks name Shape, Range, Phrase and Register, not Tension (W2 fix, S3).
@@ -73,7 +65,6 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // m7Profiles.test.ts
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",
-  "knobs:dubTechno:phrase": "W3",
   // melodyTable.testkit.ts: the fixed motif shape over 4 of 64 on a banded vibe (4.2 step 6) was W2's; W2 slice b
   // released all four (Deep techno, Breakbeat, Lo-fi, Synthwave: 0 of 64 at the style files' knobs).
 };

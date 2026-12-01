@@ -851,6 +851,14 @@ const FORMS: Record<PlannedStyle, Record<1 | 2 | 4 | 8, Slot[]>> = {
  * phrase), the first time ending open by its last note alone.
  */
 export function formOf(style: PlannedStyle, units: number): FormUnit[] {
+  // U = 16 (4.5, V1): the U = 8 form twice, the first time ending open (Phrase: on the third), the second closed. Hook's
+  // first time keeps its last unit stated (spec 8.5: only the phrase's last unit is developed; the half-way point differs
+  // by its last note alone).
+  if (units >= 16) {
+    const eight = FORMS[style][8];
+    const first = style === "hook" ? eight.map(() => "a" as Slot) : eight;
+    return [...first, ...eight].map((slot, i) => ({ slot, cad: i === 15 ? "closed" : i === 7 ? "open" : null }));
+  }
   const u = (units >= 8 ? 8 : units >= 4 ? 4 : units >= 2 ? 2 : 1) as 1 | 2 | 4 | 8;
   return FORMS[style][u].map((slot, i) => ({ slot, cad: i === u - 1 ? "closed" : u >= 2 && i === u / 2 - 1 ? "open" : null }));
 }
@@ -1340,6 +1348,8 @@ const BIG_TRIES: readonly (readonly [boolean, boolean, boolean])[] = [
 ];
 
 interface BuildArgs {
+  /** W3 slice c (4.7): the closed ending relaxed past root, third and fifth (a window with none in reach). */
+  relaxedEnd?: boolean;
   k: LeadKnobs;
   melody: MelodyDef;
   style: PlannedStyle;
@@ -1407,7 +1417,8 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
   const halfFrom = units >= 2 ? units / 2 : 0;
   const halfLongest = Math.max(0, ...devs.slice(halfFrom, units - 1).flatMap((x) => x.d.motif.notes.map((n) => n.len)));
   const endNotes = (dm: Motif): Motif => ({ ...dm, notes: endUnit(a.style === "drift" ? unheld(dm.notes) : dm.notes, (units - 1) * us, steps, a.minRest, halfLongest) });
-  const peakOnce = melody.peak === "once" && units >= 2;
+  // One peak gives way where the window is under an octave (4.6, V1: Range near 0).
+  const peakOnce = melody.peak === "once" && units >= 2 && ctx.hi - ctx.lo >= OCTAVE;
   const lastNotes = endNotes(devs[units - 1].d.motif).notes;
   const endAt = (units - 1) * us + (lastNotes[lastNotes.length - 1]?.at ?? 0);
   let ceiling: number | undefined;
@@ -1425,7 +1436,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       // Where the motif is stated next, this unit's last note lies a fifth at most from its first note, so it is heard
       // as stated: a unit that is not itself a copy is realised up to two rungs toward it where it would not.
       const q = u + 1 < units && isStated(form[u + 1].slot) ? notes[0]?.midi : undefined;
-      const one = (extra: number, strict = true, yieldRepeat = false) => {
+      const one = (extra: number, strict = true, yieldRepeat = false, relax = false) => {
         const realiseWith = (dm: Motif, shift: number, lower: number): RealizedUnit => {
           const r = Math.max(0, Math.min(a.ref.length - 1, a.rungs[u] + shift + extra - lower));
           const mm = u === units - 1 ? endNotes(dm) : dm;
@@ -1484,7 +1495,7 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
           const i = out.length - 1;
           // The note before the one before the open ending: a leap into that note owes the step back (4.3).
           const pp = i >= 2 ? out[i - 2].midi : i === 1 ? prev : notes[notes.length - 2]?.midi;
-          const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q, i >= 1 ? pp : undefined, strict);
+          const open = openPitch(out[i], out[i - 1]?.midi ?? prev, ctx, input, endAt, ceiling !== undefined && peakUnit !== u ? ceiling : undefined, q, i >= 1 ? pp : undefined, strict, relax, a.style === "phrase" && units >= 16);
           if (open === undefined) return null;
           out[i] = { ...out[i], midi: open, role: "tone" };
           followEnding(out, i, stair(ctx), prev, ctx.scale);
@@ -1533,6 +1544,9 @@ function buildPhrase(a: BuildArgs, allowCopy = true): { line: Line; moves: Move[
       // W3 slice b (4.3): an open ending that cannot be the step back owed before it, at any of the three anchors, is
       // placed as before; the phrase's check then refuses it where the step back is owed inside the unit.
       if (!got && !copiedHere) got = one(0, false) ?? one(-1, false) ?? one(1, false);
+      // W3 slice c (4.7): a window under an octave, or Register clamped at the edge, may hold no fifth or third in
+      // reach: the open ending then takes any ladder note, the closing pitch last.
+      if (!got && !copiedHere) got = one(0, false, false, true) ?? one(-1, false, false, true) ?? one(1, false, false, true);
       if (!got) return null;
       const { unit, dev } = got;
       if (unit.plain) plain++;
@@ -1638,18 +1652,25 @@ export const lastOf = (ns: readonly LineNote[], u: number, us: number): number =
  * the note before, nearest the note as realised; never on the pitch class the phrase will close on where another
  * fits (the last chord's root, then its third), and under the peak's pitch when another unit holds it.
  */
-function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: PlanInput, endAt: number, below?: number, q?: number, pp?: number, strict = true): number | undefined {
+function openPitch(n: LineNote, p: number | undefined, ctx: LineContext, input: PlanInput, endAt: number, below?: number, q?: number, pp?: number, strict = true, relax = false, third = false): number | undefined {
   const c = input.chordAt(n.at);
   const fin = input.chordAt(endAt);
   const l = ladder(c, ctx);
+  // W3 slice c (4.7, a window under an octave, or Register clamped at the instrument's edge): where neither the fifth
+  // nor the third is in reach, any ladder note (the closing pitch last, by the cost below).
   const cands = l
-    .filter((m) => pc(m) === pc(c[2] ?? -1) || pc(m) === pc(c[1] ?? -1))
+    .filter((m) => relax || pc(m) === pc(c[2] ?? -1) || pc(m) === pc(c[1] ?? -1))
     .filter((m) => (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (below === undefined || m < below));
   // W3 slice b (4.3): where the note before it was reached by a leap, the open ending is the step back (a chord tone
   // the other way, a fourth at most), inside its unit.
   const owed = p !== undefined && pp !== undefined && Math.abs(p - pp) > LEAP_OVER ? -sign(p - pp) : 0;
   const noBack = (m: number): boolean => owed !== 0 && !(sign(m - (p as number)) === owed && Math.abs(m - (p as number)) <= BACK_MAX);
-  const cost = (m: number): number => (q !== undefined && Math.abs(m - q) > MAX_LEAP ? 200 : 0) + (pc(m) === pc(fin[0]) ? 100 : pc(m) === pc(fin[1] ?? -1) ? 50 : 0) + Math.abs(m - n.midi);
+  // Phrase at U = 16 (4.5): the first period closes on the third, so the third comes first there.
+  const cost = (m: number): number =>
+    (q !== undefined && Math.abs(m - q) > MAX_LEAP ? 200 : 0) +
+    (relax && pc(m) !== pc(c[2] ?? -1) && pc(m) !== pc(c[1] ?? -1) ? 300 : 0) +
+    (third ? (pc(m) === pc(c[1] ?? -1) ? 0 : 150) : pc(m) === pc(fin[0]) ? 100 : pc(m) === pc(fin[1] ?? -1) ? 50 : 0) +
+    Math.abs(m - n.midi);
   const backs = cands.filter((m) => !noBack(m));
   return (backs.length || strict ? backs : cands).sort((x, y) => cost(x) - cost(y) || x - y)[0];
 }
@@ -1704,7 +1725,9 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   // [0, 3, 7] over a chord on another degree), the fifth: spec 10.3's ending is the root, third or fifth (row N1, C52b).
   const fifth = chord[2] !== undefined ? near(chord[2]) : [];
   const pref = [...high, ...near(chord[0]).filter(inStride), ...third, ...near(chord[0])];
-  const all = [...pref, ...fifth];
+  // W3 slice c (4.7, a window under an octave or Register at the edge): then the ladder note nearest the note before.
+  const nearest = l.filter((m) => Math.abs(m - before) <= MAX_LEAP && under(m, notes[last].at)).sort((x, y) => Math.abs(x - before) - Math.abs(y - before) || x - y);
+  const all = [...pref, ...fifth, ...nearest];
   // The closed ending set on `ns`: its last note, the approach by one stair step through a weak onset, and the figure
   // before it following it (4.7, 4.3).
   const closeOn = (ns: RealizedNote[], m: number): void => {
@@ -1752,6 +1775,7 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
   const tier = ok.filter((m) => pc(m) === pc(ok[0]));
   const least = tier.length ? Math.min(...tier.map(backs)) : 0;
   const close = tier.find((m) => backs(m) === least) ?? all.find((m) => m !== openMidi) ?? all[0];
+  a.relaxedEnd = close !== undefined && !pref.includes(close) && !fifth.includes(close);
   if (close === undefined) return null;
   if (close === openMidi) {
     // The only ending in reach is the open ending's pitch: the open ending moves to its chord's other tone (4.7).
@@ -1762,8 +1786,17 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
       .filter((m) => m !== close && (pc(m) === pc(c[1] ?? -1) || pc(m) === pc(c[2] ?? -1)) && under(m, notes[openAt].at))
       .filter((m) => (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (q === undefined || Math.abs(m - q) <= MAX_LEAP))
       .sort((x, y) => Math.abs(x - close) - Math.abs(y - close))[0];
-    if (other === undefined) return null;
-    notes[openAt] = { ...notes[openAt], midi: other };
+    // W3 slice c (4.7): then any ladder note that is not the closing pitch, then the closing pitch itself, held
+    // shorter than the close.
+    const any = other ?? ladder(c, ctx)
+      .filter((m) => m !== close && under(m, notes[openAt].at))
+      .filter((m) => (p === undefined || Math.abs(m - p) <= MAX_LEAP) && (q === undefined || Math.abs(m - q) <= MAX_LEAP))
+      .sort((x, y) => Math.abs(x - close) - Math.abs(y - close))[0];
+    if (any !== undefined) notes[openAt] = { ...notes[openAt], midi: any };
+    else if (notes[openAt].len >= notes[last].len) {
+      if (notes[last].len < 2) return null;
+      notes[openAt] = { ...notes[openAt], len: notes[last].len - 1 };
+    }
   }
   closeOn(notes, close);
   if (openAt > 0) followEnding(notes, openAt, st, undefined, a.ctx.scale);
@@ -1776,13 +1809,17 @@ function endings(ns: RealizedNote[], form: readonly FormUnit[], us: number, a: B
  * longest of its half.
  */
 function check(line: Line, a: BuildArgs): boolean {
-  const b = lineBreaks(line, a.ctx);
+  // W3 slice c (4.7): a closed ending relaxed to the nearest ladder note is not an ending break.
+  const b = lineBreaks(line, a.relaxedEnd ? { ...a.ctx, end: false } : a.ctx);
   if (b.outside || b.wide || b.ending) return false;
   // W3 slice b (4.3): the step back is owed inside a unit, always.
   if (!a.loose && unitBackBreaks(line, a.ctx, a.form, a.us).length) return false;
   const ns = line.notes;
   const last = ns[ns.length - 1];
-  if (last.at + last.len > a.steps - a.minRest) return false;
+  // W3 slice c (4.7, spec 10.3): a phrase whose only onset lies late in it (Dub techno at Phrase 1: one onset at step
+  // 12 of 16, endRest 4) rests for what the phrase leaves after it.
+  const rest = ns.length === 1 ? Math.min(a.minRest, a.steps - last.at - 1) : a.minRest;
+  if (last.at + last.len > a.steps - rest) return false;
   const half = a.units >= 2 ? a.steps / 2 : 0;
   return ns.slice(0, -1).every((n) => n.at < half || n.len < last.len);
 }

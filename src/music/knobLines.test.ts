@@ -45,24 +45,20 @@ const UNMET = new Set<string>([
   // W2 slice b (4.2 step 6 and Drift's held tone as a count) released Drift Variation, Deep techno Lock and Shape, Deep
   // house Shape, Breakbeat Register, Lo-fi Busy, Synthwave Shape, Dub techno Variation. Drift Tension 31 (W3; no block value moves it: V2); released by W3 slice b
   // (4.5: Drift's held tone needs no bar line).
-  // Deep techno Range fallbacks 64 / 0, Phrase 0 / 64. Its Tension (31) is exempt by name since V2 (4.10; W3 slice a).
-  "deepTechno:range", "deepTechno:phrase",
-  // Minimal techno Busy 40; Range fallbacks 64 / 0, Phrase 0 / 64 (Tension exempt by name).
-  "minimalTechno:density", "minimalTechno:range", "minimalTechno:phrase",
-  // Deep house fallbacks: Range 64 / 0, Register 42 / 42.
-  "deepHouse:range", "deepHouse:register",
-  // 2-step Range fallbacks 64 / 0.
-  "twoStep:range",
-  // Progressive Range fallbacks 47 / 0, Variation 42.
-  "progressive:range", "progressive:variation",
-  // Drum and bass Range fallbacks 24 / 0; Register fallbacks 2 / 2, Variation 45 (W2 slice a).
-  "drumAndBass:range", "drumAndBass:register", "drumAndBass:variation",
-  // Breakbeat Phrase fallbacks 0 / 23, Variation 19.
-  "breakbeat:phrase", "breakbeat:variation",
-  // Lo-fi Shape 0 / 11, Range 8 / 0, Variation 15; Tension 52 of 64, fallbacks 0 / 6 (W2 slice a).
-  "loFi:shape", "loFi:range", "loFi:variation", "loFi:tension",
-  // Dub techno Phrase fallbacks 13 / 0. Its Tension (24) released by W3 slice b (4.5: Drift's held tone, no bar line).
-  "dubTechno:phrase",
+  // W3 slice c (4.5 to 4.7: endings in a window under an octave and at Register's edge, the one peak giving way, a lone
+  // late onset resting for what the phrase leaves) released Range on Deep techno, Minimal techno, Deep house, 2-step,
+  // Progressive, Drum and bass and Lo-fi, Phrase on Deep techno, Minimal techno, Breakbeat and Dub techno, Deep house
+  // Register and Lo-fi Shape: 0 / 0 fallbacks on each.
+  // Minimal techno Busy 40 (W4).
+  "minimalTechno:density",
+  // Progressive Variation 42 (W3 slice d).
+  "progressive:variation",
+  // Drum and bass Register fallbacks 3 / 3 (open, V3: docs/reviews/W3.md), Variation 42 (W3 slice d).
+  "drumAndBass:register", "drumAndBass:variation",
+  // Breakbeat Variation 19 (W3 slice d).
+  "breakbeat:variation",
+  // Lo-fi Variation 15 (W3 slice d); Tension 52 of 64, fallbacks 0 / 6 (W2 slice a; W4).
+  "loFi:variation", "loFi:tension",
   // Ambient's lines ended with V2: `melody: "v3"`, every knob exempt (W3 slice a).
 ]);
 const test = marked("knobs", UNMET);
@@ -97,4 +93,22 @@ describe.runIf(RUN)("every knob is audible on version 4 (4.10, 64 seeds; npm run
     it(`${id}: every knob is exempt by name (melody "v3")`, () => {
       for (const [key] of KNOB_ENDS) expect(knobVerdict(measureKnob(vibeKnobCase(id), key, [1])), key).toMatch(/^exempt/);
     });
+});
+
+// W3 slice c (MELODY-SPEC 4.5 to 4.7): version 4 falls back to version 3 on 0 of 64 seeds at both ends of the knobs
+// that shape the window and the form (Shape at Rise and Fall, Range, Register, Phrase), on the twelve vibes.
+const FALLBACK_KNOBS: (keyof LeadParams)[] = ["shape", "range", "register", "phrase"];
+// Drum and bass Register 3 / 3 (open, V3: docs/reviews/W3.md).
+const FALLS = new Set<string>(["drumAndBass:register"]);
+const fallsTest = marked("fallbacks", FALLS);
+
+it("every FALLS key of the knob-end fallbacks has an owner", () => expect(unowned("fallbacks", FALLS)).toEqual([]));
+
+describe.runIf(RUN)("version 4 never falls back at a knob's ends (4.5 to 4.7, 64 seeds; npm run knobs)", () => {
+  for (const id of KNOB_VIBES)
+    for (const key of FALLBACK_KNOBS)
+      fallsTest(id, key)(`${id}, ${knobName(key)}: 0 of 64 fallbacks at both ends`, () => {
+        const r = measureKnob(vibeKnobCase(id), key);
+        expect([r.fbMin, r.fbMax]).toEqual([0, 0]);
+      });
 });
