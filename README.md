@@ -110,7 +110,8 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | N2 | The spec's conflicts settled (seven lines of `docs/MELODY-SPEC.md`) | Done (30 Nov 2026); no app code changed |
 | N3 | The fourteen profiles retuned; `docs/reviews/N3-after.md` is the table of fourteen | Done (1 Dec 2026), most Done-when lines still unmet and carried (C57); heard only in `#lab` |
 | V1 | A Fable chat that settled what bundle 11e left: `docs/MELODY-SPEC.md` revised (its section 12), bundle 11g written | Done (1 Dec 2026); built nothing, `docs/reviews/V1.md` |
-| W1 to W4 | Melody, settled: the audit, links (a motif that leaves the chord), statements and endings, ten profiles retuned | Planned (bundle 11g), next; heard only in `#lab` |
+| W1 | Melody, settled: an audit that can fail (`floorShape`, the fixed-shape count, one knob harness at 64 seeds, every loop after Lock, the fixture guard, owners), `docs/reviews/melody-table.md` | Done (1 Dec 2026); nothing plays differently |
+| W2 to W4 | Melody, settled: links (a motif that leaves the chord), statements and endings, ten profiles retuned | Planned (bundle 11g), W2 next; heard only in `#lab` |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), waits for bundle 11g |
 | G7 | Retouch from Pedro's notes | Always open |
 | M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9, after bundle 11g) |
@@ -123,6 +124,8 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 npm ci
 npm run dev      # local server
 npm run check    # type-check, unit tests, build
+npm run knobs    # every version 4 knob line through the harness at 64 seeds (not in check)
+npm run table    # docs/reviews/melody-table.md against the code, knob column included (not in check)
 npm run smoke    # build, then play it in headless Chrome in thirteen resumable parts (a ledger skips green ones; --fresh runs all)
 npm run record-test   # a ten-minute take: checks the MP3 and that memory stays flat
 ```
