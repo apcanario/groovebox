@@ -43,14 +43,19 @@ export default {
     motifBars: 1,
     pitches: [5, 7],
     reach: 3,
+    // W4 slice c, a choice (docs/reviews/W4.md "Choices" 8; section 5 names no net): the motif ends where it began, so
+    // bars 2 to 4 restate bar 1's moves: floorShape under 0.6 on 0 of 64 (12 before).
+    net: [0],
     moves: { tail: 1 },
     contours: { arch: 1 },
     peak: "any",
     figures: { passing: 1, neighbour: 1, anticipation: 0 },
     accented: false,
     closed: "root",
+    // W4 slice c (MELODY-SPEC 7.1): every band set once from the 64-seed table, first phrase and every loop to the
+    // fourth change point at both Locks; before, after and the table row of each move in docs/reviews/W4.md.
     bands4: {
-      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [5, 8], nctShare: [0.15, 0.4], nctResolved: [0.85, 1], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.59, 1], motifShape: [0.6, 1], distinct: [5, 8], nctShare: [0, 0.43], nctResolved: [1, 1], endLong: [1.5, 1.5], cadencePair: [0.75, 1],
     },
   },
   // Chorused brass, the lead echoed, the strings through a slow flanger.

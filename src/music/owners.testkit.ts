@@ -13,7 +13,8 @@
  */
 import { it } from "vitest";
 
-export type Owner = "W4" | "V3";
+/** W4 slice c: no line is owned by a W row any more (7.1, V2); every mark left is open, for V3. */
+export type Owner = "V3";
 
 export const OWNERS: Readonly<Record<string, Owner>> = {
   // knobLines.test.ts: the knob lines of the four generic profiles and the twelve vibes (harness, 64 seeds).
@@ -45,37 +46,33 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "w3d:downtempo:floor-not-null": "V3",
   // W3 slice d built 4.8's "every candidate tried"; Deep techno at Lock 0: every change point changes a note on 51 of 64.
   "w3d:deepTechno:lock0": "V3",
-  // m5Profiles.test.ts
-  "m5:deepTechno:bands": "W4",
-  "m5:deepTechno:bands-lock": "W4",
-  "m5:melodicTechno:bands": "W4",
-  "m5:melodicTechno:bands-lock": "W4",
-  "m5:minimalTechno:bands": "W4",
-  "m5:minimalTechno:bands-lock": "W4",
-  "m5:deepHouse:bands": "W4",
-  "m5:deepHouse:bands-lock": "W4",
-  "m5:twoStep:bands": "W4",
-  "m5:twoStep:bands-lock": "W4",
+  // m5Profiles.test.ts, m6Profiles.test.ts, m7Profiles.test.ts. W4 slice c set every bands4 band once from the 64-seed
+  // table (7.1) after slices a and b retuned the blocks; what is still false is motifShape's floor (0.6 on floorShape,
+  // which no band may move) and the kept bands (6.1). Open, with the 64-seed numbers and what was tried, in
+  // docs/reviews/W4.md. Released by slice c: m5:melodicTechno:bands, m6:synthwave:bands, m6:progressive:rise and :peak.
+  "m5:deepTechno:bands": "V3",
+  "m5:deepTechno:bands-lock": "V3",
+  "m5:melodicTechno:bands-lock": "V3",
+  "m5:minimalTechno:bands": "V3",
+  "m5:minimalTechno:bands-lock": "V3",
+  "m5:deepHouse:bands": "V3",
+  "m5:deepHouse:bands-lock": "V3",
+  "m5:twoStep:bands": "V3",
+  "m5:twoStep:bands-lock": "V3",
   // W4 slice a retuned the block and Busy is 40 of 64 on every value tried (12; the cells' onsets decide it, not the
   // block). Open (7.1), docs/reviews/W4.md.
   "knobs:minimalTechno:density": "V3",
-  // m6Profiles.test.ts
-  "m6:drumAndBass:bands": "W4",
-  "m6:drumAndBass:bands-lock": "W4",
-  "m6:breakbeat:bands": "W4",
-  "m6:breakbeat:bands-lock": "W4",
-  "m6:loFi:bands": "W4",
-  "m6:loFi:bands-lock": "W4",
-  "m6:synthwave:bands": "W4",
-  "m6:synthwave:bands-lock": "W4",
-  // W2 slice a (links, 4.2): Progressive's rise and late peak on one seed (lab only).
-  "m6:progressive:rise": "W4",
-  "m6:progressive:peak": "W4",
+  "m6:drumAndBass:bands": "V3",
+  "m6:drumAndBass:bands-lock": "V3",
+  "m6:breakbeat:bands": "V3",
+  "m6:breakbeat:bands-lock": "V3",
+  "m6:loFi:bands": "V3",
+  "m6:loFi:bands-lock": "V3",
+  "m6:synthwave:bands-lock": "V3",
   // W4 slice b released Drum and bass Register and Variation, Lo-fi Tension and Downtempo Tension (knobLines.test.ts;
   // docs/reviews/W4.md).
-  // m7Profiles.test.ts
-  "m7:downtempo:bands": "W4",
-  "m7:downtempo:bands-lock": "W4",
+  "m7:downtempo:bands": "V3",
+  "m7:downtempo:bands-lock": "V3",
   // melodyTable.testkit.ts: the fixed motif shape over 4 of 64 on a banded vibe (4.2 step 6) was W2's; W2 slice b
   // released all four (Deep techno, Breakbeat, Lo-fi, Synthwave: 0 of 64 at the style files' knobs).
 };

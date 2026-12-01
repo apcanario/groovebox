@@ -57,8 +57,10 @@ export default {
     figures: { passing: 1, neighbour: 1, anticipation: 0 },
     accented: true,
     closed: "root",
+    // W4 slice c (MELODY-SPEC 7.1): every band set once from the 64-seed table, first phrase and every loop to the
+    // fourth change point at both Locks; before, after and the table row of each move in docs/reviews/W4.md.
     bands4: {
-      motifRhythm: [0.6, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], endLong: [1, 4], peakCount: [1, 2], cadencePair: [0.75, 1],
+      motifRhythm: [0.43, 0.95], motifShape: [0.6, 0.95], distinct: [6, 10], nctShare: [0.1, 0.35], nctResolved: [1, 1], endLong: [1, 1.8], peakCount: [1, 5], cadencePair: [0.625, 1],
     },
   },
   // P9: a growl of fuzz on the bass, echo on the chords, the lead flanged, the pad chorused.

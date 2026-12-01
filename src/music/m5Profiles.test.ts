@@ -36,9 +36,12 @@ const melodyOf = (id: string): MelodyDef => {
  * it holds; each has its owner in owners.testkit.ts.
  */
 const UNMET = new Set<string>([
+  // W4 slice c set every bands4 band once from the 64-seed table (7.1). What is left is motifShape's floor (0.6 on
+  // floorShape, a floor no band may move) and the kept bands (6.1, never moved): open, owner V3, docs/reviews/W4.md.
   "deepTechno:bands", "deepTechno:bands-lock",
   // W4 slice a released Melodic techno's peak: `reach` 1, `net` [1] and `tail` beside `sequence` (docs/reviews/W4.md).
-  "melodicTechno:bands", "melodicTechno:bands-lock",
+  // W4 slice c released melodicTechno:bands (the first phrase inside every band on 8 of 8).
+  "melodicTechno:bands-lock",
   "minimalTechno:bands", "minimalTechno:bands-lock",
   "deepHouse:bands", "deepHouse:bands-lock",
   "twoStep:bands", "twoStep:bands-lock",
@@ -47,7 +50,7 @@ const UNMET = new Set<string>([
 /**
  * The bands each vibe misses at 8 seeds, first phrase and every loop to the fourth change point at both Locks (W1). While a vibe's `bands`
  * line is `it.fails`, a new miss would not turn it red; this set does, and an entry no seed misses any more turns red too.
- * Owner: an entry has none of its own; it is held by the vibe's `bands` mark in UNMET (W4), tested below.
+ * Owner: an entry has none of its own; it is held by the vibe's `bands` (or `bands-lock`) mark in UNMET (V3 since W4 slice c), tested below.
  */
 const MISSED: Record<string, string[]> = {
   // W1: read on the first phrase and on every loop to the fourth change point at the style file's Lock and at Lock 0
@@ -57,12 +60,13 @@ const MISSED: Record<string, string[]> = {
   // W2 slice a (links, 4.2): rewritten to what the planner with links misses, held by the same marks (W4). Out: Melodic
   // techno cadencePair, Minimal techno nctResolved. In: Melodic techno peakCount and distinct (Lock 0), Deep house
   // distinct.
-  deepTechno: ["motifShape", "nctShare", "endLong"],
+  // W4 slice c (bands4 set from the 64-seed table, 7.1): what is left is motifShape's floor and the kept bands.
+  deepTechno: ["motifShape"],
   // W4 slice a (Melodic techno's `reach` 1, `net` [1], `tail`): out, peakAt and distinct.
-  melodicTechno: ["nctShare", "motifShape", "peakCount"],
-  minimalTechno: ["motifShape", "motifRhythm", "endClosed", "distinct", "range (kept)"],
-  deepHouse: ["nctShare", "motifShape", "motifRhythm", "distinct"],
-  twoStep: ["motifShape", "nctShare", "motifRhythm", "rest (kept)"],
+  melodicTechno: ["motifShape"],
+  minimalTechno: ["motifShape", "endClosed", "range (kept)"],
+  deepHouse: ["motifShape"],
+  twoStep: ["motifShape", "rest (kept)"],
   // W3 slice a: "steps (kept)" left Melodic techno, Deep house and 2-step; kept Steps is not judged on version 4 (6.1, V2).
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
@@ -79,8 +83,8 @@ function looped(id: string): { gen: LeadParams; loop: Playback; steps: number } 
 
 describe("version 4 profiles, M5 (MELODY-SPEC 5, 7)", () => {
   it("every UNMET key has an owner", () => expect(unowned("m5", UNMET)).toEqual([]));
-  it("every MISSED entry is held by its vibe's bands mark, in UNMET and owned (W4)", () => {
-    const keys = Object.keys(MISSED).map((id) => `${id}:bands`);
+  it("every MISSED entry is held by its vibe's bands or bands-lock mark, in UNMET and owned (V3)", () => {
+    const keys = Object.keys(MISSED).map((id) => (UNMET.has(`${id}:bands`) ? `${id}:bands` : `${id}:bands-lock`));
     expect(keys.filter((k) => !UNMET.has(k))).toEqual([]);
     expect(unowned("m5", keys)).toEqual([]);
   });

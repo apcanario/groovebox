@@ -38,13 +38,15 @@ const melodyOf = (id: string): MelodyDef => {
  * each has its owner in owners.testkit.ts. Progressive is lab only (MELODY-SPEC 5, 7; V1): no band line.
  */
 const UNMET = new Set<string>([
-  ...["drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
+  // W4 slice c set every bands4 band once from the 64-seed table (7.1); left: motifShape's floor and the kept bands,
+  // open, owner V3 (docs/reviews/W4.md). synthwave:bands released (Synthwave `net` [0], choice 8).
+  ...["drumAndBass", "breakbeat", "loFi"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
+  "synthwave:bands-lock",
   // Drum and bass's big leap: released by W3 slice b, its step back read as 4.3 reads it (a chord tone a fourth away
   // at most counts; was a scale step only, met on 1 of 8).
   // W2 slice a (links, 4.2): seed 703686095 (lab only, no band; section 5's rise and late peak): last quarter mean 69.3
-  // against the first's 70.3, top first at step 46 of 128. W4 (Progressive's lines, slice b).
-  "progressive:rise",
-  "progressive:peak",
+  // against the first's 70.3, top first at step 46 of 128. Released by W4 slice c (`net` [1], `tail`, `pitches` [3, 6];
+  // choice 9): 8 of 8 on both lines.
   // Lo-fi's direction band and N2's Shape `fall` were dropped by V1 (MELODY-SPEC 5, 7): their marks and tests are deleted.
 ]);
 
@@ -54,23 +56,24 @@ const UNMET = new Set<string>([
  * direction are no longer judged (section 7, V1) and left the lists. Joined at W1 by what the loops after the first
  * change point miss: Drum and bass distinct, range (kept), motifRhythm (Lock 0); Breakbeat motifRhythm, steps (kept);
  * Lo-fi motifRhythm, rest (kept) (Lock 0); Synthwave motifRhythm, motifShape, cadencePair (Lock 0).
- * Owner: an entry has none of its own; it is held by the vibe's `bands` mark in UNMET (W4), tested below.
+ * Owner: an entry has none of its own; it is held by the vibe's `bands` (or `bands-lock`) mark in UNMET (V3 since W4 slice c), tested below.
  */
 const MISSED: Record<string, string[]> = {
   // W2 slice a (links, 4.2): Drum and bass no longer misses nctShare or distinct; Lo-fi gains distinct (Lock 0).
   // W4 slice b (`peak` "any", docs/reviews/W4.md): Drum and bass misses cadencePair after Lock (2 of its loop lines).
-  drumAndBass: ["motifShape", "peakCount", "range (kept)", "motifRhythm", "cadencePair"],
+  // W4 slice c (bands4 set from the 64-seed table, 7.1): what is left is motifShape's floor and the kept bands.
+  drumAndBass: ["range (kept)", "motifShape"],
   // W2 slice b (4.2 step 6, the plain restatement's step back on the chord): Breakbeat no longer misses nctResolved,
   // Synthwave no longer misses cadencePair.
   // W3 slice d (4.5: a developed slot always differs; 4.8: every Lock candidate tried): Breakbeat no longer misses
   // distinct.
-  breakbeat: ["motifShape", "nctShare", "motifRhythm"],
+  breakbeat: ["motifShape"],
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
   // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
-  loFi: ["motifShape", "nctShare", "motifRhythm", "rest (kept)", "distinct"],
+  loFi: ["motifShape", "rest (kept)"],
   // W3 slice a: "steps (kept)" left Drum and bass, Breakbeat and Lo-fi; kept Steps is not judged on version 4 (6.1, V2).
   // W2 slice c (`melody.tension` 2.5): Synthwave no longer misses nctShare or steps (kept).
-  synthwave: ["motifRhythm", "motifShape"],
+  synthwave: ["motifShape"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m6", UNMET);
@@ -152,8 +155,8 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
   });
 
   it("every UNMET key has an owner", () => expect(unowned("m6", UNMET)).toEqual([]));
-  it("every MISSED entry is held by its vibe's bands mark, in UNMET and owned (W4)", () => {
-    const keys = Object.keys(MISSED).map((id) => `${id}:bands`);
+  it("every MISSED entry is held by its vibe's bands or bands-lock mark, in UNMET and owned (V3)", () => {
+    const keys = Object.keys(MISSED).map((id) => (UNMET.has(`${id}:bands`) ? `${id}:bands` : `${id}:bands-lock`));
     expect(keys.filter((k) => !UNMET.has(k))).toEqual([]);
     expect(unowned("m6", keys)).toEqual([]);
   });

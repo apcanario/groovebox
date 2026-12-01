@@ -179,8 +179,15 @@ describe("no mark without an owner (MELODY-SPEC 7.1)", () => {
     expect(ran).toBe(true);
   });
 
-  it("every owner is W4 or V3 (V3: a line listed as open, 7.1, V2; W2 and W3 are done, W3 fix S3)", () => {
-    for (const [k, v] of Object.entries(OWNERS)) expect(["W4", "V3"], k).toContain(v);
+  it("every owner is V3 (a line listed as open, 7.1, V2; W2 to W4 are done, W4 slice c)", () => {
+    for (const [k, v] of Object.entries(OWNERS)) expect(["V3"], k).toContain(v);
+  });
+
+  it("C60 in docs/BACKLOG.md names every key owned by V3 (7.1; W4 slice c)", () => {
+    const backlog = readFileSync((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.C60_BACKLOG ?? "docs/BACKLOG.md", "utf8");
+    const c60 = backlog.split("\n").find((l) => l.startsWith("- **C60.")) ?? "";
+    const keys = Object.keys(OWNERS).filter((k) => OWNERS[k] === "V3");
+    expect(keys.filter((k) => !c60.includes(`\`${k}\``))).toEqual([]);
   });
 
   it("no test file of src/ holds a bare it.fails: marks go through owned or marked", () => {

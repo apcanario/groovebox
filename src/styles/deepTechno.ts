@@ -52,8 +52,10 @@ export default {
     figures: { passing: 1, neighbour: 1, anticipation: 0 },
     accented: false,
     closed: "root",
+    // W4 slice c (MELODY-SPEC 7.1): every band set once from the 64-seed table, first phrase and every loop to the
+    // fourth change point at both Locks; before, after and the table row of each move in docs/reviews/W4.md.
     bands4: {
-      motifRhythm: [0.8, 1], motifShape: [0.7, 1], distinct: [3, 4], nctShare: [0.05, 0.3], nctResolved: [0.8, 1], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.8, 1], motifShape: [0.6, 1], distinct: [3, 4], nctShare: [0, 0.3], nctResolved: [1, 1], endLong: [0.74, 2], cadencePair: [0.75, 1],
     },
   },
   // P9: Dub techno's echo on the chords, a little grit on the bass, the lead phased, the hats echoed.

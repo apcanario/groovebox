@@ -49,11 +49,12 @@ const UNMET = new Set<string>([
  * new miss, or an entry no seed misses any more, turns red. Joined at W1 by endClosed (loops after a change point).
  * motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 7 of 8 seeds until B keeps
  * A's first half (4.5), the planner work of W3. Owner: an entry has none of its own; it is held by downtempo:bands in
- * UNMET (W4), tested below.
+ * UNMET (V3 since W4 slice c), tested below.
  */
 const MISSED: Record<string, string[]> = {
   // W2 slice a (links, 4.2): Downtempo no longer misses distinct. W3 slice a: kept Steps is not judged (6.1, V2).
-  downtempo: ["motifShape", "nctShare", "endClosed"],
+  // W4 slice c (bands4 set from the 64-seed table, 7.1): what is left is motifShape's floor.
+  downtempo: ["motifShape"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m7", UNMET);
@@ -85,8 +86,8 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
   });
 
   it("every UNMET key has an owner", () => expect(unowned("m7", UNMET)).toEqual([]));
-  it("every MISSED entry is held by its vibe's bands mark, in UNMET and owned (W4)", () => {
-    const keys = Object.keys(MISSED).map((id) => `${id}:bands`);
+  it("every MISSED entry is held by its vibe's bands or bands-lock mark, in UNMET and owned (V3)", () => {
+    const keys = Object.keys(MISSED).map((id) => (UNMET.has(`${id}:bands`) ? `${id}:bands` : `${id}:bands-lock`));
     expect(keys.filter((k) => !UNMET.has(k))).toEqual([]);
     expect(unowned("m7", keys)).toEqual([]);
   });

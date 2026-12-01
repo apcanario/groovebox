@@ -40,10 +40,14 @@ export default {
     // `accented` true (N3 slice b, past section 5's "weak", for Pedro's veto): one appoggiatura above Tension 0.66, so
     // Tension's ends differ (docs/reviews/N3.md).
     motifBars: 2,
-    pitches: [3, 5],
+    pitches: [3, 6],
     reach: 1,
-    net: [0, 1],
-    moves: { sequence: 1, answer: 1, fragment: 1 },
+    // W4 slice c, a choice (docs/reviews/W4.md "Choices" 9): `net` [1] (section 5 names none), the motif always climbs a
+    // rung, so the last quarter sits higher than the first on 8 of 8 seeds and the top comes after the middle on 8 of 8
+    // (7 and 7 before); `tail` beside the row's moves and `pitches` up to 6 (the row's 5) keep Variation audible (32 of
+    // 64 with `net` [1] alone).
+    net: [1],
+    moves: { sequence: 1, answer: 1, fragment: 1, tail: 1 },
     contours: { rise: 1 },
     peak: "once",
     figures: { passing: 1, neighbour: 0, anticipation: 0 },

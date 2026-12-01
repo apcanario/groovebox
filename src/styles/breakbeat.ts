@@ -50,8 +50,10 @@ export default {
     figures: { passing: 1, neighbour: 0, anticipation: 0 },
     accented: false,
     closed: "root",
+    // W4 slice c (MELODY-SPEC 7.1): every band set once from the 64-seed table, first phrase and every loop to the
+    // fourth change point at both Locks; before, after and the table row of each move in docs/reviews/W4.md.
     bands4: {
-      motifRhythm: [0.65, 1], motifShape: [0.65, 1], distinct: [4, 6], nctShare: [0.1, 0.35], nctResolved: [0.85, 1], endLong: [1, 4], cadencePair: [0.75, 1],
+      motifRhythm: [0.25, 1], motifShape: [0.6, 1], distinct: [4, 6], nctShare: [0, 0.35], nctResolved: [1, 1], endLong: [1, 4], cadencePair: [0.75, 1],
     },
   },
   // Fuzz on the breaks, the organ echoed, the saw lead flanged.
