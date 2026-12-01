@@ -19,7 +19,6 @@ import { phraseBars } from "./leadStyles.ts";
 import { measureMelody } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { melodyAudit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
-import { KNOB_ENDS, knobName, knobVerdict, measureKnob, vibeKnobCase } from "./knobHarness.testkit.ts";
 import { marked, unowned } from "./owners.testkit.ts";
 import { LAB_ONLY, afterLockMisses, outside4 } from "./profiles4.testkit.ts";
 import { STYLES } from "./styles.ts";
@@ -34,22 +33,11 @@ const melodyOf = (id: string): MelodyDef => {
 
 
 /**
- * Lines version 4 does not meet (M6; knob lines re-measured by the one harness at W1). Each goes red once it holds;
+ * Lines version 4 does not meet (M6; knob lines in knobLines.test.ts since W1). Each goes red once it holds;
  * each has its owner in owners.testkit.ts. Progressive is lab only (MELODY-SPEC 5, 7; V1): no band line.
  */
 const UNMET = new Set<string>([
   ...["drumAndBass", "breakbeat", "loFi", "synthwave"].flatMap((id) => [`${id}:bands`, `${id}:bands-lock`]),
-  // Knobs by the harness (4.10, W1: 64 seeds 1 + 7919 i; ends differ on n of 64; fallbacks min / max):
-  // Progressive Range fallbacks 47 / 0, Variation 42 (its Shape, Rise against Fall, is audible: released).
-  "progressive:knob:range", "progressive:knob:variation",
-  // Drum and bass Range fallbacks 24 / 0, Tension 0 / 4 (its Variation, marked on 4 seeds, is audible at 64).
-  "drumAndBass:knob:range", "drumAndBass:knob:tension",
-  // Breakbeat Phrase fallbacks 0 / 23, Variation 19 (its Shape is audible Rise against Fall: released).
-  "breakbeat:knob:phrase", "breakbeat:knob:variation",
-  // Lo-fi Busy fallbacks 0 / 2, Shape 0 / 11, Range 8 / 0, Variation 15 (its Tension, marked on 4 seeds, is audible).
-  "loFi:knob:density", "loFi:knob:shape", "loFi:knob:range", "loFi:knob:variation",
-  // Synthwave Shape 24, Tension 28 (Hook: its units hold one height, C49b).
-  "synthwave:knob:shape", "synthwave:knob:tension",
   // Drum and bass: since N1 slice b every one of the 8 seeds holds exactly one leap of a sixth or an octave, with the
   // step back a scale step on 1 of 8 (827372443); on 7 it is a chord tone 3 to 5 semitones away (docs/reviews/N1.md).
   "drumAndBass:bigLeap",
@@ -190,10 +178,6 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
         expect(motifFallbacks()).toBe(0);
       });
 
-      for (const [key] of KNOB_ENDS)
-        test(id, `knob:${key}`)(`${knobName(key)}: audible by the harness (64 seeds, 48 differ, no fallback; 4.10)`, () => {
-          expect(knobVerdict(measureKnob(vibeKnobCase(id), key))).toMatch(/^(audible|exempt)/);
-        });
     });
 
   it("Progressive: Shape Free gives Rise's notes, planned by version 4 (MELODY-SPEC 5: Free keeps the profile's rise)", () => {

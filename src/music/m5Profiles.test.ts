@@ -18,7 +18,6 @@ import { peakUnits } from "./leadMotifLock.ts";
 import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { melodyAudit4 } from "./melodyAudit.ts";
-import { KNOB_ENDS, knobName, knobVerdict, measureKnob, vibeKnobCase } from "./knobHarness.testkit.ts";
 import { marked, unowned } from "./owners.testkit.ts";
 import { afterLockMisses, everyOf, outside4 } from "./profiles4.testkit.ts";
 import { STYLES } from "./styles.ts";
@@ -33,7 +32,7 @@ const melodyOf = (id: string): MelodyDef => {
 
 
 /**
- * Lines version 4 does not meet (M5, Carried C52; knob lines re-measured by the one harness at W1). Each goes red once
+ * Lines version 4 does not meet (M5, Carried C52; knob lines in knobLines.test.ts since W1). Each goes red once
  * it holds; each has its owner in owners.testkit.ts.
  */
 const UNMET = new Set<string>([
@@ -42,19 +41,6 @@ const UNMET = new Set<string>([
   "minimalTechno:bands", "minimalTechno:bands-lock",
   "deepHouse:bands", "deepHouse:bands-lock",
   "twoStep:bands", "twoStep:bands-lock",
-  // Knobs by the harness (MELODY-SPEC 4.10, W1: 64 seeds 1 + 7919 i; ends differ on n of 64; fallbacks min / max):
-  // Deep techno Lock 28 (36 bars), Shape 28, Tension 30, Variation 45; Range fallbacks 64 / 0, Phrase 0 / 64.
-  "deepTechno:knob:lock", "deepTechno:knob:shape", "deepTechno:knob:tension", "deepTechno:knob:variation",
-  "deepTechno:knob:range", "deepTechno:knob:phrase",
-  // Melodic techno Range fallbacks 1 / 0 (its Variation, released on 4 seeds by N3, holds at 64).
-  "melodicTechno:knob:range",
-  // Minimal techno Busy 40; Range fallbacks 64 / 0, Phrase 0 / 64. Tension exempt by name (figures all 0). Its Lock,
-  // Shape and Variation, marked on 4 seeds, are audible at 64 (released).
-  "minimalTechno:knob:density", "minimalTechno:knob:range", "minimalTechno:knob:phrase",
-  // Deep house fallbacks: Shape 0 / 4, Range 64 / 0, Register 42 / 42, Phrase 0 / 2.
-  "deepHouse:knob:shape", "deepHouse:knob:range", "deepHouse:knob:register", "deepHouse:knob:phrase",
-  // 2-step Range fallbacks 64 / 0 (its Shape, marked on 4 seeds with Free as an end, is audible Rise against Fall).
-  "twoStep:knob:range",
 ]);
 
 /**
@@ -132,10 +118,6 @@ describe("version 4 profiles, M5 (MELODY-SPEC 5, 7)", () => {
         expect(motifFallbacks()).toBe(0);
       });
 
-      for (const [key] of KNOB_ENDS)
-        test(id, `knob:${key}`)(`${knobName(key)}: audible by the harness (64 seeds, 48 differ, no fallback; 4.10)`, () => {
-          expect(knobVerdict(measureKnob(vibeKnobCase(id), key))).toMatch(/^(audible|exempt)/);
-        });
     });
 
   for (const id of ["deepTechno", "minimalTechno"])

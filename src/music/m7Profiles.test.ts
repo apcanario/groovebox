@@ -19,7 +19,6 @@ import { checkLeadProfile } from "./leadPlanned.ts";
 import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { melodyAudit4, melodyAudit4Table } from "./melodyAudit.ts";
-import { KNOB_ENDS, knobName, knobVerdict, measureKnob, vibeKnobCase } from "./knobHarness.testkit.ts";
 import { marked, unowned } from "./owners.testkit.ts";
 import { LAB_ONLY, afterLockMisses, everyOf, outside4 } from "./profiles4.testkit.ts";
 import { STYLES, TOP_IDS, checkStyle } from "./styles.ts";
@@ -36,18 +35,12 @@ const melodyOf = (id: string): MelodyDef => {
 
 
 /**
- * Lines version 4 does not meet (M7; knob lines re-measured by the one harness at W1). Each goes red once it holds;
+ * Lines version 4 does not meet (M7; knob lines in knobLines.test.ts since W1). Each goes red once it holds;
  * each has its owner in owners.testkit.ts. Dub techno and Ambient are lab only (MELODY-SPEC 5, 7; V1): no band line.
  */
 const UNMET = new Set<string>([
   // Downtempo (after N1 slice c): nctShare 8, kept Steps 5, distinct 1; motifShape 7 (7.1, B's first half, W1 slice a).
   "downtempo:bands", "downtempo:bands-lock",
-  // Knobs by the harness (4.10, W1: 64 seeds 1 + 7919 i; ends differ on n of 64; fallbacks min / max):
-  // Dub techno Tension 24, Phrase fallbacks 13 / 0, Variation 47; Ambient Tension 25, Phrase fallbacks 2 / 0 (C49d;
-  // its 4-seed `it.fails` is replaced by this line); Downtempo Tension 7.
-  "dubTechno:knob:tension", "dubTechno:knob:phrase", "dubTechno:knob:variation",
-  "ambient:knob:tension", "ambient:knob:phrase",
-  "downtempo:knob:tension",
 ]);
 
 /**
@@ -143,18 +136,6 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
         expect(motifFallbacks()).toBe(0);
       });
     });
-
-  for (const id of M7_VIBES)
-    describe(`${id}: every knob`, () => {
-      for (const [key] of KNOB_ENDS)
-        test(id, `knob:${key}`)(`${knobName(key)}: audible by the harness (64 seeds, 48 differ, no fallback; 4.10)`, () => {
-          expect(knobVerdict(measureKnob(vibeKnobCase(id), key))).toMatch(/^(audible|exempt)/);
-        });
-    });
-
-  it("Drone: every knob is exempt by name (melody \"v3\", 4.10)", () => {
-    for (const [key] of KNOB_ENDS) expect(knobVerdict(measureKnob(vibeKnobCase("drone"), key, [1])), key).toMatch(/^exempt/);
-  });
 
   test("downtempo", "b-moves")("Downtempo's B weighs `answer` or `fragment` and gives `rest` none (MELODY-SPEC 5)", () => {
     const { moves } = melodyOf("downtempo");
