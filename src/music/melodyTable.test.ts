@@ -1,8 +1,8 @@
 /**
  * Row W1 slice c: `docs/reviews/melody-table.md` is the table the code gives (melodyTable.testkit.ts), pinned here.
- * Under `npm run check` every part but the knob column is checked (the measures at 8 and 64 seeds, the bands, the
- * floors, and the unmet lines they show, each with its owner); the knob column costs about 80 s of CPU (knobLines.test.ts
- * runs the same harness under `npm run knobs`), so the whole file is checked by `npm run table` (MELODY_TABLE=1), and
+ * Under `npm run check` the whole file but the knob column is compared exactly (the measures at 8 and 64 seeds, the
+ * bands, the floors, and every unmet line with its owner; section 4 and the `knobs:` rows of section 5 cut from both);
+ * the knob column costs about 80 s of CPU (knobLines.test.ts runs the same harness under `npm run knobs`), so the whole file is checked by `npm run table` (MELODY_TABLE=1), and
  * `MELODY_TABLE=write npm run table` rewrites the file from the code. A second test proves the pin bites.
  */
 import { describe, expect, it } from "vitest";
@@ -10,15 +10,12 @@ import type { MelodyDef } from "./data.ts";
 import { AUDIT_SEEDS } from "./leadAudit.ts";
 import { STYLES } from "./styles.ts";
 import {
-  bandsSection,
-  floorsLine,
   knobParts,
   measuredParts,
   measuresSection,
   melodyTable,
   tableRows,
   tableUnowned,
-  unmetSection,
   type MeasuredParts,
 } from "./melodyTable.testkit.ts";
 import pinned from "../../docs/reviews/melody-table.md?raw";
@@ -27,17 +24,25 @@ const env = (globalThis as { process?: { env?: Record<string, string | undefined
 const MODE = env?.MELODY_TABLE;
 const file = pinned.replace(/\r/g, "");
 
+/** The table with section 4's body and every row of section 5 keyed `knobs:` cut out (what only `npm run table` checks). */
+function withoutKnobs(t: string): string {
+  const a = t.indexOf("## 4. Knobs, 64 seeds");
+  const b = t.indexOf("## 5. Unmet lines and their owners");
+  if (a < 0 || b < a) return t;
+  return (t.slice(0, a) + t.slice(b))
+    .split("\n")
+    .filter((l) => !/^\| .* \| `knobs:[^`]*` \| [^|]* \|$/.test(l))
+    .join("\n");
+}
+
 let cache: MeasuredParts | undefined;
 const parts = (): MeasuredParts => (cache ??= measuredParts());
 
 describe("docs/reviews/melody-table.md is the table the code gives (row W1)", () => {
-  it.skipIf(MODE)("its measures at 8 and 64 seeds, bands, floors and the unmet lines they show are the code's", () => {
-    const m = parts();
-    expect(file).toContain(measuresSection(m.data8));
-    expect(file).toContain(measuresSection(m.data64));
-    expect(file).toContain(bandsSection(m.bands, m.lockN));
-    expect(file).toContain(floorsLine());
-    for (const row of unmetSection(m.unmet).split("\n").slice(2)) expect(file).toContain(row);
+  it.skipIf(MODE)("the whole file but the knob column (section 4, the knob rows of section 5) is the code's, exactly", () => {
+    // The same cut of the file and of the code's table without the knob harness: every row of sections 1 to 3 and 5
+    // is compared, so a row the code no longer gives (a stale unmet line, a vibe left behind) fails here too.
+    expect(withoutKnobs(file)).toBe(withoutKnobs(melodyTable(parts())));
   }, 120000);
 
   it.skipIf(MODE)("every unmet line the table shows has an owner", () => {

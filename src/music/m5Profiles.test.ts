@@ -46,6 +46,7 @@ const UNMET = new Set<string>([
 /**
  * The bands each vibe misses at 8 seeds, first phrase and every loop to the fourth change point at both Locks (W1). While a vibe's `bands`
  * line is `it.fails`, a new miss would not turn it red; this set does, and an entry no seed misses any more turns red too.
+ * Owner: an entry has none of its own; it is held by the vibe's `bands` mark in UNMET (W4), tested below.
  */
 const MISSED: Record<string, string[]> = {
   // W1: read on the first phrase and on every loop to the fourth change point at the style file's Lock and at Lock 0
@@ -72,6 +73,11 @@ function looped(id: string): { gen: LeadParams; loop: Playback; steps: number } 
 
 describe("version 4 profiles, M5 (MELODY-SPEC 5, 7)", () => {
   it("every UNMET key has an owner", () => expect(unowned("m5", UNMET)).toEqual([]));
+  it("every MISSED entry is held by its vibe's bands mark, in UNMET and owned (W4)", () => {
+    const keys = Object.keys(MISSED).map((id) => `${id}:bands`);
+    expect(keys.filter((k) => !UNMET.has(k))).toEqual([]);
+    expect(unowned("m5", keys)).toEqual([]);
+  });
 
   it("the floors hold on the style files: motifShape from 0.6 up, distinct from 3 up (Minimal techno 2) (7.1)", () => {
     for (const id of M5_VIBES) {

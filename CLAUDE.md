@@ -15,6 +15,7 @@ TypeScript, Vite, Tone.js. Preact from row G2. No other runtime dependency witho
 - `npm run check` type-checks and builds (from G1 it also runs the unit tests). It must pass before any commit.
 - `npm run smoke` is the full smoke: it builds, then plays the app in headless Chrome and checks that every layer makes sound. The main chat runs it once per row, at close; it must pass before any push.
 - `python3 tools/smoke.py dist --part <name>` runs one smoke part. Builders, reviewers and fixers run only the part(s) their change touches (`python3 tools/smoke_parts.py --files <name>` lists what a part hashes), never the full smoke. An engine change (`src/` outside `src/ui/`) touches every part's fingerprint, so they run the one part nearest the change (for example `src/engine/drop.ts` → drop-1), at most two; the full smoke at close covers the rest.
+- `npm run knobs` runs every version 4 knob line through the harness at 64 seeds (about 80 s); `npm run table` checks the whole of `docs/reviews/melody-table.md`, knob column included, against the code (about 65 s; `MELODY_TABLE=write npm run table` regenerates it). Neither is in `check`; bundle 11g runs both beside it.
 - `npm run dev` serves locally.
 
 ## Rules

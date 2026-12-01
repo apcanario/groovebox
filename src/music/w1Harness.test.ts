@@ -72,11 +72,26 @@ describe("the knob harness (MELODY-SPEC 4.10)", () => {
 describe("the after-Lock line (MELODY-SPEC 7.1)", () => {
   const id = "synthwave";
   it("reads every loop to the fourth change point, at the style file's Lock and at Lock 0", () => {
+    // The style file holding one band no phrase meets (distinct 99 .. 99; no kept band), for the length of the test, so
+    // every loop read at every Lock shows up as a miss, whatever the real planner's misses are.
+    const def = STYLES[id];
+    const m = def.melody as MelodyDef;
+    const bands = m.bands4;
+    const kept = def.lead!.bands;
     const every = everyOf(id);
-    const loops = new Set(afterLockMisses(id).map((m) => m.split(":")[0]));
-    // Synthwave misses nctShare on every loop at both Locks, so each loop and Lock read shows up.
-    for (let l = 1; l <= 4 * every; l++)
-      for (const lock of [auditLead(id).gen.lock, 0]) expect(loops, `L${l}@${lock}`).toContain(`L${l}@${lock}`);
+    const lockOf = auditLead(id).gen.lock;
+    try {
+      def.lead!.bands = {};
+      m.bands4 = { distinct: [99, 99] };
+      const out = afterLockMisses(id);
+      const loops = new Set(out.map((x) => x.split(":")[0]));
+      const want: string[] = [];
+      for (const lock of [lockOf, 0]) for (let l = 1; l <= 4 * every; l++) want.push(`L${l}@${lock}`);
+      expect([...loops].sort()).toEqual([...new Set(want)].sort());
+    } finally {
+      m.bands4 = bands;
+      def.lead!.bands = kept;
+    }
   });
 
   it("turns red when a planner breaks a band only on loop 2", () => {

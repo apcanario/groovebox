@@ -50,12 +50,13 @@ const UNMET = new Set<string>([
  * direction are no longer judged (section 7, V1) and left the lists. Joined at W1 by what the loops after the first
  * change point miss: Drum and bass distinct, range (kept), motifRhythm (Lock 0); Breakbeat motifRhythm, steps (kept);
  * Lo-fi motifRhythm, rest (kept) (Lock 0); Synthwave motifRhythm, motifShape, cadencePair (Lock 0).
+ * Owner: an entry has none of its own; it is held by the vibe's `bands` mark in UNMET (W4), tested below.
  */
 const MISSED: Record<string, string[]> = {
   drumAndBass: ["motifShape", "peakCount", "nctShare", "steps (kept)", "distinct", "range (kept)", "motifRhythm"],
   breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "motifRhythm", "steps (kept)"],
   // Lo-fi's motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 4 of 8 seeds until
-  // W3 makes B keep A's first half (4.5).
+  // B keeps A's first half (4.5), the planner work of W3; the entry is held by loFi:bands (W4).
   loFi: ["motifShape", "nctShare", "steps (kept)", "motifRhythm", "rest (kept)"],
   synthwave: ["nctShare", "steps (kept)", "motifRhythm", "motifShape", "cadencePair"],
 };
@@ -139,6 +140,11 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
   });
 
   it("every UNMET key has an owner", () => expect(unowned("m6", UNMET)).toEqual([]));
+  it("every MISSED entry is held by its vibe's bands mark, in UNMET and owned (W4)", () => {
+    const keys = Object.keys(MISSED).map((id) => `${id}:bands`);
+    expect(keys.filter((k) => !UNMET.has(k))).toEqual([]);
+    expect(unowned("m6", keys)).toEqual([]);
+  });
 
   it("the floors hold on the banded style files: motifShape from 0.6 up, distinct from 3 up (7.1)", () => {
     for (const id of M6_VIBES.filter((v) => !LAB_ONLY.includes(v))) {

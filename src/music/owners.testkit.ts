@@ -2,7 +2,7 @@
  * Test-only: who releases each mark (MELODY-SPEC 7.1, "no mark without an owner"; row W1). Every key of an `UNMET` set
  * in version 4's tests, and every other expected failure, is `<file>:<key>` here and maps to the row of bundle 11g that
  * makes it true. Version 4's tests mark a line only through `marked` or `owned`, never with a bare `it.fails`
- * (owners.test.ts greps for it); a key with no owner registers a test that fails, naming the key.
+ * (w1Harness.test.ts greps for it); a key with no owner registers a test that fails, naming the key.
  *
  * W2: links and Tension (4.2). W3: statements, endings, knob-end fallbacks, Hook's Shape, Variation, Lock (4.3, 4.5 to
  * 4.8). W4: the bands and every line left on the profiles (sections 5, 7).

@@ -60,7 +60,7 @@ For each row of the bundle, in order:
 
 ## 4. Close the row
 
-1. The chat runs `npm run check` and the full smoke (`npm run smoke`) itself, once per row; the ledger skips parts already green on their own fingerprints. Both must pass. The smoke is run in the foreground and polled until it ends, or by one fresh agent whose whole job it is; never detached: a process the chat leaves running dies a few minutes after its reply (bundle 11e lost two full smokes that way). A close can take 80 minutes of polling; if a restart kills it, run it again and the ledger keeps the green parts.
+1. The chat runs `npm run check` and the full smoke (`npm run smoke`) itself, once per row; the ledger skips parts already green on their own fingerprints. Both must pass. In bundle 11g the chat also runs `npm run knobs` and `npm run table` beside `check`, and both must pass (the bundle's rules in `docs/BACKLOG.md`). The smoke is run in the foreground and polled until it ends, or by one fresh agent whose whole job it is; never detached: a process the chat leaves running dies a few minutes after its reply (bundle 11e lost two full smokes that way). A close can take 80 minutes of polling; if a restart kills it, run it again and the ledger keeps the green parts.
 2. Update `docs/BACKLOG.md`: move the row to Done. Add anything found but not fixed to **Carried**, with the row it belongs to.
 3. Update `README.md` as `CLAUDE.md` says: what the app does today, and the status table. A row that changes anything stated in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md.
 4. Add the row to `docs/CHANGELOG.md`: date, row, models that ran, what changed, script results, choices taken.

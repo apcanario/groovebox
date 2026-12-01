@@ -1,5 +1,5 @@
 /**
- * Test-only (imported by leadV4.test.ts, m5, m6 and m7Profiles.test.ts and the knob runs, never by the app): the one
+ * Test-only (imported by knobLines.test.ts, w1Harness.test.ts and melodyTable.testkit.ts, never by the app): the one
  * knob harness of MELODY-SPEC 4.10 (row W1). A knob is audible on a profile when, over the 64 seeds 1 + 7919 i, its two
  * ends give different notes on 48 seeds or more and neither end falls back to version 3's planner on any seed. Each
  * seed plays 32 bars; Lock plays four of the profile's change points where that is longer. Shape's ends are Rise and

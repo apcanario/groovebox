@@ -45,7 +45,9 @@ const UNMET = new Set<string>([
 /**
  * The bands Downtempo misses at 8 seeds, first phrase and every loop to the fourth change point at both Locks (W1); a
  * new miss, or an entry no seed misses any more, turns red. Joined at W1 by endClosed (loops after a change point).
- * motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 7 of 8 seeds until W3.
+ * motifShape: V1 judges a two-unit Phrase's low end on B's first half (7.1), under 0.6 on 7 of 8 seeds until B keeps
+ * A's first half (4.5), the planner work of W3. Owner: an entry has none of its own; it is held by downtempo:bands in
+ * UNMET (W4), tested below.
  */
 const MISSED: Record<string, string[]> = {
   downtempo: ["motifShape", "distinct", "nctShare", "steps (kept)", "endClosed"],
@@ -75,12 +77,17 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
     for (const r of rows) expect(r.floorJudged, `seed ${r.seed}`).toBe(true);
     // Until W3 builds 4.5's B, B's first half does not restate A's: 7 of 8 seeds sit under the low end or have no
     // position to compare (a null floorShape, a miss on a judged form), and motifShape is among the misses that "no
-    // band misses beyond..." reads. Owner: W3.
+    // band misses beyond..." reads. The miss is held by downtempo:bands (W4); the planner work is W3's (4.5).
     expect(rows.filter((r) => r.floorShape === null || r.floorShape < b[0]).length).toBe(7);
     expect(missedNames(outside4(rows, STYLES.downtempo))).toContain("motifShape");
   });
 
   it("every UNMET key has an owner", () => expect(unowned("m7", UNMET)).toEqual([]));
+  it("every MISSED entry is held by its vibe's bands mark, in UNMET and owned (W4)", () => {
+    const keys = Object.keys(MISSED).map((id) => `${id}:bands`);
+    expect(keys.filter((k) => !UNMET.has(k))).toEqual([]);
+    expect(unowned("m7", keys)).toEqual([]);
+  });
 
   it("the floors hold on Downtempo, the one banded vibe here: motifShape from 0.6 up, distinct from 3 up (7.1)", () => {
     const b = melodyOf("downtempo").bands4;
