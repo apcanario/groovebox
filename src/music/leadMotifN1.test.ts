@@ -6,13 +6,13 @@
 import { describe, expect, it } from "vitest";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { drawMotif, figureRoles, formOf, GENERIC_MELODY, unitBackBreaks, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import { drawMotif, figureRoles, formOf, GENERIC_MELODY, unheld, unitBackBreaks, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
 import { createRng } from "./random.ts";
 import type { CellDef, MelodyDef } from "./data.ts";
 import type { LineContext } from "./leadKit.ts";
 import { buildChord } from "./chords.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { changeLoops, GENERIC_PROFILES, profileFrom, type PlanInput } from "./leadPlanned.ts";
+import { changeLoops, GENERIC_PROFILES, leadProfile, profileFrom, type PlanInput } from "./leadPlanned.ts";
 import { STYLES } from "./styles.ts";
 import { leadKnobs, lineBreaks } from "./leadKit.ts";
 import { playLead } from "./leadPrint.ts";
@@ -341,5 +341,57 @@ describe("lead version 4 planner, N1 slice d: Ambient's chain (MELODY-SPEC 4.9, 
     for (let i = 1; i < out.notes.length; i++) expect(Math.abs(out.notes[i].midi - out.notes[i - 1].midi)).toBeLessThanOrEqual(7);
     // 79 sounds at step 17 but is more than a fifth above the note before: a nearer note is taken.
     expect(out.notes[4].midi).toBeLessThan(79);
+  });
+});
+
+// W3 review E2 (4.5, V2): "only the phrase's last onset is never held, because the ending owns its pitch". `unheld`
+// joins a held tone on the last onset back into one tone before `endUnit`; the plan's `endRoles` are the last unit's
+// roles as realised, before the endings place pitches (the played line carries no role).
+describe("W3 fix E2: no held tone is the phrase's last onset (4.5, V2)", () => {
+  const SEEDS = Array.from({ length: 64 }, (_, i) => 1 + 7919 * i);
+  const prog = (mood: "dark" | "major" | "deep"): PlanInput => {
+    const scale = scalePitchClasses("F", mood);
+    const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
+    return { scale, tonic: 5, chords, chordAt: (s: number): number[] => chords[Math.floor(s / 16) % chords.length] } as PlanInput;
+  };
+  const dub = STYLES.dubTechno;
+  const cases = [
+    { name: "generic Drift", profile: GENERIC_PROFILES.drift, knobs: {} as Record<string, unknown> },
+    { name: "Dub techno", profile: leadProfile("dubTechno", "drift", undefined, dub.lead, 4, dub.melody === "v3" ? undefined : dub.melody), knobs: { ...dub.leads?.layer1 } as Record<string, unknown> },
+  ];
+  it("the last onset is a tone and the note before it is not its held half, Tension 1 and the style's, every phrase length, three moods, 64 seeds", () => {
+    let motifHeld = 0;
+    let checked = 0;
+    for (const c of cases)
+      for (const tension of [1, undefined])
+        for (const phrase of [1, 2, 4, 8])
+          for (const mood of ["dark", "major", "deep"] as const)
+            for (const seed of SEEDS) {
+              const k = leadKnobs({ ...c.knobs, style: "drift", seed, phrase, ...(tension === undefined ? {} : { tension }) } as never);
+              const r = planMotifPhrase(k, c.profile, prog(mood), seed);
+              if (!r.plan) continue;
+              const roles = r.plan.endRoles as string[];
+              if (r.plan.motif.notes.some((x) => x.role === "appoggiatura")) motifHeld++;
+              checked++;
+              const at = `${c.name} T${tension ?? "file"} ${phrase} ${mood} ${seed}`;
+              expect(roles[roles.length - 1], at).toBe("tone");
+              expect(roles[roles.length - 2], at).not.toBe("appoggiatura");
+            }
+    // The line is not empty: the motif holds a tone on 1986 of the 3072 plans (measured, W3 fix); with `unheld` taken out
+    // of `endNotes` this test fails (generic Drift, Tension 1, 2 bars, dark, seed 1: the held half before the last onset).
+    expect(checked).toBeGreaterThan(1000);
+    expect(motifHeld).toBeGreaterThan(0);
+  });
+  it("unheld joins [..., appoggiatura, tone] of one offset, back to back, into one tone and leaves other endings alone", () => {
+    const n = (at: number, len: number, role: MotifNote["role"], offset: number): MotifNote => ({ at, len, accent: false, role, offset });
+    expect(unheld([n(0, 4, "tone", 0), n(4, 2, "appoggiatura", 1), n(6, 2, "tone", 1)])).toEqual([n(0, 4, "tone", 0), n(4, 4, "tone", 1)]);
+    const others: MotifNote[][] = [
+      [n(0, 4, "tone", 0), n(4, 2, "appoggiatura", 1), n(6, 2, "tone", 0)],
+      [n(0, 4, "tone", 0), n(4, 2, "appoggiatura", 1), n(7, 2, "tone", 1)],
+      [n(0, 4, "appoggiatura", 0), n(4, 2, "tone", 0), n(6, 2, "tone", 1)],
+      [n(0, 4, "tone", 0), n(4, 2, "passing", 1), n(6, 2, "tone", 1)],
+      [n(0, 4, "tone", 0)],
+    ];
+    for (const o of others) expect(unheld(o)).toEqual(o);
   });
 });
