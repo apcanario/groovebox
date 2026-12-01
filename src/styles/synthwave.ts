@@ -32,8 +32,9 @@ export default {
     bands: { steps: [0.5, 1], chordTones: [0.6, 1], barReuse: [0.66, 1], range: [2, 12], rest: [0.05, 0.4] },
   },
   // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Hook over 4 bars: a one-bar motif of eighths,
-  // 5 to 7 pitches, a, a, a, a′ with the last unit's tail drawn again; arch inside the motif; weak neighbour and passing
-  // figures; closed on the root at bar 4. cadencePair's band is the share of the 8 seeds.
+  // 5 to 7 pitches within 3 rungs that ends where it began (`net` [0], W4 slice c, choice 8), a, a, a, a′ with the last
+  // unit's tail drawn again; arch inside the motif; weak neighbour and passing links, nearly all free at the file's
+  // Tension (`tension` 2.5); closed on the root at bar 4. cadencePair's band is the share of the 8 seeds.
   melody: {
     // `tension` 2.5 (W2 slice c, docs/reviews/W2.md; W4 slice b keeps it, the rule's floor): kept Steps inside its band on
     // 61 of 64 (36 at 1), 64 seeds at the file's Tension. Every knob audible, fallbacks 0 of 64 (W4 slice b).

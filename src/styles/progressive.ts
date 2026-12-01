@@ -30,10 +30,11 @@ export default {
     changeBars: 8,
     bands: { steps: [0.45, 0.95], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [4, 12], rest: [0.15, 0.5] },
   },
-  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 5
-  // long notes, A, A′ (sequence), A, B, each unit higher on the rise; weak passing figures; the highest note once, in
-  // the last quarter; the closed ending high (upper root or fifth). Heard only in the lab (C41). Reach 1 and net 0 or
-  // +1: chosen at M6 for the rise (docs/reviews/M6-after.md).
+  // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 6
+  // long notes that always climbs a rung, A, A′ (sequence or its tail drawn again), A, B, each unit higher on the rise;
+  // weak passing figures, about half the links free at the file's Tension (`tension` 1.5), one accented; the highest
+  // note once, after the middle; the closed ending high (upper root or fifth). Heard only in the lab (C41), no band.
+  // Reach 1 (M6, docs/reviews/M6-after.md); `net` [1], `tail` and `pitches` [3, 6]: W4 slice c, choice 9.
   melody: {
     // `tension` 1.5 (W4 slice b: section 5's rule, 0.35 x 1.5 = 0.525; no knob line or fallback lost).
     tension: 1.5,

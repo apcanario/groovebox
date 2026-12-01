@@ -35,8 +35,9 @@ export default {
     bands: { steps: [0.4, 0.9], chordTones: [0.6, 1], barReuse: [0.4, 0.6], range: [6, 12], rest: [0, 0.3] },
   },
   // M6 (MELODY-SPEC 5, 7): version 4's profile, read only by version 4. Phrase over 8 bars: a two-bar motif of 3 to 4
-  // half-time notes, A, A′ (tail), A, B (answer); arch, peak once; weak passing and neighbour figures; open at bar 4,
-  // closed on the root at bar 8. The one big leap of a sixth or an octave per 8 bars (bigLeapBars, in `lead`) is
+  // half-time notes, A, A′ (tail), A, B (answer); arch, the peak free to recur (`peak` "any",
+  // W4 slice b, choice 5); weak passing and neighbour links, most free at the file's Tension (`tension` 2.5); open at
+  // bar 4, closed on the root at bar 8. The one big leap of a sixth or an octave per 8 bars (bigLeapBars, in `lead`) is
   // placed by version 4's planner (N1, `placeBigLeaps` in leadMotif.ts), then steps back as `lineBreaks` counts it
   // (a scale step on 22 of 64 seeds, else a chord tone a fourth away at most). Unit starts are tried first (B's
   // first); over 64 seeds it sits at a unit start on 25, inside a developed unit on 32, inside a stated A on 7
