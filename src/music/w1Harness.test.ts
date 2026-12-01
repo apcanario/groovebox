@@ -173,7 +173,7 @@ describe("no mark without an owner (MELODY-SPEC 7.1)", () => {
     expect(unowned("w1", ["no-such:key"])).toEqual(["no-such:key"]);
     expect(() => ownerBody("w1:no-such:key", () => {})()).toThrow(/no owner/);
     let ran = false;
-    void ownerBody("knobs:drift:tension", () => {
+    void ownerBody("knobs:deepTechno:range", () => {
       ran = true;
     })();
     expect(ran).toBe(true);

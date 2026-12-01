@@ -1104,15 +1104,20 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
     return { line, ctx: out, fallback: g.attempt === cap - 1 ? 1 : 0, plan: { motif, form, drawn: g.drawn, moves: g.got.moves, shape, anchors, rungs, sequenced, unitSteps: us, units, plain: g.got.plain, attempt: g.attempt, beforeEnd: g.got.beforeEnd, openMidi: g.got.openMidi } };
   };
   const gots: Got[] = [];
+  let done0 = false;
   // Version 3's rhythm where the profile lays a chain of cells (4.9): the onsets of version 3's phrase for the seed, its
   // Variation pass included (that pass splits a note where it moves no pitch, so the bare chain is not enough).
   const chain = profile.chain && fit.length ? planPhrase(k, profile, input, seed).line.notes : null;
+  // W3 slice b (4.3): every attempt first keeps the step back owed inside a unit; where none can, the attempts run again
+  // without that check (as before W3), rather than fall back to version 3.
+  for (const loose of [false, true])
   for (let attempt = 0; attempt < cap; attempt++) {
+    if (loose && (gots.length || done0)) break;
     // The cap's last attempt (8, or `opts.tries`) is the all-repeat form, the ladder's level 1.
     const allRepeat = attempt === cap - 1;
     const drawn = allRepeat ? form.map((): Move[] => ["repeat"]) : formMoves(style, form, k.variation, melody, moveRng);
     const devRng = createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form));
-    const args: BuildArgs = { k, melody, style, motif, form, drawn, rungs: played, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng };
+    const args: BuildArgs = { k, melody, style, motif, form, drawn, rungs: played, ref, ctx, input, steps, us, units, minRest, stride, rng: devRng, loose };
     // A restatement is copied from the first statement where it can be; where that keeps the one peak from holding,
     // the phrase is realised unit by unit instead (the peak first).
     const got = buildPhrase(args) ?? buildPhrase({ ...args, rng: createRng(deriveSeed(seed + attempt, MOTIF_STREAMS.form)) }, false);
@@ -1127,6 +1132,7 @@ export function planMotifPhrase(k: LeadKnobs, profile: MotifProfile, input: Plan
       got.line = on;
     }
     if (!profile.bigLeapBars) return done(got.line, { got, attempt, drawn });
+    done0 = true;
     gots.push({ got, attempt, drawn });
   }
   if (profile.bigLeapBars && gots.length) {
@@ -1350,6 +1356,8 @@ interface BuildArgs {
   minRest: number;
   stride: number;
   rng: Rng;
+  /** Skip the step back owed inside a unit (W3 slice b), for the second run of attempts only. */
+  loose?: boolean;
 }
 
 /** Realise a unit at an anchor: as the motif lies where the note before allows it (no leap break), else by realizeUnit from it. */
@@ -1756,7 +1764,7 @@ function check(line: Line, a: BuildArgs): boolean {
   const b = lineBreaks(line, a.ctx);
   if (b.outside || b.wide || b.ending) return false;
   // W3 slice b (4.3): the step back is owed inside a unit, always.
-  if (!process.env.NOUB && unitBackBreaks(line, a.ctx, a.form, a.us).length) return false;
+  if (!a.loose && unitBackBreaks(line, a.ctx, a.form, a.us).length) return false;
   const ns = line.notes;
   const last = ns[ns.length - 1];
   if (last.at + last.len > a.steps - a.minRest) return false;

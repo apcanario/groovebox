@@ -43,8 +43,8 @@ const UNMET = new Set<string>([
   // Drum and bass Tension. It turned red, measured at W2 slice a: Drum and bass and Breakbeat Register (fallbacks 2 / 2,
   // W3), Drum and bass Variation (45, W3), Lo-fi Tension (fallbacks 0 / 6 at Tension 1, W4: every knob audible on the vibes; W2 fix).
   // W2 slice b (4.2 step 6 and Drift's held tone as a count) released Drift Variation, Deep techno Lock and Shape, Deep
-  // house Shape, Breakbeat Register, Lo-fi Busy, Synthwave Shape, Dub techno Variation. Drift Tension 31 (W3; no block value moves it: V2).
-  "drift:tension",
+  // house Shape, Breakbeat Register, Lo-fi Busy, Synthwave Shape, Dub techno Variation. Drift Tension 31 (W3; no block value moves it: V2); released by W3 slice b
+  // (4.5: Drift's held tone needs no bar line).
   // Deep techno Range fallbacks 64 / 0, Phrase 0 / 64. Its Tension (31) is exempt by name since V2 (4.10; W3 slice a).
   "deepTechno:range", "deepTechno:phrase",
   // Minimal techno Busy 40; Range fallbacks 64 / 0, Phrase 0 / 64 (Tension exempt by name).
@@ -61,8 +61,8 @@ const UNMET = new Set<string>([
   "breakbeat:phrase", "breakbeat:variation",
   // Lo-fi Shape 0 / 11, Range 8 / 0, Variation 15; Tension 52 of 64, fallbacks 0 / 6 (W2 slice a).
   "loFi:shape", "loFi:range", "loFi:variation", "loFi:tension",
-  // Dub techno Tension 24 (W3 slice b: Drift's held tone with no bar line, V2), Phrase fallbacks 13 / 0.
-  "dubTechno:tension", "dubTechno:phrase",
+  // Dub techno Phrase fallbacks 13 / 0. Its Tension (24) released by W3 slice b (4.5: Drift's held tone, no bar line).
+  "dubTechno:phrase",
   // Ambient's lines ended with V2: `melody: "v3"`, every knob exempt (W3 slice a).
 ]);
 const test = marked("knobs", UNMET);

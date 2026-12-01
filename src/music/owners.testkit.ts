@@ -17,10 +17,7 @@ export type Owner = "W2" | "W3" | "W4" | "V3";
 
 export const OWNERS: Readonly<Record<string, Owner>> = {
   // knobLines.test.ts: the knob lines of the four generic profiles and the twelve vibes (harness, 64 seeds).
-  // W2 slice b: Drift's held tone as a count, 31 of 64 (the held tone needs a bar or half bar to hold over and a tone of
-  // two sixteenths after it; a unit's last onset is never split). W3, whose Done-when holds every knob audible on the
-  // four generic profiles (W2 fix, S2). No block value moves it: V2 (W2.md, For Carried).
-  "knobs:drift:tension": "W3",
+  // knobs:drift:tension (31 of 64 at W2) and knobs:dubTechno:tension (24) released by W3 slice b (4.5, V2).
   // Other version 4 planner lines.
   "leadMotifPhrase:restate-u4": "W3",
   "leadMotifN1:leap-at-boundary": "W3",
@@ -79,9 +76,6 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",
   "knobs:dubTechno:phrase": "W3",
-  // W2 slice b: 24 of 64 (two-onset units whose second onset holds over no bar line, Half and Answer: no held tone).
-  // V2: Drift's held tone needs no bar line (4.5), built in W3 slice b; moved from W4 to W3.
-  "knobs:dubTechno:tension": "W3",
   // melodyTable.testkit.ts: the fixed motif shape over 4 of 64 on a banded vibe (4.2 step 6) was W2's; W2 slice b
   // released all four (Deep techno, Breakbeat, Lo-fi, Synthwave: 0 of 64 at the style files' knobs).
 };
