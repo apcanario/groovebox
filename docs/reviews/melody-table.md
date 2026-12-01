@@ -169,16 +169,16 @@ By the harness (MELODY-SPEC 4.10): seeds 1 + 7919 i, 32 bars (Lock: four change 
 
 | Vibe | Busy | lock | shape | range | register | tension | noteLength | phrase | variation | repeats | slide | accent |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Deep techno | 64 | 64 | 55 | 64, fb 64 / 0 (not audible) | 64 | exempt (31) | 64 | 64, fb 0 / 64 (not audible) | 50 | 64 | 64 | 64 |
+| Deep techno | 64 | 64 | 55 | 64 | 64 | exempt (31) | 64 | 64 | 50 | 64 | 64 | 64 |
 | Melodic techno | 64 | 64 | 62 | 64 | 64 | 64 | 64 | 64 | 48 | 64 | 64 | 64 |
-| Minimal techno | 40 (not audible) | 64 | 60 | 64, fb 64 / 0 (not audible) | 64 | exempt | 64 | 64, fb 0 / 64 (not audible) | 60 | 64 | 64 | 64 |
-| Dub techno | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64, fb 13 / 0 (not audible) | 64 | 64 | 64 | 64 |
-| Deep house | 64 | 64 | 64 | 64, fb 64 / 0 (not audible) | 64, fb 37 / 37 (not audible) | 63 | 64 | 64 | 63 | 64 | 64 | 64 |
-| Progressive | 64 | 64 | 64 | 64, fb 53 / 0 (not audible) | 64 | 64 | 64 | 64 | 36 (not audible) | 64 | 64 | 64 |
-| Drum and bass | 64 | 64 | 62 | 64, fb 20 / 0 (not audible) | 64, fb 3 / 3 (not audible) | 64 | 64 | 64 | 42 (not audible) | 64 | 64 | 64 |
-| 2-step | 64 | 64 | 63 | 64, fb 64 / 0 (not audible) | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
-| Breakbeat | 64 | 64 | 64 | 64 | 64 | 63 | 64 | 64, fb 0 / 1 (not audible) | 12 (not audible) | 64 | 64 | 64 |
-| Lo-fi | 64 | 64 | 64, fb 0 / 1 (not audible) | 64, fb 18 / 0 (not audible) | 64 | 52, fb 0 / 6 (not audible) | 64 | 64 | 0 (not audible) | 64 | 64 | 64 |
+| Minimal techno | 40 (not audible) | 64 | 60 | 64 | 64 | exempt | 64 | 64 | 60 | 64 | 64 | 64 |
+| Dub techno | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
+| Deep house | 64 | 64 | 64 | 64 | 64 | 63 | 64 | 64 | 63 | 64 | 64 | 64 |
+| Progressive | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 36 (not audible) | 64 | 64 | 64 |
+| Drum and bass | 64 | 64 | 62 | 64 | 64, fb 3 / 3 (not audible) | 64 | 64 | 64 | 42 (not audible) | 64 | 64 | 64 |
+| 2-step | 64 | 64 | 63 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 |
+| Breakbeat | 64 | 64 | 64 | 64 | 64 | 63 | 64 | 64 | 12 (not audible) | 64 | 64 | 64 |
+| Lo-fi | 64 | 64 | 64 | 64 | 64 | 52, fb 0 / 6 (not audible) | 64 | 64 | 0 (not audible) | 64 | 64 | 64 |
 | Downtempo | 64 | 64 | 64 | 62 | 64 | 57 | 64 | 64 | 62 | 64 | 64 | 64 |
 | Synthwave | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 64 | 62 | 64 | 64 | 64 |
 
@@ -218,24 +218,11 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | Synthwave: bands, 8 seeds (motifShape 4) | `m6:synthwave:bands` | W4 |
 | Synthwave: bands after Lock (motifRhythm 29, motifShape 59) | `m6:synthwave:bands-lock` | W4 |
 | Synthwave: 64-seed misses over 8 of 64 (motifShape 27, nctShare 10) | `m6:synthwave:bands` | W4 |
-| Deep techno: range audible (differ 64 of 64, fallbacks 64 / 0) | `knobs:deepTechno:range` | W3 |
-| Deep techno: phrase audible (differ 64 of 64, fallbacks 0 / 64) | `knobs:deepTechno:phrase` | W3 |
 | Minimal techno: Busy audible (differ 40 of 64, fallbacks 0 / 0) | `knobs:minimalTechno:density` | W4 |
-| Minimal techno: range audible (differ 64 of 64, fallbacks 64 / 0) | `knobs:minimalTechno:range` | W3 |
-| Minimal techno: phrase audible (differ 64 of 64, fallbacks 0 / 64) | `knobs:minimalTechno:phrase` | W3 |
-| Dub techno: phrase audible (differ 64 of 64, fallbacks 13 / 0) | `knobs:dubTechno:phrase` | W3 |
-| Deep house: range audible (differ 64 of 64, fallbacks 64 / 0) | `knobs:deepHouse:range` | W3 |
-| Deep house: register audible (differ 64 of 64, fallbacks 37 / 37) | `knobs:deepHouse:register` | W3 |
-| Progressive: range audible (differ 64 of 64, fallbacks 53 / 0) | `knobs:progressive:range` | W3 |
 | Progressive: variation audible (differ 36 of 64, fallbacks 0 / 0) | `knobs:progressive:variation` | W3 |
-| Drum and bass: range audible (differ 64 of 64, fallbacks 20 / 0) | `knobs:drumAndBass:range` | W3 |
-| Drum and bass: register audible (differ 64 of 64, fallbacks 3 / 3) | `knobs:drumAndBass:register` | W3 |
+| Drum and bass: register audible (differ 64 of 64, fallbacks 3 / 3) | `knobs:drumAndBass:register` | V3 |
 | Drum and bass: variation audible (differ 42 of 64, fallbacks 0 / 0) | `knobs:drumAndBass:variation` | W3 |
-| 2-step: range audible (differ 64 of 64, fallbacks 64 / 0) | `knobs:twoStep:range` | W3 |
-| Breakbeat: phrase audible (differ 64 of 64, fallbacks 0 / 1) | `knobs:breakbeat:phrase` | W3 |
 | Breakbeat: variation audible (differ 12 of 64, fallbacks 0 / 0) | `knobs:breakbeat:variation` | W3 |
-| Lo-fi: shape audible (differ 64 of 64, fallbacks 0 / 1) | `knobs:loFi:shape` | W3 |
-| Lo-fi: range audible (differ 64 of 64, fallbacks 18 / 0) | `knobs:loFi:range` | W3 |
 | Lo-fi: tension audible (differ 52 of 64, fallbacks 0 / 6) | `knobs:loFi:tension` | W4 |
 | Lo-fi: variation audible (differ 0 of 64, fallbacks 0 / 0) | `knobs:loFi:variation` | W3 |
 | marked in its test (`it.fails`) | `leadMotifPhrase:restate-u4` | V3 |
@@ -244,4 +231,5 @@ Every line the sections above show unmet, then every other mark of version 4's t
 | marked in its test (`it.fails`) | `m5:melodicTechno:peak` | W4 |
 | marked in its test (`it.fails`) | `m6:progressive:rise` | W4 |
 | marked in its test (`it.fails`) | `m6:progressive:peak` | W4 |
+| marked in its test (`it.fails`) | `fallbacks:drumAndBass:register` | V3 |
 
