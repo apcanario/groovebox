@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { owned } from "./owners.testkit.ts";
 import { auditLead } from "./leadAudit.ts";
 import { BACK_MAX } from "./leadKit.ts";
-import { drawMotif, figureRoles, formOf, GENERIC_MELODY, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
+import { drawMotif, figureRoles, formOf, GENERIC_MELODY, unitBackBreaks, motifFallbacks, motifRng, onChain, planMotifPhrase, realizeUnit, resetMotifFallbacks, resolveFigures, suspendMotif, type Motif, type MotifNote, type MotifPhrase } from "./leadMotif.ts";
 import { createRng } from "./random.ts";
 import type { CellDef, MelodyDef } from "./data.ts";
 import type { LineContext } from "./leadKit.ts";
@@ -175,25 +175,25 @@ describe("lead version 4 planner, N1 review E1: back breaks over the whole plann
   // Roll 33, Drift 39 breaks (Roll 38 before N1 slice b; Drift 42 at slice b, 39 since slice c's figure changes). What is left is a spec choice: "then a step back" at unit
   // boundaries and endings against 4.5's "A heard as A" and 4.7's root-first closed ending (slice b).
   const SEEDS = Array.from({ length: 64 }, (_, i) => 3001 + i * 7919);
-  const breaks = (style: "hook" | "phrase" | "roll" | "drift"): number => {
-    let n = 0;
-    for (const mood of ["dark", "major", "deep"] as const)
-      for (const seed of SEEDS) {
-        const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
-        const input: PlanInput = { scale: scalePitchClasses("F", mood), tonic: 5, chordAt: (s) => chords[Math.floor(s / 16) % 4] };
-        const r = planMotifPhrase(leadKnobs({ style, seed } as never), GENERIC_PROFILES[style], input, seed);
-        n += lineBreaks(r.line, { ...r.ctx, end: false }).back;
-      }
-    return n;
-  };
-  // W2 slice a (links, 4.2): Hook 63, Phrase 39, Roll 33, Drift 38 measured; Hook's free links stand after the leaps
-  // into a stated unit, where V1's 4.3 owes no step back but lineBreaks counts one. W3 (4.3) counts inside units.
-  owned("leadMotifN1:back-no-worse")("no style owes more than it does now: Hook 56, Phrase 59, Roll 33, Drift 39 at most", () => {
-    const got = [breaks("hook"), breaks("phrase"), breaks("roll"), breaks("drift")];
-    [56, 59, 33, 39].forEach((max, i) => expect(got[i], ["hook", "phrase", "roll", "drift"][i]).toBeLessThanOrEqual(max));
-  });
-  owned("leadMotifN1:no-step-back-owed")("no planned phrase owes a step back it does not take (0 breaks on each style)", () => {
-    for (const style of ["hook", "phrase", "roll", "drift"] as const) expect(breaks(style), style).toBe(0);
+  // W3 slice b (4.3, V1; C49e): the step back is owed inside a unit, always; into a stated unit and into the closed
+  // ending the leap may stand. The whole line's count above is reported, not judged (it was "Hook 56, Phrase 59, Roll 33,
+  // Drift 39 at most" and "0 on each style" over the whole line; docs/reviews/W3.md, rewritten tests).
+  it("no planned phrase owes a step back inside a unit (192 phrases a style, 4.3)", () => {
+    for (const style of ["hook", "phrase", "roll", "drift"] as const) {
+      let n = 0;
+      let planned = 0;
+      for (const mood of ["dark", "major", "deep"] as const)
+        for (const seed of SEEDS) {
+          const chords = [0, 5, 2, 6].map((d) => buildChord("F", mood, d).tones);
+          const input: PlanInput = { scale: scalePitchClasses("F", mood), tonic: 5, chordAt: (s) => chords[Math.floor(s / 16) % 4] };
+          const r = planMotifPhrase(leadKnobs({ style, seed } as never), GENERIC_PROFILES[style], input, seed);
+          if (!r.plan) continue;
+          planned++;
+          n += unitBackBreaks(r.line, r.ctx, r.plan.form, r.plan.unitSteps).length;
+        }
+      expect(planned, style).toBe(192);
+      expect(n, style).toBe(0);
+    }
   });
 });
 
@@ -250,10 +250,16 @@ describe("lead version 4 planner, N1 slice c: non-chord tones (MELODY-SPEC 4.2 s
     const melody: MelodyDef = { ...GENERIC_MELODY.drift, figures: { passing: 0, neighbour: 0, anticipation: 1 } };
     const m: Motif = { steps: 32, draws: 1, fallback: false, notes: [{ ...note(0, "tone", 0), len: 4 }, { ...note(4, "tone", 1), len: 8 }, { ...note(20, "tone", 0), len: 8 }] };
     const out = suspendMotif(m, 1, melody, createRng(1));
-    expect(out.notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/6a", "10/2t", "20/8t"]);
-    // Not on the unit's last tone, whose pitch an ending may move.
+    // W3 slice b (4.5, V2): the unit's last tone is held too (over its half bar, 24); was not.
+    expect(out.notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/6a", "10/2t", "20/6a", "26/2t"]);
+    // On the unit's last tone (was: never): a two-onset unit's second onset is held.
     const last: Motif = { ...m, notes: m.notes.slice(0, 2) };
-    expect(suspendMotif(last, 1, melody, createRng(1)).notes).toEqual(last.notes);
+    expect(suspendMotif(last, 1, melody, createRng(1)).notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/6a", "10/2t"]);
+    // A tone of four sixteenths over neither a bar line nor a half bar is split at its middle; one of three is not.
+    const four: Motif = { ...m, notes: [{ ...note(0, "tone", 0), len: 4 }, { ...note(4, "tone", 1), len: 4 }] };
+    expect(suspendMotif(four, 1, melody, createRng(1)).notes.map((n) => `${n.at}/${n.len}${n.role[0]}`)).toEqual(["0/4t", "4/2a", "6/2t"]);
+    const three: Motif = { ...m, notes: [{ ...note(0, "tone", 0), len: 4 }, { ...note(4, "tone", 1), len: 3 }] };
+    expect(suspendMotif(three, 1, melody, createRng(1)).notes).toEqual(three.notes);
   });
 });
 

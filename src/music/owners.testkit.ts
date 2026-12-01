@@ -21,9 +21,7 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   // Other version 4 planner lines.
   "leadMotifPhrase:restate-u4": "W3",
   "leadMotifN1:leap-at-boundary": "W3",
-  "leadMotifN1:no-step-back-owed": "W3",
   // W2 slice a (links, 4.2): lines the links moved that W3's 4.3 to 4.8 work releases.
-  "leadMotifN1:back-no-worse": "W3",
   "leadMotifPhrase:variation-ends": "W3",
   "leadMotifPhrase:variation-share": "W3",
   // m5Profiles.test.ts
