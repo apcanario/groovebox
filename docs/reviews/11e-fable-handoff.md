@@ -70,6 +70,12 @@ Process problems:
 
 (appended by the player)
 
+- **The kick part's close result is told two ways** (`docs/reviews/bundle-11e.md` F1): the CHANGELOG's N3 line and BACKLOG's Done N3 say `kick` failed once and passed on a rerun alone; K2's own entry says it failed on the full run (Punch zero crossings) and on the first rerun alone (Click kick 9 late), passing on the third. The next close counts failures from these lines. Fix: the main chat makes both say what K2 says.
+- **C56(h) is still open though N3 did it** (F2): stale recorded misses were removed by N3 slices a and b and the N3 fixer (`892ebef`), and `MISSED` now fails on a stale entry. V1 or the main chat closes C56(h).
+- **Downtempo's comment still says `answer or rest`** (F3, `src/styles/downtempo.ts:37`): section 5 says `answer` or `fragment` since N2. A comment only; the next row that touches the file fixes it.
+- **README's "Next" paragraph reads as if all of N2's picks landed** (F4, `README.md:75`): Lo-fi's Shape `fall` is in section 5 but not in `src/styles/loFi.ts` (`valley`; `loFi:shape-fall` `it.fails`). The main chat rewords it.
+- **The fixture replay guards the style files only by coincidence** (player check on `d141334`): today the audit lead's knobs and song equal the `gen` and `song` stored in `m4-v123-leads-7e0c701.json` on all 14 top vibes (scratch, not committed), so "versions 1 to 3 replay" holds for the style files as they stand; no test asserts it (the slice b bullet above). V1 gives that check a row.
+
 ## Rows the main chat thinks must change
 
 - Bundle 12 (F5 to F7) waits for V1.
