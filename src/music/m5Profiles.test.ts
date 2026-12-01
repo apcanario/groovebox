@@ -18,7 +18,8 @@ import { peakUnits } from "./leadMotifLock.ts";
 import { changeLoops, profileFrom } from "./leadPlanned.ts";
 import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { melodyAudit4, outside4 } from "./profiles4.testkit.ts";
+import { melodyAudit4 } from "./melodyAudit.ts";
+import { outside4 } from "./profiles4.testkit.ts";
 import { STYLES } from "./styles.ts";
 
 export const M5_VIBES = ["deepTechno", "melodicTechno", "minimalTechno", "deepHouse", "twoStep"] as const;

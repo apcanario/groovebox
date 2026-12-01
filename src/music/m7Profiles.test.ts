@@ -18,8 +18,8 @@ import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { changeLoops, checkLeadProfile, profileFrom } from "./leadPlanned.ts";
 import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { melodyAudit4Table } from "./melodyAudit.ts";
-import { melodyAudit4, outside4 } from "./profiles4.testkit.ts";
+import { melodyAudit4, melodyAudit4Table } from "./melodyAudit.ts";
+import { outside4 } from "./profiles4.testkit.ts";
 import { STYLES, TOP_IDS, checkStyle } from "./styles.ts";
 import after from "../../docs/reviews/M7-after.md?raw";
 
@@ -62,8 +62,9 @@ const MISSED: Record<string, string[]> = {
   // chain: 1.1 .. 2.4 on the 8 seeds, 0 of 64 under. A measured miss, no band moved (docs/reviews/N1.md, slice d).
   // N3 review F1: nctStrong and density no longer miss on any of the 8 seeds (row N1's chain) and leave the list.
   ambient: ["nctShare", "steps (kept)", "endLong"],
-  // motifShape left with N2: its low end is judged on the units that can restate and A, B has none (7.1).
-  downtempo: ["distinct", "nctShare", "steps (kept)"],
+  // motifShape left with N2 and is back with W1 slice a: V1 judges a two-unit Phrase's low end on B's first half
+  // (7.1), under 0.6 on 7 of 8 seeds until W3 makes B keep A's first half (4.5). Owner: W3.
+  downtempo: ["motifShape", "distinct", "nctShare", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = (id: string, key: string) => (UNMET.has(`${id}:${key}`) ? it.fails : it);
@@ -114,15 +115,16 @@ function missesRow(id: string): string {
 const seedsOf = (id: string): number[] => melodyAudit4(id, AUDIT_SEEDS, { version: 3 }).map((r) => r.seed);
 
 describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
-  it("Downtempo: motifShape's low end is judged on the units that can restate, and A, B has none (7.1, N2)", () => {
+  it("Downtempo: motifShape's low end is judged on B's first half, A, B being a two-unit Phrase (7.1, V1)", () => {
     const rows = melodyAudit4("downtempo");
     const b = melodyOf("downtempo").bands4.motifShape!;
-    // A, B: no unit after the first that can restate, so the low end is not judged on any seed.
-    for (const r of rows) expect(r.floorShape, `seed ${r.seed}`).toBeNull();
-    // Judged on every unit (B included), 7 of 8 seeds sit under the low end: were the line false, motifShape would be
-    // back among the misses that "no band misses beyond..." reads (its MISSED list no longer holds it).
-    expect(rows.filter((r) => r.melody.motifShape! < b[0]).length).toBe(7);
-    expect(missedNames(outside4(rows, STYLES.downtempo))).not.toContain("motifShape");
+    // A, B: B keeps A's first half (4.5, V1), so the low end is judged on that half on every seed.
+    for (const r of rows) expect(r.floorJudged, `seed ${r.seed}`).toBe(true);
+    // Until W3 builds 4.5's B, B's first half does not restate A's: 7 of 8 seeds sit under the low end or have no
+    // position to compare (a null floorShape, a miss on a judged form), and motifShape is among the misses that "no
+    // band misses beyond..." reads. Owner: W3.
+    expect(rows.filter((r) => r.floorShape === null || r.floorShape < b[0]).length).toBe(7);
+    expect(missedNames(outside4(rows, STYLES.downtempo))).toContain("motifShape");
   });
 
   it("the floors hold on the style files: motifShape from 0.6 up where banded, distinct from 3 up (7.1)", () => {

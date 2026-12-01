@@ -19,7 +19,8 @@ import { playLead, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { measureMelody } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { melodyAudit4, outside4, type FloorRow } from "./profiles4.testkit.ts";
+import { melodyAudit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
+import { outside4 } from "./profiles4.testkit.ts";
 import { STYLES } from "./styles.ts";
 
 export const M6_VIBES = ["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"] as const;
@@ -81,8 +82,9 @@ const MISSED: Record<string, string[]> = {
   // Breakbeat steps (kept), Lo-fi nctResolved.
   drumAndBass: ["motifShape", "peakCount", "nctShare", "steps (kept)"],
   breakbeat: ["motifShape", "distinct", "nctShare", "nctResolved", "syncopation"],
-  // Lo-fi's motifShape left with N2: its low end is judged on the units that can restate and A, B has none (7.1).
-  loFi: ["direction", "nctShare", "steps (kept)"],
+  // Lo-fi's motifShape left with N2 and is back with W1 slice a: V1 judges a two-unit Phrase's low end on B's first
+  // half (7.1), under 0.6 on 4 of 8 seeds until W3 makes B keep A's first half (4.5). Owner: W3.
+  loFi: ["motifShape", "direction", "nctShare", "steps (kept)"],
   synthwave: ["nctShare", "syncopation", "steps (kept)"],
 };
 const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
@@ -118,9 +120,12 @@ function firstPhrases(id: string, knobs: Partial<LeadParams> = {}): { seed: numb
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
-  it("motifShape's low end is judged on the units that can restate: a Phrase's B is left out (7.1, N2)", () => {
-    // Lo-fi is A, B: no unit can restate, so the low end is not judged on any seed.
-    for (const r of melodyAudit4("loFi")) expect(r.floorShape, `seed ${r.seed}`).toBeNull();
+  it("motifShape's low end is judged on the units that can restate: a Phrase's B is left out, a two-unit Phrase's B judged on its first half (7.1, V1)", () => {
+    // Lo-fi is A, B: B keeps A's first half (4.5, V1), so the low end is judged on that half, on every seed.
+    for (const r of melodyAudit4("loFi")) {
+      expect(r.floorJudged, `seed ${r.seed}`).toBe(true);
+      expect(r.floorShape, `seed ${r.seed}`).not.toBeNull();
+    }
     // Drum and bass is A, A', A, B: judged without B, the low end reads another value on some seed (counting B would
     // change the judgement), and every seed still has a unit to judge.
     const rows = melodyAudit4("drumAndBass");
@@ -150,17 +155,20 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
     expect(notA, "seeds where leaving out A would read another value").toBeGreaterThan(0);
   });
 
-  it("a null floorShape is a miss on a form that restates; only a two-unit Phrase leaves the low end unjudged (7.1, N2-review S1)", () => {
+  it("a null floorShape is a miss on every judged form, a two-unit Phrase included (7.1, V1)", () => {
     // Drum and bass (A, A', A, B: A' and A can restate) with one seed's floorShape made null: outside4 names it.
     const rows = melodyAudit4("drumAndBass");
-    const blanked: FloorRow[] = rows.map((r, i) => (i === 0 ? { ...r, floorShape: null } : r));
+    const blanked: MelodyPhraseAudit[] = rows.map((r, i) => (i === 0 ? { ...r, floorShape: null } : r));
     expect(outside4(blanked, STYLES.drumAndBass)).toContain(
       `motifShape none not in ${melodyOf("drumAndBass").bands4.motifShape!.join("..")} seed ${rows[0].seed} (restating units)`,
     );
-    // Lo-fi (A, B): no unit can restate, so a null floorShape is not judged.
+    // Lo-fi (A, B): judged on B's first half (V1), so a null floorShape is a miss there too.
     const lofi = melodyAudit4("loFi");
-    for (const r of lofi) expect(r.floorJudged, `seed ${r.seed}`).toBe(false);
-    expect(outside4(lofi, STYLES.loFi).filter((s) => s.includes("(restating units)"))).toEqual([]);
+    for (const r of lofi) expect(r.floorJudged, `seed ${r.seed}`).toBe(true);
+    const lofiBlanked: MelodyPhraseAudit[] = lofi.map((r, i) => (i === 0 ? { ...r, floorShape: null } : r));
+    expect(outside4(lofiBlanked, STYLES.loFi)).toContain(
+      `motifShape none not in ${melodyOf("loFi").bands4.motifShape!.join("..")} seed ${lofi[0].seed} (restating units)`,
+    );
   });
 
   it("version 3's rows are judged on the whole phrase: the B exemption is version 4's form only (N2-review m3)", () => {

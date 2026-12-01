@@ -14,7 +14,8 @@ import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { changeLoops, profileFrom } from "./leadPlanned.ts";
 import { playLead, type PlayedNote } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { melodyAudit4, outside4 } from "./profiles4.testkit.ts";
+import { melodyAudit4 } from "./melodyAudit.ts";
+import { outside4 } from "./profiles4.testkit.ts";
 import { STYLES, TOP_IDS } from "./styles.ts";
 import after from "../../docs/reviews/N3-after.md?raw";
 

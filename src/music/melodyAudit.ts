@@ -16,10 +16,10 @@ import { nextSeed } from "./lead.ts";
 import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
 import { cellSteps, leadKnobs } from "./leadKit.ts";
 import { chainPick, leadProfile, type PlannedStyle } from "./leadPlanned.ts";
-import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
+import { formOf, motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { playLead } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { measurePhrase, type LeadMeasures } from "./leadMeasure.ts";
+import { measurePhrase, type LeadMeasures, type MeasuredNote } from "./leadMeasure.ts";
 import { MELODY_MEASURES, measureMelody, type MelodyMeasure, type MelodyMeasures } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { STYLES, TOP_IDS } from "./styles.ts";
@@ -122,24 +122,58 @@ export function melodyAuditTable(ids: readonly string[] = TOP_IDS, versions: rea
   return lines.join("\n");
 }
 
-/** One seed's phrase measured both ways: the melody measures and spec 10.3's five (M5, MELODY-SPEC 6.1). */
+/**
+ * One seed's phrase measured both ways: the melody measures and spec 10.3's five (M5, MELODY-SPEC 6.1), with
+ * `motifShape` read twice (MELODY-SPEC 6, 7.1; row W1): `motifShape` over every unit (the band's high end) and
+ * `floorShape` over the units that can restate the motif (its low end). `floorJudged` is false only where the phrase
+ * has one unit and nothing can restate; on a judged form a null `floorShape` is a miss.
+ */
 export interface MelodyPhraseAudit {
   seed: number;
   melody: MelodyMeasures;
   lead: LeadMeasures;
+  motifShape: number | null;
+  floorShape: number | null;
+  floorJudged: boolean;
+}
+
+/**
+ * The part of a phrase `floorShape` is measured on (MELODY-SPEC 6, 7.1): the notes of the units that can restate the
+ * motif. On version 4's Phrase form (4.5) a `B` unit redraws the shape by design and is left out where the form has
+ * another unit after the first to judge (A, A′, A, B: B left out); in a two-unit Phrase (A, B) B keeps A's first half
+ * and only that half is kept. Every other style, and version 1 to 3's rows, keep the whole phrase. Unit `u` covers
+ * `u * unit` up to the next unit, as `measureMelody` reads it; a unit left out leaves no position to compare, so it
+ * drops out of `motifShape`'s mean.
+ */
+export function floorNotes<T extends MeasuredNote>(ns: readonly T[], style: string, steps: number, unit: number, version: number): T[] {
+  const count = Math.max(1, Math.round(steps / unit));
+  if (version !== 4 || style !== "phrase" || count < 2) return [...ns];
+  const base = formOf("phrase", count).map((f) => f.slot);
+  // U = 16 (4.5): the U = 8 form twice.
+  const slots = Array.from({ length: count }, (_, u) => base[u % base.length]);
+  const bs = new Set(slots.flatMap((s, u) => (s === "B" ? [u] : [])));
+  const others = slots.some((_, u) => u > 0 && !bs.has(u));
+  const unitOf = (at: number) => Math.min(count - 1, Math.floor(at / unit));
+  return ns.filter((n) => {
+    const u = unitOf(n.at);
+    if (!bs.has(u)) return true;
+    return !others && n.at - u * unit < unit / 2;
+  });
 }
 
 /**
  * M5 (MELODY-SPEC 7): a vibe's lead as the audit plays it (auditLead: its seed, then New idea), each seed's phrase at
  * loop `loop` (0, the first; the style file's Lock decides what changed by then), on `version` (4 unless given), with
- * both sets of measures. The unit is the vibe's `melody.motifBars` where its style file sets one, else the cell's
- * length (vibeUnit). The profile planned is always `STYLES[id]`'s (playLead reads it), so no other style file is taken.
+ * both sets of measures and `floorShape` (above). The unit is the vibe's `melody.motifBars` where its style file sets
+ * one, else the cell's length (vibeUnit). The profile planned is always `STYLES[id]`'s (playLead reads it), so no other
+ * style file is taken.
  */
 export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: number; version?: number } = {}): MelodyPhraseAudit[] {
   const def = STYLES[id];
   const { gen, song } = auditLead(id, def);
   const bars = phraseBars(gen);
   const style = leadKnobs(gen).style;
+  const version = opts.version ?? 4;
   const scale = scalePitchClasses(song.key, song.mood);
   const chordAt = (step: number) => buildChord(song.key, song.mood, song.degrees[Math.floor(step / 16) % song.degrees.length]).tones;
   const loop = Math.max(0, Math.floor(opts.loop ?? 0));
@@ -148,12 +182,23 @@ export function melodyAudit4(id: string, seeds = AUDIT_SEEDS, opts: { loop?: num
   const list: number[] = [];
   for (let s = gen.seed; list.length < seeds; s = nextSeed(s)) list.push(s);
   return list.map((seed) => {
-    const ns = playLead({ ...gen, seed }, bars * (loop + 1), song, { version: opts.version ?? 4, vibe: id })
+    const ns = playLead({ ...gen, seed }, bars * (loop + 1), song, { version, vibe: id })
       .filter((n) => n.at >= from)
       .map((n) => ({ ...n, at: n.at - from }));
     const ctx = { steps: 16 * bars, scale, chordAt: (step: number) => chordAt(step + from) };
     const unit = mb ? 16 * mb : vibeUnit(id, style, seed).steps;
-    return { seed, melody: measureMelody(ns, { ...ctx, unitSteps: unit }), lead: measurePhrase(ns, ctx) };
+    const melody = measureMelody(ns, { ...ctx, unitSteps: unit });
+    const units = Math.max(1, Math.round((16 * bars) / unit));
+    const floor = floorNotes(ns, style, 16 * bars, unit, version);
+    const floorShape = floor.length === ns.length ? melody.motifShape : measureMelody(floor, { ...ctx, unitSteps: unit }).motifShape;
+    return {
+      seed,
+      melody,
+      lead: measurePhrase(ns, ctx),
+      motifShape: melody.motifShape,
+      floorShape,
+      floorJudged: version !== 4 || units >= 2,
+    };
   });
 }
 

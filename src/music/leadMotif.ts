@@ -300,11 +300,24 @@ export function motifOnsets(cell: Pick<CellDef, "beats" | "onsets">, busy: numbe
   return tileCell(thin, cellSteps(cell), steps);
 }
 
+let shapeFallbacks = 0;
+/**
+ * How many motifs were set to FALLBACK_SHAPE (4.2 step 6) since the last reset: the fixed shape, which plays as a
+ * motif and so was not counted by `motifFallbacks` (row W1). Module state, a counter only: `drawMotif` returns the
+ * same motif whether it is read or not.
+ */
+export function motifShapeFallbacks(): number {
+  return shapeFallbacks;
+}
+export function resetMotifShapeFallbacks(): void {
+  shapeFallbacks = 0;
+}
+
 /**
  * The motif (MELODY-SPEC 4.2): the unit's onsets (`motifOnsets`); its structural (strong) onsets as tones on a seeded
  * walk of rungs; weak onsets as figures with a chance that rises with Tension (none at 0); above Tension 0.66, where
  * the profile allows, one appoggiatura. Drawn again while it holds fewer than `pitches[0]` or more than `pitches[1]`
- * pitches (cap MOTIF_DRAWS), then set to FALLBACK_SHAPE. `draws` counts the draws made. Every draw comes from `rng`.
+ * pitches (cap MOTIF_DRAWS), then set to FALLBACK_SHAPE (counted, `motifShapeFallbacks`). `draws` counts the draws made. Every draw comes from `rng`.
  */
 export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<LeadKnobs, "busy" | "tension">, melody: MelodyDef, rng: Rng, lean?: LeadShape): Motif {
   const steps = unitSteps(cell, melody);
@@ -318,6 +331,7 @@ export function drawMotif(cell: Pick<CellDef, "beats" | "onsets">, knobs: Pick<L
     const p = notes ? motifPitches(notes) : 0;
     if (notes && p >= melody.pitches[0] && p <= melody.pitches[1]) return { steps, notes, draws, fallback: false };
   }
+  shapeFallbacks++;
   return {
     steps,
     notes: ons.map((x, i) => ({ at: x.at, len: x.len, accent: x.accent, role: "tone", offset: FALLBACK_SHAPE[i % FALLBACK_SHAPE.length] })),
