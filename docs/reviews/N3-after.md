@@ -1,3 +1,5 @@
+Replaced on 1 Dec 2026 by `docs/reviews/melody-table.md` (row W1 slice c), generated from the code and pinned by `src/music/melodyTable.test.ts`; this file is the record as it stood and is no longer kept true by any test.
+
 # N3 after: the fourteen top vibes against M5's first six Done-when lines
 
 30 Nov 2026, row N3 slice c, builder. One row per top vibe, one column per line of M5's Done-when that N3's Done-when names (bands at the first phrase, bands after four change points, version 3 outside a band, the two floors, 0 of 64 fallbacks, every knob audible, only the `melody` block added), measured as `m5`, `m6` and `m7Profiles.test.ts` measure them. `src/music/n3After.test.ts` generates the table below from the code and fails when this file differs from it; a second test proves the check bites, a third that the "only the `melody` block" hash moves when a field outside the block changes.

@@ -1,3 +1,5 @@
+Replaced on 1 Dec 2026 by `docs/reviews/melody-table.md` (row W1 slice c), generated from the code and pinned by `src/music/melodyTable.test.ts`; this file is the record as it stood and is no longer kept true by any test.
+
 # M7 after: version 4 profiles for Dub techno, Ambient, Downtempo; Drone on version 3
 
 30 Nov 2026, builder, on `9d2895b`. Each of Dub techno, Ambient and Downtempo gains a `melody` block (MELODY-SPEC 5's row, 7's starting bands, plus `nctStrong` 0 .. 0.34 and `endLong` 1 .. 4 as M5 and M6); Drone gains `melody: "v3"` and no `bands4`. No other field of a style file changed (`git diff 9d2895b -- src/styles` is added lines only, in these four files). Measured with `melodyAudit4` as M5 and M6 (auditLead: its seed, then New idea; first phrase "L0" and the phrase after four change points at the style file's Lock "L4"; unit = the profile's `motifBars`, Ambient's the seed's first chain cell). Tested in `src/music/m7Profiles.test.ts`. Read C52 and C53 first: the planner limits M5 and M6 found hold here too.

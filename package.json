@@ -18,7 +18,8 @@
     "leads": "LEAD_PATTERNS=1 vitest run src/music/leadStyles.test.ts -t \"clearly different\" --silent=false",
     "lead-audit": "LEAD_AUDIT=1 vitest run src/music/leadAudit.test.ts --silent=false",
     "melody-audit": "MELODY_AUDIT=1 vitest run src/music/melodyAudit.test.ts --silent=false",
-    "knobs": "KNOBS=1 vitest run src/music/knobLines.test.ts"
+    "knobs": "KNOBS=1 vitest run src/music/knobLines.test.ts",
+    "table": "MELODY_TABLE=1 vitest run src/music/melodyTable.test.ts"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

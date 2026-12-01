@@ -1,3 +1,5 @@
+Replaced on 1 Dec 2026 by `docs/reviews/melody-table.md` (row W1 slice c), generated from the code and pinned by `src/music/melodyTable.test.ts`; this file is the record as it stood and is no longer kept true by any test.
+
 # M6 after: version 4 profiles for Progressive, Drum and bass, Breakbeat, Lo-fi, Synthwave
 
 30 Nov 2026, builder, on `28c6ce6`; fixer after `docs/reviews/M6.md` (E1, S1, S2, m1 to m3), Progressive re-measured. Each style file gains a `melody` block (MELODY-SPEC 5's row, 7's starting bands, plus `nctStrong` 0 .. 0.34 and `endLong` 1 .. 4 as M5); no other field changed (`git diff 28c6ce6 -- src/styles` is 95 added lines in five files, none removed). Measured with `melodyAudit4` as M5 (auditLead: its seed, then New idea; first phrase "L0" and the phrase after four change points at the style file's Lock "L4"; unit = the profile's `motifBars`). Tested in `src/music/m6Profiles.test.ts`. Mean (min..max) over the seeds; `fb` is the count of phrases that fell back to version 3's planner; `cadencePair` and `endClosed` are counts of seeds. Read C52 first: the planner limits M5 found hold here too.

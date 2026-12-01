@@ -80,6 +80,13 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "knobs:ambient:tension": "W2",
   "knobs:ambient:phrase": "W3",
   "knobs:downtempo:tension": "W2",
+  // melodyTable.testkit.ts (docs/reviews/melody-table.md): the fixed motif shape over 4 of 64 seeds on a banded vibe
+  // (4.2 step 6, section 7; W1 slice c measured Deep techno 28, Breakbeat 14, Lo-fi 19, Synthwave 41). W2 owns 4.2's
+  // "enough pitches" (its Done-when: 4 of 64 or fewer, or the vibe listed for W4 with the `pitches` value that meets it).
+  "table:deepTechno:fixedShape": "W2",
+  "table:breakbeat:fixedShape": "W2",
+  "table:loFi:fixedShape": "W2",
+  "table:synthwave:fixedShape": "W2",
 };
 
 /** The keys of a file's UNMET set that have no owner (empty when all have one). */

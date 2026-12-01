@@ -1,3 +1,5 @@
+Replaced on 1 Dec 2026 by `docs/reviews/melody-table.md` (row W1 slice c), generated from the code and pinned by `src/music/melodyTable.test.ts`; this file is the record as it stood and is no longer kept true by any test.
+
 # M5 after: version 4 profiles for Deep techno, Melodic techno, Minimal techno, Deep house, 2-step
 
 30 Nov 2026, builder, on `6302444`. Each style file gains a `melody` block (MELODY-SPEC 5's row, 7's starting bands); no other field changed. Measured with `melodyAudit4` (`src/music/melodyAudit.ts`): the audit's lead (auditLead: its seed, then New idea), first phrase ("L0") and the phrase after four change points at the style file's Lock ("L4"), unit = the profile's `motifBars`. Tested in `src/music/m5Profiles.test.ts`. Mean (min..max) over the seeds; `fb` is the count of phrases that fell back to version 3's planner. `cadencePair` and `endClosed` are counts of seeds; in `bands4` their band is the share of seeds (6 of 8 = 0.75 .. 1). `nctResolved` and `nctStrong` are null on seeds with no non-chord tone (n = that count) and not judged there. Bar reuse is not banded at version 4 (6.1).
