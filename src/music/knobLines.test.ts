@@ -37,35 +37,35 @@ export const KNOB_VIBES = [
  * Drum and bass Variation; Lo-fi Tension.
  */
 const UNMET = new Set<string>([
-  // Generic profiles: Hook Tension 27, Roll Tension 43, Drift Tension 17 (figures on weak onsets only, 4.2 as it was);
-  // Drift Range 46, Variation 44. No end falls back.
-  "hook:tension", "roll:tension", "drift:tension", "drift:range", "drift:variation",
-  // Deep techno Lock 28 (36 bars), Shape 28, Tension 30, Variation 45; Range fallbacks 64 / 0, Phrase 0 / 64.
-  "deepTechno:lock", "deepTechno:shape", "deepTechno:tension", "deepTechno:variation", "deepTechno:range", "deepTechno:phrase",
-  // Melodic techno Range fallbacks 1 / 0.
-  "melodicTechno:range",
+  // W2 slice a (links, 4.2 step 4: Tension a count) released Hook and Roll Tension, Synthwave and Downtempo Tension,
+  // and, as the motifs the new draw gives, Drift Range, Deep techno Variation, Melodic techno Range, Deep house Phrase,
+  // Drum and bass Tension. It turned red, measured at W2 slice a: Drum and bass and Breakbeat Register (fallbacks 2 / 2,
+  // W3), Drum and bass Variation (45, W3), Lo-fi Tension (fallbacks 0 / 6 at Tension 1, W3: knob-end fallbacks).
+  // Generic profiles: Drift Tension 17 (W1; Drift is slice b's), Drift Variation 44. No end falls back.
+  "drift:tension", "drift:variation",
+  // Deep techno Lock 28 (36 bars), Shape 28, Tension 30 (W2 slice a: the kept chordTones cap and pitches 3 .. 4 leave
+  // E = 0 on many units), Range fallbacks 64 / 0, Phrase 0 / 64.
+  "deepTechno:lock", "deepTechno:shape", "deepTechno:tension", "deepTechno:range", "deepTechno:phrase",
   // Minimal techno Busy 40; Range fallbacks 64 / 0, Phrase 0 / 64 (Tension exempt by name).
   "minimalTechno:density", "minimalTechno:range", "minimalTechno:phrase",
-  // Deep house fallbacks: Shape 0 / 4, Range 64 / 0, Register 42 / 42, Phrase 0 / 2.
-  "deepHouse:shape", "deepHouse:range", "deepHouse:register", "deepHouse:phrase",
+  // Deep house fallbacks: Shape 0 / 4, Range 64 / 0, Register 42 / 42.
+  "deepHouse:shape", "deepHouse:range", "deepHouse:register",
   // 2-step Range fallbacks 64 / 0.
   "twoStep:range",
   // Progressive Range fallbacks 47 / 0, Variation 42.
   "progressive:range", "progressive:variation",
-  // Drum and bass Range fallbacks 24 / 0, Tension 0 / 4.
-  "drumAndBass:range", "drumAndBass:tension",
-  // Breakbeat Phrase fallbacks 0 / 23, Variation 19.
-  "breakbeat:phrase", "breakbeat:variation",
-  // Lo-fi Busy fallbacks 0 / 2, Shape 0 / 11, Range 8 / 0, Variation 15.
-  "loFi:density", "loFi:shape", "loFi:range", "loFi:variation",
-  // Synthwave Shape 24, Tension 28 (Hook: its units hold one height, C49b).
-  "synthwave:shape", "synthwave:tension",
-  // Dub techno Tension 24, Phrase fallbacks 13 / 0, Variation 47.
+  // Drum and bass Range fallbacks 24 / 0; Register fallbacks 2 / 2, Variation 45 (W2 slice a).
+  "drumAndBass:range", "drumAndBass:register", "drumAndBass:variation",
+  // Breakbeat Phrase fallbacks 0 / 23, Variation 19; Register fallbacks 2 / 2 (W2 slice a).
+  "breakbeat:phrase", "breakbeat:variation", "breakbeat:register",
+  // Lo-fi Busy fallbacks 0 / 2, Shape 0 / 11, Range 8 / 0, Variation 15; Tension fallbacks 0 / 6 (W2 slice a).
+  "loFi:density", "loFi:shape", "loFi:range", "loFi:variation", "loFi:tension",
+  // Synthwave Shape 24 (Hook: its units hold one height, C49b).
+  "synthwave:shape",
+  // Dub techno Tension 24 (Drift, slice b), Phrase fallbacks 13 / 0, Variation 47.
   "dubTechno:tension", "dubTechno:phrase", "dubTechno:variation",
-  // Ambient Tension 25, Phrase fallbacks 2 / 0 (C49d; replaces m7's 4-seed `it.fails` on Phrase's minimum).
+  // Ambient Tension 31 (Drift, slice b), Phrase fallbacks 2 / 0 (C49d; replaces m7's 4-seed `it.fails` on Phrase's minimum).
   "ambient:tension", "ambient:phrase",
-  // Downtempo Tension 7.
-  "downtempo:tension",
 ]);
 const test = marked("knobs", UNMET);
 const RUN = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.KNOBS === "1";

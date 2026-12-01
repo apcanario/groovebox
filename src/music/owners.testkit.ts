@@ -13,10 +13,7 @@ export type Owner = "W2" | "W3" | "W4";
 
 export const OWNERS: Readonly<Record<string, Owner>> = {
   // knobLines.test.ts: the knob lines of the four generic profiles and the thirteen vibes (harness, 64 seeds).
-  "knobs:hook:tension": "W2",
-  "knobs:roll:tension": "W2",
   "knobs:drift:tension": "W2",
-  "knobs:drift:range": "W3",
   "knobs:drift:variation": "W3",
   // Other version 4 planner lines.
   "leadMotifPhrase:restate-u4": "W3",
@@ -43,15 +40,12 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "knobs:deepTechno:range": "W3",
   "knobs:deepTechno:tension": "W2",
   "knobs:deepTechno:phrase": "W3",
-  "knobs:deepTechno:variation": "W3",
-  "knobs:melodicTechno:range": "W3",
   "knobs:minimalTechno:density": "W4",
   "knobs:minimalTechno:range": "W3",
   "knobs:minimalTechno:phrase": "W3",
   "knobs:deepHouse:shape": "W3",
   "knobs:deepHouse:range": "W3",
   "knobs:deepHouse:register": "W3",
-  "knobs:deepHouse:phrase": "W3",
   "knobs:twoStep:range": "W3",
   // m6Profiles.test.ts
   "m6:drumAndBass:bands": "W4",
@@ -69,15 +63,17 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "knobs:progressive:range": "W3",
   "knobs:progressive:variation": "W3",
   "knobs:drumAndBass:range": "W3",
-  "knobs:drumAndBass:tension": "W3",
+  "knobs:drumAndBass:register": "W3",
+  "knobs:drumAndBass:variation": "W3",
   "knobs:breakbeat:phrase": "W3",
   "knobs:breakbeat:variation": "W3",
+  "knobs:breakbeat:register": "W3",
   "knobs:loFi:density": "W3",
   "knobs:loFi:shape": "W3",
   "knobs:loFi:range": "W3",
   "knobs:loFi:variation": "W3",
+  "knobs:loFi:tension": "W3",
   "knobs:synthwave:shape": "W3",
-  "knobs:synthwave:tension": "W2",
   // m7Profiles.test.ts
   "m7:downtempo:bands": "W4",
   "m7:downtempo:bands-lock": "W4",
@@ -86,7 +82,6 @@ export const OWNERS: Readonly<Record<string, Owner>> = {
   "knobs:dubTechno:variation": "W3",
   "knobs:ambient:tension": "W2",
   "knobs:ambient:phrase": "W3",
-  "knobs:downtempo:tension": "W2",
   // melodyTable.testkit.ts (docs/reviews/melody-table.md): the fixed motif shape over 4 of 64 seeds on a banded vibe
   // (4.2 step 6, section 7; W1 slice c measured Deep techno 28, Breakbeat 14, Lo-fi 19, Synthwave 41). W2 owns 4.2's
   // "enough pitches" (its Done-when: 4 of 64 or fewer, or the vibe listed for W4 with the `pitches` value that meets it).
