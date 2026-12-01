@@ -7,7 +7,7 @@ Head `d141334` (main). Player: Opus 5.5, fresh. Read: `CLAUDE.md`, `docs/RUN.md`
 ## Runs
 
 - `npm run check`: passed. 71 test files, 1923 passed, 69 expected fail (1992); build and offline check passed. Same counts as the N3 close.
-- `npm run smoke`: SMOKE_RESULT
+- `npm run smoke`: `SMOKE PASSED: all 13 parts green on their fingerprints` (20.5 min). `core` (15.3 min) and `kick` (5.2 min) ran and passed on the first run, no rerun, so neither K2 flake of the N3 close recurred; the other 11 parts were skipped as green in the ledger on this head's fingerprints (drop-4 `3b085cd3fc1d`).
 - Bundle diff `8102d21..d141334` (the commit before N1 slice a to the head) on `src/`: app code changed only in `src/music/leadMotif.ts` (version 4's planner, reached only through `planMotifPhrase` at version 4 and `melodyAudit.ts`); the six style files changed only inside their `melody` blocks (Downtempo, Drum and bass, Melodic techno, Progressive, Synthwave, 2-step; read hunk by hunk). `LEAD_VERSION` is 3 (`src/music/leadPlanned.ts:32`; held by `leadV4.test.ts:71` and `leadV2.test.ts:268`).
 - `docs/MELODY-SPEC.md`, `c6ea8f9..d141334`: exactly the seven lines N2 names (4.5's Hook U = 2; section 5's knob-settings sentence; the Progressive, Lo-fi, Downtempo and Synthwave rows; 7.1's floors). N3 changed none.
 - Scratch check (not committed; `vite-node` on a file in `/tmp`): the audit lead's knobs and song (`auditLead`) equal the `gen` and `song` stored in `m4-v123-leads-7e0c701.json` on all 14 top vibes, so the fixture replay covers the style files as they stand today, not only the planners (the gap the handoff's slice b bullet names is closed for this head, not by a test).
@@ -48,7 +48,7 @@ Head `d141334` (main). Player: Opus 5.5, fresh. Read: `CLAUDE.md`, `docs/RUN.md`
 | Every knob audible | Met on Melodic techno only, on 4 seeds; unmet on 11 | `<vibe>:knob:<knob>` `it.fails`. Each unmet knob in `N3-after.md` column 7 matches a key of the file's `UNMET` set (checked all 11 vibes, 31 keys). The 4-against-64-seed gap is in the handoff and C57b. |
 | Only the `melody` block added | True, tested | `n3After.test.ts` `OUTSIDE_MELODY` hash against `5a31f9b`, and the third test proves it moves on a changed field; `git diff 8102d21 -- src/styles` agrees for N1 to N3. |
 | Every other line an `it.fails` with its numbers in `N3-after.md` | True, tested | `n3After.test.ts` regenerates the table and `toContain`s it; its second test proves a changed profile changes the row. |
-| Lo-fi's drop group passes with no threshold changed | True | Lo-fi's style file equals `5a31f9b`'s (hash); drop-4 in this pass's smoke: DROP4_RESULT |
+| Lo-fi's drop group passes with no threshold changed | True | Lo-fi's style file equals `5a31f9b`'s (hash); drop-4 green in the ledger on this head's fingerprint `3b085cd3fc1d` (run at the N3 close), so the full smoke passed it; no threshold file changed in the bundle diff. |
 | `check` and `smoke` pass | True | This pass. |
 | A kept band still unmet goes to Carried with its numbers | True | C57a: kept steps on 10 vibes, kept range on Minimal techno (L0, L4) and Dub techno (L4), kept rest on Downtempo at 64 only; agrees with `N3-after.md`. |
 | The next bundle is then 12 | Superseded | Bundle 11f (V1) was added before N2 (`c6ea8f9`); BACKLOG, README and the N3 Done entry all name V1 next. Not a finding. |
