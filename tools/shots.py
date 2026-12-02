@@ -282,10 +282,20 @@ MORPH_SPEED_ROW = r"""() => {
 PLAY_PLACE = r"""() => {
   const r = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; };
   const d = r('#drop'), m = r('#morph'), hdr = r('.hdr'), secs = r('.secs');
-  const top = r('.playtab .grid') || r('.playtab .vibectl'), low = r('.playtab .grid') || r('.playtab .nowlist');
+  // F5: with the harmony pad shown, the pad stands where the lanes or the grid stood.
+  const top = r('.playtab .grid') || r('.playtab .vibectl') || r('.playtab .hpad'), low = r('.playtab .grid') || r('.playtab .nowlist') || r('.playtab .hpad');
   if (!d || !m || !hdr || !secs || !top || !low) return null;
   return { drop: d.top, morph: m.top, dropBottom: d.bottom, hdr: hdr.bottom, first: top.top, last: low.bottom, strip: secs.top };
 }"""
+
+
+# F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height. Measured and
+# printed by the walks (HARMONY_SIZES); the 48 px rule is not yet a failure: see docs/reviews/F5.md, slice b.
+HARMONY_LANES = r"""() => {
+  const ws = [...document.querySelectorAll('.hpad .hlane.wide')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height);
+  return { wide: ws.length, min: ws.length ? Math.min(...ws) : null };
+}"""
+HARMONY_SIZES: list = []
 
 
 def _settle(page) -> None:
@@ -611,6 +621,12 @@ def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
                     w.pages(size, label)
                 if tab == "play":
                     w.play_place(size, label)
+                    # F5 (spec 10.4): the Harmony control swaps the lanes area for the pad; DROP and Morph do not move.
+                    page.click("#harmony")
+                    w.screen(size, f"{label}-harmony")
+                    w.play_place(size, f"{label}-harmony")
+                    HARMONY_SIZES.append((f"{size[0]}x{size[1]} {label}", page.evaluate(HARMONY_LANES)))
+                    page.click("#harmony")
                 if mode == "simple" and tab == "chords":
                     # P4: the vibe picker borrowing chords, from the title's vibe button.
                     page.click("#chord-vibe")
@@ -959,7 +975,7 @@ TABLET_SIZES = [((1280, 800), "landscape"), ((1024, 768), "landscape"), ((800, 1
 # T1 review E2 and S1: the table's edge (a 7-inch tablet, the dock at its least height) and a narrow wide tablet (the desk
 # with DROP over the transport bar), walked the same way.
 TABLET_SIZES += [((600, 960), "portrait"), ((880, 620), "landscape")]
-PANELS = ["chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
+PANELS = ["harmony", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 TABLET_SCREENS = {
     o: [f"{m}-{o}-{t}" for m in ("simple", "advanced") for t in ("chords", "drums", "mix")]
     + [f"{m}-{o}-{s}" for m in ("simple", "advanced") for s in ("pad-next-bar", "section-next-bar")]
@@ -1050,7 +1066,8 @@ DOCK = r"""() => {
   if (st.bottom > t.top + 0.5) bad.push('the strip is not above the transport bar');
   if (t.bottom > rl.top + 0.5) bad.push('the transport bar is not above the rail');
   if (Math.abs(rl.bottom - vh) > 1) bad.push(`the rail is not on the bottom edge (${rl.bottom.toFixed(0)} of ${vh})`);
-  if (rail.querySelectorAll('[data-tab]').length !== 7) bad.push(`the rail has ${rail.querySelectorAll('[data-tab]').length} tabs, not 7`);
+  // F5 (spec 10.4): Harmony is the eighth rail button, first.
+  if (rail.querySelectorAll('[data-tab]').length !== 8) bad.push(`the rail has ${rail.querySelectorAll('[data-tab]').length} tabs, not 8`);
   return bad;
 }"""
 
@@ -1550,6 +1567,9 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
             for t in PANELS:
                 page.click(f'.rail [data-tab="{t}"]')
                 label = f"{mode}-{orient}-{t}"
+                if t == "harmony":
+                    _settle(page)
+                    HARMONY_SIZES.append((f"{size[0]}x{size[1]} {label}", page.evaluate(HARMONY_LANES)))
                 if adv and t == "chords":
                     # T2 review E2: whole or paged does not follow the chord count (1 chord, then 8, then as it was).
                     _settle(page)
@@ -1822,6 +1842,8 @@ def main() -> int:
     finally:
         server.terminate()
     print(f"{n} screens saved to {out}/")
+    for where, m in HARMONY_SIZES:
+        print(f"harmony pad {where}: {m['wide']} wide lanes, shortest {m['min'] if m['min'] is None else round(m['min'], 1)} px")
     if failures:
         print("SHOTS FAILED")
         for f in failures:
