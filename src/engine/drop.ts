@@ -34,6 +34,10 @@ const IMPACT = Math.pow(10, -2 / 20);
 /** A voice that can be let go early (a held note's), with its release. */
 interface Voice {
   release(t: number): void;
+  /** F5 slice c: which of the held notes it doubles, its interval from that note, and how to glide it. */
+  note?: number;
+  offset?: number;
+  glide?(midi: number, t: number, seconds: number): void;
 }
 
 /** P10b (second fix): a voice in the overlay's ledger, with how to let it go early on a bar line. */
@@ -207,6 +211,9 @@ export class DropOverlay {
   /** Set while `holdNotes` starts voices: they are collected here, and the instrument they hold. */
   private collect: Voice[] | null = null;
   private collectKey: string | undefined;
+  /** F5 slice c: while collecting, the index of the held note the next voices double. */
+  private collectNote = 0;
+  private collectFrom: number[] = [];
   /**
    * P10b (second fix): every overlay voice on the audio clock, from its start until it is let go (`Sounding`), kept
    * for 40 s. The wind-down's allowance counts these: a voice still sounding across a wind-down bar line past that
@@ -645,13 +652,35 @@ export class DropOverlay {
     const voices: Voice[] = [];
     this.collect = voices;
     this.collectKey = key;
+    this.collectFrom = notes;
+    this.collectNote = 0;
     if (kind === "synth") this.synth(notes, t, dur, vel, true);
     else if (kind === "bass") this.bass(notes[0], t, dur, vel, true);
     else this.lead(notes, t, dur, vel, pad);
     this.collect = null;
     this.collectKey = undefined;
     this.held.set(key, voices);
+    this.heldNotes.set(key, notes.slice());
   }
+
+  /**
+   * F5 slice c: the harmony pad moved what an instrument holds: its held voices glide to `notes` (the same count,
+   * note by note, each keeping its interval) over `seconds`, nothing restarted. False when it holds nothing or the
+   * count differs: the caller holds the new notes over as before.
+   */
+  glideHeld(key: string, notes: number[], t: number, seconds: number): boolean {
+    const v = this.held.get(key);
+    const from = this.heldNotes.get(key);
+    if (!v || !from || from.length !== notes.length || !v.every((x) => x.glide && x.note !== undefined)) return false;
+    for (const x of v) x.glide!(notes[x.note!] + x.offset!, t, seconds);
+    this.heldNotes.set(key, notes.slice());
+    this.glides++;
+    return true;
+  }
+
+  /** Harmony glides followed (F5 slice c), for the smoke test. */
+  glides = 0;
+  private heldNotes = new Map<string, number[]>();
 
   /** The instrument's held voices let go at `t`, with their release. */
   letGo(key: string, t: number): void {
@@ -675,6 +704,7 @@ export class DropOverlay {
     // P10 review S4: two voices a note (was three): a detuned saw on one side, the octave up on the other, alternating
     // by note, so a four-note chord still spreads both across the field.
     for (const [i, m] of notes.slice(0, 4).entries()) {
+      this.collectNote = i;
       this.osc("sawtooth", m, i % 2 ? 16 : -16, t, dur, 0.052 * vel, a, r, g.side(i));
       this.osc("triangle", m + 12, 0, t, dur, 0.035 * vel, a, r, g.side(i + 1));
     }
@@ -692,11 +722,16 @@ export class DropOverlay {
   lead(notes: number[], t: number, dur: number, vel: number, pad: boolean): void {
     // The pad: an octave up, a detuned voice on each side (they beat against each other, so the two sides differ).
     if (pad)
-      for (const m of notes.slice(0, 4)) {
+      for (const [i, m] of notes.slice(0, 4).entries()) {
+        this.collectNote = i;
         this.osc("sawtooth", m + 12, -9, t, dur, 0.06 * vel, 0.35, 0.9, this.groups.leads.l);
         this.osc("sawtooth", m + 12, 9, t, dur, 0.06 * vel, 0.35, 0.9, this.groups.leads.r);
       }
-    else for (const m of notes.slice(0, 3)) this.osc("triangle", m + 12, 0, t, dur, 0.065 * vel, 0.005, 0.12, this.leadIn);
+    else
+      for (const [i, m] of notes.slice(0, 3).entries()) {
+        this.collectNote = i;
+        this.osc("triangle", m + 12, 0, t, dur, 0.065 * vel, 0.005, 0.12, this.leadIn);
+      }
   }
 
   /** Drums: open hats on the off-beats, a ride-like shimmer on every sixteenth and extra percussion, panned out. */
@@ -793,7 +828,16 @@ export class DropOverlay {
     };
     const entry: Entry = { start: t, off, held: this.collect ? this.collectKey : undefined, cut: letGo };
     this.track(o, [g], entry);
-    this.collect?.push({ release: letGo });
+    if (this.collect) {
+      const note = this.collectNote;
+      const glide = (to: number, at: number, seconds: number): void => {
+        if (done) return;
+        const when = Math.max(at, raw().currentTime);
+        o.frequency.cancelScheduledValues(when);
+        o.frequency.setTargetAtTime(hz(to), when, Math.max(0.01, seconds / 3));
+      };
+      this.collect.push({ release: letGo, note, offset: midi - (this.collectFrom[note] ?? midi), glide });
+    }
   }
 
   private noiseSource(): AudioBufferSourceNode {

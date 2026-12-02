@@ -2360,7 +2360,13 @@ export class Engine {
     const barEnd = time + (STEPS_PER_BAR - r.step) * sixteenth;
     for (const e of this.dropEvents(r.events)) {
       const t = time + e.shift * sixteenth; // swing: every instrument on an odd step moves together
-      if (e.inst !== "drums") {
+      if (e.inst !== "drums" && e.inst !== "bass" && e.bend) {
+        // F5 slice c: a harmony bend of a chord already sounding: what it holds over the bar line takes the new notes,
+        // and the drop's doubling of it glides with it (a short doubled chord rings out at its own pitch).
+        const s = this.sustain[e.inst];
+        if (s) s.notes = e.notes.slice();
+        if (doubling) ov.glideHeld(e.inst, e.notes, t, e.glide ?? 0.06);
+      } else if (e.inst !== "drums") {
         const notes = e.inst === "bass" ? [e.midi] : e.notes;
         const held = e.inst !== "bass" && e.inst !== "synth" && (e.hold || e.glide !== undefined);
         const pad = e.inst !== "bass" && e.inst !== "synth" && (e.mode === "pad" || e.mode === "drone");
@@ -2371,7 +2377,10 @@ export class Engine {
         if (long) this.sustain[e.inst] = { notes, vel: e.vel, until, pad };
         else if (notes.length) this.unsustain(e.inst, t);
         if (doubling && long) {
-          if (this.mayHold(e.inst)) this.holdOver(e.inst, notes, t, until - t, e.vel, pad);
+          // F5 slice c: a held drone or swooping pad moved by the harmony pad: its doubling glides with it.
+          if (e.inst !== "bass" && e.inst !== "synth" && e.hand && ov.glideHeld(e.inst, notes, t, e.glide ?? 0.06)) {
+            /* followed */
+          } else if (this.mayHold(e.inst)) this.holdOver(e.inst, notes, t, until - t, e.vel, pad);
           else this.unsustain(e.inst, t);
         }
         else if (doubling && notes.length) this.doubleNotes(e.inst, notes, t, until - t, e.vel, false, pad);
@@ -2392,11 +2401,19 @@ export class Engine {
           g.fxNote("bass", midiHz(e.midi), t);
           break;
         case "synth":
+          if (e.bend) {
+            g.instruments.synth.bend(e.notes, t, e.glide ?? 0.06);
+            break;
+          }
           g.instruments.synth.trigger(e.notes, e.len * sixteenth, t, e.vel);
           // P9 review M5: an empty chord has no lowest note.
           if (e.notes.length) g.fxNote("synth", midiHz(Math.min(...e.notes)), t);
           break;
         default: {
+          if (e.bend) {
+            g.instruments[e.inst].bend(e.notes, t, e.glide ?? 0.06);
+            break;
+          }
           // P9: Ring's Follow hears the layer's lowest note.
           if (e.notes.length) g.fxNote(e.inst, midiHz(Math.min(...e.notes)), t);
           // P7: a drone or a swooping pad starts its held notes, or glides them to the new chord's.

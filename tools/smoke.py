@@ -67,6 +67,7 @@ from morphcheck import walk_morph  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
 from shots import walk_kick_pad  # noqa: E402
+from shots import HARMONY_SIZES, harmony_failures  # noqa: E402
 
 LAYERS = ["drums", "bass", "synth", "layer1", "layer2"]
 PORT = 4179
@@ -4030,6 +4031,8 @@ def part_core(browser, page, failures: list, shot) -> None:
     # (the desk in landscape, the dock in portrait), and a pad and a panel's dial used without changing screen.
     n = walk_tablet(page, failures, None)
     print(f"tablet walk: {n} screens at 1280 x 800, 1024 x 768, 880 x 620, 800 x 1280, 768 x 1024 and 600 x 960, both modes")
+    # F5 slice c (spec 10.4): every harmony pad the frame and tablet walks opened has its wide lanes at least 48 px.
+    failures += harmony_failures(HARMONY_SIZES)
     if not page.evaluate("window.__groovebox.playing"):
         failures.append("the transport stopped during the tablet walk")
     # T3 slice b: the punch pads on the phone's Mix page and both tablet layouts, a finger held, slid off and lifted.

@@ -1249,6 +1249,10 @@ export class Poly extends Instrument {
   glideDrops = 0;
   /** Chord glides of a drone or swooping pad (P7), for the smoke test. */
   swoops = 0;
+  /** F5 slice c: harmony bends of a chord already sounding (Synth, a plain pad), for the smoke test. */
+  bends = 0;
+  /** F5 slice c: the voices of the last chord `trigger` started (no lead), low first, and when they end. */
+  private chordVoices: { poly: Tone.PolySynth; voices: { midi: number; voice: Tone.Synth }[]; until: number } | null = null;
 
   /**
    * `lead` (P5, layers in Lead mode): `glideFrom` starts the note's pitch at that MIDI note and slides it to its
@@ -1261,8 +1265,14 @@ export class Poly extends Instrument {
       const poly = this.polys.live!.synth;
       type Active = { _activeVoices: { midi: number; voice: Tone.Synth }[] };
       const was = (poly as unknown as Active)._activeVoices.length;
+      const before = lead ? null : new Set((poly as unknown as Active)._activeVoices.map((e) => e.voice));
       poly.triggerAttackRelease(notes.map(midiToHz), dur, time, vel);
       const active = (poly as unknown as Active)._activeVoices;
+      if (before) {
+        // F5 slice c: the chord's voices, so a harmony move can glide them while they sound (`bend`). Read only.
+        const fresh = active.filter((e) => !before.has(e.voice));
+        this.chordVoices = { poly, voices: fresh.map((e) => ({ midi: e.midi, voice: e.voice })).sort((a, b) => a.midi - b.midi), until: time + dur };
+      }
       this.channel.triggerEnv(time, dur, this.env);
       this.breath?.play(midiToHz(Math.max(...notes)), time, dur, vel);
       this.wireAll();
@@ -1345,7 +1355,31 @@ export class Poly extends Instrument {
     });
   }
 
+  /**
+   * F5 slice c (spec 10.4): the chord `trigger` started last, still sounding, glides voice by voice (low to low) to
+   * `notes` over `seconds`; nothing restarts, and each voice still lets go when its note was due to.
+   */
+  bend(notes: number[], time: number, seconds: number): void {
+    this.atTime(time, (time) => {
+      const c = this.chordVoices;
+      if (!c || time >= c.until || c.poly !== this.polys.live?.synth) return;
+      type Active = { _activeVoices: { voice: Tone.Synth }[] };
+      const live = new Set((c.poly as unknown as Active)._activeVoices.map((e) => e.voice));
+      const to = [...notes].sort((a, b) => a - b);
+      const t = Math.max(time, Tone.getContext().currentTime);
+      for (let i = 0; i < Math.min(to.length, c.voices.length); i++) {
+        if (!live.has(c.voices[i].voice)) continue;
+        const f = nativeParam(c.voices[i].voice.frequency);
+        f.cancelScheduledValues(t);
+        f.setTargetAtTime(midiToHz(to[i]), t, Math.max(0.01, seconds / 3));
+      }
+      this.breath?.glide(midiToHz(Math.max(...to)), time, seconds);
+      this.bends++;
+    });
+  }
+
   releaseAll(time: number): void {
+    this.chordVoices = null;
     this.polys.each((p) => {
       p.releaseAll(time);
       // PolySynth.releaseAll does not mark its voices released (a pending release of the same note must still find

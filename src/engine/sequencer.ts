@@ -94,7 +94,18 @@ export type NoteEvent =
       repeat?: number;
     }
   | { inst: "bass"; midi: number; len: number; vel: number; shift: number }
-  | { inst: "synth"; notes: number[]; len: number; vel: number; shift: number }
+  | {
+      inst: "synth";
+      notes: number[];
+      len: number;
+      vel: number;
+      shift: number;
+      /** F5 slice c (harmony pad): the chord sounding glides to these notes over `glide` seconds; nothing restarts. */
+      bend?: boolean;
+      glide?: number;
+      /** The Synth never holds (only a layer does); here so `"glide" in e` still reads `e.hold`. */
+      hold?: never;
+    }
   | {
       inst: LayerInstrument;
       mode: LayerMode;
@@ -112,6 +123,10 @@ export type NoteEvent =
       hold?: boolean;
       /** P7, Drone and a pad with Swoop: the held notes glide to these over this many seconds; nothing restarts. */
       glide?: number;
+      /** F5 slice c: the glide is the harmony pad's (a finger's move or its release), not a chord change's Swoop. */
+      hand?: boolean;
+      /** F5 slice c: a plain pad's chord sounding glides to `notes` over `glide` seconds (no attack, no hold). */
+      bend?: boolean;
     };
 
 export interface StepResult {
@@ -300,6 +315,12 @@ export class Sequencer {
   private harmFinger: HarmonyPos | null = null;
   private harmFollow: HarmonyFollow = { ...FOLLOW_DEFAULT };
   private harmLast: number | null = null;
+  /**
+   * F5 slice c: the chord the Synth and each plain pad struck last, as written (before the pad's voicing), and the
+   * global step it ends on: a harmony move while it sounds glides it at once (a `bend` event) instead of waiting for
+   * the next attack. Only read when the pad moves, so with the pad off nothing changes.
+   */
+  private struck = new Map<"synth" | LayerInstrument, { notes: number[]; until: number; vel: number }>();
   /** The finger came down from nothing: held voices jump rather than slide (a tap jumps). */
   private harmJump = false;
 
@@ -855,10 +876,17 @@ export class Sequencer {
     if (now.has("synth")) {
       const rhythm = section.synth.rhythm;
       if (SYNTH_HOLD.has(rhythm)) {
-        if (chordStart || entered.has("synth") || restart.has("synth")) events.push({ inst: "synth", notes: synthNotes(pos.chord.notes), len: pos.remaining, vel: 0.7, shift });
+        if (chordStart || entered.has("synth") || restart.has("synth")) {
+          events.push({ inst: "synth", notes: synthNotes(pos.chord.notes), len: pos.remaining, vel: 0.7, shift });
+          this.struck.set("synth", { notes: pos.chord.notes.slice(), until: this.globalStep + pos.remaining, vel: 0.7 });
+        }
       } else {
         for (const hit of SYNTH_RHYTHMS[rhythm]) {
-          if (hit.step === step) events.push({ inst: "synth", notes: synthNotes(hitNotes(pos.chord, hit)), len: hit.len, vel: hit.vel, shift });
+          if (hit.step === step) {
+            const raw = hitNotes(pos.chord, hit);
+            events.push({ inst: "synth", notes: synthNotes(raw), len: hit.len, vel: hit.vel, shift });
+            this.struck.set("synth", { notes: raw, until: this.globalStep + hit.len, vel: hit.vel });
+          }
         }
       }
     }
@@ -874,6 +902,7 @@ export class Sequencer {
       if (ev) events.push(ev);
     }
     this.reshape.clear();
+    if (harm.moved) this.bends(events, now, harm, shift);
     const kept = LAYER_IDS.filter((id) => this.holding.has(id) && !events.some((e) => e.inst === id && "hold" in e && e.hold));
 
     const atSectionStep = this.sectionStep;
@@ -885,6 +914,32 @@ export class Sequencer {
     const result: StepResult = { bar, step, section: this.current, sectionStep: atSectionStep, events, applied, stopped, retrigger, restarted, pads, loaded, letGo, kept };
     this.record(result, now, snap);
     return result;
+  }
+
+  /**
+   * F5 slice c (spec 10.4, "at once, with a glide and no retrigger"): on a step where the touched note moves (a
+   * slide, a tap, the release home, or the chord change under a held finger), the Synth's chord and a plain pad's
+   * chord still sounding from an earlier attack glide to the new voicing. An instrument that attacks on this step
+   * already plays the new voicing. Only called on a move, so with the pad off nothing here runs.
+   */
+  private bends(events: NoteEvent[], now: Set<InstrumentId>, harm: { target: number | null; glide: number }, shift: number): void {
+    const f = this.harmFollow;
+    const t = harm.target;
+    const section = this.song.sections[this.current];
+    for (const [id, s] of this.struck) {
+      if (s.until <= this.globalStep || !now.has(id) || events.some((e) => e.inst === id)) continue;
+      const len = s.until - this.globalStep;
+      if (id === "synth") {
+        if (!f.synth) continue;
+        const notes = t !== null ? voiceUnder(s.notes, t) : s.notes.slice();
+        events.push({ inst: "synth", notes, len, vel: s.vel, shift, bend: true, glide: harm.glide });
+      } else {
+        const p = section[id];
+        if (!f.pad || p.mode !== "pad" || (p.pad.swoop ?? 0) > 0) continue;
+        const notes = t !== null ? openUp(s.notes, t) : s.notes.slice();
+        events.push({ inst: id, mode: "pad", notes, len, vel: s.vel, shift, bend: true, glide: harm.glide });
+      }
+    }
   }
 
   // ---- Lanes (P1b) ------------------------------------------------------------------
@@ -945,6 +1000,7 @@ export class Sequencer {
     c.harmFollow = { ...this.harmFollow };
     c.harmLast = this.harmLast;
     c.harmJump = this.harmJump;
+    c.struck = new Map([...this.struck].map(([k, v]) => [k, { ...v, notes: v.notes.slice() }]));
     c.nextSong = this.nextSong && { song: cloneSong(this.nextSong.song), section: this.nextSong.section };
     c.rec = this.rec && { ...this.rec, notes: cloneNotes(this.rec.notes), snap: null };
     c.prevRec = null;
@@ -1035,7 +1091,7 @@ export class Sequencer {
       if ((!moving && !byHand) || sameNotes(held.notes, notes)) return null;
       this.holding.set(id, { mode: p.mode, notes });
       const seconds = byHand ? harm.glide : swoopSeconds(p.pad.swoop ?? (p.mode === "drone" ? DRONE_SWOOP : 0));
-      return { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, glide: seconds };
+      return byHand ? { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, glide: seconds, hand: true } : { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, glide: seconds };
     }
     if (held) {
       // Held notes of a drone or a swooping pad let go when the layer stops holding (a mode or Swoop change, a section).
@@ -1045,10 +1101,12 @@ export class Sequencer {
     }
     if (p.mode === "pad") {
       if (!fresh) return null;
+      const raw = voiceNotes(pos.chord.notes.slice(0, 4), voicingShift(p.pad.voicing));
+      this.struck.set(id, { notes: raw, until: this.globalStep + pos.remaining, vel: 0.7 * PAD_TRIM });
       return {
         inst: id,
         mode: "pad",
-        notes: voiced(voiceNotes(pos.chord.notes.slice(0, 4), voicingShift(p.pad.voicing))),
+        notes: voiced(raw),
         len: pos.remaining,
         vel: 0.7 * PAD_TRIM,
         shift,
