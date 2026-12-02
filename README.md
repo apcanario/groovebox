@@ -115,7 +115,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | W2 | Melody, settled: links, a motif that leaves the chord, Tension counting how many; `melody.tension` on four vibes | Done (1 Dec 2026), stopped by its own stop rule (2 of 10 vibes, 8 needed), lines carried (C59); heard only in `#lab` |
 | V2 | A Fable chat that settled what W2 left (C59): `docs/MELODY-SPEC.md` revised (its section 13), W3 and W4 rewritten, no stop rule left | Done (1 Dec 2026); built nothing, `docs/reviews/V2.md` |
 | W3 | Melody, settled: V2's lines (Ambient on version 3, Deep techno's Tension exempt), statements and the step back, Drift's held tone, endings in a small window, a developed slot always differs, B keeps A's first half | Done (1 Dec 2026); eight lines still false are listed as open (C60); heard only in `#lab` |
-| W4 | Melody, settled: ten profiles retuned (`tension` at about half the links), every `bands4` band set once from the 64-seed table, the final table pinned | Built, closing (1 Dec 2026); 28 lines still false listed as open (C60), owner V3; heard only in `#lab` |
+| W4 | Melody, settled: ten profiles retuned (`tension` at about half the links), every `bands4` band set once from the 64-seed table, the final table pinned | Done (2 Dec 2026); 28 lines still false listed as open (C60), owner V3; heard only in `#lab` |
 | W5 | The lab's short round (versions 3 and 4, 30 pairs at most, one tap a pair) and a Bright lead switch | Next (bundle 11g); only `#lab`; then H9, Pedro's ears |
 | F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), waits for bundle 11g |
 | G7 | Retouch from Pedro's notes | Always open |
