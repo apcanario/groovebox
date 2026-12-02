@@ -105,7 +105,7 @@ describe("lead version 4 planner, N1 review E3: the big leap at a unit boundary 
   // unit start on 37 (A 17, A′ 12, B 8), inside A′ 15, inside B 8, inside a stated A 4.
   // W4 slice b (Drum and bass `peak` "any", docs/reviews/W4.md): seed 5130368 joins, 4 seeds at most on any one block.
   const COUNT_WON = [44502485, 359405638, 107463204, 1265446474, 5130368];
-  it("the leap sits at a unit start or inside a developed unit; inside a stated unit only on the 4 seeds listed, where the count won", () => {
+  it("the leap sits at a unit start or inside a developed unit; inside a stated unit only on the seeds listed (4 at most on one block), where the count won", () => {
     const { gen, song } = auditLead("drumAndBass");
     const bars = phraseBars(gen);
     const us = 16 * (STYLES.drumAndBass.melody as MelodyDef).motifBars!;
