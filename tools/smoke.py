@@ -68,6 +68,8 @@ from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
 from shots import walk_kick_pad  # noqa: E402
 from shots import HARMONY_SIZES, harmony_failures  # noqa: E402
+from shots import E, Fingers, _settle, _wait  # noqa: E402
+from dropcheck import drop_group  # noqa: E402
 
 LAYERS = ["drums", "bass", "synth", "layer1", "layer2"]
 PORT = 4179
@@ -1728,6 +1730,134 @@ def walk_g5_record(page, failures: list) -> None:
         failures.append(f"log says {log['seconds']:.2f} s, MP3 {info['seconds']:.2f} s")
     if page.evaluate(REC)["state"] != "off":
         failures.append("record did not return to off after the take")
+
+
+# F5 slice e (spec 10.4, F5 Done-when "a slide across all lanes makes no jump above the continuity threshold"): the
+# instruments the pad can move, each watched on its own output (src/engine/continuity.ts); the bass never follows.
+SLIDE_WATCH = ["synth", "layer1", "layer2"]
+# The vibes the core part slides in: one deep house, one chill techno, one drum and bass (spec section 1).
+SLIDE_VIBES = ["deepHouse", "melodicTechno", "drumAndBass"]
+# One sweep, bottom to top or back, in this many finger moves this far apart: about 3 s, so at the slowest top vibe's
+# sixteenth (deep house, about 0.12 s) every lane of the octave sounds for two steps or more.
+SLIDE_MOVES = 60
+SLIDE_GAP = 0.05
+# The finger stays this far inside the lanes' top and bottom edges: Chrome's touch adjustment moves a touch at the very
+# edge onto the nearest button (a follow chip under the pad). The end lanes are wide (the root), so both are still hit.
+SLIDE_INSET = 16
+
+
+def drop_one_vibes(page) -> list:
+    """The vibe ids of drop group 1 in the order drop-1 measures them (tools/dropcheck.py drop_vibes)."""
+    vibes = page.evaluate("window.__vibes")
+    slow = ["ambient", "drone"]
+    vibes = [v for v in vibes if v["id"] not in slow] + [v for s in slow for v in vibes if v["id"] == s]
+    return [v["id"] for v in drop_group(vibes, 1)]
+
+
+def _slide(page, t, box, frm: float, to: float, hits: set) -> None:
+    """One finger (id 1, already down) from height `frm` to `to` of the lanes' box, the expression at the middle (it
+    adds nothing), noting each lane the pad lights."""
+    x = box["x"] + box["width"] / 2
+    for k in range(1, SLIDE_MOVES + 1):
+        h = frm + (to - frm) * k / SLIDE_MOVES
+        y = box["y"] + box["height"] * (1 - h)
+        t.move(1, x, min(max(y, box["y"] + SLIDE_INSET), box["y"] + box["height"] - SLIDE_INSET))
+        time.sleep(SLIDE_GAP)
+        hit = page.evaluate("(() => { const ls = [...document.querySelectorAll('.hpad .hlanes .hlane')];"
+                            " return [ls.length, ls.findIndex((l) => l.classList.contains('hit'))]; })()")
+        if hit[1] >= 0:
+            hits.add((hit[0], hit[1]))
+
+
+def walk_harmony_slide(page, failures: list, vibes: list, label: str) -> None:
+    """F5 slice e (spec 10.4): in each vibe, playing, a recorded take of one finger on the harmony pad (the desk, Simple,
+    the Harmony panel) sliding across every lane, bottom to top and back, then lifted. On every instrument that can follow
+    (Synth, Layer 1, Layer 2), no sample-to-sample jump during the slides or the return home is more than CLICK_FACTOR times
+    the sound's own (the largest quarter-second read of it standing with no finger, held at the bottom and held at the
+    top: a lead moving up an octave has a larger jump of its own). Every lane is lit on the way; the take's log holds
+    the slide's harmony moves and the lift. The song and the viewport are put back, in Simple."""
+    if not page.evaluate(f"{E}.playing"):
+        page.click("#play")
+        if not wait_for(page, f"{E}.playing", 4.0):
+            failures.append(f"{label}: the transport did not start")
+            return
+    saved = page.evaluate(f"({{ doc: {E}.getDocument(), section: {E}.position().section }})")
+    size = page.viewport_size
+    page.set_viewport_size({"width": 1280, "height": 800})
+    if not _wait(page, "document.documentElement.dataset.size === 'landscape'", 2.0):
+        failures.append(f"{label}: 1280x800 is not the desk")
+        return
+    page.click('[data-appmode="simple"]')
+    known = {v["id"]: v for v in page.evaluate("window.__vibes")}
+    worst = 0.0
+    for vid in vibes:
+        v = known.get(vid)
+        if not v:
+            failures.append(f"{label}: no vibe {vid}")
+            continue
+        page.evaluate(f"(v) => {E}.loadAtBar(window.__vibeSong(v.id), v.start)", v)
+        if not wait_for(page, f"{E}.getSong().style === {vid!r} && !{E}.pendingLoad()", 10.0):
+            failures.append(f"{label} {vid}: did not load")
+            continue
+        page.click('.rail [data-tab="harmony"]')
+        _settle(page)
+        box = page.locator(".hpad .hlanes").first.bounding_box() if page.locator(".hpad .hlanes").count() else None
+        if not box:
+            failures.append(f"{label} {vid}: no harmony pad at the desk")
+            continue
+        beat = 60.0 / page.evaluate(f"{E}.bpm")
+        time.sleep(0.5)
+        ref = steady_many(page, SLIDE_WATCH, 2.0, "max")
+        page.evaluate(f"{E}.record()")
+        if page.evaluate(REC)["state"] != "recording":
+            failures.append(f"{label} {vid}: the take did not start")
+        t = Fingers(page)
+        x = box["x"] + box["width"] / 2
+        t.down(1, x, box["y"] + box["height"] - SLIDE_INSET)
+        time.sleep(0.4)
+        for i, r in steady_many(page, SLIDE_WATCH, 1.5, "max").items():
+            ref[i] = max(ref[i], r)
+        hits: set = set()
+        read_many(page, SLIDE_WATCH)
+        _slide(page, t, box, 0.0, 1.0, hits)
+        up = read_many(page, SLIDE_WATCH)
+        for i, r in steady_many(page, SLIDE_WATCH, 1.5, "max").items():
+            ref[i] = max(ref[i], r)
+        read_many(page, SLIDE_WATCH)
+        _slide(page, t, box, 1.0, 0.0, hits)
+        down = read_many(page, SLIDE_WATCH)
+        t.up(1)
+        time.sleep(beat + 0.3)
+        home = read_many(page, SLIDE_WATCH)
+        page.evaluate(f"{E}.record()")
+        if page.evaluate(f"{E}.harmonyState().pos") is not None:
+            failures.append(f"{label} {vid}: the pad did not go home after the lift")
+        sounding = [i for i in SLIDE_WATCH if ref[i] > 0]
+        if not sounding:
+            failures.append(f"{label} {vid}: none of {SLIDE_WATCH} sounds, so the slide was not heard")
+        for i in sounding:
+            for what, r in (("sliding up", up), ("sliding down", down), ("going home", home)):
+                worst = max(worst, check_continuity(page, i, ref[i], f"{label} {vid}: {what} across the harmony lanes", failures, r[i]))
+        n = max((h[0] for h in hits), default=0)
+        lit = {h[1] for h in hits if h[0] == n}
+        if not n or lit != set(range(n)):
+            failures.append(f"{label} {vid}: the slide did not light every lane: {sorted(lit)} of {n}")
+        if not wait_for(page, "!!document.querySelector('#take-save')", 10.0):
+            failures.append(f"{label} {vid}: the take sheet did not open")
+        else:
+            page.click("#take-close")
+        log = page.evaluate(f"{E}.getLog()")
+        moves = [e for e in (log or {}).get("events", []) if e["op"] == "harmony"]
+        if len(moves) < 2 or moves[-1]["a"][0] is not None:
+            failures.append(f"{label} {vid}: the take's log does not hold the slide and the lift: {len(moves)} harmony moves")
+        print(f"{label} {vid}: {n} lanes lit, worst jump {max((check_continuity(page, i, ref[i], '', [], r[i]) for i in sounding for r in (up, down, home)), default=0):.2f} "
+              f"times the sound's own on {', '.join(sounding)} (line {CLICK_FACTOR}); {len(moves)} harmony moves in the take", flush=True)
+    print(f"{label}: worst jump {worst:.2f} times the sound's own (line {CLICK_FACTOR})", flush=True)
+    # The Harmony panel stays chosen at the desk (no other tab is named here, so drop-1's fingerprint does not take one).
+    page.evaluate(f"(s) => {E}.loadAtBar(s.doc, s.section)", saved)
+    wait_for(page, f"!{E}.pendingLoad()", 10.0)
+    if size:
+        page.set_viewport_size(size)
 
 
 def walk_g5_songs(page, failures: list, url: str) -> None:
@@ -4042,6 +4172,8 @@ def part_core(browser, page, failures: list, shot) -> None:
     walk_fingers(page, failures)
     # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad, each its own finger.
     walk_harmony_fingers(page, failures)
+    # F5 slice e (spec 10.4): a recorded take of a slide across every lane in three vibes, no jump past the line.
+    walk_harmony_slide(page, failures, SLIDE_VIBES, "harmony slide")
     # P10d: later taps of Play and Stop in Simple and Advanced, and a Stop during a drop's build, each sampled.
     walk_play_button(page, failures, "core")
     page.click('[data-appmode="advanced"]')
@@ -4093,6 +4225,8 @@ def part_drop_1(browser, page, failures: list, shot) -> None:
     # F2 (spec 10.5, tools/kickcheck.py): in Deep house (this group's), the master under the limit through a drop with
     # Pump at full and the loudest kick (Punch 1, Click 1, Root on).
     failures += check_peak(page)
+    # F5 slice e (spec 10.4): the harmony slide's take in this group's first three vibes.
+    walk_harmony_slide(page, failures, drop_one_vibes(page)[:3], "harmony slide (drop-1)")
 
 
 def part_drop_2(browser, page, failures: list, shot) -> None:
