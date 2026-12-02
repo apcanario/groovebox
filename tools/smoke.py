@@ -1853,7 +1853,7 @@ def walk_harmony_slide(page, failures: list, vibes: list, label: str) -> None:
         print(f"{label} {vid}: {n} lanes lit, worst jump {max((check_continuity(page, i, ref[i], '', [], r[i]) for i in sounding for r in (up, down, home)), default=0):.2f} "
               f"times the sound's own on {', '.join(sounding)} (line {CLICK_FACTOR}); {len(moves)} harmony moves in the take", flush=True)
     print(f"{label}: worst jump {worst:.2f} times the sound's own (line {CLICK_FACTOR})", flush=True)
-    # The Harmony panel stays chosen at the desk (no other tab is named here, so drop-1's fingerprint does not take one).
+    # The Harmony panel stays chosen at the desk; a caller that walks on puts its own panel back (core: Chords).
     page.evaluate(f"(s) => {E}.loadAtBar(s.doc, s.section)", saved)
     wait_for(page, f"!{E}.pendingLoad()", 10.0)
     if size:
@@ -4174,6 +4174,8 @@ def part_core(browser, page, failures: list, shot) -> None:
     walk_harmony_fingers(page, failures)
     # F5 slice e (spec 10.4): a recorded take of a slide across every lane in three vibes, no jump past the line.
     walk_harmony_slide(page, failures, SLIDE_VIBES, "harmony slide")
+    # Back on the desk's Chords panel, where walk_harmony_fingers left it (the Harmony panel has no Play tab to tap).
+    page.click('.rail [data-tab="chords"]')
     # P10d: later taps of Play and Stop in Simple and Advanced, and a Stop during a drop's build, each sampled.
     walk_play_button(page, failures, "core")
     page.click('[data-appmode="advanced"]')
