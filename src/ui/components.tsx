@@ -53,10 +53,63 @@ export function useVerticalDrag(
  * Long-press (500 ms, finger held still) on an element; a short tap calls `onTap`. A press that
  * fired the long action does not also tap.
  */
+/**
+ * F5 slice d (spec 9.6): Chrome makes a click only from the primary pointer's tap, so a second or third finger tapping a
+ * button while another finger holds a pad would do nothing. A tap by a non-primary pointer (down and up on the control,
+ * moved under 12 px) acts on its pointerup; a click arriving for it after that is swallowed. Primary taps, the mouse and
+ * the keyboard still act on click, as before.
+ */
+function useOtherFingerTap(onTap: () => void) {
+  const down = useRef<{ id: number; x: number; y: number } | null>(null);
+  const tapped = useRef(0);
+  return {
+    down(e: PointerEvent): void {
+      down.current = e.isPrimary ? null : { id: e.pointerId, x: e.clientX, y: e.clientY };
+    },
+    move(e: PointerEvent): void {
+      const d = down.current;
+      if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) down.current = null;
+    },
+    /** True when this pointerup was another finger's tap, now acted on. */
+    up(e: PointerEvent): boolean {
+      const d = down.current;
+      down.current = null;
+      if (!d || d.id !== e.pointerId) return false;
+      tapped.current = performance.now();
+      onTap();
+      return true;
+    },
+    cancel(): void {
+      down.current = null;
+    },
+    /** True when a click is the echo of a tap already acted on. */
+    echo(): boolean {
+      const was = tapped.current !== 0 && performance.now() - tapped.current < 700;
+      tapped.current = 0;
+      return was;
+    },
+  };
+}
+
+/** A button that acts on a tap, by any finger (9.6). */
+export function useTap(onTap: () => void) {
+  const other = useOtherFingerTap(onTap);
+  return {
+    onPointerDown: other.down,
+    onPointerMove: other.move,
+    onPointerUp: (e: PointerEvent) => void other.up(e),
+    onPointerCancel: other.cancel,
+    onClick() {
+      if (!other.echo()) onTap();
+    },
+  };
+}
+
 export function useLongPress(onTap: () => void, onLong: () => void, ms = 500) {
   const timer = useRef<number | null>(null);
   const fired = useRef(false);
   const origin = useRef<[number, number]>([0, 0]);
+  const other = useOtherFingerTap(onTap);
   const clear = (): void => {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
@@ -65,21 +118,34 @@ export function useLongPress(onTap: () => void, onLong: () => void, ms = 500) {
     onPointerDown(e: PointerEvent) {
       fired.current = false;
       origin.current = [e.clientX, e.clientY];
+      other.down(e);
       clear();
       timer.current = window.setTimeout(() => {
         fired.current = true;
         timer.current = null;
+        other.cancel();
         onLong();
       }, ms);
     },
     onPointerMove(e: PointerEvent) {
       const [x, y] = origin.current;
+      other.move(e);
       if (Math.hypot(e.clientX - x, e.clientY - y) > 12) clear();
     },
-    onPointerUp: clear,
-    onPointerCancel: clear,
-    onPointerLeave: clear,
+    onPointerUp(e: PointerEvent) {
+      clear();
+      other.up(e);
+    },
+    onPointerCancel() {
+      clear();
+      other.cancel();
+    },
+    onPointerLeave() {
+      clear();
+      other.cancel();
+    },
     onClick() {
+      if (other.echo()) return;
       if (fired.current) {
         fired.current = false;
         return;

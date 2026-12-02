@@ -6,6 +6,7 @@
  */
 import type { Ctx } from "./App.tsx";
 import { Icon } from "./icons.tsx";
+import { useTap } from "./components.tsx";
 import { dropLabel, dropSegments } from "./logic.ts";
 
 export function DropButton({ ctx }: { ctx: Ctx }) {
@@ -13,6 +14,8 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
   const v = engine.dropShown();
   const counting = v.phase === "build" || v.phase === "wind" || (v.phase === "off" && v.intent === "on");
   const lit = dropSegments(v);
+  // 9.6: DROP acts for a finger tapping it while others hold the pad or a punch pad.
+  const tap = useTap(() => engine.drop());
   return (
     <button
       id="drop"
@@ -23,7 +26,7 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
       style={{ "--di": v.index, "--dl": Math.max(1, v.length), "--db": pos.bar % 4 }}
       aria-pressed={v.phase !== "off"}
       aria-label={dropLabel(v, pos.playing)}
-      onClick={() => engine.drop()}
+      {...tap}
     >
       <i class="dfill" aria-hidden="true" />
       <i class="dring" aria-hidden="true" />

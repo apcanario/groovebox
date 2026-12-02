@@ -1326,9 +1326,9 @@ def walk_harmony_fingers(page, failures: list) -> None:
     page.click('[data-appmode="simple"]')
     page.click('.rail [data-tab="harmony"]')
     _settle(page)
-    if page.evaluate(f"{E}.dropShown().intent") != "off":
-        page.evaluate(f"{E}.drop()")
-        _wait(page, f"{E}.dropShown().intent === 'off' && {E}.dropShown().phase === 'off'", 20.0)
+    if page.evaluate(f"{E}.dropShown().phase") != "off" or page.evaluate(f"{E}.dropShown().intent") != "none":
+        failures.append(f"harmony fingers: the drop is not at rest before the walk: {page.evaluate(f'{E}.dropShown()')}")
+        return
     pad, cut, drop = _mid(page, ".hpad .hlanes"), _mid(page, '.punchpads [data-punch="cut"]'), _mid(page, "#drop")
     playing = page.evaluate(f"{E}.position().section")
     other = (playing + 1) % page.evaluate(f"{E}.getSong().sections.length")
@@ -1362,7 +1362,8 @@ def walk_harmony_fingers(page, failures: list) -> None:
         page.evaluate(f"{E}.switchSection({other})")
     if page.evaluate(f"{E}.dropShown().intent") == "on":
         page.evaluate(f"{E}.drop()")
-    _wait(page, f"{E}.dropShown().phase === 'off' && {E}.dropShown().intent === 'off'", 40.0)
+    if not _wait(page, f"{E}.dropShown().phase === 'off' && {E}.dropShown().intent === 'none'", 10.0):
+        failures.append(f"harmony fingers: DROP pressed again did not cancel its build: {page.evaluate(f'{E}.dropShown()')}")
     page.click('.rail [data-tab="chords"]')
     _settle(page)
 
