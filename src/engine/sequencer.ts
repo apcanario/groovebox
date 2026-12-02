@@ -349,6 +349,7 @@ export class Sequencer {
     this.running = false;
     this.nextSong = null;
     this.holding.clear();
+    this.struck.clear();
     this.rec = null;
     this.prevRec = null;
     this.sounding.clear();
@@ -694,6 +695,7 @@ export class Sequencer {
     this.song = song;
     this.nextSong = null;
     this.holding.clear();
+    this.struck.clear();
     this.leads.clear();
     this.queue.clear();
     this.current = Math.max(0, Math.min(section ?? this.current, song.sections.length - 1));
@@ -804,6 +806,7 @@ export class Sequencer {
       this.nextSong = null;
       this.song = song;
       this.holding.clear(); // the engine lets every held note go here
+      this.struck.clear();
       this.leads.clear();
       this.queue.clear();
       this.retrigger = false;
