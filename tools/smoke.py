@@ -3326,7 +3326,13 @@ def walk_lab(browser, failures: list) -> None:
     survive a reload; Drone and Ambient offer round 1 only. Copy results puts the stored string on the clipboard, and the fallback
     box appears, selected, when the clipboard refuses. The lab writes nothing but its own key: no song store. No control
     is under 48 px at 1280 x 800 and at 360 x 640; at 360 x 640 no button label overflows or wraps and the document is
-    no wider than the viewport, in both rounds and with the fallback box (M8 S2)."""
+    no wider than the viewport, in both rounds and with the fallback box (M8 S2).
+
+    W5 (MELODY-SPEC 8.5): the short round is the default round, with Lead forward and Bright lead on; it lists 30 pairs
+    and opens at the first with no pick, "pair 1 of 30". Both sides of Deep techno's first pair sound (versions 3 and
+    4), each stops by itself after 8 bars, and Play again starts it over. A vibe whose first two pairs agree shows no
+    third, one that splits does; the picks are stored, survive a reload, and the page reopens at the first pair with
+    none. Bright lead and Lead forward write nothing but `groovebox.lab`; rounds 1 and 2 open with both off."""
     E = "window.__lab"
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
     try:
@@ -3336,7 +3342,8 @@ def walk_lab(browser, failures: list) -> None:
     page = ctx.new_page()
     errors: list = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    opened = f"!!{E} && !!document.querySelector('[data-lab-tally]') && !!document.querySelector('[data-lab-tally2]')"
+    opened = (f"!!{E} && !!document.querySelector('[data-lab-tally]') && !!document.querySelector('[data-lab-tally2]')"
+              " && !!document.querySelector('[data-lab-tally3]')")
     try:
         page.goto(f"http://localhost:{PORT}/index.html#lab")
         if not wait_for(page, opened, 8.0):
@@ -3344,11 +3351,13 @@ def walk_lab(browser, failures: list) -> None:
             return
         if page.locator(".shell").count():
             failures.append("lab: the app's shell opened beside the lab")
+        walk_lab_short(page, failures)
+        page.click('[data-lab-round="2"]')
+        if not wait_for(page, f"{E}.round() === 2", 3.0) or page.evaluate(f"{E}.forward() || {E}.bright()"):
+            failures.append("lab: round 2 opened with Lead forward or Bright lead on")
         vibes = page.evaluate("[...document.querySelectorAll('[data-lab-vibe]')].map(e => e.dataset.labVibe)")
         if len(vibes) != 14:
             failures.append(f"lab: {len(vibes)} vibes listed, not the fourteen top vibes: {vibes}")
-        if page.evaluate(f"{E}.round()") != 2:
-            failures.append("lab: round 2 is not the default")
         only1 = page.evaluate("[...document.querySelectorAll('[data-lab-only1]')].map(e => e.closest('[data-lab-vibe]').dataset.labVibe)")
         # W3 c: Ambient's melody is "v3" since V2 (MELODY-SPEC 4.9, 8.2), so the note is on Ambient and Drone.
         if sorted(only1) != ["ambient", "drone"]:
@@ -3464,6 +3473,8 @@ def walk_lab(browser, failures: list) -> None:
         after = page.inner_text("[data-lab-tally]")
         after2 = page.inner_text("[data-lab-tally2]")
         print(f"lab: tallies after a reload: {after} | {after2}")
+        walk_lab_short_reload(page, failures)
+        page.click('[data-lab-round="2"]')
         if want not in after or "Deep techno" not in after:
             failures.append(f"lab: the round 1 tally did not survive a reload ({after!r}, want {want!r})")
         if want2 not in after2 or "same 1" not in after2 or f"v{v2.get('A')} 0 kept 1 killed" not in after2:
@@ -3484,7 +3495,7 @@ def walk_lab(browser, failures: list) -> None:
         # The phone: no control under 48 px and no label cut off or wrapped at 360 x 640, in both rounds and with the
         # fallback box.
         page.set_viewport_size({"width": 360, "height": 640})
-        for r in ["1", "2"]:
+        for r in ["3", "1", "2"]:
             page.click(f'[data-lab-round="{r}"]')
             small = page.evaluate(LAB_SMALL)
             if small:
@@ -3508,6 +3519,131 @@ def walk_lab(browser, failures: list) -> None:
         for e in errors:
             failures.append(f"lab: page error: {e}")
         ctx.close()
+
+
+# W5: the short round's first two vibes (Deep techno, Melodic techno): the first is made to agree, the second to split.
+LAB_AGREE = "deepTechno"
+LAB_SPLIT = "melodicTechno"
+
+
+def walk_lab_short(page, failures: list) -> None:
+    """W5, on a fresh store: the short round as the page opens, both sides of Deep techno's first pair, the 8-bar stop,
+    Play again, the switches writing nothing, the early end and the third tally line."""
+    E = "window.__lab"
+    if page.evaluate(f"{E}.round()") != 3:
+        failures.append("lab: the short round is not the default")
+    if not page.evaluate(f"{E}.forward() && {E}.bright()"):
+        failures.append("lab: the short round did not open with Lead forward and Bright lead on")
+    if page.locator("[data-lab-vibe]").count():
+        failures.append("lab: the short round shows round 1 and 2's vibe rows")
+    pairs = page.evaluate("[...document.querySelectorAll('[data-lab-pair]')].map(e => e.dataset.labPair)")
+    if len(pairs) != 30 or pairs[0] != f"{LAB_AGREE}:0" or pairs[3] != f"{LAB_SPLIT}:0":
+        failures.append(f"lab: the short round lists {len(pairs)} pairs, not 30 from Deep techno's first: {pairs[:4]}")
+    first = page.evaluate(f"{E}.opened()")
+    label = page.inner_text(f'[data-lab-pair="{LAB_AGREE}:0"] [data-lab-pair-label]')
+    if first != f"{LAB_AGREE}:0" or label != "pair 1 of 30":
+        failures.append(f"lab: a fresh short round opens at {first!r} ({label!r}), not Deep techno's first pair, pair 1 of 30")
+    small = page.evaluate(LAB_SMALL)
+    if small:
+        failures.append(f"lab: {len(small)} controls under 48 px at 1280 x 800 (short round): {small[:6]}")
+    unfit = page.evaluate(LAB_FIT)
+    if unfit:
+        failures.append(f"lab: {len(unfit)} labels that do not fit at 1280 x 800 (short round): {unfit[:6]}")
+
+    versions = {}
+    for side in ["A", "B"]:
+        key = f"{LAB_AGREE}:0:r3:{side}"
+        t0 = time.time()
+        page.click(f'[data-lab-play="{key}"]')
+        if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {key!r}", 5.0):
+            failures.append(f"lab: short round Play {side} did not start")
+            continue
+        lead = page.evaluate(LAB_LEAD)
+        if lead is None:
+            failures.append(f"lab: short round Play {side}: no lead layer in Lead mode in the section playing")
+            continue
+        before = page.evaluate(f"{E}.engine().attacks()")
+        level = lab_level(page, 3.0, 0.3, lead)
+        hits = page.evaluate(f"{E}.engine().attacks()") - before
+        versions[side] = page.evaluate(f"{E}.engine().getSong().leadVersion")
+        bpm = page.evaluate(f"{E}.engine().bpm")
+        want = 8 * 4 * 60 / bpm
+        print(f"lab: short round Deep techno pair 1 {side} (leadVersion {versions[side]}): {lead} {level:.1f} dB, {hits} attacks")
+        if level < -60:
+            failures.append(f"lab: short round Play {side}: the lead ({lead}) made no sound ({level:.1f} dB)")
+        if hits <= 0:
+            failures.append(f"lab: short round Play {side} started no notes")
+        if not wait_for(page, f"!{E}.engine().playing && {E}.playing() === null", want + 6.0):
+            failures.append(f"lab: short round {side} did not stop by itself within 8 bars ({want:.1f} s) and 6 s")
+            page.click(f'[data-lab-play="{key}"]')
+            continue
+        took = time.time() - t0
+        heard = page.evaluate(f"{E}.heard()")
+        print(f"lab: short round {side} stopped after {heard} bars, {took:.1f} s (8 bars at {bpm} BPM: {want:.1f} s)")
+        if heard != 8 or took < want * 0.9:
+            failures.append(f"lab: short round {side} stopped after {heard} bars and {took:.1f} s, not 8 bars ({want:.1f} s)")
+    if sorted(versions.values()) != [3, 4]:
+        failures.append(f"lab: the short round's A and B are not versions 3 and 4: {versions}")
+    # Play again: a side that stopped starts over; a second tap stops it.
+    again = f"{LAB_AGREE}:0:r3:A"
+    page.click(f'[data-lab-play="{again}"]')
+    if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {again!r}", 5.0):
+        failures.append("lab: short round Play A did not play again")
+    page.click(f'[data-lab-play="{again}"]')
+    if not wait_for(page, f"!{E}.engine().playing", 3.0):
+        failures.append("lab: a second tap on short round Play A did not stop it")
+
+    # The early end: Deep techno agrees (Same, Same), Melodic techno splits (Same, Neither).
+    for key in [f"{LAB_AGREE}:0:r3:same", f"{LAB_AGREE}:1:r3:same", f"{LAB_SPLIT}:0:r3:same", f"{LAB_SPLIT}:1:r3:neither"]:
+        page.click(f'[data-lab-pick="{key}"]')
+    if page.locator(f'[data-lab-pair="{LAB_AGREE}:2"]').count():
+        failures.append("lab: Deep techno's first two pairs agree and its third is still shown")
+    if not page.locator(f'[data-lab-pair="{LAB_SPLIT}:2"]').count():
+        failures.append("lab: Melodic techno's first two pairs split and its third is not shown")
+    n = page.locator("[data-lab-pair]").count()
+    if n != 29:
+        failures.append(f"lab: {n} pairs shown after one vibe ended early, not 29")
+    stored = page.evaluate("JSON.parse(localStorage.getItem('groovebox.lab') || '{}')")
+    if (stored.get(f"{LAB_AGREE}:0:r3") or {}).get("pick") != "same" or (stored.get(f"{LAB_SPLIT}:1:r3") or {}).get("pick") != "neither":
+        failures.append(f"lab: the short round's picks are not stored at once: {stored}")
+    line3 = page.inner_text("[data-lab-tally3]")
+    if "Total: v3 0, v4 0, same 3, neither 1" not in line3:
+        failures.append(f"lab: the third tally line reads {line3!r}")
+    # The switches are the page's state only: toggling both writes nothing but the lab's key, and that unchanged.
+    raw = page.evaluate("localStorage.getItem('groovebox.lab')")
+    for sel in ["[data-lab-bright]", "[data-lab-forward]", "[data-lab-bright]", "[data-lab-forward]"]:
+        page.click(sel)
+    if not wait_for(page, f"{E}.forward() && {E}.bright()", 3.0):
+        failures.append("lab: Lead forward and Bright lead did not toggle back on")
+    keys = page.evaluate("Object.keys(localStorage)")
+    if keys != ["groovebox.lab"] or page.evaluate("localStorage.getItem('groovebox.lab')") != raw:
+        failures.append(f"lab: Bright lead or Lead forward wrote to storage: {keys}")
+
+
+def walk_lab_short_reload(page, failures: list) -> None:
+    """W5, after the reload: the short round again, its picks shown, opening at the first pair with none (Melodic
+    techno's third, "pair 6 of 30": a vibe that ends early does not renumber the pairs after it)."""
+    E = "window.__lab"
+    if page.evaluate(f"{E}.round()") != 3:
+        failures.append("lab: the short round is not the default after a reload")
+    first = page.evaluate(f"{E}.opened()")
+    if first != f"{LAB_SPLIT}:2":
+        failures.append(f"lab: after a reload the short round opens at {first!r}, not Melodic techno's third pair")
+    else:
+        label = page.inner_text(f'[data-lab-pair="{first}"] [data-lab-pair-label]')
+        seen = page.evaluate(f"(() => {{ const r = document.querySelector('[data-lab-open]').getBoundingClientRect();"
+                             " return r.top >= 0 && r.bottom <= innerHeight })()")
+        if label != "pair 6 of 30" or not seen:
+            failures.append(f"lab: the pair the page opens at reads {label!r} (want 'pair 6 of 30') and is in view: {seen}")
+    for key in [f"{LAB_AGREE}:0:r3:same", f"{LAB_SPLIT}:1:r3:neither"]:
+        if "on" not in (page.get_attribute(f'[data-lab-pick="{key}"]', "class") or ""):
+            failures.append(f"lab: the pick {key} is not shown after a reload")
+    if page.locator(f'[data-lab-pair="{LAB_AGREE}:2"]').count():
+        failures.append("lab: Deep techno's third pair is shown after a reload")
+    line3 = page.inner_text("[data-lab-tally3]")
+    print(f"lab: short round tally after a reload: {line3}")
+    if "Total: v3 0, v4 0, same 3, neither 1" not in line3:
+        failures.append(f"lab: the third tally line did not survive a reload ({line3!r})")
 
 
 def walk_cold_start(browser, failures: list) -> None:

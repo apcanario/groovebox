@@ -3402,6 +3402,9 @@ button:disabled {
   padding: 8px;
   border: 1px solid var(--line);
 }
+.lab-pair .lab-side {
+  flex: none;
+}
 .lab-pair.open {
   border-color: var(--text);
 }
