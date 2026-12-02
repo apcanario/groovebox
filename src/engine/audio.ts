@@ -68,6 +68,15 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
  * parameter's present value and always lands (99% after 37 ms). Every parameter ramped here is
  * only ever moved here, so Tone's timeline for it is never consulted.
  */
+/**
+ * F5 fix M3: stop what a param has scheduled from `t` on, holding the value it has reached there (a knob's ramp or a
+ * portamento in progress does not fall back to its last event value). Where the browser lacks it, cancel as before.
+ */
+function holdAt(p: AudioParam, t: number): void {
+  if (typeof p.cancelAndHoldAtTime === "function") p.cancelAndHoldAtTime(t);
+  else p.cancelScheduledValues(t);
+}
+
 function ramp(param: unknown, value: number, at?: number): void {
   if (at !== undefined) return rampAt(param, value, at);
   const p = nativeParam(param);
@@ -391,13 +400,13 @@ class Channel {
       this.harmCents.start();
     }
     if (this.harmCents) {
-      this.harmCents.offset.cancelScheduledValues(t);
+      holdAt(this.harmCents.offset, t);
       this.harmCents.offset.setTargetAtTime(cents, t, tau);
     }
     if (gain === this.harmGain) return;
     this.harmGain = gain;
     const g = nativeParam(this.level.gain);
-    g.cancelScheduledValues(t);
+    holdAt(g, t);
     g.setTargetAtTime(this.levelValue * this.trim * this.comp * gain, t, tau);
   }
 
@@ -1265,10 +1274,11 @@ export class Poly extends Instrument {
       const poly = this.polys.live!.synth;
       type Active = { _activeVoices: { midi: number; voice: Tone.Synth }[] };
       const was = (poly as unknown as Active)._activeVoices.length;
-      const before = lead ? null : new Set((poly as unknown as Active)._activeVoices.map((e) => e.voice));
+      // F5 fix S1: a lead note's voice is kept too, so a harmony move can glide it while it sounds.
+      const before = new Set((poly as unknown as Active)._activeVoices.map((e) => e.voice));
       poly.triggerAttackRelease(notes.map(midiToHz), dur, time, vel);
       const active = (poly as unknown as Active)._activeVoices;
-      if (before) {
+      {
         // F5 slice c: the chord's voices, so a harmony move can glide them while they sound (`bend`). Read only.
         const fresh = active.filter((e) => !before.has(e.voice));
         this.chordVoices = { poly, voices: fresh.map((e) => ({ midi: e.midi, voice: e.voice })).sort((a, b) => a.midi - b.midi), until: time + dur };
@@ -1370,7 +1380,7 @@ export class Poly extends Instrument {
       for (let i = 0; i < Math.min(to.length, c.voices.length); i++) {
         if (!live.has(c.voices[i].voice)) continue;
         const f = nativeParam(c.voices[i].voice.frequency);
-        f.cancelScheduledValues(t);
+        holdAt(f, t);
         f.setTargetAtTime(midiToHz(to[i]), t, Math.max(0.01, seconds / 3));
       }
       this.breath?.glide(midiToHz(Math.max(...to)), time, seconds);

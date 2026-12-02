@@ -322,7 +322,9 @@ export class Sequencer {
    * global step it ends on: a harmony move while it sounds glides it at once (a `bend` event) instead of waiting for
    * the next attack. Only read when the pad moves, so with the pad off nothing changes.
    */
-  private struck = new Map<"synth" | LayerInstrument, { notes: number[]; until: number; vel: number }>();
+  private struck = new Map<"synth" | LayerInstrument, { notes: number[]; until: number; vel: number; line?: Line }>();
+  /** F5 fix S3: follow chips switched off since the last step; what they moved goes home on the next step. */
+  private harmOff = new Set<keyof HarmonyFollow>();
   /** The finger came down from nothing: held voices jump rather than slide (a tap jumps). */
   private harmJump = false;
 
@@ -803,7 +805,13 @@ export class Sequencer {
    * the latched position if there is one, else home. `follow` switches what follows. Acts from the next step.
    */
   setHarmony(pos: HarmonyPos | null, opts: { latch?: boolean; follow?: Partial<HarmonyFollow> } = {}): void {
-    if (opts.follow) for (const k of Object.keys(FOLLOW_DEFAULT) as (keyof HarmonyFollow)[]) if (typeof opts.follow[k] === "boolean") this.harmFollow[k] = opts.follow[k]!;
+    if (opts.follow)
+      for (const k of Object.keys(FOLLOW_DEFAULT) as (keyof HarmonyFollow)[])
+        if (typeof opts.follow[k] === "boolean") {
+          if (this.harmFollow[k] && !opts.follow[k]) this.harmOff.add(k);
+          if (opts.follow[k]) this.harmOff.delete(k);
+          this.harmFollow[k] = opts.follow[k]!;
+        }
     const section = this.song.sections[this.current];
     const p = pos === null ? null : cleanPos(pos);
     if (pos !== null && !p) return;
@@ -872,10 +880,15 @@ export class Sequencer {
     // F5: the touched note over the chord sounding now (the lanes redrawn, the height kept); the bass never follows.
     const hp = this.harmonyNow();
     const target = hp ? touchedNote(pos.chord, scalePitchClasses(this.song.key, this.song.mood), hp.height) : null;
+    // F5 fix S3: a chip switched off while the pad is away from home takes its instrument home, over the release's glide.
+    const home = new Set(target !== null ? this.harmOff : []);
+    this.harmOff.clear();
     const harm = {
       target,
       moved: target !== this.harmLast,
       glide: target === null ? releaseSeconds(this.song.bpm) : this.harmJump ? HARMONY_JUMP : HARMONY_GLIDE,
+      home,
+      homeGlide: releaseSeconds(this.song.bpm),
     };
     this.harmLast = target;
     this.harmJump = false;
@@ -940,7 +953,7 @@ export class Sequencer {
       if (ev) events.push(ev);
     }
     this.reshape.clear();
-    if (harm.moved) this.bends(events, now, harm, shift);
+    if (harm.moved || harm.home.size) this.bends(events, now, harm, shift);
     const kept = LAYER_IDS.filter((id) => this.holding.has(id) && !events.some((e) => e.inst === id && "hold" in e && e.hold));
 
     const atSectionStep = this.sectionStep;
@@ -960,22 +973,38 @@ export class Sequencer {
    * chord still sounding from an earlier attack glide to the new voicing. An instrument that attacks on this step
    * already plays the new voicing. Only called on a move, so with the pad off nothing here runs.
    */
-  private bends(events: NoteEvent[], now: Set<InstrumentId>, harm: { target: number | null; glide: number }, shift: number): void {
+  private bends(events: NoteEvent[], now: Set<InstrumentId>, harm: Harm, shift: number): void {
     const f = this.harmFollow;
-    const t = harm.target;
     const section = this.song.sections[this.current];
+    // Followed and moved: to the new place at the move's glide. Switched off on this step (S3): home, at the release's.
+    const how = (on: boolean, chip: keyof HarmonyFollow): { t: number | null; glide: number } | null =>
+      on ? (harm.moved ? { t: harm.target, glide: harm.glide } : null) : harm.home.has(chip) ? { t: null, glide: harm.homeGlide } : null;
     for (const [id, s] of this.struck) {
       if (s.until <= this.globalStep || !now.has(id) || events.some((e) => e.inst === id)) continue;
       const len = s.until - this.globalStep;
       if (id === "synth") {
-        if (!f.synth) continue;
-        const notes = t !== null ? voiceUnder(s.notes, t) : s.notes.slice();
-        events.push({ inst: "synth", notes, len, vel: s.vel, shift, bend: true, glide: harm.glide });
+        const h = how(f.synth, "synth");
+        if (!h) continue;
+        const notes = h.t !== null ? voiceUnder(s.notes, h.t) : s.notes.slice();
+        events.push({ inst: "synth", notes, len, vel: s.vel, shift, bend: true, glide: h.glide });
+      } else if (s.line) {
+        // F5 fix S1: a lead or arp note already sounding glides to where the line now puts it.
+        const p = section[id];
+        const chip = s.line.kind === "lead" ? "lead" : "arp";
+        if (p.mode !== (s.line.kind === "lead" ? "generative" : "arp")) continue;
+        const h = how(f[chip], chip);
+        if (!h) continue;
+        const to = linePitch(s.line, h.t, p);
+        if (to === s.notes[0]) continue;
+        s.notes = [to];
+        events.push({ inst: id, mode: p.mode, notes: [to], len, vel: s.vel, shift, bend: true, glide: h.glide });
       } else {
         const p = section[id];
-        if (!f.pad || p.mode !== "pad" || (p.pad.swoop ?? 0) > 0) continue;
-        const notes = t !== null ? openUp(s.notes, t) : s.notes.slice();
-        events.push({ inst: id, mode: "pad", notes, len, vel: s.vel, shift, bend: true, glide: harm.glide });
+        if (p.mode !== "pad" || (p.pad.swoop ?? 0) > 0) continue;
+        const h = how(f.pad, "pad");
+        if (!h) continue;
+        const notes = h.t !== null ? openUp(s.notes, h.t) : s.notes.slice();
+        events.push({ inst: id, mode: "pad", notes, len, vel: s.vel, shift, bend: true, glide: h.glide });
       }
     }
   }
@@ -1039,6 +1068,7 @@ export class Sequencer {
     c.harmLast = this.harmLast;
     c.harmJump = this.harmJump;
     c.struck = new Map([...this.struck].map(([k, v]) => [k, { ...v, notes: v.notes.slice() }]));
+    c.harmOff = new Set(this.harmOff);
     c.nextSong = this.nextSong && { song: cloneSong(this.nextSong.song), section: this.nextSong.section };
     c.rec = this.rec && { ...this.rec, notes: cloneNotes(this.rec.notes), snap: null };
     c.prevRec = null;
@@ -1106,7 +1136,7 @@ export class Sequencer {
     entering = false,
     moving = false,
     letGo: LayerInstrument[] = [],
-    harm: { target: number | null; moved: boolean; glide: number } = { target: null, moved: false, glide: HARMONY_GLIDE },
+    harm: Harm = { target: null, moved: false, glide: HARMONY_GLIDE, home: new Set(), homeGlide: HARMONY_GLIDE },
   ): NoteEvent | null {
     const p = section[id];
     const held = this.holding.get(id);
@@ -1125,10 +1155,11 @@ export class Sequencer {
         return { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, hold: true };
       }
       // F5: a move of the finger (or its release) glides the held notes at once; a chord change keeps its Swoop.
-      const byHand = !moving && harm.moved && f.pad;
+      const off = harm.home.has("pad") && !f.pad; // S3: the Pad chip switched off takes it home
+      const byHand = !moving && ((harm.moved && f.pad) || off);
       if ((!moving && !byHand) || sameNotes(held.notes, notes)) return null;
       this.holding.set(id, { mode: p.mode, notes });
-      const seconds = byHand ? harm.glide : swoopSeconds(p.pad.swoop ?? (p.mode === "drone" ? DRONE_SWOOP : 0));
+      const seconds = off ? harm.homeGlide : byHand ? harm.glide : swoopSeconds(p.pad.swoop ?? (p.mode === "drone" ? DRONE_SWOOP : 0));
       return byHand ? { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, glide: seconds, hand: true } : { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, glide: seconds };
     }
     if (held) {
@@ -1154,9 +1185,14 @@ export class Sequencer {
       if (step % p.arp.rate !== 0) return null;
       const i = this.arpIndex.get(id) ?? 0;
       this.arpIndex.set(id, i + 1);
-      const chord = t !== null && f.arp ? arpAround(pos.chord.notes, p.arp.octaves, t) : pos.chord.notes;
+      const ref = t !== null && f.arp ? t : null;
+      const chord = ref !== null ? arpAround(pos.chord.notes, p.arp.octaves, ref) : pos.chord.notes;
       const midi = arpNote(chord, p.arp, i, this.arpRng.get(id)!);
-      return { inst: id, mode: "arp", notes: [midi], len: p.arp.rate * p.arp.gate, vel: i % 4 === 0 ? 0.8 : 0.6, shift };
+      const len = p.arp.rate * p.arp.gate;
+      const vel = i % 4 === 0 ? 0.8 : 0.6;
+      // F5 fix S1: kept so a harmony move while it sounds can glide it.
+      this.struck.set(id, { notes: [midi], until: this.globalStep + Math.ceil(len), vel, line: { kind: "arp", emitted: midi, ref, centre: centreOf(pos.chord.notes) } });
+      return { inst: id, mode: "arp", notes: [midi], len, vel, shift };
     }
     const key = `${this.current}:${id}`;
     let lead = this.leads.get(key);
@@ -1183,14 +1219,20 @@ export class Sequencer {
       steps = leadSteps(Math.round((w.lo + w.hi) / 2), t, ctx.scale);
     }
     const mv = (m: number): number => shiftInScale(m, steps, ctx.scale);
+    // F5 fix S2: a slide starts from the pitch the previous note actually sounded at (its own steps, or a bend since).
+    const prev = this.struck.get(id);
+    const from = note.glideFrom === undefined ? undefined : prev?.line?.kind === "lead" && prev.line.raw === note.glideFrom ? prev.notes[0] : mv(note.glideFrom);
+    const midi = mv(note.midi);
+    // F5 fix S1: kept so a harmony move while it sounds can glide it.
+    this.struck.set(id, { notes: [midi], until: this.globalStep + Math.ceil(note.len), vel: note.vel, line: { kind: "lead", raw: note.midi, scale: ctx.scale } });
     return {
       inst: id,
       mode: "generative",
-      notes: [mv(note.midi)],
+      notes: [midi],
       len: note.len,
       vel: note.vel,
       shift,
-      ...(note.glideFrom !== undefined ? { glideFrom: mv(note.glideFrom) } : {}),
+      ...(from !== undefined ? { glideFrom: from } : {}),
       ...(note.accent ? { accent: true } : {}),
       ...(note.repeat ? { repeat: note.repeat } : {}),
     };
@@ -1223,4 +1265,30 @@ export class Sequencer {
       this.arpRng.set(id, createRng(deriveSeed(s[id].gen.seed, 7)));
     }
   }
+}
+
+/** F5 fix S1: a lead or arp note still sounding, enough to say where a harmony move puts it. */
+type Line = { kind: "lead"; raw: number; scale: readonly number[] } | { kind: "arp"; emitted: number; ref: number | null; centre: number };
+
+const centreOf = (n: readonly number[]): number => (n.length ? (Math.min(...n) + Math.max(...n)) / 2 : 60);
+
+type Harm = { target: number | null; moved: boolean; glide: number; home: Set<keyof HarmonyFollow>; homeGlide: number };
+
+/**
+ * Where a sounding lead or arp note goes when the touched note is `t` (null: home). A lead note moves by scale steps,
+ * as its line does (the same `leadSteps` from the window's centre). An arp note keeps its pitch class: struck at home it is
+ * placed in the pad's window as `arpAround` places it; struck under the pad it moves with the touched note (or, going
+ * home, to where it sits over the written chord), to the nearest note of its own pitch class.
+ */
+function linePitch(line: Line, t: number | null, p: Section["layer1"]): number {
+  if (line.kind === "lead") {
+    if (t === null) return line.raw;
+    const w = leadWindow(leadKnobs(p.gen).range, leadKnobs(p.gen).register);
+    return shiftInScale(line.raw, leadSteps(Math.round((w.lo + w.hi) / 2), t, line.scale), line.scale);
+  }
+  if (line.ref === null) return t === null ? line.emitted : arpAround([line.emitted], p.arp.octaves, t)[0];
+  // Placed by the pad: it moves with the touched note, or home to where it sits over the written chord.
+  const aim = t === null ? line.centre + (line.emitted - line.ref) : line.emitted + (t - line.ref);
+  const d = (((Math.round(aim) - line.emitted) % 12) + 12) % 12;
+  return d > 6 ? Math.round(aim) + 12 - d : Math.round(aim) - d;
 }

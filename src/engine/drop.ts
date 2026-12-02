@@ -678,6 +678,34 @@ export class DropOverlay {
     return true;
   }
 
+  /**
+   * F5 fix S8: a doubled note that ends inside its bar (a Synth stab, a lead note): its voices are kept, not held (they
+   * end with their note and count as any other), so a harmony bend while it sounds can glide them with it.
+   */
+  shortNotes(key: string, kind: "synth" | "lead", notes: number[], t: number, dur: number, vel: number, soft: boolean, pad: boolean): void {
+    const voices: Voice[] = [];
+    this.collect = voices;
+    this.collectKey = undefined;
+    this.collectFrom = notes;
+    this.collectNote = 0;
+    if (kind === "synth") this.synth(notes, t, dur, vel, soft);
+    else this.lead(notes, t, dur, vel, pad);
+    this.collect = null;
+    this.short.set(key, { voices, notes: notes.slice(), until: t + dur });
+  }
+
+  /** F5 fix S8: a short doubled note still sounding glides to `notes`, as `glideHeld` does. False when there is none. */
+  glideShort(key: string, notes: number[], t: number, seconds: number): boolean {
+    const s = this.short.get(key);
+    if (!s || s.until <= t || s.notes.length !== notes.length || !s.voices.every((x) => x.glide && x.note !== undefined)) return false;
+    for (const x of s.voices) x.glide!(notes[x.note!] + x.offset!, t, seconds);
+    s.notes = notes.slice();
+    this.glides++;
+    return true;
+  }
+
+  private short = new Map<string, { voices: Voice[]; notes: number[]; until: number }>();
+
   /** Harmony glides followed (F5 slice c), for the smoke test. */
   glides = 0;
   private heldNotes = new Map<string, number[]>();

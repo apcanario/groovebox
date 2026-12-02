@@ -93,8 +93,9 @@ export function coalesceKey(op: LogOp, a: readonly unknown[]): string | null {
     case "setFx":
       return `${op}:${String(a[0])}:${String(a[1])}:${keys(a[2])}`;
     case "harmony":
-      // A slide merges; a lift never merges into the move before it.
-      return `${op}:${a[0] === null ? "off" : "on"}`;
+      // A slide merges; a lift never merges into the move before it. F5 fix M4: a move that stores or clears the
+      // latch, or switches what follows, never merges with a plain one (the take would lose it).
+      return `${op}:${a[0] === null ? "off" : "on"}:${harmonyOpts(a[1])}`;
     case "setDrop":
     case "setMorph":
       return `${op}:${keys(a[0])}`;
@@ -163,4 +164,12 @@ export function checkEvents(events: unknown, at: string, errors: string[]): void
       break;
     }
   }
+}
+
+/** F5 fix M4: the parts of a harmony move's options that must not merge away: latch, and the follow chips set. */
+function harmonyOpts(o: unknown): string {
+  if (!o || typeof o !== "object") return "";
+  const r = o as { latch?: unknown; follow?: Record<string, unknown> };
+  const f = r.follow && typeof r.follow === "object" ? Object.entries(r.follow).sort().map(([k, v]) => `${k}=${String(v)}`).join(",") : "";
+  return `${r.latch === undefined ? "" : String(r.latch)}|${f}`;
 }

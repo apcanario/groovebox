@@ -1754,12 +1754,15 @@ def drop_one_vibes(page) -> list:
     return [v["id"] for v in drop_group(vibes, 1)]
 
 
-def _slide(page, t, box, frm: float, to: float, hits: set) -> None:
+def _slide(page, t, box, frm: float, to: float, hits: set, diagonal: bool = False) -> None:
     """One finger (id 1, already down) from height `frm` to `to` of the lanes' box, the expression at the middle (it
-    adds nothing), noting each lane the pad lights."""
+    adds nothing), or with `diagonal` (F5 fix S7) the expression moving with the height, left to right, noting each
+    lane the pad lights."""
     x = box["x"] + box["width"] / 2
     for k in range(1, SLIDE_MOVES + 1):
         h = frm + (to - frm) * k / SLIDE_MOVES
+        if diagonal:
+            x = box["x"] + SLIDE_INSET + (box["width"] - 2 * SLIDE_INSET) * h
         y = box["y"] + box["height"] * (1 - h)
         t.move(1, x, min(max(y, box["y"] + SLIDE_INSET), box["y"] + box["height"] - SLIDE_INSET))
         time.sleep(SLIDE_GAP)
@@ -1799,6 +1802,17 @@ def walk_harmony_slide(page, failures: list, vibes: list, label: str) -> None:
         if not wait_for(page, f"{E}.getSong().style === {vid!r} && !{E}.pendingLoad()", 10.0):
             failures.append(f"{label} {vid}: did not load")
             continue
+        # F5 fix S7: in the last vibe Layer 1 is a drone that follows (the Pad chip on), and the finger slides
+        # diagonally, so the expression's filter and level ramps and the drone's hand glides reach the check.
+        diag = vid == vibes[-1]
+        follow = page.evaluate(f"{E}.harmonyState().follow")
+        if diag:
+            sec = page.evaluate(f"{E}.position().section")
+            page.evaluate(f"{E}.setLayerMode({sec}, 'layer1', 'drone')")
+            if not page.evaluate(f"{E}.getSong().sections[{sec}].on.layer1"):
+                page.evaluate(f"{E}.toggleInstrumentInPlaying('layer1')")
+            page.evaluate(f"{E}.harmony(null, {{ follow: {{ pad: true }} }})")
+            time.sleep(4 * 60.0 / page.evaluate(f"{E}.bpm"))
         page.click('.rail [data-tab="harmony"]')
         _settle(page)
         box = page.locator(".hpad .hlanes").first.bounding_box() if page.locator(".hpad .hlanes").count() else None
@@ -1812,19 +1826,19 @@ def walk_harmony_slide(page, failures: list, vibes: list, label: str) -> None:
         if page.evaluate(REC)["state"] != "recording":
             failures.append(f"{label} {vid}: the take did not start")
         t = Fingers(page)
-        x = box["x"] + box["width"] / 2
+        x = box["x"] + (SLIDE_INSET if diag else box["width"] / 2)
         t.down(1, x, box["y"] + box["height"] - SLIDE_INSET)
         time.sleep(0.4)
         for i, r in steady_many(page, SLIDE_WATCH, 1.5, "max").items():
             ref[i] = max(ref[i], r)
         hits: set = set()
         read_many(page, SLIDE_WATCH)
-        _slide(page, t, box, 0.0, 1.0, hits)
+        _slide(page, t, box, 0.0, 1.0, hits, diag)
         up = read_many(page, SLIDE_WATCH)
         for i, r in steady_many(page, SLIDE_WATCH, 1.5, "max").items():
             ref[i] = max(ref[i], r)
         read_many(page, SLIDE_WATCH)
-        _slide(page, t, box, 1.0, 0.0, hits)
+        _slide(page, t, box, 1.0, 0.0, hits, diag)
         down = read_many(page, SLIDE_WATCH)
         t.up(1)
         time.sleep(beat + 0.3)
@@ -1850,7 +1864,9 @@ def walk_harmony_slide(page, failures: list, vibes: list, label: str) -> None:
         moves = [e for e in (log or {}).get("events", []) if e["op"] == "harmony"]
         if len(moves) < 2 or moves[-1]["a"][0] is not None:
             failures.append(f"{label} {vid}: the take's log does not hold the slide and the lift: {len(moves)} harmony moves")
-        print(f"{label} {vid}: {n} lanes lit, worst jump {max((check_continuity(page, i, ref[i], '', [], r[i]) for i in sounding for r in (up, down, home)), default=0):.2f} "
+        if diag:
+            page.evaluate(f"(f) => {E}.harmony(null, {{ follow: {{ pad: f.pad }} }})", follow)
+        print(f"{label} {vid}{' (diagonal, Layer 1 a drone, Pad chip on)' if diag else ''}: {n} lanes lit, worst jump {max((check_continuity(page, i, ref[i], '', [], r[i]) for i in sounding for r in (up, down, home)), default=0):.2f} "
               f"times the sound's own on {', '.join(sounding)} (line {CLICK_FACTOR}); {len(moves)} harmony moves in the take", flush=True)
     print(f"{label}: worst jump {worst:.2f} times the sound's own (line {CLICK_FACTOR})", flush=True)
     # The Harmony panel stays chosen at the desk; a caller that walks on puts its own panel back (core: Chords).

@@ -1570,8 +1570,7 @@ export class Engine {
   private doubleNotes(id: Exclude<InstrumentId, "drums">, notes: number[], t: number, dur: number, vel: number, soft: boolean, pad: boolean): void {
     const ov = this.graph!.drop;
     if (id === "bass") ov.bass(notes[0], t, dur, vel, soft);
-    else if (id === "synth") ov.synth(notes, t, dur, vel, soft);
-    else ov.lead(notes, t, dur, vel, pad);
+    else ov.shortNotes(id, id === "synth" ? "synth" : "lead", notes, t, dur, vel, soft, pad);
   }
 
   /** An instrument's held notes into its extra layer, one voice set until they let go (P10 review S8). */
@@ -2383,10 +2382,11 @@ export class Engine {
       const t = time + e.shift * sixteenth; // swing: every instrument on an odd step moves together
       if (e.inst !== "drums" && e.inst !== "bass" && e.bend) {
         // F5 slice c: a harmony bend of a chord already sounding: what it holds over the bar line takes the new notes,
-        // and the drop's doubling of it glides with it (a short doubled chord rings out at its own pitch).
+        // and the drop's doubling of it glides with it, held over or short.
         const s = this.sustain[e.inst];
         if (s) s.notes = e.notes.slice();
-        if (doubling) ov.glideHeld(e.inst, e.notes, t, e.glide ?? 0.06);
+        // F5 fix S8: a short doubled note (a stab mid-bar) glides too.
+        if (doubling && !ov.glideHeld(e.inst, e.notes, t, e.glide ?? 0.06)) ov.glideShort(e.inst, e.notes, t, e.glide ?? 0.06);
       } else if (e.inst !== "drums") {
         const notes = e.inst === "bass" ? [e.midi] : e.notes;
         const held = e.inst !== "bass" && e.inst !== "synth" && (e.hold || e.glide !== undefined);
