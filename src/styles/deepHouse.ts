@@ -42,9 +42,10 @@ export default {
     // or fallback cost (docs/reviews/W4.md).
     tension: 1.5,
     motifBars: 2,
-    // W4 slice a: `pitches` [4, 5] (section 5's 4 to 6) and, a choice (docs/reviews/W4.md "Choices"), `reach` 1: the
-    // answer keeps the call's moves, floorShape under 0.6 on 8 of 64 (22 before).
-    pitches: [4, 5],
+    // W4: `pitches` [4, 4] (section 5's 4 to 6; slice a set [4, 5], the fix pass [4, 4]) and, a choice
+    // (docs/reviews/W4.md "Choices"), `reach` 1: the answer keeps the call's moves, floorShape under 0.6 on 6 of 64 (22
+    // before slice a, 8 at [4, 5]); every knob audible, fallbacks 0.
+    pitches: [4, 4],
     reach: 1,
     moves: { tail: 1 },
     contours: { arch: 1 },
