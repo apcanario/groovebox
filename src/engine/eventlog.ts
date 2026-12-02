@@ -47,6 +47,8 @@ export const LOG_OPS = [
   "punch",
   // F5 (spec 10.4): the harmony pad, a finger moved or lifted.
   "harmony",
+  // F5 (spec 10.4): the Colour strip, a stop chosen (lands on the bar line).
+  "setColour",
 ] as const;
 export type LogOp = (typeof LOG_OPS)[number];
 

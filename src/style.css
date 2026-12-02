@@ -3527,8 +3527,48 @@ button:disabled {
 .hbeats {
   font-variant-numeric: tabular-nums;
 }
+/* Slice d: the lanes and, at their right, the Colour stops (darker at the bottom), the lanes' full height. */
+.hbody {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: var(--gap);
+}
+.hcolour {
+  flex: none;
+  width: 56px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.hstop {
+  --c: var(--teal);
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 2px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--card) calc(60% - var(--k) * 15%), var(--c));
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.hstop.on {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  font-weight: 800;
+}
+.hstop.pending {
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 9px);
+}
+.hstop.none {
+  background: var(--bg);
+}
 .hlanes {
   flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
   position: relative;
   display: flex;

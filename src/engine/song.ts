@@ -18,6 +18,7 @@ import {
   type DrumVoice,
   type SynthPreset,
 } from "../music/presets.ts";
+import { isColourStop } from "../music/colour.ts";
 import { MOODS, NOTE_NAMES, type KeyName, type Mood } from "../music/scales.ts";
 import { checkEvents, type LogEvent } from "./eventlog.ts";
 import { MACRO_KEYS } from "../music/macros.ts";
@@ -335,6 +336,11 @@ export interface Song {
    * note for note; a new jam stores LEAD_VERSION.
    */
   leadVersion?: LeadVersion;
+  /**
+   * Optional (F5, spec 10.4): the Colour strip's stop and the home mood it moves around; `mood` is the mood it gives.
+   * Missing (a song saved before F5, or at stop 0) means the song plays its own mood.
+   */
+  colour?: { home: Mood; stop: number };
 }
 
 /** The effect slots a song plays: its own, else each instrument's defaults (all off). A copy. */
@@ -629,6 +635,10 @@ export function validateSong(doc: unknown): string[] {
   if (typeof doc.name !== "string") errors.push("name: must be a string");
   if (!oneOf(doc.key, NOTE_NAMES)) errors.push("key: unknown key");
   if (!oneOf(doc.mood, MOODS)) errors.push("mood: unknown mood");
+  if (doc.colour !== undefined) {
+    const c = doc.colour as { home?: unknown; stop?: unknown };
+    if (!isObj(c) || !oneOf(c.home, MOODS) || !isColourStop(c.stop) || c.stop === 0) errors.push("colour: a home mood and a stop of -2, -1, 1 or 2");
+  }
   if (!isNum(doc.bpm) || !inRange(doc.bpm, LIMITS.bpm[0], LIMITS.bpm[1])) errors.push(`bpm: must be ${LIMITS.bpm[0]}..${LIMITS.bpm[1]}`);
   if (!isObj(doc.patches)) errors.push("patches: not an object");
   else for (const id of INSTRUMENTS) checkPatch(doc.patches[id], `patches.${id}`, errors);

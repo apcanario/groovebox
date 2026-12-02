@@ -15,6 +15,8 @@ export default {
   bpmRange: [60, 72],
   key: "E",
   mood: "major",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [-2, 0],
   // F2 (spec 10.3's Drums, 10.5): None, or Thump very soft: the kick down, a shallow sweep, no click;
   // Root tunes the kick to the song's key.
   patches: {

@@ -38,6 +38,7 @@ import { EFFECTS, MAX_ACTIVE_FX, fxSlot, type FxRack } from "./effects.ts";
 import { BASS_PRESETS, DRUM_PRESETS, SYNTH_PRESETS } from "./presets.ts";
 import { deriveSeed, type Rng } from "./random.ts";
 import { MOODS, NOTE_NAMES } from "./scales.ts";
+import { validClamp } from "./colour.ts";
 
 // ---- Patches -------------------------------------------------------------------------------
 
@@ -147,6 +148,7 @@ export function checkStyle(def: StyleDef, id: string, patches: Readonly<Record<s
     if (!ok) out.push(`bpmRange: two whole bpms in ${LIMITS.bpm[0]}..${LIMITS.bpm[1]}, low first, around the style's bpm`);
   }
   if (!MOODS.includes(def.mood)) out.push(`mood: unknown ${def.mood}`);
+  if (def.colour !== undefined && !validClamp(def.colour)) out.push("colour: two stops in -2..2, the darkest first, 0 between them");
   if (!Array.isArray(def.sections) || def.sections.length !== 4) out.push("sections: must be four (intro, groove, break, outro)");
   for (const id of ["layer1", "layer2"] as const)
     if (!def.leads?.[id] || !(LEAD_STYLES as readonly string[]).includes(def.leads[id].style)) out.push(`leads.${id}: needs a lead style`);

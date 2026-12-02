@@ -9,6 +9,8 @@ export default {
   top: true,
   key: "A",
   mood: "minor",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [-1, 1],
   // F2 (spec 10.3's Drums, 10.5): Synthwave: a firm kick with click; Root tunes the kick to the song's key.
   patches: {
     drums: { patch: "bigRoom", kick: { kickPunch: 0.65, kickClick: 0.35, kickRoot: 1 } },

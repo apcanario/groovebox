@@ -21,7 +21,7 @@ A groovebox for jamming on a phone: pick chords, shape synths, switch sections, 
 
 ## 3. Music model
 
-- **One key and one mood per song.** Everything stays in that scale.
+- **One key per song, and one mood at a time.** Everything stays in that scale. The Colour strip of the harmony pad (10.4) moves the mood darker or brighter around the vibe's own, the root unchanged, on the next bar line.
 - **Bpm:** 80 to 180, one value per song.
 - **Bar:** 16 steps of a sixteenth note. All patterns are 16 steps unless a loop length says otherwise.
 - **Sections:** 1 to 4 per song (A to D), each with a name such as Intro, Groove, Break, Outro.

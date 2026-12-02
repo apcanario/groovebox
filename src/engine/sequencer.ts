@@ -48,6 +48,8 @@ import { leadKnobs, leadWindow } from "../music/leadKit.ts";
 import { voiceNotes, voicingShift } from "../music/morph.ts";
 import { DRONE_SWOOP, PAD_TRIM, swoopSeconds } from "../music/sound.ts";
 import { MOODS, scalePitchClasses, type KeyName, type Mood } from "../music/scales.ts";
+import { colourMood, songColour, type ColourClamp } from "../music/colour.ts";
+import { STYLES } from "../music/styles.ts";
 import { SwitchQueue, type Pending, type PendingChords } from "./queue.ts";
 import {
   cloneSong,
@@ -589,6 +591,8 @@ export class Sequencer {
   /** Change the song's key and mood. Acts at once: held chords restart on the next step. */
   setKeyMood(key: KeyName, mood: Mood): void {
     this.song.key = key;
+    // F5: a mood picked by hand is the new home of the Colour strip.
+    if (mood !== this.song.mood) delete this.song.colour;
     this.song.mood = mood;
     if (this.running) this.retrigger = true;
   }
@@ -624,12 +628,43 @@ export class Sequencer {
   private landChords(p: PendingChords): void {
     const s = this.song.sections[p.section];
     if (!s) return;
+    if (p.mood !== this.song.mood) delete this.song.colour;
     this.song.mood = p.mood;
     s.chords = p.chords.map((c) => ({ degree: c.degree, bars: c.bars }));
     if (!this.running) return;
     // Every held chord restarts in the new mood; the playing section starts the progression from its first chord.
     this.retrigger = true;
     if (p.section === this.current) this.sectionStep = 0;
+  }
+
+  /** F5 (spec 10.4): the vibe's Colour clamp, if the song's vibe has one. */
+  colourClamp(): ColourClamp | undefined {
+    return this.song.style ? STYLES[this.song.style]?.colour : undefined;
+  }
+
+  /**
+   * F5 (spec 10.4): move the song's mood to a Colour stop (-2 darkest .. 2 brightest) around its home mood, the root
+   * unchanged. It changes the scale, so while running it lands on the next bar line (the same stop again before then
+   * cancels it); stopped, at once. Returns false for a stop with no mood (past the ladder or the vibe's clamp) and
+   * while a song waits for the bar line.
+   */
+  setColour(stop: number): boolean {
+    if (this.nextSong || !colourMood(songColour(this.song).home, stop, this.colourClamp())) return false;
+    if (this.running) this.queue.queueColour(stop);
+    else this.landColour(stop);
+    return true;
+  }
+
+  private landColour(stop: number): void {
+    const { home } = songColour(this.song);
+    const mood = colourMood(home, stop, this.colourClamp());
+    if (!mood) return;
+    if (stop === 0) delete this.song.colour;
+    else this.song.colour = { home, stop };
+    if (mood === this.song.mood) return;
+    this.song.mood = mood;
+    // Every held chord restarts in the new scale, as a progression landing does.
+    if (this.running) this.retrigger = true;
   }
 
   /** Rename a section. Empty or blank names are refused. */
@@ -1171,6 +1206,7 @@ export class Sequencer {
       this.enterSection(p.section);
     }
     if (p.chords) this.landChords(p.chords);
+    if (p.colour !== undefined) this.landColour(p.colour);
   }
 
   /**

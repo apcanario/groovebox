@@ -312,6 +312,8 @@ export interface StyleDef {
   bpm: number;
   /** F1 (spec 10.1): the bpm a launch draw may roll, low and high, inclusive; missing: the bpm plus or minus 2. */
   bpmRange?: [number, number];
+  /** F5 (spec 10.4): the Colour stops the vibe allows, darkest and brightest (-2..0 and 0..2); missing: all five. */
+  colour?: [number, number];
   /** F1 (spec 10.2): one of the top vibes, the ones the launch bag draws from. */
   top?: boolean;
   swing?: number;

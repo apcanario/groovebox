@@ -23,6 +23,8 @@ export interface Pending {
   toggles: PendingToggle[];
   /** A progression landing on the bar line (P4); absent when none. */
   chords?: PendingChords;
+  /** F5 (spec 10.4): a Colour stop landing on the bar line; absent when none. */
+  colour?: number;
 }
 
 function sameChords(a: PendingChords, b: PendingChords): boolean {
@@ -42,6 +44,7 @@ export class SwitchQueue {
   private section: number | null = null;
   private toggles = new Map<string, PendingToggle>();
   private chords: PendingChords | null = null;
+  private colour: number | null = null;
 
   /** Queue a switch to section `target` while `playing` plays. Tapping it again cancels it. */
   queueSection(target: number, playing: number): void {
@@ -64,6 +67,11 @@ export class SwitchQueue {
     this.chords = this.chords && sameChords(this.chords, c) ? null : copyChords(c);
   }
 
+  /** F5: queue a Colour stop for the bar line. One waits at a time; the same stop again cancels it. */
+  queueColour(stop: number): void {
+    this.colour = this.colour === stop ? null : stop;
+  }
+
   isPendingToggle(section: number, instrument: InstrumentId): boolean {
     return this.toggles.has(`${section}:${instrument}`);
   }
@@ -71,11 +79,12 @@ export class SwitchQueue {
   pending(): Pending {
     const out: Pending = { section: this.section, toggles: [...this.toggles.values()] };
     if (this.chords) out.chords = copyChords(this.chords);
+    if (this.colour !== null) out.colour = this.colour;
     return out;
   }
 
   get empty(): boolean {
-    return this.section === null && this.toggles.size === 0 && this.chords === null;
+    return this.section === null && this.toggles.size === 0 && this.chords === null && this.colour === null;
   }
 
   /** Take everything that is pending, leaving the queue empty. Called on the bar line. */
@@ -84,6 +93,7 @@ export class SwitchQueue {
     this.section = null;
     this.toggles.clear();
     this.chords = null;
+    this.colour = null;
     return out;
   }
 
@@ -111,6 +121,7 @@ export class SwitchQueue {
     c.section = this.section;
     if (toggles) for (const [k, t] of this.toggles) c.toggles.set(k, { ...t });
     c.chords = this.chords && copyChords(this.chords);
+    c.colour = this.colour;
     return c;
   }
 }
@@ -124,6 +135,8 @@ export function mergePending(a: Pending, b: Pending): Pending {
   const out: Pending = { section: b.section ?? a.section, toggles };
   const chords = b.chords ?? a.chords;
   if (chords) out.chords = chords;
+  const colour = b.colour ?? a.colour;
+  if (colour !== undefined) out.colour = colour;
   return out;
 }
 

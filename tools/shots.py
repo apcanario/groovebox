@@ -1309,6 +1309,64 @@ PULSE = """() => [...document.querySelectorAll('.deskgrid .cell.live.on .pulse')
 })"""
 
 
+def walk_harmony_fingers(page, failures: list) -> None:
+    """F5 slice d (spec 9.6, 10.4; F5 Done-when "pad plus Cut plus DROP held together all act"): at the desk (1280 x 800,
+    Simple, the Harmony panel), the transport playing, three real touch points: a finger on the harmony pad, one on Cut,
+    one on DROP; all three act while the others stay down (the pad's position is set, Cut is held, the drop is armed).
+    Then, pad and Cut still held, a fourth finger taps a section pad, which queues. Lifting every finger lets the pad
+    go home and Cut go. DROP and the section are put back. Leaves the desk at 1280 x 800 in Simple."""
+    if not page.evaluate(f"{E}.playing"):
+        failures.append("harmony fingers: the transport is not playing")
+        return
+    held = f"(() => {E}.punchState().find((s) => s.pad === 'cut').held)()"
+    page.set_viewport_size({"width": 1280, "height": 800})
+    if not _wait(page, "document.documentElement.dataset.size === 'landscape'", 2.0):
+        failures.append("harmony fingers: 1280x800 is not the desk")
+        return
+    page.click('[data-appmode="simple"]')
+    page.click('.rail [data-tab="harmony"]')
+    _settle(page)
+    if page.evaluate(f"{E}.dropShown().intent") != "off":
+        page.evaluate(f"{E}.drop()")
+        _wait(page, f"{E}.dropShown().intent === 'off' && {E}.dropShown().phase === 'off'", 20.0)
+    pad, cut, drop = _mid(page, ".hpad .hlanes"), _mid(page, '.punchpads [data-punch="cut"]'), _mid(page, "#drop")
+    playing = page.evaluate(f"{E}.position().section")
+    other = (playing + 1) % page.evaluate(f"{E}.getSong().sections.length")
+    sec = _mid(page, f'.secs [data-strip="{other}"]')
+    if not (pad and cut and drop and sec):
+        failures.append(f"harmony fingers: missing at the desk: pad {pad}, Cut {cut}, DROP {drop}, section {sec}")
+        return
+    t = Fingers(page)
+    t.down(1, *pad)
+    t.down(2, *cut)
+    t.down(3, *drop)
+    time.sleep(0.15)
+    t.up(3)
+    time.sleep(0.2)
+    st = page.evaluate(f"({{ pad: {E}.harmonyState().pos !== null, cut: {held}, drop: {E}.dropShown().intent }})")
+    if not (st["pad"] and st["cut"] and st["drop"] == "on"):
+        failures.append(f"harmony fingers: pad, Cut and DROP touched together do not all act: {st} (wanted the pad set, Cut held, DROP on)")
+    t.down(3, *sec)
+    time.sleep(0.1)
+    t.up(3)
+    time.sleep(0.2)
+    st = page.evaluate(f"({{ pad: {E}.harmonyState().pos !== null, cut: {held}, sec: {E}.pendingShown().section, held: {E}.dropShown().queued }})")
+    # During the drop's build a tapped section may wait for the drop (spec 8.9): queued either way.
+    if not (st["pad"] and st["cut"] and other in (st["sec"], st["held"])):
+        failures.append(f"harmony fingers: a section tapped with the pad and Cut held: {st} (wanted the pad set, Cut held, section {other} queued)")
+    t.lift_all()
+    if not _wait(page, f"{E}.harmonyState().pos === null && !{held}", 1.0):
+        failures.append("harmony fingers: lifting every finger left the pad or Cut held")
+    # Put DROP and the section back.
+    if other in (page.evaluate(f"{E}.pendingShown().section"), page.evaluate(f"{E}.dropShown().queued")):
+        page.evaluate(f"{E}.switchSection({other})")
+    if page.evaluate(f"{E}.dropShown().intent") == "on":
+        page.evaluate(f"{E}.drop()")
+    _wait(page, f"{E}.dropShown().phase === 'off' && {E}.dropShown().intent === 'off'", 40.0)
+    page.click('.rail [data-tab="chords"]')
+    _settle(page)
+
+
 def walk_fingers(page, failures: list) -> None:
     """T3 slice c (spec 9.5, 9.6), the transport playing. Many fingers: on the phone's Mix master page two dials turned
     at once, each by its own finger, end with their own values; at the desk an XY pad moved while a finger holds Cut, and
@@ -1846,6 +1904,8 @@ def main() -> int:
             walk_punch(page, failures, True)
             # T3 slice c: many fingers, and the movement on and off.
             walk_fingers(page, failures)
+            # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad.
+            walk_harmony_fingers(page, failures)
             page.click("#play")
             _wait(page, f"!{E}.playing", 3.0)
             walk_punch(page, failures, False)

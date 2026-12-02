@@ -9,6 +9,8 @@ export default {
   top: true,
   key: "G",
   mood: "dark",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [0, 1],
   // F2 (spec 10.3's Drums, 10.5): Minimal, short dry kick: Machine's short tail, a sharp click;
   // Root tunes the kick to the song's key.
   patches: {

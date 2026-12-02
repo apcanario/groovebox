@@ -36,7 +36,8 @@ export function fnv(s: string): string {
   return h.toString(16).padStart(8, "0");
 }
 export const outsideMelody = (id: string): string => {
-  const { melody: _m, ...rest } = STYLES[id];
+  // F5 (spec 10.4) names the `colour` clamp as a new block of the top vibes' files; it is left out with `melody`.
+  const { melody: _m, colour: _c, ...rest } = STYLES[id];
   return fnv(JSON.stringify(rest));
 };
 

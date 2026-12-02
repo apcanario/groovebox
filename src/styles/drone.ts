@@ -14,6 +14,8 @@ export default {
   bpmRange: [60, 66],
   key: "D",
   mood: "dark",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [0, 2],
   // F2 (spec 10.3's Drums, 10.5): None: the kick soft for when Pedro adds one; Root tunes the kick to the song's key.
   patches: {
     drums: { patch: "soft", kick: { kickPunch: 0.3, kickClick: 0, kickRoot: 1 } },

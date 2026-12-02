@@ -10,6 +10,8 @@ export default {
   bpmRange: [86, 100],
   key: "A",
   mood: "house",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [-1, 2],
   // F2 (spec 10.3's Drums, 10.5): Downtempo: a gentle kick, a little click; Root tunes the kick to the song's key.
   patches: {
     drums: { patch: "dusty", kick: { kickPunch: 0.4, kickClick: 0.15, kickRoot: 1 } },

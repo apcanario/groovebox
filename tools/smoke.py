@@ -61,7 +61,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -4040,6 +4040,8 @@ def part_core(browser, page, failures: list, shot) -> None:
     # T3 slice c (spec 9.5, 9.6): two dials, an XY pad and a pad, three pads, each its own finger; the pads' pulse and
     # a moved dial's ghost with motion on and off.
     walk_fingers(page, failures)
+    # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad, each its own finger.
+    walk_harmony_fingers(page, failures)
     # P10d: later taps of Play and Stop in Simple and Advanced, and a Stop during a drop's build, each sampled.
     walk_play_button(page, failures, "core")
     page.click('[data-appmode="advanced"]')

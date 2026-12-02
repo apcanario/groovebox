@@ -61,6 +61,8 @@ import { PUNCH_PADS, type PunchPad } from "../music/punch.ts";
 import type { PunchState } from "./punch.ts";
 
 export * from "./song.ts";
+import { colourMoods, songColour } from "../music/colour.ts";
+export { COLOUR_STOPS, colourMoods, colourMood, songColour } from "../music/colour.ts";
 export { MOODS, MOOD_TABLE, NOTE_NAMES, type KeyName, type Mood } from "../music/scales.ts";
 export { degreeChords, type Chord } from "../music/chords.ts";
 export {
@@ -890,6 +892,25 @@ export class Engine {
     this.note("setProgression", [section, mood, chords]);
     this.changed();
     return ok;
+  }
+
+  /**
+   * F5 (spec 10.4): the Colour strip. Moves the song's mood to a stop (-2 darkest .. 2 brightest) around its home mood,
+   * the root unchanged, on the next bar line while playing (`pending().colour` shows it waiting), at once when stopped.
+   * Returns false for a stop with no mood (past the darkest or brightest scale, or outside the vibe's clamp).
+   */
+  setColour(stop: number): boolean {
+    const ok = this.seq.setColour(stop);
+    if (!ok) return false;
+    this.note("setColour", [stop]);
+    this.changed();
+    return ok;
+  }
+
+  /** F5: the Colour strip's view: the playing stop, the mood of each stop (darkest first, null where none). */
+  colourState(): { stop: number; moods: (Mood | null)[] } {
+    const c = songColour(this.seq.song);
+    return { stop: c.stop, moods: colourMoods(c.home, this.seq.colourClamp()) };
   }
 
   /** Pick a section's drum preset; drops its sequencer edit. Acts at once. */

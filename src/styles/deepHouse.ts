@@ -9,6 +9,8 @@ export default {
   top: true,
   key: "F",
   mood: "deep",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [-2, 1],
   // F2 (spec 10.3's Drums, 10.5): Thump or House shuffle, round kick: a middle sweep, a touch of click;
   // Root tunes the kick to the song's key.
   patches: {

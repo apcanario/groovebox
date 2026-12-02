@@ -6,7 +6,42 @@
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Ctx } from "./App.tsx";
+import { MOOD_TABLE } from "../engine/index.ts";
 import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, type PadCall, type PadState } from "./harmonyPad.ts";
+
+/**
+ * F5 slice d (spec 10.4): Colour, five stops from darker (bottom) to brighter (top) beside the lanes, the vibe's own
+ * mood in the middle. A stop lands on the next bar line (hatched until then); a stop with no mood (past the darkest or
+ * brightest scale, or outside the vibe's clamp) is shown dim and cannot be chosen.
+ */
+function ColourStrip({ ctx }: { ctx: Ctx }) {
+  const { engine, pending } = ctx;
+  const c = engine.colourState();
+  const stops = c.moods.map((m, i) => ({ stop: i - 2, mood: m }));
+  return (
+    <div class="hcolour" role="radiogroup" aria-label="Colour: darker to brighter, on the next bar line">
+      {stops.map(({ stop, mood }) => {
+        const on = stop === c.stop;
+        const queued = pending.colour === stop && !on;
+        return (
+          <button
+            key={stop}
+            class={`hstop${on ? " on" : ""}${queued ? " pending" : ""}${mood ? "" : " none"}`}
+            style={{ "--k": String(stop) }}
+            role="radio"
+            aria-checked={on}
+            aria-label={mood ? `Colour ${MOOD_TABLE[mood].simple}${queued ? ", on the next bar" : ""}` : "Colour: not in this vibe"}
+            data-colour={stop}
+            disabled={!mood}
+            onClick={() => engine.setColour(stop)}
+          >
+            {mood && <span>{MOOD_TABLE[mood].simple}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function HarmonyPad({ ctx }: { ctx: Ctx }) {
   const { engine, song, pos, playing } = ctx;
@@ -77,6 +112,7 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
           </span>
         )}
       </div>
+      <div class="hbody">
       <div
         class="hlanes"
         ref={lanesRef}
@@ -102,6 +138,8 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
           </div>
         ))}
         {dot && <i class="hdot" style={{ left: `${dot.expression * 100}%`, bottom: `${dot.height * 100}%` }} aria-hidden="true" />}
+      </div>
+      <ColourStrip ctx={ctx} />
       </div>
       <div class="hchips">
         {FOLLOW_CHIPS.map((c) => (

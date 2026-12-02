@@ -9,6 +9,8 @@ export default {
   top: true,
   key: "G",
   mood: "house",
+  // F5 (spec 10.4): the Colour stops this vibe allows, darkest and brightest.
+  colour: [-1, 2],
   // F2 (spec 10.3's Drums, 10.5): 2-step: a firm kick with click; Root tunes the kick to the song's key.
   patches: {
     drums: { patch: "punchy", kick: { kickPunch: 0.6, kickClick: 0.35, kickRoot: 1 } },
