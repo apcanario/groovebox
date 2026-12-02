@@ -516,7 +516,10 @@ export function setPick(store: LabStore, p: ShortPair, pick: LabPick): LabStore 
 
 /**
  * The early end: a vibe's third pair is shown unless its first two pairs both have a pick and the two agree
- * (the same answer once unmasked: the same version, or both Same, or both Neither).
+ * (the same answer once unmasked: the same version, or both Same, or both Neither). W5 review m5: a stored entry is read here (and in tally3) by its
+ * own stored order on purpose, whatever today's draw: the answer it unmasks to is what was heard. pickOf and setPick
+ * read it only under the pair's order, so a letter is never shown on a pair whose sides it does not name. Today's
+ * orders are fixed (LAB_STREAM3), so the two never differ.
  */
 export function vibeEnded(store: LabStore, vibe: string): boolean {
   const a = answerOf(stored3(store, vibe, 0));

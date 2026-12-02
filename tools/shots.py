@@ -1673,9 +1673,9 @@ def walk_lab_shots(browser, base: str, failures: list, out_dir: str | None) -> i
 
 
 def _walk_lab_size(browser, base: str, failures: list, out_dir: str | None, size) -> int:
-    """`#lab` at 360 x 640: no control under 48 px (SMALL and LAB_SMALL, as the frame walk and the smoke's walk_lab), no
-    lab label that overflows or wraps and a document no wider than the viewport (LAB_FIT), in round 2 (the default) and
-    round 1, at the top, at the first vibe and scrolled to the end, and with the fallback box Copy results shows when the clipboard refuses.
+    """`#lab` at each of LAB_SIZES: no control under 48 px (SMALL and LAB_SMALL, as the frame walk and the smoke's
+    walk_lab), no lab label that overflows or wraps and a document no wider than the viewport (LAB_FIT), in the short
+    round (the default), round 2 and round 1, at the top, at the first vibe and scrolled to the end, and with the fallback box Copy results shows when the clipboard refuses.
     Each screen is saved; a missing one fails the run. Returns the number of screens checked."""
     w, h = size
     ctx = browser.new_context(viewport={"width": w, "height": h})

@@ -3300,6 +3300,37 @@ LAB_LEAD = ("(() => { const e = window.__lab.engine(); if (!e) return null; cons
             " const sec = s.sections[e.position().section] || s.sections[0];"
             " return ['layer1', 'layer2'].find(l => sec.on[l] && sec[l].mode === 'generative') || null })()")
 
+# W5 review S2: the song the engine plays against the vibe's own song (window.__lab.vibe), in the section playing: the
+# lead layer's cutoff and level, and the Synth's and the other layer's on flags.
+LAB_SWITCHED = """(vibe) => { const L = window.__lab, e = L.engine(); if (!e) return null;
+  const s = e.getSong(), b = L.vibe(vibe), i = e.position().section, sec = s.sections[i], bs = b.sections[i];
+  const lead = ['layer1', 'layer2'].find(l => sec.on[l] && sec[l].mode === 'generative'); if (!lead) return null;
+  const other = lead === 'layer1' ? 'layer2' : 'layer1';
+  return { lead, cutoff: s.patches[lead].cutoff, level: s.patches[lead].level, baseCutoff: b.patches[lead].cutoff,
+    baseLevel: b.patches[lead].level, synth: sec.on.synth, other: sec.on[other], baseSynth: bs.on.synth,
+    baseOther: bs.on[other] } }"""
+
+
+def lab_switch_check(page, vibe: str, fwd: bool, brt: bool, label: str, failures: list):
+    """Bright lead and Lead forward as the engine plays them (MELODY-SPEC 8.5): with Bright lead the lead's cutoff at
+    least 0.85 and its level above the vibe's (raised 4 dB, at most 1), without it the vibe's; with Lead forward the
+    Synth and the other layer off, without it the vibe's flags. Returns what it read, to compare sides."""
+    r = page.evaluate(LAB_SWITCHED, vibe)
+    if r is None:
+        failures.append(f"lab: {label}: no lead layer to read Bright lead and Lead forward on")
+        return None
+    if brt:
+        cut, lvl = max(r["baseCutoff"], 0.85), min(1.0, r["baseLevel"] * 10 ** (4 / 20))
+        if r["cutoff"] < 0.85 or not r["level"] > r["baseLevel"] or abs(r["cutoff"] - cut) > 1e-6 or abs(r["level"] - lvl) > 1e-5:
+            failures.append(f"lab: {label}: Bright lead is not in the song the engine plays: {r}")
+    elif r["cutoff"] != r["baseCutoff"] or r["level"] != r["baseLevel"]:
+        failures.append(f"lab: {label}: the lead's patch is not the vibe's with Bright lead off: {r}")
+    if fwd and (r["synth"] or r["other"]):
+        failures.append(f"lab: {label}: Lead forward is not in the song the engine plays: {r}")
+    if not fwd and (r["synth"] != r["baseSynth"] or r["other"] != r["baseOther"]):
+        failures.append(f"lab: {label}: the on flags are not the vibe's with Lead forward off: {r}")
+    return (r["lead"], r["cutoff"], r["level"], r["synth"], r["other"])
+
 
 def lab_level(page, seconds: float, settle: float, layer: str | None = None) -> float:
     """read_level for the lab page, whose engine is window.__lab.engine(): the master, or one layer's own level."""
@@ -3390,6 +3421,8 @@ def walk_lab(browser, failures: list) -> None:
             level = lab_level(page, 3.0, 0.3, lead)
             hits = page.evaluate(f"{E}.engine().attacks()") - before
             version = page.evaluate(f"{E}.engine().getSong().leadVersion")
+            if key.endswith((":r2:A", ":r2:B", ":r2:C")):
+                lab_switch_check(page, "deepTechno", False, False, f"Play {label}", failures)
             print(f"lab: Deep techno seed 1 {label} (leadVersion {version}): {lead} {level:.1f} dB, {hits} attacks")
             if level < -60:
                 failures.append(f"lab: Play {label}: the lead ({lead}) made no sound ({level:.1f} dB)")
@@ -3525,6 +3558,48 @@ def walk_lab(browser, failures: list) -> None:
 LAB_AGREE = "deepTechno"
 LAB_SPLIT = "melodicTechno"
 
+# W5 review E1: the 8 bars, counted from the engine's own positions, not from the page's counter. Armed before Play is
+# tapped: a listener on the engine (attached as soon as the page has one) stamps the time of every new bar it hears
+# playing and the time it first hears the engine stop. It ignores a stop before the side starts and anything after it.
+LAB_BARS_ARM = """() => { const p = { starts: [], first: null, stop: null, started: false, last: null };
+  window.__barProbe = p;
+  const attach = () => { const e = window.__lab.engine(); if (!e) return false;
+    const off = e.onPosition((pos) => { const t = performance.now() / 1000;
+      if (p.stop !== null) return;
+      if (!pos.playing) { if (p.started) { p.stop = t; off(); } return; }
+      if (!p.started) { p.started = true; p.first = pos.step; }
+      if (!p.last || pos.bar !== p.last.bar || pos.step < p.last.step) p.starts.push(t);
+      p.last = { bar: pos.bar, step: pos.step }; });
+    return true; };
+  if (!attach()) { const id = setInterval(() => { if (attach()) clearInterval(id); }, 2); } }"""
+
+
+def lab_bars(starts: list, stop, bar: float) -> tuple:
+    """Bars heard and the time they took: a bar counts when it started at least half a bar before the stop (the first
+    position of the bar the page stops on is not a bar heard); the span runs from the first bar's start to the stop."""
+    if stop is None or not starts:
+        return 0, 0.0
+    return sum(1 for t in starts if stop - t >= bar / 2), stop - starts[0]
+
+
+def lab_bars_ok(n: int, span: float, bar: float, want: int = 8) -> bool:
+    """Exactly `want` bars, and a span within half a bar of `want` bars: 7 bars, or 9 and more, cannot pass."""
+    return n == want and abs(span - want * bar) <= bar / 2
+
+
+def lab_bars_selftest() -> list:
+    """The measure against known stops at 124 BPM: a side stopped on the first position of bar k + 1 (as the page stops)
+    after k bars, with and without a late first position and timing jitter. Passes 8 only; returns what it got wrong."""
+    bar = 4 * 60 / 124
+    wrong = []
+    for k in range(5, 13):
+        for late, jit in [(0.0, 0.0), (0.05, 0.02), (0.0, -0.03)]:
+            starts = [i * bar + (late if i == 0 else 0.0) + (jit if i % 2 else 0.0) for i in range(k + 1)]
+            n, span = lab_bars(starts, k * bar + abs(jit), bar)
+            if lab_bars_ok(n, span, bar) != (k == 8):
+                wrong.append(f"{k} bars (late {late}, jitter {jit}): read {n} bars, {span:.2f} s")
+    return wrong
+
 
 def walk_lab_short(page, failures: list) -> None:
     """W5, on a fresh store: the short round as the page opens, both sides of Deep techno's first pair, the 8-bar stop,
@@ -3550,10 +3625,14 @@ def walk_lab_short(page, failures: list) -> None:
     if unfit:
         failures.append(f"lab: {len(unfit)} labels that do not fit at 1280 x 800 (short round): {unfit[:6]}")
 
+    wrong = lab_bars_selftest()
+    if wrong:
+        failures.append(f"lab: the 8-bar measure passes a side that is not 8 bars, or fails one that is: {wrong[:3]}")
     versions = {}
+    patches = {}
     for side in ["A", "B"]:
         key = f"{LAB_AGREE}:0:r3:{side}"
-        t0 = time.time()
+        page.evaluate(LAB_BARS_ARM)
         page.click(f'[data-lab-play="{key}"]')
         if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {key!r}", 5.0):
             failures.append(f"lab: short round Play {side} did not start")
@@ -3566,8 +3645,10 @@ def walk_lab_short(page, failures: list) -> None:
         level = lab_level(page, 3.0, 0.3, lead)
         hits = page.evaluate(f"{E}.engine().attacks()") - before
         versions[side] = page.evaluate(f"{E}.engine().getSong().leadVersion")
+        patches[side] = lab_switch_check(page, LAB_AGREE, True, True, f"short round Play {side}", failures)
         bpm = page.evaluate(f"{E}.engine().bpm")
-        want = 8 * 4 * 60 / bpm
+        bar = 4 * 60 / bpm
+        want = 8 * bar
         print(f"lab: short round Deep techno pair 1 {side} (leadVersion {versions[side]}): {lead} {level:.1f} dB, {hits} attacks")
         if level < -60:
             failures.append(f"lab: short round Play {side}: the lead ({lead}) made no sound ({level:.1f} dB)")
@@ -3577,18 +3658,35 @@ def walk_lab_short(page, failures: list) -> None:
             failures.append(f"lab: short round {side} did not stop by itself within 8 bars ({want:.1f} s) and 6 s")
             page.click(f'[data-lab-play="{key}"]')
             continue
-        took = time.time() - t0
-        heard = page.evaluate(f"{E}.heard()")
-        print(f"lab: short round {side} stopped after {heard} bars, {took:.1f} s (8 bars at {bpm} BPM: {want:.1f} s)")
-        if heard != 8 or took < want * 0.9:
-            failures.append(f"lab: short round {side} stopped after {heard} bars and {took:.1f} s, not 8 bars ({want:.1f} s)")
+        # Counted from the engine's positions (LAB_BARS_ARM), not the page's counter: exactly 8 bars, within half a bar.
+        wait_for(page, "window.__barProbe.stop !== null", 2.0)
+        probe = page.evaluate("window.__barProbe")
+        n, span = lab_bars(probe["starts"], probe["stop"], bar)
+        print(f"lab: short round {side} stopped after {n} bars by the engine's positions, {span:.2f} s from the first"
+              f" (8 bars at {bpm} BPM: {want:.2f} s; first step seen {probe['first']}; page counter {page.evaluate(f'{E}.heard()')})")
+        if probe["first"] is None or probe["first"] > 1:
+            failures.append(f"lab: short round {side}: the bar count missed the side's start (first step {probe['first']})")
+        if not lab_bars_ok(n, span, bar):
+            failures.append(f"lab: short round {side} stopped after {n} bars and {span:.2f} s, not 8 bars ({want:.2f} s)")
     if sorted(versions.values()) != [3, 4]:
         failures.append(f"lab: the short round's A and B are not versions 3 and 4: {versions}")
+    if len(patches) == 2 and patches["A"] != patches["B"]:
+        failures.append(f"lab: the short round's A and B play different lead patches or on flags: {patches}")
     # Play again: a side that stopped starts over; a second tap stops it.
     again = f"{LAB_AGREE}:0:r3:A"
     page.click(f'[data-lab-play="{again}"]')
     if not wait_for(page, f"!!{E}.engine() && {E}.engine().playing && {E}.playing() === {again!r}", 5.0):
         failures.append("lab: short round Play A did not play again")
+    # W5 review S2: a switch tapped while a side plays reaches the song the engine plays: Bright lead off gives back the
+    # vibe's patch, Lead forward off the vibe's on flags; both back on gives both back.
+    for sel, fwd, brt in [("[data-lab-bright]", True, False), ("[data-lab-forward]", False, False),
+                          ("[data-lab-forward]", True, False), ("[data-lab-bright]", True, True)]:
+        page.click(sel)
+        if not wait_for(page, f"{E}.forward() === {str(fwd).lower()} && {E}.bright() === {str(brt).lower()}"
+                              f" && {E}.engine().playing && {E}.playing() === {again!r}", 3.0):
+            failures.append(f"lab: short round Play A stopped or did not switch (Lead forward {fwd}, Bright lead {brt})")
+            continue
+        lab_switch_check(page, LAB_AGREE, fwd, brt, f"short round Play A (Lead forward {fwd}, Bright lead {brt})", failures)
     page.click(f'[data-lab-play="{again}"]')
     if not wait_for(page, f"!{E}.engine().playing", 3.0):
         failures.append("lab: a second tap on short round Play A did not stop it")

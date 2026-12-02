@@ -3389,10 +3389,6 @@ button:disabled {
 .lab-best {
   flex-basis: 100%;
 }
-/* W5: Lead forward and Bright lead side by side, half the row each, so neither label is cut off at 360 px. */
-.lab-switches .lab-btn {
-  flex: 1 1 0;
-}
 /* W5 (MELODY-SPEC 8.5): the short round's pairs, one block each: its place and vibe, Play A and B, then the one tap. */
 .lab-pair {
   display: flex;

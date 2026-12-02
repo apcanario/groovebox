@@ -427,7 +427,7 @@ Bands written before the thing they judge can be bent to fit it. So:
 - **Tally.** A second line beside round 1's: per vibe with a verdict, then the total, for each of v1, v3 and v4: kept, killed, best; and the count of seeds marked Same.
 - **Lead forward,** one switch for the whole page, off by default: the lab's song plays with the Synth and the other layer off in its section, so the lead is heard over drums and bass. It applies to every side alike and changes no level or patch. It answers "too quiet to judge" without touching the mix. Stored in the page's state only.
 - **Drone** shows a note that versions 3 and 4 are the same planner there, and offers round 1 only. So does **Ambient** since V2 (4.9).
-- A round switch at the top chooses which round's rows are shown; round 2 is the default. Both tally lines always show.
+- A round switch at the top chooses which round's rows are shown; round 2 is reachable from the round switch; the short round is the default (8.5). All three tally lines always show.
 
 ### 8.3 Copy results
 
@@ -452,8 +452,8 @@ Round 2 over twelve vibes is 96 seeds of three sides, 288 plays and up to five t
 - **Each side plays 8 bars and stops**, long enough for the theme to come back once (a 4-bar phrase twice; inside an 8-bar phrase A returns in bar 5). Play again is allowed. As an estimate, not measured: 11 to 16 seconds a side, so 8 to 16 minutes of sound for the whole round.
 - **One question, one tap a pair:** "Which one has a theme?" with A, B, Same (cannot tell them apart) and Neither (both boring). No Keep or Kill.
 - **The lead is audible by default.** Lead forward (8.2) is on, and so is **Bright lead**, a second switch: in the lab's copy of the song only, the lead layer's filter is opened to a fixed setting and its level raised by a fixed amount, the same on both sides. It is for judging notes, not the patch; the jam's sound is not changed and nothing is saved. Both switches can be turned off, and Bright lead is offered in rounds 1 and 2 as well, off by default there.
-- **Resumable.** Every tap is stored at once under `vibe:index:r3` as `{ order: [vA, vB], pick?: "A" | "B" | "same" | "neither" }`; the page shows "pair n of 30" and opens at the first pair with no pick. `parseStore` keeps all three shapes.
-- **Tally.** A third line: per vibe and in total, picks for v3, picks for v4, Same, Neither. Copy results is unchanged (the raw store).
+- **Resumable.** Every tap is stored at once under `vibe:index:r3` as `{ order: [vA, vB], pick?: "A" | "B" | "same" | "neither" }`; the page shows "pair n of 30" and opens at the first pair with no pick. "pair n of 30" is the pair's place among all 30, so it skips a number when a vibe ends early. `parseStore` keeps all three shapes.
+- **Tally.** A third line: per vibe and in total, picks for v3, picks for v4, Same, Neither. Copy results is unchanged (the raw store). A pick on a third pair that is later hidden (its vibe's first two picks changed to agree) stays stored and in Copy results but is not in the tally line, so M9 counts from `tally3` on the pasted store, not from the raw entries.
 - **What M9 does with it:** a vibe moves to version 4 when version 4 is picked on two of its pairs. Two answers of Neither put the vibe in C60 as "boring on both planners", for V3. Anything else stays on 3.
 - **Checks:** `lab.test.ts`: the three seeds are `labSeeds`' first three; the two sides are one song but for `leadVersion`; the early end; a pick survives a reload; the tally unmasks by the stored order; Bright lead changes the lab's song only and both sides alike. Smoke core, `walk_lab`: both sides sound on Deep techno's first pair and stop after 8 bars; a pick is stored; only `groovebox.lab` is written; no control under 48 px at 360 x 640 and 1280 x 800.
 

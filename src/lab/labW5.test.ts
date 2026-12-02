@@ -221,9 +221,13 @@ describe("W5: one tap a pair, the early end, resuming (8.5)", () => {
     expect(shownPairs(st, VIBES).length).toBe(29);
     // Two Neithers agree too, and two Sames.
     for (const k of ["neither", "same"] as LabPick[]) expect(vibeEnded(setPick(setPick({}, p0, k), p1, k), v)).toBe(true);
-    // The same letter on both is not the same answer when the orders differ.
-    const lettersAgree = setPick(setPick({}, p0, "A"), p1, "A");
-    expect(vibeEnded(lettersAgree, v)).toBe(p0.order[0] === p1.order[0]);
+    // The same letter on both is not the same answer when the orders differ (W5 review m4: Melodic techno, whose first
+    // two pairs are drawn in opposite orders): A, A splits it; A, B agrees.
+    const m = "melodicTechno";
+    const [q0, q1] = [0, 1].map((i) => of(m, i));
+    expect(q0.order).not.toEqual(q1.order);
+    expect(vibeEnded(setPick(setPick({}, q0, "A"), q1, "A"), m)).toBe(false);
+    expect(vibeEnded(setPick(setPick({}, q0, "A"), q1, "B"), m)).toBe(true);
     // A split shows the third.
     st = setPick(setPick({}, p0, sideFor(p0, 4)), p1, sideFor(p1, 3));
     expect(vibeEnded(st, v)).toBe(false);
@@ -348,11 +352,11 @@ describe("W5: Bright lead and Lead forward (8.5)", () => {
     expect(brightPatch({ cutoff: 0.95, level: 0.9 })).toEqual({ cutoff: 0.95, level: 1 });
   });
 
-  it("the switches write nothing: a pick's save writes only groovebox.lab", () => {
+  // W5 review m6: what the switches write is walk_lab's check (four toggles, storage byte for byte); this one is the save.
+  it("a short round pick's save writes only groovebox.lab", () => {
     const fs = new FakeStorage();
     const ls = globalThis.localStorage as Storage | undefined;
     const p = shortPairs(VIBES)[0];
-    labSong(vibeSong(p.vibe)!, vibeStart(p.vibe), p.seed, 4, true, true);
     saveStore(fs, setPick(loadStore(fs), p, "A"));
     expect(fs.writes).toEqual([LAB_KEY]);
     if (ls) expect(ls.length).toBe(0);

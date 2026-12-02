@@ -607,6 +607,7 @@ The lead styles, their names and their twelve knobs (8.5) stay. What changes is 
 - **Measured, per phrase** (`src/music/leadMeasure.ts`, pure): share of moves that are steps; share of strong onsets on chord tones; share of bars that reuse the first bar's rhythm; range in scale steps; share of rest. Each profile sets a band for each; a unit test draws 8 seeds per top vibe and fails when a phrase falls outside its band.
 - **Old jams keep their notes.** A song stores `leadVersion`. A song saved before this phase plays through the old planner, note for note; a new jam uses the new one.
 - **The lab.** `#lab` on the built app is a plain page, not linked from the UI: per top vibe, 8 seeds, old planner against new on the same patch, shown as A and B in a random order, with keep and kill taps and a tally Pedro can read out. The measures say whether a line has a shape. Only his ears say whether it is good (CLAUDE.md).
+- **The lab's rounds.** Round 1 above is one of three since W5: round 2 (versions 1, 3 and 4) and the short round (versions 3 and 4, the default) follow it. `docs/MELODY-SPEC.md` 8 says what each does.
 - The numbers in this section are starting values.
 
 ### 10.4 The harmony pad

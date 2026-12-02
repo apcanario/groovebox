@@ -234,6 +234,9 @@ export function LabPage() {
       bright: () => bright,
       opened: () => opened,
       heard: () => heard,
+      // W5 review: the vibe's own song, for the smoke to compare against the song the engine plays (Bright lead, Lead
+      // forward). A fresh copy each call; the page never stores it.
+      vibe: (id: string) => vibeSong(id),
     };
   });
 
@@ -364,7 +367,7 @@ export function LabPage() {
         {roundBtn(1, "Round 1")}
         {roundBtn(2, "Round 2")}
       </div>
-      <div class="lab-bar lab-switches">
+      <div class="lab-bar">
         <button class={`lab-btn${forward ? " on" : ""}`} data-lab-forward aria-pressed={forward} onClick={toggleForward}>
           Lead forward {forward ? "on" : "off"}
         </button>
