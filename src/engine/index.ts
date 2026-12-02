@@ -3,6 +3,7 @@
  * switch section, toggle instrument, and reads pending switches and the playing position.
  * Notes are scheduled ahead on the audio clock by the transport; the UI's timers never schedule.
  */
+import { HARMONY_GLIDE, expressionOffset, releaseSeconds, type HarmonyFollow, type HarmonyPos } from "../music/harmony.ts";
 import { kickSetting, KICK_KEYS, type KickKey, type KickSettings, type KickShape } from "../music/kick.ts";
 import * as Tone from "tone";
 import { Graph, oscProbe } from "./audio.ts";
@@ -1192,6 +1193,45 @@ export class Engine {
     this.graph.punch.press(pad, down);
   }
 
+  /**
+   * F5 (spec 10.4): the harmony pad, the one engine call. A finger at { height, expression } (0..1 each), or null
+   * when it lifts. The lead window, the arp range, the synth's top voice and (switched in) pad and drone voicing
+   * follow the touched note from the next step, held notes gliding; the bass never follows. Expression is a filter
+   * and level offset on the instruments that follow, taken off on release over one beat. `latch` and `follow` as
+   * in `Sequencer.setHarmony`. Recorded. A latch changes the song (stored with the section).
+   */
+  harmony(pos: HarmonyPos | null, opts: { latch?: boolean; follow?: Partial<HarmonyFollow> } = {}): void {
+    const before = JSON.stringify(this.seq.song.sections[this.seq.section]?.harmony ?? null);
+    this.note("harmony", opts.latch === undefined && !opts.follow ? [pos] : [pos, opts]);
+    this.seq.setHarmony(pos, opts);
+    this.harmonyExpression(pos === null ? releaseSeconds(Tone.getTransport().bpm.value) : HARMONY_GLIDE);
+    if (JSON.stringify(this.seq.song.sections[this.seq.section]?.harmony ?? null) !== before) this.changed();
+  }
+
+  /** F5: the position acting now (the finger, else the section's latch), and what follows it. */
+  harmonyState(): { pos: HarmonyPos | null; follow: HarmonyFollow } {
+    return { pos: this.seq.harmonyNow(), follow: this.seq.harmonyFollow() };
+  }
+
+  /** F5: put the acting expression on every following instrument (and take it off the others) over `seconds`. */
+  private harmonyExpression(seconds: number): void {
+    const g = this.graph;
+    if (!g) return;
+    const pos = this.seq.harmonyNow();
+    const f = this.seq.harmonyFollow();
+    const sec = this.seq.song.sections[this.seq.section];
+    const off = pos ? expressionOffset(pos.expression) : { cents: 0, gain: 1 };
+    for (const id of ["synth", "layer1", "layer2"] as const) {
+      let follows = f.synth;
+      if (id !== "synth") {
+        const mode = sec?.[id].mode;
+        follows = mode === "generative" ? f.lead : mode === "arp" ? f.arp : f.pad;
+      }
+      const o = follows ? off : { cents: 0, gain: 1 };
+      g.instruments[id].channel.harmony(o.cents, o.gain, seconds);
+    }
+  }
+
   /** What every punch pad is doing now (held, start and end on the audio clock), for the pads to draw. */
   punchState(): PunchState[] {
     return this.graph ? this.graph.punch.state() : PUNCH_PADS.map((pad) => ({ pad, held: false, start: null, end: null }));
@@ -2280,6 +2320,8 @@ export class Engine {
     g.fxStep(time, r.step);
     // P10: the level follower reads every beat; a new section or song starts its reference afresh.
     if (r.applied?.section != null || r.loaded) {
+      // F5: the new section's latched position (or home) takes over the expression over one beat.
+      this.harmonyExpression(60 / tempo);
       this.beatEnergy.clear();
       this.lastBeats = [];
       // The landing bar (a new vibe's patches arriving, the last one's tails) is not the section's level: the

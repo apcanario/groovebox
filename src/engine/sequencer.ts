@@ -29,6 +29,22 @@ import {
   type SynthPreset,
 } from "../music/presets.ts";
 import { createRng, deriveSeed, type Rng } from "../music/random.ts";
+import {
+  FOLLOW_DEFAULT,
+  HARMONY_GLIDE,
+  HARMONY_JUMP,
+  arpAround,
+  cleanPos,
+  leadSteps,
+  openUp,
+  releaseSeconds,
+  shiftInScale,
+  touchedNote,
+  voiceUnder,
+  type HarmonyFollow,
+  type HarmonyPos,
+} from "../music/harmony.ts";
+import { leadKnobs, leadWindow } from "../music/leadKit.ts";
 import { voiceNotes, voicingShift } from "../music/morph.ts";
 import { DRONE_SWOOP, PAD_TRIM, swoopSeconds } from "../music/sound.ts";
 import { MOODS, scalePitchClasses, type KeyName, type Mood } from "../music/scales.ts";
@@ -278,6 +294,12 @@ export class Sequencer {
   private nextSong: { song: Song; section: number } | null = null;
   /** P7: per layer, the mode whose notes it holds now (Drone, or Pad with Swoop), and those notes; absent when none. */
   private holding = new Map<LayerInstrument, { mode: LayerMode; notes: number[] }>();
+  /** F5 (spec 10.4): the finger on the harmony pad (null: none), what follows it, and the touched note last step. */
+  private harmFinger: HarmonyPos | null = null;
+  private harmFollow: HarmonyFollow = { ...FOLLOW_DEFAULT };
+  private harmLast: number | null = null;
+  /** The finger came down from nothing: held voices jump rather than slide (a tap jumps). */
+  private harmJump = false;
 
   constructor(song: Song) {
     this.song = song;
@@ -713,6 +735,38 @@ export class Sequencer {
     return section ? chordAt(this.song, section, this.sectionStep + ahead).chord.notes.slice() : [];
   }
 
+  // ---- F5: the harmony pad (spec 10.4) -------------------------------------------------
+
+  /**
+   * The finger on the harmony pad, or null when it lifts. `latch` true stores the position with the playing section
+   * (a lifted finger then leaves it there); false clears the section's latched position; left out, a lift returns to
+   * the latched position if there is one, else home. `follow` switches what follows. Acts from the next step.
+   */
+  setHarmony(pos: HarmonyPos | null, opts: { latch?: boolean; follow?: Partial<HarmonyFollow> } = {}): void {
+    if (opts.follow) for (const k of Object.keys(FOLLOW_DEFAULT) as (keyof HarmonyFollow)[]) if (typeof opts.follow[k] === "boolean") this.harmFollow[k] = opts.follow[k]!;
+    const section = this.song.sections[this.current];
+    const p = pos === null ? null : cleanPos(pos);
+    if (pos !== null && !p) return;
+    if (p) {
+      this.harmJump = this.harmFinger === null && !section?.harmony;
+      this.harmFinger = p;
+      if (opts.latch && section) section.harmony = { ...p };
+    } else {
+      if (opts.latch && this.harmFinger && section) section.harmony = { ...this.harmFinger };
+      this.harmFinger = null;
+    }
+    if (opts.latch === false && section) delete section.harmony;
+  }
+
+  /** The position acting now: the finger, else the playing section's latched one, else null (home). */
+  harmonyNow(): HarmonyPos | null {
+    return this.harmFinger ?? this.song.sections[this.current]?.harmony ?? null;
+  }
+
+  harmonyFollow(): HarmonyFollow {
+    return { ...this.harmFollow };
+  }
+
   /** Produce the events of the next sixteenth. */
   next(): StepResult {
     const step = this.globalStep % STEPS_PER_BAR;
@@ -754,6 +808,17 @@ export class Sequencer {
     const chordStart = pos.starts || retrigger;
     const swing = sectionSwing(section);
     const shift = step % 2 === 1 ? swing : 0;
+    // F5: the touched note over the chord sounding now (the lanes redrawn, the height kept); the bass never follows.
+    const hp = this.harmonyNow();
+    const target = hp ? touchedNote(pos.chord, scalePitchClasses(this.song.key, this.song.mood), hp.height) : null;
+    const harm = {
+      target,
+      moved: target !== this.harmLast,
+      glide: target === null ? releaseSeconds(this.song.bpm) : this.harmJump ? HARMONY_JUMP : HARMONY_GLIDE,
+    };
+    this.harmLast = target;
+    this.harmJump = false;
+    const synthNotes = (n: number[]): number[] => (target !== null && this.harmFollow.synth ? voiceUnder(n, target) : n);
 
     if (now.has("drums")) {
       const grid = sectionDrumGrid(section);
@@ -788,10 +853,10 @@ export class Sequencer {
     if (now.has("synth")) {
       const rhythm = section.synth.rhythm;
       if (SYNTH_HOLD.has(rhythm)) {
-        if (chordStart || entered.has("synth") || restart.has("synth")) events.push({ inst: "synth", notes: pos.chord.notes, len: pos.remaining, vel: 0.7, shift });
+        if (chordStart || entered.has("synth") || restart.has("synth")) events.push({ inst: "synth", notes: synthNotes(pos.chord.notes), len: pos.remaining, vel: 0.7, shift });
       } else {
         for (const hit of SYNTH_RHYTHMS[rhythm]) {
-          if (hit.step === step) events.push({ inst: "synth", notes: hitNotes(pos.chord, hit), len: hit.len, vel: hit.vel, shift });
+          if (hit.step === step) events.push({ inst: "synth", notes: synthNotes(hitNotes(pos.chord, hit)), len: hit.len, vel: hit.vel, shift });
         }
       }
     }
@@ -803,7 +868,7 @@ export class Sequencer {
         continue;
       }
       const fresh = entered.has(id) || restart.has(id);
-      const ev = this.layerEvent(id, section, step, pos, chordStart || fresh, shift, fresh, chordStart || this.reshape.has(id), letGo);
+      const ev = this.layerEvent(id, section, step, pos, chordStart || fresh, shift, fresh, chordStart || this.reshape.has(id), letGo, harm);
       if (ev) events.push(ev);
     }
     this.reshape.clear();
@@ -873,6 +938,10 @@ export class Sequencer {
     c.sounding = new Set(this.sounding);
     c.retrigger = this.retrigger;
     c.restart = new Set(this.restart);
+    c.harmFinger = this.harmFinger && { ...this.harmFinger };
+    c.harmFollow = { ...this.harmFollow };
+    c.harmLast = this.harmLast;
+    c.harmJump = this.harmJump;
     c.nextSong = this.nextSong && { song: cloneSong(this.nextSong.song), section: this.nextSong.section };
     c.rec = this.rec && { ...this.rec, notes: cloneNotes(this.rec.notes), snap: null };
     c.prevRec = null;
@@ -940,22 +1009,29 @@ export class Sequencer {
     entering = false,
     moving = false,
     letGo: LayerInstrument[] = [],
+    harm: { target: number | null; moved: boolean; glide: number } = { target: null, moved: false, glide: HARMONY_GLIDE },
   ): NoteEvent | null {
     const p = section[id];
     const held = this.holding.get(id);
+    const f = this.harmFollow;
+    const t = harm.target;
+    // F5: Pad and Drone open upward to the touched note when switched in.
+    const voiced = (n: number[]): number[] => (t !== null && f.pad ? openUp(n, t) : n);
     if (p.mode === "drone" || (p.mode === "pad" && (p.pad.swoop ?? 0) > 0)) {
       // P7 (spec 8.10): a drone, or a pad with Swoop, holds its notes and glides them to the next chord's; it starts
       // them only when it begins sounding (switched on, a new mode, Play, a vibe) or held something else before.
-      const notes = voiceNotes(p.mode === "drone" ? droneNotes(pos.chord, p.drone) : pos.chord.notes.slice(0, 4), voicingShift(p.pad.voicing));
+      const notes = voiced(voiceNotes(p.mode === "drone" ? droneNotes(pos.chord, p.drone) : pos.chord.notes.slice(0, 4), voicingShift(p.pad.voicing)));
       const vel = 0.7 * PAD_TRIM;
       if (held && held.mode !== p.mode) letGo.push(id);
       if (!held || held.mode !== p.mode || entering) {
         this.holding.set(id, { mode: p.mode, notes });
         return { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, hold: true };
       }
-      if (!moving || sameNotes(held.notes, notes)) return null;
+      // F5: a move of the finger (or its release) glides the held notes at once; a chord change keeps its Swoop.
+      const byHand = !moving && harm.moved && f.pad;
+      if ((!moving && !byHand) || sameNotes(held.notes, notes)) return null;
       this.holding.set(id, { mode: p.mode, notes });
-      const seconds = swoopSeconds(p.pad.swoop ?? (p.mode === "drone" ? DRONE_SWOOP : 0));
+      const seconds = byHand ? harm.glide : swoopSeconds(p.pad.swoop ?? (p.mode === "drone" ? DRONE_SWOOP : 0));
       return { inst: id, mode: p.mode, notes, len: pos.remaining, vel, shift, glide: seconds };
     }
     if (held) {
@@ -969,7 +1045,7 @@ export class Sequencer {
       return {
         inst: id,
         mode: "pad",
-        notes: voiceNotes(pos.chord.notes.slice(0, 4), voicingShift(p.pad.voicing)),
+        notes: voiced(voiceNotes(pos.chord.notes.slice(0, 4), voicingShift(p.pad.voicing))),
         len: pos.remaining,
         vel: 0.7 * PAD_TRIM,
         shift,
@@ -979,7 +1055,8 @@ export class Sequencer {
       if (step % p.arp.rate !== 0) return null;
       const i = this.arpIndex.get(id) ?? 0;
       this.arpIndex.set(id, i + 1);
-      const midi = arpNote(pos.chord.notes, p.arp, i, this.arpRng.get(id)!);
+      const chord = t !== null && f.arp ? arpAround(pos.chord.notes, p.arp.octaves, t) : pos.chord.notes;
+      const midi = arpNote(chord, p.arp, i, this.arpRng.get(id)!);
       return { inst: id, mode: "arp", notes: [midi], len: p.arp.rate * p.arp.gate, vel: i % 4 === 0 ? 0.8 : 0.6, shift };
     }
     const key = `${this.current}:${id}`;
@@ -1000,14 +1077,21 @@ export class Sequencer {
     }
     const note = lead.step(step, p.gen, ctx);
     if (!note) return null;
+    // F5: the lead's window centres on the touched note; the line moves by scale steps, rhythm and contour kept.
+    let steps = 0;
+    if (t !== null && f.lead) {
+      const w = leadWindow(leadKnobs(p.gen).range, leadKnobs(p.gen).register);
+      steps = leadSteps(Math.round((w.lo + w.hi) / 2), t, ctx.scale);
+    }
+    const mv = (m: number): number => shiftInScale(m, steps, ctx.scale);
     return {
       inst: id,
       mode: "generative",
-      notes: [note.midi],
+      notes: [mv(note.midi)],
       len: note.len,
       vel: note.vel,
       shift,
-      ...(note.glideFrom !== undefined ? { glideFrom: note.glideFrom } : {}),
+      ...(note.glideFrom !== undefined ? { glideFrom: mv(note.glideFrom) } : {}),
       ...(note.accent ? { accent: true } : {}),
       ...(note.repeat ? { repeat: note.repeat } : {}),
     };

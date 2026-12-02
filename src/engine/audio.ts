@@ -371,6 +371,36 @@ class Channel {
     this.accentAt = t;
   }
 
+  /** F5 (spec 10.4): the harmony pad's expression, a level factor and a filter offset in cents added to the detune. */
+  private harmGain = 1;
+  private harmCents: ConstantSourceNode | null = null;
+
+  /**
+   * F5: set the expression offset, reaching it in about `seconds` (a slide's glide, or one beat on release). It adds to
+   * the filter's own settings: the offset rides on the detune beside the accent and the LFO, the level on the dial.
+   */
+  harmony(cents: number, gain: number, seconds: number): void {
+    const ctx = Tone.getContext();
+    const t = ctx.currentTime;
+    const tau = Math.max(0.005, seconds / 4);
+    if (cents !== 0 && !this.harmCents) {
+      const raw = ctx.rawContext as BaseAudioContext;
+      this.harmCents = raw.createConstantSource();
+      this.harmCents.offset.value = 0;
+      this.harmCents.connect(nativeParam(this.filter.detune));
+      this.harmCents.start();
+    }
+    if (this.harmCents) {
+      this.harmCents.offset.cancelScheduledValues(t);
+      this.harmCents.offset.setTargetAtTime(cents, t, tau);
+    }
+    if (gain === this.harmGain) return;
+    this.harmGain = gain;
+    const g = nativeParam(this.level.gain);
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(this.levelValue * this.trim * this.comp * gain, t, tau);
+  }
+
   /** Native resting cutoff in Hz (the envelope's base where there is one), for the smoke test (P3 review E1). */
   cutoffNative(): number {
     return nativeValue(this.envBase ? this.envBase.addend : this.filter.frequency);
@@ -393,7 +423,7 @@ class Channel {
         const q = 0.7 + clamp01(v) * (MAX_Q - 0.7);
         ramp(this.filter.Q, q, at);
         this.comp = qComp(q);
-        return void ramp(this.level.gain, this.levelValue * this.trim * this.comp, at);
+        return void ramp(this.level.gain, this.levelValue * this.trim * this.comp * this.harmGain, at);
       }
       case "drive":
         return this.setDrive(clamp01(v), at);
@@ -403,7 +433,7 @@ class Channel {
         return void ramp(this.reverbSend.gain, v, at);
       case "level":
         this.levelValue = v;
-        return void ramp(this.level.gain, v * this.trim * this.comp, at);
+        return void ramp(this.level.gain, v * this.trim * this.comp * this.harmGain, at);
       case "lfoRate":
         if (clamp01(v) === this.lfoRate) return;
         this.lfoRate = clamp01(v);

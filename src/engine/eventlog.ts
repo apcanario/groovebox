@@ -45,6 +45,8 @@ export const LOG_OPS = [
   "setMorph",
   // T3 (spec 9.4): a punch pad pressed or let go.
   "punch",
+  // F5 (spec 10.4): the harmony pad, a finger moved or lifted.
+  "harmony",
 ] as const;
 export type LogOp = (typeof LOG_OPS)[number];
 
@@ -88,6 +90,9 @@ export function coalesceKey(op: LogOp, a: readonly unknown[]): string | null {
     case "setGen":
     case "setFx":
       return `${op}:${String(a[0])}:${String(a[1])}:${keys(a[2])}`;
+    case "harmony":
+      // A slide merges; a lift never merges into the move before it.
+      return `${op}:${a[0] === null ? "off" : "on"}`;
     case "setDrop":
     case "setMorph":
       return `${op}:${keys(a[0])}`;

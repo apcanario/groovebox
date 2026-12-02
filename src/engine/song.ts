@@ -264,6 +264,8 @@ export interface Section {
   layer2: LayerPattern;
   /** Optional (P2): positions 0..1 of the macro dials that act on this section ("drums.swing", "layer1.busy"). */
   macros?: Record<string, number>;
+  /** Optional (F5, spec 10.4): the harmony pad's latched position, height and expression 0..1. Absent: none latched. */
+  harmony?: { height: number; expression: number };
 }
 
 /** The Mix tab's master knobs. Saved with the song (G5) so a reload keeps them. */
@@ -573,6 +575,10 @@ function checkSection(s: unknown, at: string, errors: string[]): void {
   if (isObj(s.drums) && s.drums.swing !== undefined && !inRange(s.drums.swing, 0, MAX_SWING))
     errors.push(`${at}.drums.swing: must be 0..${MAX_SWING}`);
   if (s.macros !== undefined) checkMacros(s.macros, `${at}.macros`, errors);
+  if (s.harmony !== undefined) {
+    const h = s.harmony;
+    if (!isObj(h) || !inRange(h.height, 0, 1) || !inRange(h.expression, 0, 1)) errors.push(`${at}.harmony: height and expression must be 0..1`);
+  }
   if (!isObj(s.bass) || !oneOf(s.bass.rhythm, BASS_PRESETS)) errors.push(`${at}.bass.rhythm: unknown preset`);
   if (!isObj(s.synth) || !oneOf(s.synth.rhythm, SYNTH_PRESETS)) errors.push(`${at}.synth.rhythm: unknown preset`);
   checkLayer(s.layer1, `${at}.layer1`, errors);
