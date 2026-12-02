@@ -1314,7 +1314,8 @@ def walk_harmony_fingers(page, failures: list) -> None:
     Simple, the Harmony panel), the transport playing, three real touch points: a finger on the harmony pad, one on Cut,
     one on DROP; all three act while the others stay down (the pad's position is set, Cut is held, the drop is armed).
     Then, pad and Cut still held, a fourth finger taps a section pad, which queues. Lifting every finger lets the pad
-    go home and Cut go. DROP and the section are put back. Leaves the desk at 1280 x 800 in Simple."""
+    go home and Cut go. DROP and the section are put back, and the desk's Chords panel. Leaves the phone at 390 x 844 in
+    Simple on the Play tab, as walk_fingers leaves it."""
     if not page.evaluate(f"{E}.playing"):
         failures.append("harmony fingers: the transport is not playing")
         return
@@ -1365,6 +1366,14 @@ def walk_harmony_fingers(page, failures: list) -> None:
     if not _wait(page, f"{E}.dropShown().phase === 'off' && {E}.dropShown().intent === 'none'", 10.0):
         failures.append(f"harmony fingers: DROP pressed again did not cancel its build: {page.evaluate(f'{E}.dropShown()')}")
     page.click('.rail [data-tab="chords"]')
+    _settle(page)
+    # F5 fix E1: put back the phone walk_fingers left (390 x 844, Simple, the Play tab); the desk has no Play tab.
+    page.set_viewport_size({"width": 390, "height": 844})
+    if not _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0):
+        failures.append("harmony fingers: 390x844 is not the phone")
+        return
+    page.click('[data-appmode="simple"]')
+    page.click('[data-tab="play"]')
     _settle(page)
 
 

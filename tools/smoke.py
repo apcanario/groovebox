@@ -4174,8 +4174,7 @@ def part_core(browser, page, failures: list, shot) -> None:
     walk_harmony_fingers(page, failures)
     # F5 slice e (spec 10.4): a recorded take of a slide across every lane in three vibes, no jump past the line.
     walk_harmony_slide(page, failures, SLIDE_VIBES, "harmony slide")
-    # Back on the desk's Chords panel, where walk_harmony_fingers left it (the Harmony panel has no Play tab to tap).
-    page.click('.rail [data-tab="chords"]')
+    # walk_harmony_fingers leaves the phone on the Play tab, and walk_harmony_slide puts back the viewport it found.
     # P10d: later taps of Play and Stop in Simple and Advanced, and a Stop during a drop's build, each sampled.
     walk_play_button(page, failures, "core")
     page.click('[data-appmode="advanced"]')
