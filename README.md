@@ -117,9 +117,9 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | W3 | Melody, settled: V2's lines (Ambient on version 3, Deep techno's Tension exempt), statements and the step back, Drift's held tone, endings in a small window, a developed slot always differs, B keeps A's first half | Done (1 Dec 2026); eight lines still false are listed as open (C60); heard only in `#lab` |
 | W4 | Melody, settled: ten profiles retuned (`tension` at about half the links), every `bands4` band set once from the 64-seed table, the final table pinned | Done (2 Dec 2026); 28 lines still false listed as open (C60), owner V3; heard only in `#lab` |
 | W5 | The lab's short round (versions 3 and 4, 30 pairs at most, one tap a pair) and a Bright lead switch | Done (2 Dec 2026); only `#lab`; H9 is next, Pedro's ears |
-| F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10), waits for bundle 11g |
+| F5 to F7 | Phase 4: the harmony pad, Perform on the Y700, Signature | Planned (spec 10); bundle 11g is done, H9 comes first |
 | G7 | Retouch from Pedro's notes | Always open |
-| M9 | New jams on lead version 4, vibe by vibe, from Pedro's round 2 tally | Planned, waits for the tally (H9, after bundle 11g) |
+| M9 | New jams on lead version 4, vibe by vibe, from Pedro's short round tally | Planned, waits for the tally (H9) |
 
 `docs/BACKLOG.md` is the live version of this table.
 
