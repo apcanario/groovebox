@@ -1309,6 +1309,34 @@ PULSE = """() => [...document.querySelectorAll('.deskgrid .cell.live.on .pulse')
 })"""
 
 
+def _harmony_build_cancel(page, failures: list, pad, drop) -> None:
+    """F5 second fix (spec 8.9, 9.6): with a finger holding the harmony pad, DROP is armed and its build begins; a
+    second finger's tap on DROP during the build (the non-primary tap `useTap` acts on) queues the cancel, and the build
+    ends on the next bar line instead of falling. Leaves the drop off and the pad home."""
+    bar = 240.0 / page.evaluate(f"{E}.getSong().bpm")
+    t = Fingers(page)
+    t.down(1, *pad)
+    page.evaluate(f"{E}.drop()")
+    if not _wait(page, f"{E}.dropShown().phase === 'build'", bar + 1.0):
+        failures.append(f"harmony fingers: DROP armed did not start its build on the next bar line: {page.evaluate(f'{E}.dropShown()')}")
+        t.lift_all()
+        return
+    t.down(2, *drop)
+    time.sleep(0.1)
+    t.up(2)
+    time.sleep(0.2)
+    st = page.evaluate(f"({{ pad: {E}.harmonyState().pos !== null, drop: {E}.dropShown() }})")
+    if not (st["pad"] and st["drop"]["phase"] == "build" and st["drop"]["intent"] == "cancel"):
+        failures.append(f"harmony fingers: DROP tapped by a second finger during its build, the pad held: {st} (wanted the pad set, the build's cancel queued)")
+    t.lift_all()
+    if not _wait(page, f"{E}.dropShown().phase === 'off' && {E}.dropShown().intent === 'none'", bar + 1.0):
+        failures.append(f"harmony fingers: DROP tapped again during its build did not end it on the next bar line: {page.evaluate(f'{E}.dropShown()')}")
+        if page.evaluate(f"{E}.dropShown().phase") == "on":
+            page.evaluate(f"{E}.drop()")
+        _wait(page, f"{E}.dropShown().phase === 'off'", 4 * bar + 2.0)
+    _wait(page, f"{E}.harmonyState().pos === null", 1.0)
+
+
 def walk_harmony_fingers(page, failures: list) -> None:
     """F5 slice d (spec 9.6, 10.4; F5 Done-when "pad plus Cut plus DROP held together all act"): at the desk (1280 x 800,
     Simple, the Harmony panel), the transport playing, three real touch points: a finger on the harmony pad, one on Cut,
@@ -1361,10 +1389,15 @@ def walk_harmony_fingers(page, failures: list) -> None:
     # Put DROP and the section back.
     if other in (page.evaluate(f"{E}.pendingShown().section"), page.evaluate(f"{E}.dropShown().queued")):
         page.evaluate(f"{E}.switchSection({other})")
-    if page.evaluate(f"{E}.dropShown().intent") == "on":
+    # F5 second fix: the walk takes about a bar, so the armed drop may have begun its build by now (its intent is then
+    # back to none); press DROP again in either case: armed it disarms, building it cancels on the next bar line.
+    v = page.evaluate(f"{E}.dropShown()")
+    if v["intent"] == "on" or (v["phase"] == "build" and v["intent"] == "none"):
         page.evaluate(f"{E}.drop()")
     if not _wait(page, f"{E}.dropShown().phase === 'off' && {E}.dropShown().intent === 'none'", 10.0):
         failures.append(f"harmony fingers: DROP pressed again did not cancel its build: {page.evaluate(f'{E}.dropShown()')}")
+    else:
+        _harmony_build_cancel(page, failures, pad, drop)
     page.click('.rail [data-tab="chords"]')
     _settle(page)
     # F5 fix E1: put back the phone walk_fingers left (390 x 844, Simple, the Play tab); the desk has no Play tab.

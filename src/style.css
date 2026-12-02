@@ -3566,6 +3566,35 @@ button:disabled {
 .hstop.none {
   background: var(--bg);
 }
+/* F5 second fix (spec 7: 48 px): where the lanes are shorter than five 48 px stops (360 x 640), the stops take two
+   columns in three rows: darkest at the bottom left, home across both in the middle, brightest at the top right. */
+.hbody {
+  container: hbody / size;
+}
+@container hbody (max-height: 247.98px) {
+  .hcolour {
+    width: 114px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(48px, 1fr));
+    grid-template-areas: "b1 b2" "h h" "d2 d1";
+  }
+  .hstop[data-colour="-2"] {
+    grid-area: d2;
+  }
+  .hstop[data-colour="-1"] {
+    grid-area: d1;
+  }
+  .hstop[data-colour="0"] {
+    grid-area: h;
+  }
+  .hstop[data-colour="1"] {
+    grid-area: b1;
+  }
+  .hstop[data-colour="2"] {
+    grid-area: b2;
+  }
+}
 .hlanes {
   flex: 1 1 0;
   min-width: 0;
