@@ -16,6 +16,7 @@ import {
   tally,
   tallyLine,
   type LabStore,
+  type SeedVerdicts,
 } from "./lab.ts";
 
 class FakeStorage {
@@ -126,9 +127,9 @@ describe("lab tally", () => {
     let st = setVerdict({}, "deepHouse", 0, d, "A", "keep");
     expect(st["deepHouse:0"]).toEqual({ newSide: d.newSide, A: "keep" });
     st = setVerdict(st, "deepHouse", 0, d, "A", "kill");
-    expect(st["deepHouse:0"].A).toBe("kill");
+    expect((st["deepHouse:0"] as SeedVerdicts).A).toBe("kill");
     st = setVerdict(st, "deepHouse", 0, d, "A", "kill");
-    expect(st["deepHouse:0"].A).toBeUndefined();
+    expect((st["deepHouse:0"] as SeedVerdicts).A).toBeUndefined();
   });
 
   it("survives a reload from storage", () => {

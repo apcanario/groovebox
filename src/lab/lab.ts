@@ -28,8 +28,8 @@ export interface SeedVerdicts {
   B?: Verdict;
 }
 
-/** Every verdict: round 1 by `vibe:seedIndex`, round 2 by `vibe:seedIndex:r2`. */
-export type LabStore = Record<string, SeedVerdicts | Round2Verdicts>;
+/** Every verdict: round 1 by `vibe:seedIndex`, round 2 by `vibe:seedIndex:r2`, the short round (3) by `vibe:seedIndex:r3`. */
+export type LabStore = Record<string, SeedVerdicts | Round2Verdicts | Round3Pick>;
 
 export interface LabSeed {
   /** The lead seed both planners play. */
@@ -79,6 +79,7 @@ export function labSong(
   seed: number,
   version: LeadVersion,
   forward = false,
+  bright = false,
 ): { song: Song; section: number; layer: "layer1" | "layer2"; forced: boolean } {
   const out: Song = structuredClone(song);
   const { section, layer, forced } = labSection(out, start);
@@ -96,10 +97,24 @@ export function labSong(
     sec[l].gen = { ...sec[l].gen, seed: l === layer ? seed : deriveSeed(seed, 1) };
     delete sec[l].seeds;
   }
+  // W5 (MELODY-SPEC 8.5), Bright lead: the lead layer's filter opened to BRIGHT_CUTOFF (never closed by it) and its level
+  // raised by BRIGHT_DB, in this copy only. The same on every side, so the sides still differ only in leadVersion.
+  if (bright) out.patches[layer] = brightPatch(out.patches[layer]);
   out.leadVersion = version;
   // M8: one name for every side, so the sides of a seed differ only in leadVersion.
   out.name = "Lab";
   return { song: out, section, layer, forced };
+}
+
+/** W5 (MELODY-SPEC 8.5): Bright lead's fixed filter setting, as the patch's cutoff (0..1; on a layer about 5 kHz). */
+export const BRIGHT_CUTOFF = 0.85;
+/** W5: Bright lead's fixed level raise, in dB; the level is held at 1, its top. */
+export const BRIGHT_DB = 4;
+
+/** A lead patch under Bright lead: cutoff at least BRIGHT_CUTOFF, level raised by BRIGHT_DB (at most 1); nothing else moves. */
+export function brightPatch<P extends { cutoff: number; level: number }>(p: P): P {
+  const level = Math.min(1, Math.round(p.level * Math.pow(10, BRIGHT_DB / 20) * 1e6) / 1e6);
+  return { ...p, cutoff: Math.max(p.cutoff, BRIGHT_CUTOFF), level };
 }
 
 const SIDES: readonly Side[] = ["A", "B"];
@@ -120,6 +135,11 @@ export function parseStore(raw: string | null): LabStore {
     if (R2_KEY.test(k)) {
       const r2 = parseRound2(e);
       if (r2) out[k] = r2;
+      continue;
+    }
+    if (R3_KEY.test(k)) {
+      const r3 = parseRound3(e);
+      if (r3) out[k] = r3;
       continue;
     }
     if (!/^[A-Za-z0-9]+:\d+$/.test(k) || !e || typeof e !== "object") continue;
@@ -156,7 +176,7 @@ export function tally(store: LabStore, vibes: readonly string[]): { byVibe: Reco
   const byVibe: Record<string, Tally> = {};
   const total = zero();
   for (const [k, entry] of Object.entries(store)) {
-    if (isRound2(entry)) continue;
+    if (isRound2(entry) || isRound3(entry)) continue;
     const e = entry;
     const vibe = k.slice(0, k.lastIndexOf(":"));
     if (!vibes.includes(vibe)) continue;
@@ -215,8 +235,9 @@ export interface Round2Verdicts {
 
 const R2_KEY = /^[A-Za-z0-9]+:\d+:r2$/;
 
-export function isRound2(e: SeedVerdicts | Round2Verdicts): e is Round2Verdicts {
-  return Array.isArray((e as Round2Verdicts).order);
+export function isRound2(e: SeedVerdicts | Round2Verdicts | Round3Pick): e is Round2Verdicts {
+  const o = (e as Round2Verdicts).order;
+  return Array.isArray(o) && o.length === 3;
 }
 
 export function seedKey2(vibe: string, index: number): string {
@@ -337,6 +358,203 @@ export function tallyLine2(store: LabStore, vibes: readonly string[], name: (id:
   const { byVibe, total } = tally2(store, vibes);
   const parts = vibes.filter((v) => byVibe[v]).map((v) => `${name(v)}: ${part2(byVibe[v])}`);
   return [...parts, `Total: ${part2(total)}`].join("; ");
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// W5 (MELODY-SPEC 8.5): the short round, round 3. Versions 3 and 4 on two sides, the ten banded vibes, the first three of
+// labSeeds each, 8 bars a side, one tap a pair: "Which one has a theme?" A, B, Same or Neither.
+
+/** The lab's rounds; the short round (3) is the page's default. */
+export type LabRound = 1 | 2 | 3;
+export const DEFAULT_ROUND: LabRound = 3;
+/** The stream of the short round's order draws, apart from LAB_STREAM and LAB_STREAM2 (labSeeds is not touched). */
+export const LAB_STREAM3 = 7303;
+/** Seeds per vibe in the short round: the first three of labSeeds. */
+export const SHORT_SEEDS = 3;
+/** Bars a side plays in the short round before it stops. */
+export const SHORT_BARS = 8;
+/** The versions the short round plays, one on each of A and B. */
+export const ROUND3_VERSIONS: readonly LeadVersion[] = [3, 4];
+/** The four top vibes the short round leaves out: no band (lab only, C41) or version 3's planner either way (MELODY-SPEC 5). */
+export const SHORT_OUT: readonly string[] = ["progressive", "dubTechno", "ambient", "drone"];
+/** A short round order: the version on A, then on B. */
+export type Order3 = [LeadVersion, LeadVersion];
+export const ORDERS3: readonly Order3[] = [
+  [3, 4],
+  [4, 3],
+];
+/** The one tap of a pair: a side, Same (cannot tell them apart) or Neither (both boring). */
+export type LabPick = "A" | "B" | "same" | "neither";
+export const PICKS: readonly LabPick[] = ["A", "B", "same", "neither"];
+/** A pick unmasked by its order: the version picked, or Same or Neither. */
+export type Answer = "v3" | "v4" | "same" | "neither";
+
+/** One pair's stored tap, with the order it was given under. */
+export interface Round3Pick {
+  order: Order3;
+  pick?: LabPick;
+}
+
+const R3_KEY = /^[A-Za-z0-9]+:\d+:r3$/;
+
+export function isRound3(e: SeedVerdicts | Round2Verdicts | Round3Pick): e is Round3Pick {
+  const o = (e as Round3Pick).order;
+  return Array.isArray(o) && o.length === 2;
+}
+
+export function seedKey3(vibe: string, index: number): string {
+  return `${vibe}:${index}:r3`;
+}
+
+/** The lab's switches as a round opens: Lead forward and Bright lead on in the short round, off in rounds 1 and 2. */
+export function roundDefaults(round: LabRound): { forward: boolean; bright: boolean } {
+  return round === 3 ? { forward: true, bright: true } : { forward: false, bright: false };
+}
+
+/** Bars a side plays before it stops: SHORT_BARS in the short round, null (until stopped) in rounds 1 and 2. */
+export function sideBars(round: LabRound): number | null {
+  return round === 3 ? SHORT_BARS : null;
+}
+
+/** The short round's vibes: `vibes` (in their order) without SHORT_OUT. */
+export function shortVibes(vibes: readonly string[]): string[] {
+  return vibes.filter((v) => !SHORT_OUT.includes(v));
+}
+
+/** A vibe's short round orders, one per seed, from LAB_STREAM3 (the same every visit). */
+export function labOrders3(vibe: string, count = SHORT_SEEDS): Order3[] {
+  let h = 0;
+  for (const c of vibe) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
+  const rng = createRng(deriveSeed(h, LAB_STREAM3));
+  const out: Order3[] = [];
+  for (let i = 0; i < count; i++) out.push([...ORDERS3[rng.int(ORDERS3.length)]] as Order3);
+  return out;
+}
+
+/** One pair of the short round: its place in the round (0-based, of shortVibes x SHORT_SEEDS), vibe, seed and order. */
+export interface ShortPair {
+  n: number;
+  vibe: string;
+  index: number;
+  seed: number;
+  order: Order3;
+}
+
+/** Every pair the short round can show (30 for the ten banded vibes), vibe by vibe, seed by seed. */
+export function shortPairs(vibes: readonly string[]): ShortPair[] {
+  const out: ShortPair[] = [];
+  for (const vibe of shortVibes(vibes)) {
+    const seeds = labSeeds(vibe).slice(0, SHORT_SEEDS);
+    const orders = labOrders3(vibe);
+    seeds.forEach((s, index) => out.push({ n: out.length, vibe, index, seed: s.seed, order: orders[index] }));
+  }
+  return out;
+}
+
+/** The planner a short round side plays under `order`. */
+export function sideVersion3(order: Order3, side: Side): LeadVersion {
+  return order[SIDES.indexOf(side)];
+}
+
+/** A stored pick unmasked by the order it was stored with; null without a pick. */
+export function answerOf(e: Round3Pick | undefined): Answer | null {
+  if (!e || !e.pick) return null;
+  if (e.pick === "same" || e.pick === "neither") return e.pick;
+  return vkey(sideVersion3(e.order, e.pick)) as "v3" | "v4";
+}
+
+function parseRound3(e: unknown): Round3Pick | null {
+  if (!e || typeof e !== "object" || Array.isArray(e)) return null;
+  const r = e as Record<string, unknown>;
+  if (!Array.isArray(r.order) || !ORDERS3.some((o) => sameOrder(o, r.order as number[]))) return null;
+  const entry: Round3Pick = { order: [...(r.order as Order3)] as Order3 };
+  if (PICKS.includes(r.pick as LabPick)) entry.pick = r.pick as LabPick;
+  return entry;
+}
+
+const stored3 = (store: LabStore, vibe: string, index: number): Round3Pick | undefined => {
+  const e = store[seedKey3(vibe, index)];
+  return e && isRound3(e) ? e : undefined;
+};
+
+/** A pair's stored pick, if it was given under this order. */
+export function pickOf(store: LabStore, p: ShortPair): LabPick | undefined {
+  const e = stored3(store, p.vibe, p.index);
+  return e && sameOrder(e.order, p.order) ? e.pick : undefined;
+}
+
+/** A tap on a pair: the store with the pick set (tapping the pick already set clears it). Stored at once by the page. */
+export function setPick(store: LabStore, p: ShortPair, pick: LabPick): LabStore {
+  const was = stored3(store, p.vibe, p.index);
+  const e: Round3Pick = was && sameOrder(was.order, p.order) ? { ...was, order: [...was.order] as Order3 } : { order: [...p.order] as Order3 };
+  if (e.pick === pick) delete e.pick;
+  else e.pick = pick;
+  return { ...store, [seedKey3(p.vibe, p.index)]: e };
+}
+
+/**
+ * The early end: a vibe's third pair is shown unless its first two pairs both have a pick and the two agree
+ * (the same answer once unmasked: the same version, or both Same, or both Neither).
+ */
+export function vibeEnded(store: LabStore, vibe: string): boolean {
+  const a = answerOf(stored3(store, vibe, 0));
+  const b = answerOf(stored3(store, vibe, 1));
+  return a !== null && a === b;
+}
+
+/** The pairs shown now: shortPairs without the third of a vibe that ended early. 20 to 30. */
+export function shownPairs(store: LabStore, vibes: readonly string[]): ShortPair[] {
+  return shortPairs(vibes).filter((p) => p.index < 2 || !vibeEnded(store, p.vibe));
+}
+
+/** Where the page opens: the first shown pair with no pick; null when every shown pair has one. */
+export function firstOpen(store: LabStore, vibes: readonly string[]): ShortPair | null {
+  return shownPairs(store, vibes).find((p) => !pickOf(store, p)) ?? null;
+}
+
+/** "pair n of 30": the pair's place in the whole round (1-based) over every pair the round can show. */
+export function pairLabel(p: ShortPair, vibes: readonly string[]): string {
+  return `pair ${p.n + 1} of ${shortVibes(vibes).length * SHORT_SEEDS}`;
+}
+
+export interface Tally3 {
+  v3: number;
+  v4: number;
+  same: number;
+  neither: number;
+}
+const zero3 = (): Tally3 => ({ v3: 0, v4: 0, same: 0, neither: 0 });
+
+/**
+ * The short round per vibe and in total, each pick unmasked by its stored order. Only shown pairs count: a third pair
+ * picked before its vibe's first two came to agree is hidden and not counted.
+ */
+export function tally3(store: LabStore, vibes: readonly string[]): { byVibe: Record<string, Tally3>; total: Tally3 } {
+  const byVibe: Record<string, Tally3> = {};
+  const total = zero3();
+  const sv = shortVibes(vibes);
+  for (const [k, e] of Object.entries(store)) {
+    if (!R3_KEY.test(k) || !isRound3(e)) continue;
+    const vibe = k.slice(0, k.indexOf(":"));
+    const index = Number(k.split(":")[1]);
+    if (!sv.includes(vibe) || index >= SHORT_SEEDS) continue;
+    if (index === 2 && vibeEnded(store, vibe)) continue;
+    const a = answerOf(e);
+    if (!a) continue;
+    const t = (byVibe[vibe] ??= zero3());
+    t[a]++;
+    total[a]++;
+  }
+  return { byVibe, total };
+}
+
+const part3 = (t: Tally3) => `v3 ${t.v3}, v4 ${t.v4}, same ${t.same}, neither ${t.neither}`;
+
+/** The short round's line: each vibe with a pick, in `vibes` order, then the total. */
+export function tallyLine3(store: LabStore, vibes: readonly string[], name: (id: string) => string = (id) => id): string {
+  const { byVibe, total } = tally3(store, vibes);
+  const parts = vibes.filter((v) => byVibe[v]).map((v) => `${name(v)}: ${part3(byVibe[v])}`);
+  return [...parts, `Total: ${part3(total)}`].join("; ");
 }
 
 /** Copy results (MELODY-SPEC 8.3): the raw string under LAB_KEY, verbatim; `{}` when there is none or it cannot be read. */
