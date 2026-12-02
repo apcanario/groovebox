@@ -3448,19 +3448,8 @@ button:disabled {
 }
 
 /* ---- F5: the harmony pad (spec 10.4) ---- */
-/* Phone Play tab: DROP, then Harmony, then Morph at the right edge (Morph keeps its place; DROP's row its top). */
-.droprow.hrow {
-  grid-template-columns: minmax(0, 1fr) 64px 104px;
-}
-/* Under 400 px wide DROP keeps the 186 px its build state needs ("DROP" and the bar count); Morph takes what is left. */
-@media (max-width: 399px) {
-  .droprow.hrow {
-    grid-template-columns: 186px 64px minmax(0, 1fr);
-  }
-  .droprow.hrow .tog.morph {
-    padding: 0 2px;
-  }
-}
+/* Phone Play tab (slice d): the Harmony switch is the section strip's first cell, under the grid's row heads; DROP and
+   Morph keep their row (P10's full-width tile). */
 .tog.harm {
   height: 56px;
   min-height: var(--hit);
@@ -3489,8 +3478,10 @@ button:disabled {
   height: 16px;
   flex: none;
 }
-.shell.atplay .tog.harm {
-  height: 48px;
+.secs .tog.harm {
+  height: auto;
+  min-height: var(--hit);
+  align-self: stretch;
 }
 .hpad {
   flex: 1 1 0;

@@ -362,6 +362,14 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   const [pending, setPending] = useState<Pending>(() => engine.pendingShown());
   const [chosen, setChosen] = useState<number | null>(null);
   const [tab, setTab] = useState<Tab>("play");
+  // F5 (spec 10.4): whether the phone's Play tab shows the harmony pad; kept across tab visits for the session (display
+  // only). A tablet rotated to a phone with Harmony chosen shows the Play tab with the pad.
+  const [padOn, setPadOn] = useState(false);
+  const padShown = padOn || tab === "harmony";
+  const togglePad = (): void => {
+    setPadOn(!padShown);
+    if (padShown && tab === "harmony") setTab("play");
+  };
   // T1: on a tablet the pads are always on screen, so the instrument half keeps its last panel while Play is chosen.
   const lastPanel = useRef<PanelTab>("chords");
   const panel = tabletPanel(tab, lastPanel.current);
@@ -484,7 +492,10 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   // On the Advanced Play tab the strip is the grid's column labels: indented under its four columns.
   // T1: on tablet landscape the strip is the desk grid's column labels in both modes.
   const gridStrip = size === "landscape" || ((tablet || tab === "play") && advanced);
-  const stripCols = `${gridStrip ? "var(--rowhead) " : ""}repeat(${count}, minmax(0, 1fr))`;
+  // F5 slice d (spec 10.4, 8.9): on a phone's Play tab the Harmony switch is the strip's first cell, in the column under
+  // the grid's row heads (Advanced's "Sections" label), in both modes, so DROP and Morph keep the whole of their row.
+  const harmonyCell = !tablet && (tab === "play" || tab === "harmony");
+  const stripCols = `${gridStrip || harmonyCell ? "var(--rowhead) " : ""}repeat(${count}, minmax(0, 1fr))`;
 
   // The pieces every layout shares (T1): the phone stacks them as spec 8.6 says; a tablet arranges them by spec 9.2 and 9.3.
   const header = (
@@ -535,7 +546,25 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   );
   const strip = (
     <div class="secs" style={{ gridTemplateColumns: stripCols }}>
-      {gridStrip && <div class="seclabel">Sections</div>}
+      {harmonyCell ? (
+        <button
+          id="harmony"
+          class={`tog harm ${padShown ? "on" : "off"}`}
+          style={{ "--c": "var(--teal)" }}
+          role="switch"
+          aria-checked={padShown}
+          aria-label={`Harmony pad: ${padShown ? "shown" : "hidden"}`}
+          data-harmony={padShown ? "on" : "off"}
+          onClick={togglePad}
+        >
+          <span class="mword">
+            <Icon thing="Harmony" />
+            <b>Harmony</b>
+          </span>
+        </button>
+      ) : (
+        gridStrip && <div class="seclabel">Sections</div>
+      )}
       {song.sections.map((s, i) => (
         <StripTile
           key={i}
@@ -620,7 +649,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
 
       <main class="body" ref={bodyRef}>
         {errors}
-        {ptab === "play" && <PlayTab ctx={ctx} pad={tab === "harmony" || undefined} />}
+        {ptab === "play" && <PlayTab ctx={ctx} pad={padShown} />}
         {ptab === "chords" && <ChordsTab ctx={ctx} />}
         {ptab === "mix" && <MixTab ctx={ctx} />}
         {(tab === "layer1" || tab === "layer2") &&
