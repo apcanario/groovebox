@@ -21,6 +21,7 @@ export const INST_NAME: Record<InstrumentId, "Drums" | "Bass" | "Synth" | "Layer
 /** The colour of each tab's marker and active icon. */
 export const TAB_COLOR: Record<Tab, string> = {
   play: "var(--coral)",
+  harmony: "var(--teal)",
   chords: "var(--yellow)",
   mix: "var(--orange)",
   ...INST_COLOR,
@@ -37,10 +38,12 @@ export function InstName({ id }: { id: InstrumentId }) {
 }
 
 export const TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"] as const;
-export type Tab = (typeof TABS)[number];
+/** F5: Harmony is a tablet rail panel only (spec 10.4); on a phone it is a control on the Play tab. */
+export type Tab = (typeof TABS)[number] | "harmony";
 
 export const TAB_NAME: Record<Tab, IconThing> = {
   play: "Play",
+  harmony: "Harmony",
   chords: "Chords",
   mix: "Mix",
   ...INST_NAME,

@@ -26,6 +26,7 @@ import { DeskPads } from "./tabs/DeskPads.tsx";
 import { DropButton } from "./drop.tsx";
 import { MorphButton } from "./morph.tsx";
 import { ChordsTab } from "./tabs/ChordsTab.tsx";
+import { HarmonyPad } from "./harmony.tsx";
 import { InstrumentTab } from "./tabs/InstrumentTab.tsx";
 import { MixTab } from "./tabs/MixTab.tsx";
 import { LayerTab } from "./tabs/LayerTab.tsx";
@@ -321,6 +322,7 @@ function TabletShell(p: {
       {land && rail}
       <main class="body" ref={p.bodyRef}>
         {p.errors}
+        {panel === "harmony" && <HarmonyPad ctx={ctx} />}
         {panel === "chords" && <ChordsTab ctx={ctx} />}
         {panel === "mix" && <MixTab ctx={ctx} />}
         {(panel === "layer1" || panel === "layer2") &&
@@ -607,18 +609,20 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   );
 
   if (tablet) return <TabletShell {...{ size, ctx, advanced, panel, setTab, bodyRef, header, errors, strip, transport, overlays }} />;
+  // F5: Harmony is a rail panel on a tablet; on a phone (after a rotation) it is the Play tab with the pad shown.
+  const ptab = tab === "harmony" ? "play" : tab;
 
   return (
     // P10d: "atplay" on the Play tab in both modes (the taller strip and DROP's row under the grid or the lanes, so DROP
     // and Morph keep one screen position); "now" on Simple's alone.
-    <div class={`shell${tab === "play" ? " atplay" : ""}${tab === "play" && !advanced ? " now" : ""}`}>
+    <div class={`shell${ptab === "play" ? " atplay" : ""}${ptab === "play" && !advanced ? " now" : ""}`}>
       {header}
 
       <main class="body" ref={bodyRef}>
         {errors}
-        {tab === "play" && <PlayTab ctx={ctx} />}
-        {tab === "chords" && <ChordsTab ctx={ctx} />}
-        {tab === "mix" && <MixTab ctx={ctx} />}
+        {ptab === "play" && <PlayTab ctx={ctx} pad={tab === "harmony" || undefined} />}
+        {ptab === "chords" && <ChordsTab ctx={ctx} />}
+        {ptab === "mix" && <MixTab ctx={ctx} />}
         {(tab === "layer1" || tab === "layer2") &&
           (advanced ? <LayerTab ctx={ctx} id={tab} key={tab} /> : <SimpleLayerTab ctx={ctx} id={tab} key={`s${tab}`} />)}
         {(tab === "drums" || tab === "bass" || tab === "synth") &&
@@ -632,20 +636,20 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       <nav
         class="tabs"
         style={{
-          "--ti": TABS.indexOf(tab),
-          "--ti4x": TABS.indexOf(tab) % 4,
-          "--ti4y": Math.floor(TABS.indexOf(tab) / 4),
-          "--tc": TAB_COLOR[tab],
+          "--ti": TABS.indexOf(ptab),
+          "--ti4x": TABS.indexOf(ptab) % 4,
+          "--ti4y": Math.floor(TABS.indexOf(ptab) / 4),
+          "--tc": TAB_COLOR[ptab],
         }}
       >
         <i class="marker" aria-hidden="true" />
         {TABS.map((t) => (
           <button
             key={t}
-            class={`tab${t === tab ? " on" : ""}`}
+            class={`tab${t === ptab ? " on" : ""}`}
             style={{ "--c": TAB_COLOR[t] }}
             data-tab={t}
-            aria-current={t === tab}
+            aria-current={t === ptab}
             onClick={() => setTab(t)}
           >
             <TabIcon tab={t} />

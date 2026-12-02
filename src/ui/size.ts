@@ -49,8 +49,8 @@ export function roomyFor(layout: SizeClass, height: number): boolean {
   return height >= (layout === "portrait" ? ROOMY_PORTRAIT_PX : ROOMY_PX);
 }
 
-/** The tabs the tablet rail and dock pick from (spec 9.2: Chords, Drums, Bass, Synth, Layer 1, Layer 2, Mix). */
-export const PANEL_TABS = ["chords", "drums", "bass", "synth", "layer1", "layer2", "mix"] as const;
+/** The tabs the tablet rail and dock pick from (spec 9.2: Chords, Drums, Bass, Synth, Layer 1, Layer 2, Mix; F5, spec 10.4: Harmony first). */
+export const PANEL_TABS = ["harmony", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 
 /**

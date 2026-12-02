@@ -121,6 +121,8 @@ export interface StepResult {
   step: number;
   /** Section playing at this step. */
   section: number;
+  /** F5: steps into the playing section at this step (its chord position; the harmony pad's chord strip). */
+  sectionStep?: number;
   events: NoteEvent[];
   /** Switches that landed on this step (only ever on step 0). */
   applied: Pending | null;
@@ -874,12 +876,13 @@ export class Sequencer {
     this.reshape.clear();
     const kept = LAYER_IDS.filter((id) => this.holding.has(id) && !events.some((e) => e.inst === id && "hold" in e && e.hold));
 
+    const atSectionStep = this.sectionStep;
     this.globalStep++;
     this.sectionStep++;
     const restarted = [...restart].filter((id) => now.has(id));
     const pads = {} as Record<LayerInstrument, PadParams | null>;
     for (const id of LAYER_IDS) pads[id] = section[id].mode === "pad" || section[id].mode === "drone" ? { ...section[id].pad } : null;
-    const result: StepResult = { bar, step, section: this.current, events, applied, stopped, retrigger, restarted, pads, loaded, letGo, kept };
+    const result: StepResult = { bar, step, section: this.current, sectionStep: atSectionStep, events, applied, stopped, retrigger, restarted, pads, loaded, letGo, kept };
     this.record(result, now, snap);
     return result;
   }

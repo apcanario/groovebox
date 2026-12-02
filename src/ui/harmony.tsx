@@ -1,0 +1,140 @@
+/**
+ * F5 slice b (spec 10.4): the harmony pad. The chord strip (the chord now, the next one with beats to go), the lanes
+ * (wide: the chord's tones with their role; thin: the scale between), low at the bottom, redrawn at every chord change
+ * while a held finger keeps its height; under them the follow chips and Latch. Up and down picks the note, left to
+ * right is expression. One pointer plays the pad; other fingers stay free for the punch pads, sections and DROP (9.6).
+ */
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { Ctx } from "./App.tsx";
+import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, type PadCall, type PadState } from "./harmonyPad.ts";
+
+export function HarmonyPad({ ctx }: { ctx: Ctx }) {
+  const { engine, song, pos, playing } = ctx;
+  const latched = !!song.sections[playing]?.harmony;
+  const [state, setState] = useState<PadState>({ finger: null, latch: latched });
+  const [, setRev] = useState(0);
+  const pointer = useRef<number | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  // The Latch switch follows the section heard: a section with a latched position shows it on.
+  useEffect(() => {
+    setState((s) => ({ ...s, latch: latched }));
+  }, [playing, latched]);
+  // A finger on the pad when it goes away (tab switch, Harmony closed) lifts.
+  useEffect(
+    () => () => {
+      if (pointer.current !== null) {
+        pointer.current = null;
+        send(padLift(stateRef.current).call);
+      }
+    },
+    [],
+  );
+  const send = (call: PadCall): void => {
+    engine.harmony(call[0], call[1]);
+    setRev((r) => r + 1);
+  };
+  const act = engine.harmonyState();
+  const view = padView(song, playing, pos.playing ? (pos.sectionStep ?? 0) : 0, act.pos);
+  const lanesRef = useRef<HTMLDivElement | null>(null);
+  const at = (e: PointerEvent) => posAt(e.clientX, e.clientY, lanesRef.current!.getBoundingClientRect());
+  const down = (e: PointerEvent): void => {
+    if (pointer.current !== null) return;
+    pointer.current = e.pointerId;
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    const r = padTouch(stateRef.current, at(e));
+    setState(r.state);
+    send(r.call);
+  };
+  const move = (e: PointerEvent): void => {
+    if (pointer.current !== e.pointerId) return;
+    const r = padTouch(stateRef.current, at(e));
+    setState(r.state);
+    send(r.call);
+  };
+  const up = (e: PointerEvent): void => {
+    if (pointer.current !== e.pointerId) return;
+    pointer.current = null;
+    const r = padLift(stateRef.current);
+    setState(r.state);
+    send(r.call);
+  };
+  const dot = act.pos;
+  return (
+    <div class="hpad" data-hpad>
+      <div class="hstrip" aria-live="off">
+        <span class="hnow">
+          <small>Now</small>
+          <b data-hchord>{view.now}</b>
+        </span>
+        {view.next && (
+          <span class="hnext">
+            <small>Next</small>
+            <b data-hnext>{view.next.name}</b>
+            <small class="hbeats">
+              in {view.next.beats} {view.next.beats === 1 ? "beat" : "beats"}
+            </small>
+          </span>
+        )}
+      </div>
+      <div
+        class="hlanes"
+        ref={lanesRef}
+        role="slider"
+        aria-label="Harmony pad: up and down picks the note, left to right is expression"
+        aria-valuemin={0}
+        aria-valuemax={1}
+        aria-valuenow={dot ? Math.round(dot.height * 100) / 100 : undefined}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      >
+        {view.lanes.map((l, i) => (
+          <div
+            key={`${i}:${l.midi}`}
+            class={`hlane${l.wide ? " wide" : ""}${i === view.touched ? " hit" : ""}`}
+            style={{ flexGrow: l.hi - l.lo }}
+            data-lane={l.midi}
+            data-wide={l.wide ? "1" : "0"}
+          >
+            {l.wide && <span>{l.label}</span>}
+          </div>
+        ))}
+        {dot && <i class="hdot" style={{ left: `${dot.expression * 100}%`, bottom: `${dot.height * 100}%` }} aria-hidden="true" />}
+      </div>
+      <div class="hchips">
+        {FOLLOW_CHIPS.map((c) => (
+          <button
+            key={c.key}
+            class={`chip tog ${act.follow[c.key] ? "on" : "off"}`}
+            role="switch"
+            aria-checked={act.follow[c.key]}
+            aria-label={`${c.label} follows the pad: ${act.follow[c.key] ? "on" : "off"}`}
+            data-follow={c.key}
+            onClick={() => send(padFollow(stateRef.current, c.key, !act.follow[c.key]))}
+          >
+            {c.label}
+          </button>
+        ))}
+        <button class="chip tog off locked" disabled aria-label="Bass never follows the pad" data-follow="bass">
+          Bass
+        </button>
+        <button
+          class={`chip tog latch ${state.latch ? "on" : "off"}`}
+          role="switch"
+          aria-checked={state.latch}
+          aria-label={`Latch: ${state.latch ? "on, the position stays with the section" : "off, release returns home"}`}
+          data-latch={state.latch ? "on" : "off"}
+          onClick={() => {
+            const r = padLatch(stateRef.current);
+            setState(r.state);
+            if (r.call) send(r.call);
+          }}
+        >
+          Latch
+        </button>
+      </div>
+    </div>
+  );
+}

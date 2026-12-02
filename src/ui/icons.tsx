@@ -75,6 +75,8 @@ export const ICON_FOR = {
   Direction: "swap_vert",
   Rate: "speed",
   Octaves: "height",
+  // F5 (spec 10.4): the harmony pad (its Play-tab control and tablet rail button), lanes stacked low to high.
+  Harmony: "height",
   // P10: the Mix tab's Drop page (its chip carries DROP's icon) and its group headings.
   Drop: "keyboard_double_arrow_down",
   Build: "trending_up",

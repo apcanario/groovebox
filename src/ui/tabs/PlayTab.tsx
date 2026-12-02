@@ -14,6 +14,12 @@ import { Lane, Playhead } from "../lanes.tsx";
 import { VibeControl } from "../vibes.tsx";
 import { DropButton } from "../drop.tsx";
 import { MorphButton } from "../morph.tsx";
+import { HarmonyPad } from "../harmony.tsx";
+import { Icon } from "../icons.tsx";
+import { useState } from "preact/hooks";
+
+/** F5: whether the phone's Play tab shows the harmony pad; kept across tab visits for the session (display only). */
+let padShown = false;
 
 function NowTile({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
   const { engine, song, pending, pos } = ctx;
@@ -83,22 +89,48 @@ function SongView({ ctx }: { ctx: Ctx }) {
   );
 }
 
-export function PlayTab({ ctx }: { ctx: Ctx }) {
+export function PlayTab({ ctx, pad }: { ctx: Ctx; pad?: boolean }) {
+  const [shown, setShownState] = useState(pad ?? padShown);
+  const setShown = (on: boolean): void => {
+    padShown = on;
+    setShownState(on);
+  };
   const drop = (
-    <div class="droprow">
+    <div class="droprow hrow">
       <DropButton ctx={ctx} />
+      {/* F5 (spec 10.4): the Harmony control swaps the lanes area (the lanes, or the grid) for the pad and back; DROP's
+          row keeps its place (PLAY_PLACE), Morph stays at its right edge. */}
+      <button
+        id="harmony"
+        class={`tog harm ${shown ? "on" : "off"}`}
+        style={{ "--c": "var(--teal)" }}
+        role="switch"
+        aria-checked={shown}
+        aria-label={`Harmony pad: ${shown ? "shown" : "hidden"}`}
+        data-harmony={shown ? "on" : "off"}
+        onClick={() => setShown(!shown)}
+      >
+        <span class="mword">
+          <Icon thing="Harmony" />
+          <b>Harmony</b>
+        </span>
+      </button>
       {/* P11 (spec 8.6, 8.11): the Morph switch beside DROP. */}
       <MorphButton ctx={ctx} />
     </div>
   );
   return (
-    <section class={`playtab ${ctx.advanced ? "song" : "nowview"}`}>
+    <section class={`playtab ${ctx.advanced ? "song" : "nowview"}${shown ? " harmony" : ""}`}>
       {ctx.advanced ? (
-        <SongView ctx={ctx} />
+        shown ? (
+          <HarmonyPad ctx={ctx} />
+        ) : (
+          <SongView ctx={ctx} />
+        )
       ) : (
         <>
           <VibeControl ctx={ctx} onOpen={ctx.openVibes} />
-          <NowView ctx={ctx} />
+          {shown ? <HarmonyPad ctx={ctx} /> : <NowView ctx={ctx} />}
         </>
       )}
       {/* P10 (spec 8.9): between the instruments and the section strip, full width. P10d (spec 8.6): in Advanced too,
