@@ -18,7 +18,7 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 11d | M5, M6, M7, M8 (Done) | Melody: the fourteen profiles for version 4 (most Done-when lines unmet, C52 to C54), the lab's round 2 and Copy results |
 | 11e | N1 (Done), N2 (Done), N3 (Done) | Melody fixes: the planner's missing features, the spec's conflicts, the fourteen profiles retuned until their `it.fails` marks release (C48 to C55) |
 | 11f | V1 (Done) | A Fable chat, built nothing: settled what bundle 11e left (`docs/reviews/V1.md`), revised `docs/MELODY-SPEC.md`, wrote bundle 11g |
-| 11g | W1 (Done), W2 (Done), V2 (Done), W3 (Done), W4 (Done), W5 | Melody, settled: an audit that tells the truth, a motif that leaves the chord (links), statements and endings that hold, ten profiles retuned. Only `#lab` plays it. W2's stop rule fired (2 of 10) and V2 settled it (`docs/reviews/V2.md`): no number stops the bundle again; what stays false is listed as open (C60) and Pedro's ear is next (H9), on the lab's short round W5 builds (30 pairs at most) |
+| 11g | W1 (Done), W2 (Done), V2 (Done), W3 (Done), W4 (Done), W5 (Done) | Melody, settled: an audit that tells the truth, a motif that leaves the chord (links), statements and endings that hold, ten profiles retuned. Only `#lab` plays it. W2's stop rule fired (2 of 10) and V2 settled it (`docs/reviews/V2.md`): no number stops the bundle again; what stays false is listed as open (C60) and Pedro's ear is next (H9), on the lab's short round W5 builds (30 pairs at most) |
 | 12 | F5, F6, F7 | Phase 4: the harmony pad, Perform on the Y700, Signature. Waits for bundle 11g |
 | 13 | G7, M9 | Retouch from notes; new jams on lead version 4, vibe by vibe, from the lab tally |
 
@@ -153,20 +153,9 @@ Rules for every row of this bundle:
 - **The two melody gates beside `check`:** every builder, reviewer and fixer of this bundle, and the main chat at each row's close (RUN.md 4 step 1), runs `npm run knobs` (every knob line through the harness at 64 seeds, about 80 s) and `npm run table` (the whole of `docs/reviews/melody-table.md`, knob column included, against the code, about 65 s; `MELODY_TABLE=write npm run table` regenerates it) beside `npm run check`. Both must pass; `check` does not run them (W1).
 - **Smoke:** only `#lab` plays version 4, so a slice that changes the planner runs `core` once (its `walk_lab` plays version 4), as RUN.md 3 says; a slice of tests, audit code or docs runs `npm run check` only.
 
-### W5. The lab's short round and Bright lead
-
-MELODY-SPEC 8.5 and 1.3 (V2, from Pedro on 1 Dec 2026: round 1 was hard to hear and too long to judge fairly). Two slices: a the pure part in `src/lab/lab.ts` (the pairs, the early end, the store's third shape, the tally line, Bright lead on the lab's copy of the song) with its tests; b the page and `walk_lab`.
-
-- The short round as 8.5 has it: versions 3 and 4, the ten banded vibes, the first three of `labSeeds`, 8 bars a side then stop, one tap of A, B, Same or Neither, a vibe ending when its first two pairs agree, "pair n of 30", open at the first pair with no pick. It is the page's default round.
-- Bright lead: a switch beside Lead forward, both on by default in the short round, Bright lead off by default in rounds 1 and 2. The builder picks the fixed filter setting and level, writes them in `docs/reviews/W5.md`, and lists them under Choices.
-- `LAB_KEY`, `LAB_SEEDS`, `LAB_STREAM`, `LAB_STREAM2`, `labSeeds` and every stored entry of rounds 1 and 2 are untouched (8.1).
-- README says what the lab's three rounds are and that H9 is the short one.
-
-**Done when:** a store holding only round 1 and round 2 entries parses, counts and reads out as before the row (tested on the existing fixtures); the short round's seeds are `labSeeds`' first three and its two sides are one song but for `leadVersion` (tested); a vibe whose first two pairs agree shows no third, and one that splits does (tested); a pick survives a reload and the page opens at the first pair with none (tested, and in `walk_lab`); the tally's third line unmasks by the stored order (tested); Bright lead and Lead forward change only the lab's copy of the song, the same on both sides, and write nothing but `groovebox.lab` (tested, and in `walk_lab`); each side stops after 8 bars (`walk_lab`); no control under 48 px and no wrapped or cut text at 360 x 640 and 1280 x 800 (`tools/shots.py`, looked at by the reviewer); `check`, `knobs`, `table` and `smoke` pass. In the reply: "For Pedro by hand" leads with H9 as the short round; Next is the starter, for bundle 12.
-
 ## Bundle 12: phase 4, the harmony pad, Perform and Signature
 
-**Waits for bundle 11g** (W1 to W4 Done, and no V row open): D12, melody before the pad. Read spec 10.2, 10.4 and 10.6, with 9.2 and 9.6, in full before any row of this bundle. A `Notes:` line may carry H5's four numbers and H6's three tracks.
+**Waits for bundle 11g** (W1 to W5 Done, and no V row open): D12, melody before the pad. Read spec 10.2, 10.4 and 10.6, with 9.2 and 9.6, in full before any row of this bundle. A `Notes:` line may carry H5's four numbers and H6's three tracks.
 
 ### F5. The harmony pad
 
@@ -258,6 +247,8 @@ Kept here so no row disappears without a record.
 - **V2.** Settle what bundle 11g could not (Fable chat). Moved to the top of bundle 11g on 1 Dec 2026 by W2's close: W2's stop rule fired (2 of 10). Done the same day (see Done).
 
 ## Done
+
+- **W5. The lab's short round and Bright lead** (2 Dec 2026). Built in two slices (a the pure part in `src/lab/lab.ts`: the pairs, the early end, the third store shape `vibe:index:r3`, the third tally line, Bright lead on the lab's copy of the song; b the page, `barStop`, `walk_lab` and the shots at 360 x 640 and 1280 x 800), reviewed (fix: `docs/reviews/W5-review.md`, 1 error, 2 should-fix, 7 minor, all applied: `walk_lab` counts the 8 bars from the engine's positions with a self-test that fails at 7 and at 9 or more, the song the engine plays is checked for both switches, MELODY-SPEC 8.2 and 8.5 as built). The lab opens on the short round (versions 3 and 4, the ten banded vibes, three seeds each, 20 to 30 pairs, 8 bars a side, one tap of A, B, Same or Neither); rounds 1 and 2 and every stored entry read as before (fixture taken at `db55d38`). Bright lead (filter at least 0.85, level +4 dB) and Lead forward are on by default in the short round and off in rounds 1 and 2; neither is stored. Only `#lab` changes; `LEAD_VERSION` 3. Choices 1 to 4 in `docs/reviews/W5.md` are for Pedro's veto. H9 is next for Pedro.
 
 - **W4. The ten banded profiles, and what is left for the ear** (2 Dec 2026). Built in three slices (a Deep techno, Melodic techno, Minimal techno, Deep house, 2-step; b Drum and bass, Breakbeat, Lo-fi, Downtempo, Synthwave and the knob lines of Progressive and Dub techno; c every `bands4` value set once from the 64-seed table, `tension` at about half the links, the table pinned), reviewed (fix: `docs/reviews/W4-review.md`, 2 errors, 4 should-fix, 7 minor, all applied: up to twenty `melody` values recorded for each of six open lines, the cost of `peak` "any" on Drum and bass range (6 to 13 of 64) stated, choices 10 to 14 listed for Pedro's veto, Deep house `pitches` [4, 4]). Only `#lab` plays version 4; `LEAD_VERSION` 3; style files changed only inside `melody`. 28 lines are still false, all owned by `V3` and named in C60; per-slice numbers and the fix pass in `docs/reviews/W4.md`. Minimal techno `endClosed` ends on the fifth on 64 of 64 because the pool holds neither the last chord's root nor its third: a spec question for V3.
 
