@@ -23,27 +23,33 @@ export const FOLLOW_DEFAULT: HarmonyFollow = { lead: true, arp: true, synth: tru
 export const HARMONY_GLIDE = 0.06;
 /** A tap jumps: the shortest glide the held voices take. */
 export const HARMONY_JUMP = 0.005;
-/** The lanes span two octaves from the chord's root (spec: an octave and a half to two). */
-export const LANE_SPAN = 24;
+/**
+ * The lanes span an octave from the chord's root, root to root (spec 10.4, F5 slice c): with the triad's tones wide
+ * and three times as tall as the scale notes between, every wide lane is at least 48 px on every target size.
+ */
+export const LANE_SPAN = 12;
 /** Wide lanes are this many times as tall as thin ones. */
-export const WIDE_WEIGHT = 2;
+export const WIDE_WEIGHT = 3;
+/** The cap on wide lanes: the chord's first three tones (root, 3rd, 5th) are wide; a 7th or 9th is a thin lane. */
+export const WIDE_TONES = 3;
 
 export type LaneRole = "root" | "3rd" | "5th" | "7th" | "9th";
 const ROLES: LaneRole[] = ["root", "3rd", "5th", "7th", "9th"];
 
 export interface Lane {
   midi: number;
-  /** A tone of the chord sounding now. */
+  /** One of the chord's first WIDE_TONES tones (its triad). */
   wide: boolean;
-  /** Its role in the chord; null on a thin lane. */
+  /** Its role in the chord (a thin lane can carry a 7th or 9th); null on a scale note outside the chord. */
   role: LaneRole | null;
 }
 
 const pc = (m: number): number => ((m % 12) + 12) % 12;
 
 /**
- * The pad's lanes, low first: every note of the scale from the chord's root (as voiced, A3..G#4) up two octaves.
- * Wide lanes are the chord's tones, labelled with their role; thin lanes are the scale notes between.
+ * The pad's lanes, low first: every note of the scale from the chord's root (as voiced, A3..G#4) up an octave, and
+ * any chord tone off the scale. Wide lanes are the triad's tones (at most WIDE_TONES pitch classes, four lanes with
+ * the root on top); thin lanes are the notes between, a 7th or 9th among them with its role.
  */
 export function harmonyLanes(chord: { notes: readonly number[]; tones: readonly number[] }, scale: readonly number[]): Lane[] {
   const lo = chord.notes[0];
@@ -51,13 +57,13 @@ export function harmonyLanes(chord: { notes: readonly number[]; tones: readonly 
   for (let m = lo; m <= lo + LANE_SPAN; m++) {
     const c = pc(m);
     const ti = chord.tones.indexOf(c);
-    if (ti >= 0) lanes.push({ midi: m, wide: true, role: ROLES[ti] ?? null });
+    if (ti >= 0) lanes.push({ midi: m, wide: ti < WIDE_TONES, role: ROLES[ti] ?? null });
     else if (scale.includes(c)) lanes.push({ midi: m, wide: false, role: null });
   }
   return lanes;
 }
 
-/** Each lane's band of height, bottom and top, 0..1 (wide lanes twice as tall as thin). */
+/** Each lane's band of height, bottom and top, 0..1 (wide lanes WIDE_WEIGHT times as tall as thin). */
 export function laneBands(lanes: readonly Lane[]): { lo: number; hi: number }[] {
   const w = lanes.map((l) => (l.wide ? WIDE_WEIGHT : 1));
   const total = w.reduce((a, b) => a + b, 0);

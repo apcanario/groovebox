@@ -10,12 +10,15 @@ import {
   harmonyLanes,
   laneAt,
   laneBands,
+  LANE_SPAN,
   leadSteps,
   openUp,
   releaseSeconds,
   shiftInScale,
   touchedNote,
   voiceUnder,
+  WIDE_TONES,
+  WIDE_WEIGHT,
 } from "../music/harmony.ts";
 
 const VIBES = ["deepHouse", "melodicTechno", "drumAndBass"] as const;
@@ -41,15 +44,15 @@ describe("F5 lanes (spec 10.4)", () => {
         for (let step = 0; step < loopSteps(s, si); step += 4) {
           const { chord } = chordAt(s, sec, step);
           const lanes = harmonyLanes(chord, scale);
-          expect(lanes.length).toBeGreaterThan(8);
-          expect(lanes[lanes.length - 1].midi - lanes[0].midi).toBeGreaterThanOrEqual(18); // an octave and a half at least
+          expect(lanes.length).toBeGreaterThanOrEqual(6);
+          expect(lanes[lanes.length - 1].midi - lanes[0].midi).toBe(LANE_SPAN); // an octave, root to root (slice c)
           for (const l of lanes) {
             expect(scale.includes(pc(l.midi)) || chord.tones.includes(pc(l.midi))).toBe(true);
             expect(scale).toContain(pc(l.midi));
-            if (l.wide) expect(chord.tones).toContain(pc(l.midi));
-            else expect(chord.tones).not.toContain(pc(l.midi));
+            if (l.wide) expect(chord.tones.slice(0, WIDE_TONES)).toContain(pc(l.midi));
+            else expect(chord.tones.slice(0, WIDE_TONES)).not.toContain(pc(l.midi));
           }
-          for (const t of chord.tones) expect(lanes.some((l) => l.wide && pc(l.midi) === t)).toBe(true);
+          for (const t of chord.tones.slice(0, WIDE_TONES)) expect(lanes.some((l) => l.wide && pc(l.midi) === t)).toBe(true);
           // every height lands on a lane, low at the bottom
           let prev = -Infinity;
           for (let h = 0; h <= 1.0001; h += 0.05) {
@@ -78,10 +81,10 @@ describe("F5 lanes (spec 10.4)", () => {
     const bands = laneBands(la);
     expect(bands[0].lo).toBe(0);
     expect(bands[bands.length - 1].hi).toBeCloseTo(1);
-    // a wide lane is twice a thin one
+    // a wide lane is WIDE_WEIGHT thin ones (slice c: 3)
     const wi = la.findIndex((l) => l.wide);
     const ti = la.findIndex((l) => !l.wide);
-    expect(bands[wi].hi - bands[wi].lo).toBeCloseTo(2 * (bands[ti].hi - bands[ti].lo));
+    expect(bands[wi].hi - bands[wi].lo).toBeCloseTo(WIDE_WEIGHT * (bands[ti].hi - bands[ti].lo));
   });
 
   it("voicings: the synth's top note is the touched note or the chord tone under it; pad opens upward; arp centres", () => {

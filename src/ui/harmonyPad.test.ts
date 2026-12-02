@@ -4,6 +4,7 @@ import { parseSong, serializeSong } from "../engine/song.ts";
 import { vibeSong } from "../music/styles.ts";
 import { scalePitchClasses } from "../music/scales.ts";
 import { chordAt } from "../engine/sequencer.ts";
+import { WIDE_TONES, WIDE_WEIGHT } from "../music/harmony.ts";
 import { padFollow, padLatch, padLift, padTouch, padView, posAt, type PadCall, type PadState } from "./harmonyPad.ts";
 
 const song = (id: string) => {
@@ -24,7 +25,7 @@ const chordStarts = (s: ReturnType<typeof song>, sec: number): number[] => {
 
 describe("F5 slice b: the pad's view (spec 10.4)", () => {
   for (const id of ["deepHouse", "melodicTechno", "drumAndBass"]) {
-    it(`${id}: lanes from the chord now and the scale; bands fill the pad, low first; wide lanes twice as tall`, () => {
+    it(`${id}: lanes from the chord now and the scale; bands fill the pad, low first; wide lanes the triad, WIDE_WEIGHT times as tall`, () => {
       const s = song(id);
       const scale = scalePitchClasses(s.key, s.mood);
       for (const st of chordStarts(s, 0)) {
@@ -37,13 +38,13 @@ describe("F5 slice b: the pad's view (spec 10.4)", () => {
           const l = v.lanes[i];
           if (i) expect(l.midi).toBeGreaterThan(v.lanes[i - 1].midi);
           expect(scale.includes(l.midi % 12) || chord.tones.includes(l.midi % 12)).toBe(true);
-          expect(l.wide).toBe(chord.tones.includes(l.midi % 12));
-          if (l.wide) expect(l.label).toMatch(/ · (root|3rd|5th|7th|9th)$/);
+          expect(l.wide).toBe(chord.tones.slice(0, WIDE_TONES).includes(l.midi % 12));
+          if (chord.tones.includes(l.midi % 12)) expect(l.label).toMatch(/ · (root|3rd|5th|7th|9th)$/);
           else expect(l.label).not.toContain("·");
         }
         const thin = v.lanes.find((l) => !l.wide)!;
         const wide = v.lanes.find((l) => l.wide)!;
-        expect(wide.hi - wide.lo).toBeCloseTo(2 * (thin.hi - thin.lo), 9);
+        expect(wide.hi - wide.lo).toBeCloseTo(WIDE_WEIGHT * (thin.hi - thin.lo), 9);
       }
     });
   }

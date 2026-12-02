@@ -289,13 +289,29 @@ PLAY_PLACE = r"""() => {
 }"""
 
 
-# F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height. Measured and
-# printed by the walks (HARMONY_SIZES); the 48 px rule is not yet a failure: see docs/reviews/F5.md, slice b.
+# F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height, measured by the
+# walks (HARMONY_SIZES). Slice c: a wide lane under 48 px fails the run at every size but a phone under Pedro's floor
+# (HARMONY_FLOOR, a Samsung S25+ class screen, 384 x 832 CSS px): 360 x 640 is printed, not held to it.
 HARMONY_LANES = r"""() => {
   const ws = [...document.querySelectorAll('.hpad .hlane.wide')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height);
   return { wide: ws.length, min: ws.length ? Math.min(...ws) : null };
 }"""
 HARMONY_SIZES: list = []
+HARMONY_FLOOR = (384, 832)
+
+
+def harmony_failures(sizes: list) -> list[str]:
+    """F5 slice c: every measured pad has wide lanes, each at least 48 px, unless the viewport is a phone under the floor."""
+    out = []
+    for where, m in sizes:
+        w, h = (int(x) for x in where.split(" ")[0].split("x"))
+        if w < 600 and (w < HARMONY_FLOOR[0] or h < HARMONY_FLOOR[1]):
+            continue
+        if not m or not m["wide"]:
+            out.append(f"harmony pad {where}: no wide lane measured")
+        elif m["min"] < 48:
+            out.append(f"harmony pad {where}: a wide lane is {m['min']:.1f} px tall, under 48 px (spec 10.4, F5 Done-when)")
+    return out
 
 
 def _settle(page) -> None:
@@ -1844,6 +1860,7 @@ def main() -> int:
     print(f"{n} screens saved to {out}/")
     for where, m in HARMONY_SIZES:
         print(f"harmony pad {where}: {m['wide']} wide lanes, shortest {m['min'] if m['min'] is None else round(m['min'], 1)} px")
+    failures += harmony_failures(HARMONY_SIZES)
     if failures:
         print("SHOTS FAILED")
         for f in failures:

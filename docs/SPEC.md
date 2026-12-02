@@ -615,7 +615,7 @@ The lead styles, their names and their twelve knobs (8.5) stay. What changes is 
 
 Replaces Later row L10. A theremin for the whole piece: the patterns keep their rhythm, the finger gives the pitch.
 
-- **Lanes.** The pad is a stack of note lanes over an octave and a half to two octaves, low at the bottom. Wide lanes are the tones of the chord sounding now, labelled with the note and its role (root, 3rd, 5th, 7th); thin lanes are the scale notes between. When the chord changes the lanes redraw, and a held finger keeps its height, so its pitch follows the chord. A strip over the pad shows the chord now and the next one with beats to go.
+- **Lanes.** The pad is a stack of note lanes over an octave, from the chord's root to the root above, low at the bottom. Wide lanes are the triad of the chord sounding now (root, 3rd, 5th and the root on top), three times as tall as a thin lane and at least 48 px on every size from a Samsung S25+ class phone up (F5 slice c: two octaves gave 11 wide lanes for a five-note chord, 13 to 44 px); thin lanes are the scale notes between, a 7th or 9th among them labelled with its role. When the chord changes the lanes redraw, and a held finger keeps its height, so its pitch follows the chord. A strip over the pad shows the chord now and the next one with beats to go.
 - **What follows the finger,** each switchable by a chip under the pad:
 
 | Instrument | Follows by | Default |
