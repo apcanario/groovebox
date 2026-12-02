@@ -29,8 +29,8 @@ tools/smoke.py runs the same walk (without screenshots) while the transport play
 F1 review E1: the launch bag is seeded (bag_seed), and the walks run on the default song opened from Songs, so a run
 is the same every time. SHOTS_LAUNCH=<vibe id> runs them on that vibe's launch jam instead.
 
-C55b (N1 slice d): last, the lab walk (walk_lab_shots): `#lab` at 360 x 640, both rounds, top, first vibe and end, and Copy
-results' fallback box; no control under 48 px, no lab label overflowing or wrapped. `--lab` runs it alone.
+C55b (N1 slice d): last, the lab walk (walk_lab_shots): `#lab` at 360 x 640 and (W5) 1280 x 800, the short round
+(the default) and rounds 2 and 1, top, first pair or vibe and end, and Copy results' fallback box; no control under 48 px, no lab label overflowing or wrapped. `--lab` runs it alone.
 
 Usage: python3 tools/shots.py [dist] [out_dir] [--lab]    (builds first: npm run build)
 Exits 1 on any failure.
@@ -1663,16 +1663,21 @@ LAB_FIT = ("(() => { const bad = []; for (const b of document.querySelectorAll('
 
 # C55b (N1 slice d): the lab (`#lab`, MELODY-SPEC 8) at the phone's least size, in a fresh browser context so its own
 # storage key starts empty: both rounds, at the top, at the first vibe's seeds and at the end of the list, and with Copy results' fallback box.
-LAB_SIZE = (360, 640)
-LAB_SCREENS = [f"lab-round{r}-{at}" for r in (2, 1) for at in ("top", "vibe", "end")] + ["lab-copy-fallback"]
+LAB_SIZES = [(360, 640), (1280, 800)]
+# W5: the short round (round 3, the default) first; its "vibe" screen is the pair the page opens at.
+LAB_SCREENS = [f"lab-round{r}-{at}" for r in (3, 2, 1) for at in ("top", "vibe", "end")] + ["lab-copy-fallback"]
 
 
 def walk_lab_shots(browser, base: str, failures: list, out_dir: str | None) -> int:
+    return sum(_walk_lab_size(browser, base, failures, out_dir, size) for size in LAB_SIZES)
+
+
+def _walk_lab_size(browser, base: str, failures: list, out_dir: str | None, size) -> int:
     """`#lab` at 360 x 640: no control under 48 px (SMALL and LAB_SMALL, as the frame walk and the smoke's walk_lab), no
     lab label that overflows or wraps and a document no wider than the viewport (LAB_FIT), in round 2 (the default) and
     round 1, at the top, at the first vibe and scrolled to the end, and with the fallback box Copy results shows when the clipboard refuses.
     Each screen is saved; a missing one fails the run. Returns the number of screens checked."""
-    w, h = LAB_SIZE
+    w, h = size
     ctx = browser.new_context(viewport={"width": w, "height": h})
     page = ctx.new_page()
     errors: list = []
@@ -1699,14 +1704,17 @@ def walk_lab_shots(browser, base: str, failures: list, out_dir: str | None) -> i
                 page.screenshot(path=os.path.join(out_dir, f"{w}x{h}-{label}.png"))
             count += 1
 
-        for r in ("2", "1"):
+        if page.evaluate("window.__lab.round()") != 3:
+            failures.append("lab walk: the short round is not the default")
+        for r in ("3", "2", "1"):
             page.click(f'[data-lab-round="{r}"]')
             if page.evaluate("window.__lab.round()") != int(r):
                 failures.append(f"lab walk: round {r} did not open")
             # The lab scrolls inside `.lab` (overflow-y auto), not the document.
             page.evaluate("document.querySelector('.lab').scrollTop = 0")
             screen(f"lab-round{r}-top")
-            page.evaluate("document.querySelector('[data-lab-vibe]').scrollIntoView({block: 'start'})")
+            first = "[data-lab-open]" if r == "3" else "[data-lab-vibe]"
+            page.evaluate(f"document.querySelector({first!r}).scrollIntoView({{block: 'start'}})")
             screen(f"lab-round{r}-vibe")
             page.evaluate("(() => { const l = document.querySelector('.lab'); l.scrollTop = l.scrollHeight })()")
             if page.evaluate("document.querySelector('.lab').scrollTop") <= 0:

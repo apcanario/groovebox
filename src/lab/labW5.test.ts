@@ -17,6 +17,7 @@ import {
   SHORT_BARS,
   SHORT_SEEDS,
   answerOf,
+  barStop,
   brightPatch,
   firstOpen,
   labOrders3,
@@ -355,5 +356,38 @@ describe("W5: Bright lead and Lead forward (8.5)", () => {
     saveStore(fs, setPick(loadStore(fs), p, "A"));
     expect(fs.writes).toEqual([LAB_KEY]);
     if (ls) expect(ls.length).toBe(0);
+  });
+});
+
+describe("W5 slice b: a short round side stops after 8 bars", () => {
+  const steps = (bars: number, from = 0, perBar = 16) => {
+    const out: { bar: number; step: number }[] = [];
+    for (let b = from; b < from + bars; b++) for (let s = 0; s < perBar; s++) out.push({ bar: b, step: s });
+    return out;
+  };
+  it("stops on the first step of bar 9, after 8 whole bars, wherever the section starts", () => {
+    for (const from of [0, 3, 17]) {
+      const c = barStop(SHORT_BARS);
+      const ps = steps(10, from);
+      const at = ps.findIndex((p) => c.see(p));
+      expect(at).toBe(8 * 16);
+      expect(c.heard()).toBe(8);
+    }
+  });
+  it("counts a one-bar section's repeats by the step wrapping", () => {
+    const c = barStop(SHORT_BARS);
+    const ps = Array.from({ length: 10 }, () => steps(1)).flat();
+    expect(ps.findIndex((p) => c.see(p))).toBe(8 * 16);
+  });
+  it("does not count a position repeated within a bar, and never stops when bars is null", () => {
+    const c = barStop(2);
+    expect(c.see({ bar: 0, step: 0 })).toBe(false);
+    expect(c.see({ bar: 0, step: 0 })).toBe(false);
+    expect(c.see({ bar: 0, step: 4 })).toBe(false);
+    expect(c.see({ bar: 1, step: 0 })).toBe(false);
+    expect(c.see({ bar: 2, step: 0 })).toBe(true);
+    const n = barStop(null);
+    expect(steps(40).some((p) => n.see(p))).toBe(false);
+    expect(n.heard()).toBe(40);
   });
 });

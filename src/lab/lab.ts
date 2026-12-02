@@ -416,6 +416,28 @@ export function sideBars(round: LabRound): number | null {
   return round === 3 ? SHORT_BARS : null;
 }
 
+/**
+ * W5 slice b: a side's bar count, fed the engine's positions as they are heard. It returns true on the first position
+ * of the bar after the last one allowed, so the page stops the side once `bars` whole bars have sounded. A new bar is a
+ * new bar number or a step that wraps (a one-bar section repeats its bar number). `bars` null never stops.
+ */
+export function barStop(bars: number | null): { see(p: { bar: number; step: number }): boolean; heard(): number } {
+  let last: { bar: number; step: number } | null = null;
+  let heard = 0;
+  return {
+    see(p) {
+      if (!last || p.bar !== last.bar || p.step < last.step) heard++;
+      last = { bar: p.bar, step: p.step };
+      if (bars !== null && heard > bars) {
+        heard = bars;
+        return true;
+      }
+      return false;
+    },
+    heard: () => heard,
+  };
+}
+
 /** The short round's vibes: `vibes` (in their order) without SHORT_OUT. */
 export function shortVibes(vibes: readonly string[]): string[] {
   return vibes.filter((v) => !SHORT_OUT.includes(v));

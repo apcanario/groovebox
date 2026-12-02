@@ -3389,9 +3389,25 @@ button:disabled {
 .lab-best {
   flex-basis: 100%;
 }
-/* M8 S1: Lead forward takes its own row, so its label is never cut off at 360 px. */
-.lab-bar [data-lab-forward] {
-  flex-basis: 100%;
+/* W5: Lead forward and Bright lead side by side, half the row each, so neither label is cut off at 360 px. */
+.lab-switches .lab-btn {
+  flex: 1 1 0;
+}
+/* W5 (MELODY-SPEC 8.5): the short round's pairs, one block each: its place and vibe, Play A and B, then the one tap. */
+.lab-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+.lab-pair.open {
+  border-color: var(--text);
+}
+.lab-pair .lab-pair-head {
+  margin: 0;
+  color: var(--dim);
 }
 /* M8 M1: on a phone, round 2's sides each take their own row, so a Keep reads with its side. */
 @media (max-width: 599px) {

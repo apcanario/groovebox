@@ -7,31 +7,47 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
 import { STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
 import {
+  DEFAULT_ROUND,
   LAB_KEY,
   LAB_SEEDS,
+  PICKS,
   ROUND1_NEW,
   SIDES3,
   copyText,
   hasRound2,
   isRound2,
+  barStop,
+  firstOpen,
   labOrders,
   labSeeds,
   labSong,
   loadStore,
+  pairLabel,
+  pickOf,
   pxPerMm,
   reachFrom,
   saveStore,
   seedKey,
   seedKey2,
+  roundDefaults,
   setBest,
   setSame,
   setVerdict,
+  setPick,
   setVerdict2,
+  shortPairs,
+  shownPairs,
+  sideBars,
   sideVersion,
   sideVersion2,
+  sideVersion3,
   tallyLine,
   tallyLine2,
+  tallyLine3,
+  type LabPick,
+  type LabRound,
   type LabStore,
+  type ShortPair,
   type Round2Verdicts,
   type SeedVerdicts,
   type Side,
@@ -123,9 +139,11 @@ function Reach() {
   );
 }
 
-/** What a Play button plays: round 1's side A or B, or round 2's A, B or C. */
-type PlayKey = { vibe: string; index: number; round: 1 | 2; side: Side | Side3 };
-const keyOf = (p: PlayKey) => (p.round === 1 ? `${p.vibe}:${p.index}:${p.side}` : `${p.vibe}:${p.index}:r2:${p.side}`);
+/** What a Play button plays: round 1's side A or B, round 2's A, B or C, or the short round's A or B. */
+type PlayKey = { vibe: string; index: number; round: LabRound; side: Side | Side3 };
+const keyOf = (p: PlayKey) => (p.round === 1 ? `${p.vibe}:${p.index}:${p.side}` : `${p.vibe}:${p.index}:r${p.round}:${p.side}`);
+const pairKey = (p: ShortPair) => `${p.vibe}:${p.index}`;
+const PICK_LABEL: Record<LabPick, string> = { A: "A", B: "B", same: "Same", neither: "Neither" };
 
 /** Copy results (MELODY-SPEC 8.3): the clipboard where it takes the text, else a selected read-only box. */
 function CopyResults() {
@@ -186,56 +204,134 @@ export function LabPage() {
   const [kept, setKept] = useState(true);
   const [playing, setPlaying] = useState<PlayKey | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [round, setRound] = useState<1 | 2>(2);
-  const [forward, setForward] = useState(false);
+  const [round, setRoundState] = useState<LabRound>(DEFAULT_ROUND);
+  // Neither switch is stored: the page's state only, set from roundDefaults on a round change (MELODY-SPEC 8.5).
+  const [forward, setForward] = useState(roundDefaults(DEFAULT_ROUND).forward);
+  const [bright, setBright] = useState(roundDefaults(DEFAULT_ROUND).bright);
+  // The short round's side stop: the bar counter of the side playing and its unsubscribe from the engine's positions.
+  const bars = useRef<{ off: () => void; count: ReturnType<typeof barStop> } | null>(null);
+  const [heard, setHeard] = useState(0);
   const line = tallyLine(store, LAB_VIBES, vibeName);
   const line2 = tallyLine2(store, LAB_VIBES, vibeName);
+  const line3 = tallyLine3(store, LAB_VIBES, vibeName);
+  const pairs = shownPairs(store, LAB_VIBES);
+  // Where the short round opens: the first shown pair with no pick, as the page loads or the round is chosen.
+  const [opened, setOpened] = useState(() => {
+    const o = firstOpen(store, LAB_VIBES);
+    return o ? pairKey(o) : null;
+  });
   const playingKey = playing ? keyOf(playing) : null;
 
   useEffect(() => {
     const w = window as unknown as { __lab: unknown };
-    w.__lab = { engine: () => engine.current, playing: () => playingKey, store: () => store, key: LAB_KEY, round: () => round, forward: () => forward };
+    w.__lab = {
+      engine: () => engine.current,
+      playing: () => playingKey,
+      store: () => store,
+      key: LAB_KEY,
+      round: () => round,
+      forward: () => forward,
+      bright: () => bright,
+      opened: () => opened,
+      heard: () => heard,
+    };
   });
 
-  const versionOf = (p: PlayKey) =>
-    p.round === 1 ? sideVersion(labSeeds(p.vibe)[p.index], p.side as Side) : sideVersion2(labOrders(p.vibe)[p.index], p.side as Side3);
+  useEffect(() => {
+    if (round !== 3 || !opened) return;
+    document.querySelector(`[data-lab-pair="${opened}"]`)?.scrollIntoView({ block: "center" });
+  }, [round, opened]);
 
-  const start = async (p: PlayKey, fwd: boolean) => {
+  useEffect(() => () => bars.current?.off(), []);
+
+  const versionOf = (p: PlayKey) => {
+    if (p.round === 1) return sideVersion(labSeeds(p.vibe)[p.index], p.side as Side);
+    if (p.round === 2) return sideVersion2(labOrders(p.vibe)[p.index], p.side as Side3);
+    const pair = shortPairs(LAB_VIBES).find((x) => x.vibe === p.vibe && x.index === p.index);
+    if (!pair) throw new Error(`no pair ${p.vibe}:${p.index}`);
+    return sideVersion3(pair.order, p.side as Side);
+  };
+
+  const unwatch = () => {
+    bars.current?.off();
+    bars.current = null;
+  };
+
+  const stop = () => {
+    unwatch();
+    engine.current?.stop();
+    setPlaying(null);
+  };
+
+  const start = async (p: PlayKey, fwd: boolean, brt: boolean) => {
     if (!engine.current) {
       const e = new Engine();
       await e.init();
       engine.current = e;
     }
     const e = engine.current;
+    unwatch();
     e.stop();
     const base = vibeSong(p.vibe);
     if (!base) return;
     const s = labSeeds(p.vibe)[p.index];
-    const { song, section } = labSong(base, vibeStart(p.vibe), s.seed, versionOf(p), fwd);
+    const { song, section } = labSong(base, vibeStart(p.vibe), s.seed, versionOf(p), fwd, brt);
     e.loadSong(song, section);
+    const limit = sideBars(p.round);
+    if (limit !== null) {
+      // Each side of the short round plays SHORT_BARS bars, then stops; Play again starts it over.
+      const count = barStop(limit);
+      setHeard(0);
+      const off = e.onPosition((pos) => {
+        if (!pos.playing) return;
+        const done = count.see(pos);
+        setHeard(count.heard());
+        if (done) stop();
+      });
+      bars.current = { off, count };
+    }
     e.play();
     setPlaying(p);
     setError(null);
   };
 
+  const fail = (err: unknown) => setError(err instanceof Error ? err.message : String(err));
+
   const play = async (p: PlayKey) => {
     try {
       if (playingKey === keyOf(p)) {
-        engine.current?.stop();
-        setPlaying(null);
+        stop();
         return;
       }
-      await start(p, forward);
+      await start(p, forward, bright);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      fail(err);
     }
   };
 
+  // The side playing now is heard with a switch at once.
   const toggleForward = () => {
     const next = !forward;
     setForward(next);
-    // The side playing now is heard with the switch at once.
-    if (playing) start(playing, next).catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    if (playing) start(playing, next, bright).catch(fail);
+  };
+  const toggleBright = () => {
+    const next = !bright;
+    setBright(next);
+    if (playing) start(playing, forward, next).catch(fail);
+  };
+
+  const setRound = (r: LabRound) => {
+    if (r === round) return;
+    if (playing) stop();
+    const d = roundDefaults(r);
+    setForward(d.forward);
+    setBright(d.bright);
+    setRoundState(r);
+    if (r === 3) {
+      const o = firstOpen(store, LAB_VIBES);
+      setOpened(o ? pairKey(o) : null);
+    }
   };
 
   const keep = (next: LabStore) => {
@@ -245,24 +341,35 @@ export function LabPage() {
 
   const judge = (vibe: string, index: number, side: Side, v: Verdict) => keep(setVerdict(store, vibe, index, labSeeds(vibe)[index], side, v));
 
+  const roundBtn = (r: LabRound, label: string) => (
+    <button class={`lab-btn${round === r ? " on" : ""}`} data-lab-round={String(r)} aria-pressed={round === r} onClick={() => setRound(r)}>
+      {label}
+    </button>
+  );
+
   return (
     <div class="lab">
       <h1>Lab</h1>
       <p>
-        Each vibe, {LAB_SEEDS} seeds. Round 1: A and B are the old planner and version 3 on the same patch. Round 2: A, B
-        and C are versions 1, 3 and 4 on the same patch and seeds, in an order drawn per seed. Play each, then Keep or Kill
-        it (tap again to clear); in round 2 also pick the Best, or Same if you cannot tell them apart. Only your ears say
-        whether a line is good.
+        Short round (H9): lead versions 3 and 4 as A and B, in an order drawn per pair, on the ten vibes with a planned
+        lead, three seeds each. Each side plays 8 bars and stops. Tap A, B, Same (cannot tell them apart) or Neither
+        (both boring); a vibe whose first two answers agree skips its third pair.
+      </p>
+      <p>
+        Round 1: A and B are the old planner and version 3, {LAB_SEEDS} seeds a vibe, Keep or Kill each. Round 2: A, B and
+        C are versions 1, 3 and 4, Keep or Kill each, then Best or Same. Only your ears say whether a line is good.
       </p>
       <div class="lab-bar">
-        <button class={`lab-btn${round === 1 ? " on" : ""}`} data-lab-round="1" aria-pressed={round === 1} onClick={() => setRound(1)}>
-          Round 1
-        </button>
-        <button class={`lab-btn${round === 2 ? " on" : ""}`} data-lab-round="2" aria-pressed={round === 2} onClick={() => setRound(2)}>
-          Round 2
-        </button>
+        {roundBtn(3, "Short round")}
+        {roundBtn(1, "Round 1")}
+        {roundBtn(2, "Round 2")}
+      </div>
+      <div class="lab-bar lab-switches">
         <button class={`lab-btn${forward ? " on" : ""}`} data-lab-forward aria-pressed={forward} onClick={toggleForward}>
           Lead forward {forward ? "on" : "off"}
+        </button>
+        <button class={`lab-btn${bright ? " on" : ""}`} data-lab-bright aria-pressed={bright} onClick={toggleBright}>
+          Bright lead {bright ? "on" : "off"}
         </button>
       </div>
       <Viewport />
@@ -272,10 +379,53 @@ export function LabPage() {
       <p class="lab-tally" data-lab-tally2>
         Round 2: {line2}
       </p>
+      <p class="lab-tally" data-lab-tally3>
+        Short round: {line3}
+      </p>
       <CopyResults />
       {!kept && <p class="lab-warn">Verdicts could not be stored on this device; they last until a reload.</p>}
       {error && <p class="lab-warn">{error}</p>}
-      {LAB_VIBES.map((vibe) => {
+      {round === 3 && (
+        <section class="lab-short" data-lab-short>
+          <h2>Which one has a theme?</h2>
+          {pairs.map((p) => {
+            const k = pairKey(p);
+            const picked = pickOf(store, p);
+            return (
+              <div class={`lab-pair${opened === k ? " open" : ""}`} data-lab-pair={k} data-lab-open={opened === k ? "" : undefined} key={k}>
+                <p class="lab-pair-head">
+                  <span data-lab-pair-label>{pairLabel(p, LAB_VIBES)}</span> · {vibeName(p.vibe)}
+                </p>
+                <div class="lab-side">
+                  {(["A", "B"] as const).map((side) => {
+                    const key = `${k}:r3:${side}`;
+                    return (
+                      <button key={side} class={`lab-btn${playingKey === key ? " on" : ""}`} data-lab-play={key} onClick={() => void play({ vibe: p.vibe, index: p.index, round: 3, side })}>
+                        {playingKey === key ? `Stop ${side}` : `Play ${side}`}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div class="lab-side">
+                  {PICKS.map((pick) => (
+                    <button
+                      key={pick}
+                      class={`lab-btn${picked === pick ? " on" : ""}`}
+                      data-lab-pick={`${k}:r3:${pick}`}
+                      aria-pressed={picked === pick}
+                      onClick={() => keep(setPick(store, p, pick))}
+                    >
+                      {PICK_LABEL[pick]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
+      {round !== 3 &&
+        LAB_VIBES.map((vibe) => {
         const def = STYLES[vibe];
         const seeds = labSeeds(vibe);
         const base = vibeSong(vibe);
