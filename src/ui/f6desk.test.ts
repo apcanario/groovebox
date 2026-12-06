@@ -11,6 +11,7 @@ import {
   DESK_FOOT_PX,
   DESK_GAP_PX,
   DESK_PUNCH_COLUMN_MIN_W,
+  DESK_TRANSPORT_PX,
   HCHIPS_PX,
   HCOLOUR_PX,
   Y700_VIEWPORT,
@@ -169,13 +170,20 @@ describe("F6 slice c: the punch pads as a column under the left thumb", () => {
       for (let k = 0; k < n; k++) expect(inOwnReach(left + k * (w + DESK_GAP_PX) + w / 2, H - stripCentreDy(), W, L, R)).toBe(true);
     }
     expect(deskColumnPx(4, L, undefined, left)).toBe(92);
+    // Advanced: DROP with Morph over the transport bar, the strip higher, the columns narrower but 10 mm and in reach.
+    for (let n = 1; n <= 4; n++) {
+      const w = deskColumnPx(n, L, undefined, left, true);
+      expect(w).toBeGreaterThanOrEqual(performMinPx());
+      for (let k = 0; k < n; k++) expect(inOwnReach(left + k * (w + DESK_GAP_PX) + w / 2, H - stripCentreDy(undefined, true), W, L, R)).toBe(true);
+    }
+    expect(stripCentreDy(undefined, true)).toBe(stripCentreDy() + DESK_TRANSPORT_PX + DESK_GAP_PX);
     // The band (narrower desks) keeps slice b's columns.
     expect(deskColumnPx(4)).toBe(115);
   });
   it("the shell holds the desk's punch pads and passes both column widths; the dock keeps them in DeskPads", () => {
     expect(appSource).toContain("<PunchPads ctx={ctx} band />");
     expect(appSource).toContain("<PunchPads ctx={ctx} band />\n      <main class=\"body padsbody\">\n        <DeskPads ctx={ctx} />");
-    expect(appSource).toContain('"--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true))}px`');
+    expect(appSource).toContain('"--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true), advanced)}px`');
     expect(deskSource).toContain("{!ctx.desk && <PunchPads ctx={ctx} band />}");
   });
 });

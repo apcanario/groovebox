@@ -3739,6 +3739,11 @@ button:disabled {
     grid-template-rows: repeat(6, var(--perform));
     grid-auto-rows: var(--perform);
   }
+  /* Advanced: beside the column the half has no room for DROP with Morph beside the transport bar (DROP 79 px, its word
+     144 px), so DROP with Morph sits over it, as from 1000 to 1199 px (spec 9.2). */
+  .tablet.landscape.adv .deck {
+    flex-direction: column;
+  }
   .tablet.landscape .pads > .punchslot .tog.punchpad {
     flex-direction: column;
     gap: 2px;

@@ -1131,7 +1131,8 @@ DESK = r"""() => {
   // Under 960 px wide (T1 review S1) DROP with Morph sits directly over the transport bar; from 960 px, beside it. T2
   // review E1: in Advanced from 1000 px the instrument half is 53 %, and under 1200 px DROP sits over the bar there too.
   const adv = !!document.querySelector('.tablet.adv');
-  if (innerWidth < 960 || (adv && innerWidth >= 1000 && innerWidth < 1200)) {
+  // F6 slice c: in Advanced from PUNCH_COLUMN_MIN_W wide, beside the punch column, over it too.
+  if (innerWidth < 960 || (adv && innerWidth >= 1000 && (innerWidth < 1200 || innerWidth >= PUNCH_COLUMN_MIN_W))) {
     if (d.bottom > pl.top + 0.5 || pl.top - d.bottom > 12) bad.push('DROP with Morph is not directly over the transport bar');
   } else if (Math.abs(d.top - pl.top) > 1 || d.right > pl.left + 0.5) bad.push('DROP and the transport bar are not side by side');
   if (d.top < st.bottom - 0.5) bad.push('DROP is not under the strip');

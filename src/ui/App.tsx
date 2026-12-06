@@ -305,7 +305,7 @@ function TabletShell(p: {
   const pads = land ? (
     <section
       class="pads"
-      style={{ "--deskcol": `${deskColumnPx(ctx.song.sections.length)}px`, "--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true))}px` }}
+      style={{ "--deskcol": `${deskColumnPx(ctx.song.sections.length)}px`, "--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true), advanced)}px` }}
     >
       <PunchPads ctx={ctx} band />
       <main class="body padsbody">

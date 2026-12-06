@@ -198,10 +198,13 @@ export const REACH_SLACK_PX = 4;
  * How far above the viewport's bottom edge the section strip's centre sits on the desk: the deck's foot, DROP (10 mm),
  * the deck's top gap and half a strip tile (10 mm). 112 px on the Y700.
  */
-export function stripCentreDy(ppmm: number = Y700_PX_PER_MM): number {
+export function stripCentreDy(ppmm: number = Y700_PX_PER_MM, stacked: boolean = false): number {
   const p = performMinPx(ppmm);
-  return DESK_FOOT_PX + p + DESK_GAP_PX + p / 2;
+  return DESK_FOOT_PX + (stacked ? DESK_TRANSPORT_PX + DESK_GAP_PX : 0) + p + DESK_GAP_PX + p / 2;
 }
+
+/** The transport bar's height on the desk (.deck .top), which DROP with Morph sits over when the deck is stacked. */
+export const DESK_TRANSPORT_PX = 52;
 
 /**
  * The widest column of the desk's grid (and so of its strip tiles, the section pads) for which the last of `n` section
@@ -213,10 +216,11 @@ export function deskColumnPx(
   arc: ReachArc = leftReach(),
   ppmm: number = Y700_PX_PER_MM,
   left: number = DESK_EDGE_PX,
+  stacked: boolean = false,
 ): number {
   const p = performMinPx(ppmm);
   const k = Math.max(1, Math.round(n));
-  const dy = stripCentreDy(ppmm);
+  const dy = stripCentreDy(ppmm, stacked);
   if (dy >= arc.r) return p;
   const dx = Math.sqrt(arc.r * arc.r - dy * dy) - REACH_SLACK_PX;
   // The last pad's centre: left + (k - 1) (w + gap) + w / 2 <= dx.
@@ -229,7 +233,8 @@ export function deskColumnPx(
  * Y700's 1280 x 800 among them) the six punch pads stand as one column at the frame's left edge, 10 mm square, from the
  * deck's foot upward, Cut on top; the grid, the strip and the deck sit at its right. A narrower desk keeps the band over
  * the grid (spec 9.2): beside the column its grid's pads fall under 48 px (880 x 620) and Advanced's DROP under 10 mm
- * wide (47 px at 1200 x 800).
+ * wide (47 px at 1200 x 800). With the column, Advanced's half is too narrow for DROP with Morph beside the transport bar
+ * (DROP 79 px, its word 144 px), so DROP with Morph sits over the bar, as from 1000 to 1199 px (`stacked`).
  */
 
 /** From this viewport width (CSS px) the desk shows the punch pads as a column at the left edge. Mirrors src/style.css. */
