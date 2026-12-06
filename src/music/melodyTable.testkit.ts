@@ -27,7 +27,7 @@ import { MELODY_MEASURES, type MelodyMeasure } from "./melodyMeasure.ts";
 import { KNOB_ENDS, knobName, measureKnob, TENSION_EXEMPT, vibeKnobCase, type KnobResult } from "./knobHarness.testkit.ts";
 import { OWNERS } from "./owners.testkit.ts";
 import { afterLockMisses, everyOf, KEPT_NOT_JUDGED, LAB_ONLY, NOT_JUDGED, outside4 } from "./profiles4.testkit.ts";
-import { STYLES, TOP_IDS } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN } from "./styles.ts";
 
 /** Which profile test holds each vibe's band lines (the `<file>` of its OWNERS keys). */
 export const BAND_FILE: Record<string, string> = {
@@ -36,7 +36,7 @@ export const BAND_FILE: Record<string, string> = {
   dubTechno: "m7", ambient: "m7", downtempo: "m7", drone: "m7",
 };
 /** The twelve vibes with a version 4 `melody` block (V2: Ambient is "v3"), and the ten of them with bands (MELODY-SPEC 5). */
-export const BLOCK_IDS = TOP_IDS.filter((id) => STYLES[id].melody && STYLES[id].melody !== "v3");
+export const BLOCK_IDS = TOP_FOURTEEN.filter((id) => STYLES[id].melody && STYLES[id].melody !== "v3");
 export const BANDED_IDS = BLOCK_IDS.filter((id) => !LAB_ONLY.includes(id));
 /** 4.2 step 6, section 7: the fixed shape on 4 of 64 seeds at most on a banded vibe. */
 export const FIXED_CAP = 4;
@@ -103,7 +103,7 @@ export function measuresSection(data: Record<string, TableRows>): string {
     `| Vibe | Lead | Phrase | Unit | fb | fixed | ${MEASURE_COLS.join(" | ")} |`,
     `|---|---|---|---|---|---|${MEASURE_COLS.map(() => "---").join("|")}|`,
   ];
-  for (const id of TOP_IDS) {
+  for (const id of TOP_FOURTEEN) {
     const { gen } = auditLead(id);
     const d = data[id];
     const col = (m: Col) => cell(d.rows.map((r) => (m === "floorShape" ? r.floorShape : m === "steps" ? r.lead.steps : r.melody[m])), m);
@@ -226,7 +226,7 @@ export interface MeasuredParts {
 export function measuredParts(): MeasuredParts {
   const data8: Record<string, TableRows> = {};
   const data64: Record<string, TableRows> = {};
-  for (const id of TOP_IDS) {
+  for (const id of TOP_FOURTEEN) {
     data8[id] = tableRows(id, AUDIT_SEEDS);
     data64[id] = tableRows(id, TABLE_SEEDS);
   }

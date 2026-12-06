@@ -258,17 +258,27 @@ export const TOP_ORDER: readonly string[] = [
   "synthwave",
 ];
 
+/** F7 (spec 10.2): a style whose file says `signature: true` (Signature, Pedro's own). */
+const isSignature = (id: string): boolean => STYLES[id]?.signature === true;
+
 /**
- * The top vibes (spec 10.2), in picker order: the styles whose file says `top: true`, in TOP_ORDER, then any other
- * top style in family order (F7's Signature goes first in TOP_ORDER when it lands).
+ * The fourteen top vibes of spec 10.2's list, in picker order: the styles whose file says `top: true`, without
+ * Signature, in TOP_ORDER, then any other in family order. What phase 4's fixtures, tables and the launch bag (until
+ * F7's slice b puts Signature first in it) were built over.
  */
-export const TOP_IDS: readonly string[] = [
-  ...TOP_ORDER.filter((id) => STYLES[id]?.top === true),
-  ...STYLE_IDS.filter((id) => STYLES[id].top === true && !TOP_ORDER.includes(id)),
+export const TOP_FOURTEEN: readonly string[] = [
+  ...TOP_ORDER.filter((id) => STYLES[id]?.top === true && !isSignature(id)),
+  ...STYLE_IDS.filter((id) => STYLES[id].top === true && !TOP_ORDER.includes(id) && !isSignature(id)),
 ];
 
+/**
+ * The top vibes (spec 10.2), in picker order: Signature first (it is first everywhere a vibe is listed), then the
+ * fourteen. Every style not here is one of the ten other vibes.
+ */
+export const TOP_IDS: readonly string[] = [...STYLE_IDS.filter((id) => STYLES[id].top === true && isSignature(id)), ...TOP_FOURTEEN];
+
 /** F7 (spec 10.2): the styles whose file says `signature: true` (Signature), in picker order. */
-export const SIGNATURE_IDS: readonly string[] = STYLE_IDS.filter((id) => STYLES[id].signature === true);
+export const SIGNATURE_IDS: readonly string[] = STYLE_IDS.filter(isSignature);
 
 /** The bpm a launch draw may roll for a style: its `bpmRange`, else its bpm plus or minus 2, inside the app's limits. */
 export function vibeBpmRange(def: StyleDef): [number, number] {

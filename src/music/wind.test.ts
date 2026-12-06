@@ -32,8 +32,8 @@ const CONTINUOUS = ["comp", "spread", "verb", ...DROP_LAYERS.map((k) => `level.$
 const COUNTED = ["pump", "voices", "held"];
 
 describe("the Drop's wind-down, bar by bar (P10b, C21)", () => {
-  it("has 24 vibes to check", () => {
-    expect(STYLE_IDS.length).toBe(24);
+  it("has 25 vibes to check", () => {
+    expect(STYLE_IDS.length).toBe(25);
   });
 
   for (const wind of [2, 4] as const)

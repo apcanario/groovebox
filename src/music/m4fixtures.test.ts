@@ -10,7 +10,7 @@ import { writeFileSync } from "node:fs";
 import { nextSeed, type LeadParams } from "./lead.ts";
 import { auditLead } from "./leadAudit.ts";
 import { playLead, type Playback, type PlayedNote } from "./leadPrint.ts";
-import { TOP_IDS } from "./styles.ts";
+import { TOP_FOURTEEN } from "./styles.ts";
 import fixture from "./fixtures/m4-v123-leads-7e0c701.json";
 
 const VERSIONS = [1, 2, 3] as const;
@@ -22,7 +22,7 @@ type Entry = { gen: LeadParams; song: Playback; seeds: number[]; notes: Record<s
 /** Each top vibe's lead, its seeds and its notes, keyed `v<version>@<lock>`. */
 function take(): Record<string, Entry> {
   const out: Record<string, Entry> = {};
-  for (const id of TOP_IDS) {
+  for (const id of TOP_FOURTEEN) {
     const { gen, song } = auditLead(id);
     const seeds: number[] = [];
     for (let s = gen.seed; seeds.length < SEEDS; s = nextSeed(s)) seeds.push(s);
@@ -43,8 +43,8 @@ describe("lead versions 1 to 3 after M4 (fixture taken at 7e0c701)", () => {
     });
 
   it("holds the fourteen top vibes, 8 seeds, three versions at the file's Lock and at Lock 0", () => {
-    expect(Object.keys(F).sort()).toEqual([...TOP_IDS].sort());
-    expect(TOP_IDS.length).toBe(14);
+    expect(Object.keys(F).sort()).toEqual([...TOP_FOURTEEN].sort());
+    expect(TOP_FOURTEEN.length).toBe(14);
     for (const e of Object.values(F)) {
       expect(e.seeds.length).toBe(SEEDS);
       expect(Object.keys(e.notes).length).toBe(3 * new Set([e.gen.lock, 0]).size);

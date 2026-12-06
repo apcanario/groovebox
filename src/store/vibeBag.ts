@@ -5,7 +5,7 @@
  */
 import type { Song } from "../engine/song.ts";
 import { createRng, type Rng } from "../music/random.ts";
-import { rollVibe, TOP_IDS } from "../music/styles.ts";
+import { rollVibe, TOP_FOURTEEN } from "../music/styles.ts";
 
 /** The part of local storage the bag uses (a Map-backed one in the tests). */
 export interface BagStorage {
@@ -75,7 +75,7 @@ function refill(ids: readonly string[], avoid: readonly (string | null)[], rng: 
 export function drawFromBag(
   seed: number,
   store: BagStorage | null,
-  ids: readonly string[] = TOP_IDS,
+  ids: readonly string[] = TOP_FOURTEEN,
   launch = false,
 ): { id: string; roll: number } | null {
   if (!ids.length) return null;
@@ -111,7 +111,7 @@ export function drawFromBag(
 export function drawLaunch(
   seed: number,
   store: BagStorage | null,
-  ids: readonly string[] = TOP_IDS,
+  ids: readonly string[] = TOP_FOURTEEN,
   launch = false,
 ): { id: string; song: Song } | null {
   const got = drawFromBag(seed, store, ids, launch);

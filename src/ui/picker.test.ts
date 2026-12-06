@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import css from "../style.css?raw";
-import { STYLES, TOP_IDS, STYLE_IDS, vibeBpmRange, vibeStart } from "../music/styles.ts";
+import { STYLES, TOP_FOURTEEN, TOP_IDS, STYLE_IDS, vibeBpmRange, vibeStart } from "../music/styles.ts";
 import type { Song } from "../engine/song.ts";
 import type { Ctx } from "./App.tsx";
 import { loadDrawn } from "./vibes.tsx";
 import { bothHeight, groupHeight, pickerPlan, PICK_GAP, PICK_GROUP, PICK_ROW, swapHeight } from "./picker.ts";
 
-const TOP = TOP_IDS.length;
+// F7 slice a: the two-column top group plans for the fourteen; Signature (TOP_IDS[0]) gets its own tile in slice b.
+const TOP = TOP_FOURTEEN.length;
 const OTHER = STYLE_IDS.length - TOP_IDS.length;
 
 describe("vibe picker plan (F1, spec 10.1)", () => {

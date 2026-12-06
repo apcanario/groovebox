@@ -9,7 +9,7 @@ import { Sequencer, type StepResult } from "../engine/sequencer.ts";
 import { defaultSong } from "../engine/song.ts";
 import { KICK_KEYS } from "./kick.ts";
 import { BEAT_NAMES, DRUM_PATTERNS, DRUM_PRESETS, DRUM_VOICES } from "./presets.ts";
-import { STYLE_IDS, STYLES, TOP_IDS, vibeSong } from "./styles.ts";
+import { STYLE_IDS, STYLES, TOP_FOURTEEN, TOP_IDS, vibeSong } from "./styles.ts";
 
 const BEFORE = JSON.parse(raw) as { files: Record<string, string> };
 const SOURCES = import.meta.glob("../styles/*.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -50,8 +50,8 @@ describe("Thump (spec 10.5)", () => {
 
 describe("the fourteen top vibes' kick (spec 10.3's Drums column)", () => {
   it("are fourteen, each with a kick field on its drum patch, every setting present and in range, Root on", () => {
-    expect(TOP_IDS).toHaveLength(14);
-    for (const id of TOP_IDS) {
+    expect(TOP_FOURTEEN).toHaveLength(14);
+    for (const id of TOP_FOURTEEN) {
       const ref = STYLES[id].patches.drums;
       expect(typeof ref, id).toBe("object");
       const kick = typeof ref === "object" ? ref.kick : undefined;

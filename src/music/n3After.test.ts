@@ -4,7 +4,7 @@
  * melodyTable.test.ts, replaced it on 1 Dec 2026. Its "only the `melody` block" column stays as the assertion below.
  */
 import { describe, expect, it } from "vitest";
-import { STYLES, TOP_IDS } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN } from "./styles.ts";
 
 /**
  * FNV-1a over each top vibe's style file without its `melody` block, as at `5a31f9b` (the commit before N3; `git diff
@@ -43,7 +43,7 @@ export const outsideMelody = (id: string): string => {
 
 describe("each top vibe's style file outside its melody block is as at 5a31f9b (N3; W1 slice c)", () => {
   it("the fourteen hash as recorded", () => {
-    for (const id of TOP_IDS) expect(outsideMelody(id), id).toBe(OUTSIDE_MELODY[id]);
+    for (const id of TOP_FOURTEEN) expect(outsideMelody(id), id).toBe(OUTSIDE_MELODY[id]);
   });
 
   it("the check fails when a field outside the melody block changes", () => {

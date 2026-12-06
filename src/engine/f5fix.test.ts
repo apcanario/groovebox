@@ -171,6 +171,8 @@ describe("F5 fix M1: the fourteen Colour clamps, pinned", () => {
       melodicTechno: [-1, 1],
       minimalTechno: [0, 1],
       progressive: [-1, 1],
+      // F7 (spec 10.2): Signature, dark to neutral.
+      signature: [-1, 0],
       synthwave: [-1, 1],
       twoStep: [-1, 2],
     };

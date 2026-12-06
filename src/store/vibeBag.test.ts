@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { LIMITS, validateSong } from "../engine/song.ts";
 import { NOTE_NAMES } from "../music/scales.ts";
-import { STYLES, TOP_IDS, vibeBpmRange } from "../music/styles.ts";
+import { STYLES, TOP_FOURTEEN, vibeBpmRange } from "../music/styles.ts";
 import { BAG_KEY, drawFromBag, drawLaunch, type BagStorage } from "./vibeBag.ts";
 
 class MapStorage implements BagStorage {
@@ -34,15 +34,15 @@ const TOP_NAMES = [
 
 describe("top vibes (spec 10.2)", () => {
   it("are the fourteen the spec names, marked top: true in their files", () => {
-    expect(TOP_IDS.map((id) => STYLES[id].name).sort()).toEqual([...TOP_NAMES].sort());
+    expect(TOP_FOURTEEN.map((id) => STYLES[id].name).sort()).toEqual([...TOP_NAMES].sort());
   });
 
   it("come in spec 10.2's order, the picker's top group order (F1 review M2)", () => {
-    expect(TOP_IDS.map((id) => STYLES[id].name)).toEqual(TOP_NAMES);
+    expect(TOP_FOURTEEN.map((id) => STYLES[id].name)).toEqual(TOP_NAMES);
   });
 
   it("each has a bpm range inside the app's limits that holds its own bpm, plus or minus 2 by default", () => {
-    for (const id of TOP_IDS) {
+    for (const id of TOP_FOURTEEN) {
       const def = STYLES[id];
       const [lo, hi] = vibeBpmRange(def);
       expect(lo, id).toBeGreaterThanOrEqual(LIMITS.bpm[0]);
@@ -59,7 +59,7 @@ describe("the launch bag (spec 10.1)", () => {
       const store = new MapStorage();
       const got = Array.from({ length: 15 }, (_, i) => drawFromBag(seed * 7919 + i, store)!.id);
       expect(new Set(got.slice(0, 14)).size, `seed ${seed}`).toBe(14);
-      expect([...got.slice(0, 14)].sort()).toEqual([...TOP_IDS].sort());
+      expect([...got.slice(0, 14)].sort()).toEqual([...TOP_FOURTEEN].sort());
       expect(got[14], `seed ${seed}`).not.toBe(got[13]);
     }
   });
@@ -74,7 +74,7 @@ describe("the launch bag (spec 10.1)", () => {
   it("14 launches from a fresh bag give 14 different vibes and the 15th differs from the 14th", () => {
     for (let seed = 1; seed <= 50; seed++) {
       const store = new MapStorage();
-      const got = Array.from({ length: 15 }, (_, i) => drawFromBag(seed * 31 + i, store, TOP_IDS, true)!.id);
+      const got = Array.from({ length: 15 }, (_, i) => drawFromBag(seed * 31 + i, store, TOP_FOURTEEN, true)!.id);
       expect(new Set(got.slice(0, 14)).size, `seed ${seed}`).toBe(14);
       expect(got[14], `seed ${seed}`).not.toBe(got[13]);
     }
@@ -85,26 +85,26 @@ describe("the launch bag (spec 10.1)", () => {
       const store = new MapStorage();
       // 14 launches empty the bag; the last of them is X.
       let x = "";
-      for (let i = 0; i < 14; i++) x = drawFromBag(seed * 13 + i, store, TOP_IDS, true)!.id;
+      for (let i = 0; i < 14; i++) x = drawFromBag(seed * 13 + i, store, TOP_FOURTEEN, true)!.id;
       expect(JSON.parse(store.getItem(BAG_KEY)!).bag, `seed ${seed}`).toEqual([]);
       // The dice refills the bag (X allowed in it, just not first) and draws once.
       const dice = drawFromBag(seed, store)!.id;
       expect(dice, `seed ${seed}`).not.toBe(x);
-      expect(drawFromBag(seed, store, TOP_IDS, true)!.id, `seed ${seed}`).not.toBe(x);
+      expect(drawFromBag(seed, store, TOP_FOURTEEN, true)!.id, `seed ${seed}`).not.toBe(x);
     }
     // The same after any number of dice draws: the next launch is never the last launch's vibe.
     for (let seed = 1; seed <= 50; seed++) {
       const store = new MapStorage();
-      const x = drawFromBag(seed, store, TOP_IDS, true)!.id;
+      const x = drawFromBag(seed, store, TOP_FOURTEEN, true)!.id;
       for (let d = 0; d < seed % 20; d++) drawFromBag(seed + d, store);
-      expect(drawFromBag(seed, store, TOP_IDS, true)!.id, `seed ${seed}`).not.toBe(x);
+      expect(drawFromBag(seed, store, TOP_FOURTEEN, true)!.id, `seed ${seed}`).not.toBe(x);
     }
   });
 
   it("a launch that skips the last launch's vibe leaves it in the bag for a later draw", () => {
     const store = new MapStorage();
     store.setItem(BAG_KEY, JSON.stringify({ seed: 3, bag: ["drone", "ambient"], last: "loFi", lastLaunch: "drone" }));
-    expect(drawFromBag(1, store, TOP_IDS, true)!.id).toBe("ambient");
+    expect(drawFromBag(1, store, TOP_FOURTEEN, true)!.id).toBe("ambient");
     expect(JSON.parse(store.getItem(BAG_KEY)!)).toMatchObject({ bag: ["drone"], last: "ambient", lastLaunch: "ambient" });
     expect(drawFromBag(1, store)!.id).toBe("drone");
     expect(JSON.parse(store.getItem(BAG_KEY)!).lastLaunch).toBe("ambient");
@@ -131,17 +131,17 @@ describe("the launch bag (spec 10.1)", () => {
     const seen = new Set<string>();
     for (let seed = 0; seed < 400; seed++) {
       const got = drawFromBag(seed, null)!;
-      expect(TOP_IDS).toContain(got.id);
+      expect(TOP_FOURTEEN).toContain(got.id);
       expect(drawFromBag(seed, null)).toEqual(got);
       seen.add(got.id);
     }
-    expect(seen.size).toBe(TOP_IDS.length);
+    expect(seen.size).toBe(TOP_FOURTEEN.length);
   });
 
   it("broken or refusing storage still draws a top vibe; a stale id leaves the bag", () => {
     const bad = new MapStorage();
     bad.setItem(BAG_KEY, "{not json");
-    expect(TOP_IDS).toContain(drawFromBag(3, bad)!.id);
+    expect(TOP_FOURTEEN).toContain(drawFromBag(3, bad)!.id);
     const refusing: BagStorage = {
       getItem: () => {
         throw new Error("denied");
@@ -150,10 +150,10 @@ describe("the launch bag (spec 10.1)", () => {
         throw new Error("denied");
       },
     };
-    expect(TOP_IDS).toContain(drawFromBag(3, refusing)!.id);
+    expect(TOP_FOURTEEN).toContain(drawFromBag(3, refusing)!.id);
     const stale = new MapStorage();
     stale.setItem(BAG_KEY, JSON.stringify({ seed: 9, bag: ["gone"], last: null }));
-    expect(TOP_IDS).toContain(drawFromBag(3, stale)!.id);
+    expect(TOP_FOURTEEN).toContain(drawFromBag(3, stale)!.id);
   });
 });
 
@@ -176,7 +176,7 @@ describe("the launch draw (spec 10.1)", () => {
     }
     expect(keys.size).toBe(NOTE_NAMES.length);
     // One vibe does not open the same twice: its bpm varies across draws.
-    for (const id of TOP_IDS) expect(bpms.get(id)?.size ?? 0, id).toBeGreaterThan(1);
+    for (const id of TOP_FOURTEEN) expect(bpms.get(id)?.size ?? 0, id).toBeGreaterThan(1);
   });
 
   it("uses the bag when there is storage", () => {

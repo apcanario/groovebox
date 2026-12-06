@@ -52,8 +52,8 @@ describe("Morph: voicing (P11)", () => {
 });
 
 describe("Morph: settings and recipes (P11)", () => {
-  it("on by default in Ambient and Drone, off in every other vibe", () => {
-    for (const id of STYLE_IDS) expect(resolveMorph(STYLES[id].morph, undefined, id).on, id).toBe(id === "ambient" || id === "drone");
+  it("on by default in Ambient, Drone and Signature (spec 10.2), off in every other vibe", () => {
+    for (const id of STYLE_IDS) expect(resolveMorph(STYLES[id].morph, undefined, id).on, id).toBe(id === "ambient" || id === "drone" || id === "signature");
   });
   it("the song's settings win over the recipe; the seed comes from the vibe", () => {
     const p = resolveMorph(STYLES.ambient.morph, { on: false, speed: 0.9, moves: { sections: true } }, "ambient");

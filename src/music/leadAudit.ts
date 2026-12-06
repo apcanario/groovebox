@@ -14,7 +14,7 @@ import { MEASURES, measurePhrase, type LeadMeasures, type MeasureName } from "./
 import { playLead, type Playback } from "./leadPrint.ts";
 import { phraseBars } from "./leadStyles.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { STYLES, TOP_IDS, styleSong } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN, styleSong } from "./styles.ts";
 import type { StyleDef } from "./data.ts";
 
 export const AUDIT_SEEDS = 8;
@@ -99,7 +99,7 @@ function cell(ms: LeadMeasures[], m: MeasureName): string {
 const HEAD: Record<MeasureName, string> = { steps: "Steps", chordTones: "Chord tones", barReuse: "Bar reuse", range: "Range", rest: "Rest" };
 
 /** The table: a row per top vibe, the notes per phrase and each measure as mean (min..max) over the seeds. */
-export function auditTable(ids: readonly string[] = TOP_IDS, opts: (id: string) => AuditOptions = () => ({})): string {
+export function auditTable(ids: readonly string[] = TOP_FOURTEEN, opts: (id: string) => AuditOptions = () => ({})): string {
   const rows = ids.map((id) => auditVibe(id, AUDIT_SEEDS, opts(id)));
   const lines = [
     `| Vibe | Lead | Phrase | Notes | ${MEASURES.map((m) => HEAD[m]).join(" | ")} |`,

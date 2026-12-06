@@ -22,7 +22,7 @@ import { phraseBars } from "./leadStyles.ts";
 import { melodyAudit4 } from "./melodyAudit.ts";
 import { marked, unowned } from "./owners.testkit.ts";
 import { LAB_ONLY, afterLockMisses, everyOf, outside4 } from "./profiles4.testkit.ts";
-import { STYLES, TOP_IDS, checkStyle } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN, checkStyle } from "./styles.ts";
 
 /** M7's vibes with a version 4 block (V2: Ambient's `melody` is "v3", tested beside Drone's below; W3 slice a). */
 export const M7_VIBES = ["dubTechno", "downtempo"] as const;
@@ -177,8 +177,8 @@ describe("version 4 profiles, M7 (MELODY-SPEC 5, 7)", () => {
 
   describe("checkLeadProfile reads the melody block", () => {
     it("all fourteen top vibes' style files validate, melody blocks included", () => {
-      expect(TOP_IDS.length).toBe(14);
-      for (const id of TOP_IDS) {
+      expect(TOP_FOURTEEN.length).toBe(14);
+      for (const id of TOP_FOURTEEN) {
         expect(checkStyle(STYLES[id], id), id).toEqual([]);
         expect(checkLeadProfile(STYLES[id].lead!, undefined, STYLES[id].melody), id).toEqual([]);
       }

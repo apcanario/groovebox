@@ -22,7 +22,7 @@ import { phraseBars } from "./leadStyles.ts";
 import { measurePhrase, type LeadMeasures, type MeasuredNote } from "./leadMeasure.ts";
 import { MELODY_MEASURES, measureMelody, type MelodyMeasure, type MelodyMeasures } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { STYLES, TOP_IDS } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN } from "./styles.ts";
 
 export const MELODY_AUDIT_VERSIONS = [1, 3] as const;
 
@@ -109,7 +109,7 @@ const HEAD: Record<MelodyMeasure, string> = {
  * The table: a row per top vibe and planner, each measure as mean (low..high) over the seeds. `plays` maps a row's
  * version to the planner that plays it (itself, unless given: the test swaps one in to prove the check bites).
  */
-export function melodyAuditTable(ids: readonly string[] = TOP_IDS, versions: readonly number[] = MELODY_AUDIT_VERSIONS, plays: (v: number) => number = (v) => v): string {
+export function melodyAuditTable(ids: readonly string[] = TOP_FOURTEEN, versions: readonly number[] = MELODY_AUDIT_VERSIONS, plays: (v: number) => number = (v) => v): string {
   const lines = [
     `| Vibe | Version | Lead | Phrase | Unit | ${MELODY_MEASURES.map((m) => HEAD[m]).join(" | ")} |`,
     `|---|---|---|---|---|${MELODY_MEASURES.map(() => "---").join("|")}|`,

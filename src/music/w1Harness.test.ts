@@ -15,7 +15,7 @@ import { KNOB_ENDS, defaultPlay, knobExempt, knobVerdict, measureKnob, vibeKnobC
 import { BLOCK_IDS, knobsSection } from "./melodyTable.testkit.ts";
 import { OWNERS, ownerBody, unowned } from "./owners.testkit.ts";
 import { DROPPED, NOT_JUDGED, afterLockMisses, everyOf } from "./profiles4.testkit.ts";
-import { STYLES, TOP_IDS } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN } from "./styles.ts";
 import fixture from "./fixtures/m4-v123-leads-7e0c701.json";
 
 describe("the knob harness (MELODY-SPEC 4.10)", () => {
@@ -66,7 +66,7 @@ describe("the knob harness (MELODY-SPEC 4.10)", () => {
     expect(knobVerdict(measureKnob(vibeKnobCase("minimalTechno"), "tension", [1]))).toMatch(/^exempt/);
     expect(knobVerdict(measureKnob(vibeKnobCase("deepTechno"), "tension", [1]))).toMatch(/^exempt/);
     for (const id of ["drone", "ambient"]) for (const [key] of KNOB_ENDS) expect(measureKnob(vibeKnobCase(id), key, []).exempt, `${id} ${key}`).not.toBeNull();
-    for (const id of TOP_IDS.filter((x) => x !== "drone" && x !== "ambient"))
+    for (const id of TOP_FOURTEEN.filter((x) => x !== "drone" && x !== "ambient"))
       for (const [key] of KNOB_ENDS) {
         const named = key === "tension" && (id === "minimalTechno" || id === "deepTechno");
         expect(measureKnob(vibeKnobCase(id), key, []).exempt !== null, `${id} ${key}`).toBe(named);
@@ -140,9 +140,9 @@ type FixtureEntry = { gen: LeadParams; song: unknown };
 describe("the fixture guard (V1; m4-v123-leads-7e0c701.json)", () => {
   const F = fixture as unknown as Record<string, FixtureEntry>;
   it("holds the fourteen top vibes", () => {
-    expect(Object.keys(F).sort()).toEqual([...TOP_IDS].sort());
+    expect(Object.keys(F).sort()).toEqual([...TOP_FOURTEEN].sort());
   });
-  for (const id of TOP_IDS)
+  for (const id of TOP_FOURTEEN)
     it(`${id}: the audit lead's knobs and song are the fixture's gen and song`, () => {
       const { gen, song } = auditLead(id);
       expect(JSON.parse(JSON.stringify(gen))).toEqual(F[id].gen);
@@ -152,7 +152,7 @@ describe("the fixture guard (V1; m4-v123-leads-7e0c701.json)", () => {
 
 describe("section 7 as V1 left it, in the style files", () => {
   it("no bands4 holds a band V1 dropped (density, syncopation, nctStrong; Lo-fi's direction; every band of the lab-only three)", () => {
-    for (const id of TOP_IDS) {
+    for (const id of TOP_FOURTEEN) {
       const m = STYLES[id].melody;
       if (!m || m === "v3") continue;
       const keys = Object.keys(m.bands4);

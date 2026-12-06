@@ -14,16 +14,16 @@ import { floorNotes, MELODY_AUDIT_VERSIONS, melodyAudit4, melodyAuditTable, melo
 import { MELODY_MEASURES, measureMelody } from "./melodyMeasure.ts";
 import * as kit from "./profiles4.testkit.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { STYLES, TOP_IDS } from "./styles.ts";
+import { STYLES, TOP_FOURTEEN } from "./styles.ts";
 import before from "../../docs/reviews/M1-before.md?raw";
 import kitSrc from "./profiles4.testkit.ts?raw";
 
 describe("melody audit (M1)", () => {
   it("measures 8 seeds of every top vibe on versions 1 and 3, all fourteen measures", () => {
-    expect(TOP_IDS.length).toBe(14);
+    expect(TOP_FOURTEEN.length).toBe(14);
     expect([...MELODY_AUDIT_VERSIONS]).toEqual([1, 3]);
     expect(MELODY_MEASURES.length).toBe(14);
-    for (const id of TOP_IDS)
+    for (const id of TOP_FOURTEEN)
       for (const v of MELODY_AUDIT_VERSIONS) {
         const a = melodyAuditVibe(id, v);
         expect(a.measures.length).toBe(AUDIT_SEEDS);
@@ -42,8 +42,8 @@ describe("melody audit (M1)", () => {
   it("the check fails when a planner's notes change", () => {
     // The same rows, labelled 1 and 3, with version 2's planner playing the rows labelled 3: version 2 plays the
     // generic profile for the vibes F3 did not profile, so their notes, and the table, differ from the filed one.
-    const other = melodyAuditTable(TOP_IDS, MELODY_AUDIT_VERSIONS, (v) => (v === 3 ? 2 : v));
-    expect(other.split("\n").length).toBe(2 + 2 * TOP_IDS.length);
+    const other = melodyAuditTable(TOP_FOURTEEN, MELODY_AUDIT_VERSIONS, (v) => (v === 3 ? 2 : v));
+    expect(other.split("\n").length).toBe(2 + 2 * TOP_FOURTEEN.length);
     expect(before.replace(/\r/g, "")).not.toContain(other);
   });
 });
@@ -66,7 +66,7 @@ describe("floorShape in the audit (W1, MELODY-SPEC 6, 7.1)", () => {
   };
 
   it("every row carries motifShape, floorShape and floorJudged", () => {
-    for (const id of TOP_IDS)
+    for (const id of TOP_FOURTEEN)
       for (const r of melodyAudit4(id)) {
         expect(r.motifShape, `${id} seed ${r.seed}`).toBe(r.melody.motifShape);
         expect(r, `${id} seed ${r.seed}`).toHaveProperty("floorShape");

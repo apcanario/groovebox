@@ -94,7 +94,7 @@ describe("the roll", () => {
 
 describe("recipes", () => {
   it("every vibe has a valid recipe of its own", () => {
-    expect(STYLE_IDS.length).toBe(24);
+    expect(STYLE_IDS.length).toBe(25);
     for (const id of STYLE_IDS) expect(checkDropRecipe(STYLES[id].drop), id).toEqual([]);
   });
 
