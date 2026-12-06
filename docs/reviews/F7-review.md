@@ -77,3 +77,8 @@ Fixer: fresh Opus 5.5 agent, 6 Dec 2026, base fbf8959.
 | N6 | Fixed | `walk_p4` (vibes part): at 360 x 640 `#borrow-own` must fit its text: no overflow of the cell, no line overflowing or wrapping (a Range's line boxes), each line inside the cell. |
 
 ### Runs
+
+- `npm run check` at the final commit: passed.
+- `python3 tools/smoke.py dist --part morph` at 467f013 (morphcheck.py as final): PASSED. Signature dry: 308 bars, 7988 notes, 0 out of key, 0 16-bar stretches repeated, moves setMacro 1071, setParams 66, setPad 18, toggleInstrument 21, setGen 24.
+- `python3 tools/smoke.py dist --part vibes`: run 1 (84676aa+N6 draft) stopped on the N6 check's own JavaScript (a newline in a Python string); run 2 failed on two checks of the new walk, both the walk's own errors, not the app's: the bag rolls a bpm in Signature's range (125) where the walk expected the default 123, and the reload of the last picker vibe read the pending load before the tap's async queue. Both fixed (the range, as core's dice check; the wait the picker loop uses). Run 3 at ec0bfca: PASSED. Signature from the bag at 125 bpm (121 to 125), windows with a tone: Intro layer1 59/61, layer2 132/132; Groove drums 103/115, bass 129/129, synth 129/129, layer1 59/61, layer2 129/129; Break bass 130/130, synth 130/130, layer1 53/55, layer2 130/130; Outro drums 106/120, layer2 132/132. "This jam's vibe / Trap" fits its text at 360 x 640. No known flake met.
+- `python3 tools/smoke_parts.py`: every check sits in a part. Sound measured, not judged: whether any of it sounds good is Pedro's ear.
