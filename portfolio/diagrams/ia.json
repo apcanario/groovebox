@@ -27,7 +27,7 @@
       ]},
       {"label": "Mix", "note": "Master, Punch, Levels, Space, Audio; Advanced adds Drop, Morph", "state": "live"},
       {"label": "Sheets", "note": "Songs, Section (rename, copy, add, delete, edit without playing), Take (save, share)", "state": "live"},
-      {"label": "Tablet desk and dock", "note": "pads and one panel on one screen, punch pads beside DROP", "state": "live"},
+      {"label": "Tablet desk and dock", "note": "pads and one panel on one screen; landscape opens on Harmony; punch pads over the pads, a column at the left edge from 1280 px wide (F6)", "state": "live"},
       {"label": "Lab", "note": "#lab, not linked from the app: old and new lead planner, keep or kill (F3)", "state": "live"}
     ]
   }
