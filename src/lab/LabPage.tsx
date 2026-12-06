@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
-import { STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
+import { SIGNATURE_IDS, STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
 import {
   DEFAULT_ROUND,
   LAB_KEY,
@@ -55,8 +55,11 @@ import {
   type Verdict,
 } from "./lab.ts";
 
-/** All fourteen top vibes, in spec 10.2's order. */
-export const LAB_VIBES: readonly string[] = TOP_ORDER.filter((id) => STYLES[id]);
+/**
+ * All fifteen top vibes, in spec 10.2's order: F7's Signature first, then the fourteen. Signature plays version 3's
+ * planner either way ("v3"), so it has round 1 only and the short round leaves it out (SHORT_OUT).
+ */
+export const LAB_VIBES: readonly string[] = [...SIGNATURE_IDS, ...TOP_ORDER.filter((id) => STYLES[id] && !SIGNATURE_IDS.includes(id))];
 
 const vibeName = (id: string) => STYLES[id]?.name ?? id;
 

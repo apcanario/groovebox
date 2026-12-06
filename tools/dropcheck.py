@@ -32,7 +32,7 @@ LEVEL_DROP_DB = 3.0
 # Bars read of the section before the drop and of the drop after the impact's bar: eight, so a section whose bars vary
 # (IDM's generative break: one four-bar window 1.3 dB from the next) is compared over enough of it.
 WINDOW = 8
-# The smoke runs the 24 vibes' drops in this many groups (parts drop-1 to drop-6), each in its own browser.
+# The smoke runs the vibes' drops (25 since F7) in this many groups (parts drop-1 to drop-6), each in its own browser.
 DROP_GROUPS = 6
 # A click: a window whose largest sample-to-sample jump, over its largest sample, is this many times the steady
 # sound's (smoke.py imports it from here, so the wind-down's click check uses the same threshold as every other).
@@ -808,11 +808,13 @@ def judge(r: dict, label: str, failures: list) -> None:
 
 def drop_group(vibes: list, group: int | None) -> list:
     """The vibes of one drop group (1 to DROP_GROUPS) in the order they are measured, or all of them for None: every
-    vibe in exactly one group, Ambient and Drone last (in the last group)."""
+    vibe in exactly one group, Ambient and Drone last (in the last group). F7: the groups as even as they can be, the
+    first ones a vibe larger where the count does not divide (25 vibes: 5, 4, 4, 4, 4, 4), so no group is left empty."""
     if group is None:
         return vibes
-    size = math.ceil(len(vibes) / DROP_GROUPS)
-    return vibes[(group - 1) * size:group * size]
+    base, extra = divmod(len(vibes), DROP_GROUPS)
+    start = (group - 1) * base + min(group - 1, extra)
+    return vibes[start:start + base + (1 if group <= extra else 0)]
 
 
 def drop_vibes(page, failures: list, group: int | None = None) -> None:

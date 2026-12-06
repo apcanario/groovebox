@@ -223,6 +223,17 @@ class DropGroups(unittest.TestCase):
         self.assertEqual([v["id"] for v in groups[-1]][-2:], ["ambient", "drone"])
         self.assertEqual(dropcheck.drop_group(vibes, None), vibes)
 
+    def test_twenty_five_vibes_leave_no_group_empty(self):
+        # F7: Signature, the 25th vibe, first in the list; the first group takes the extra vibe.
+        import dropcheck
+
+        vibes = [{"id": "signature"}] + [{"id": f"v{i}"} for i in range(22)] + [{"id": "ambient"}, {"id": "drone"}]
+        groups = [dropcheck.drop_group(vibes, g) for g in range(1, dropcheck.DROP_GROUPS + 1)]
+        self.assertEqual([len(g) for g in groups], [5, 4, 4, 4, 4, 4])
+        self.assertEqual([v for g in groups for v in g], vibes)
+        self.assertEqual(groups[0][0]["id"], "signature")
+        self.assertEqual([v["id"] for v in groups[-1]][-2:], ["ambient", "drone"])
+
 
 class DropLevel(unittest.TestCase):
     """C27: the drop's loudness on a loop longer than the 8-bar window (Drone's two 8-bar chords) is judged against

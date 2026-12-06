@@ -1714,7 +1714,7 @@ button:disabled {
 .vibectl .vdice {
   margin-right: 6px;
 }
-/* F1: with the dice beside the arrows, a phone under 400 px wide drops "All 24 vibes", so the vibe's name keeps its size. */
+/* F1: with the dice beside the arrows, a phone under 400 px wide drops "All 25 vibes", so the vibe's name keeps its size. */
 @media (max-width: 399.98px) {
   .vibectl .vmain:not(.pending) > span {
     display: none;
@@ -1748,7 +1748,8 @@ button:disabled {
 /*
  * C9 (P8, spec 8.6): 24 tiles in 12 rows of 48 px with "Continue last jam" first need 648 px with 2 px gaps, so the
  * picker has no title row and no Close, no padding above or below and no note under 720 px of height; under 648 px
- * its gaps go to 1 px (12 x 48 + 11 + 1 + 48 = 636 px), the one exception to the 2 px gap of spec 8.12.
+ * its gaps go to 1 px (12 x 48 + 11 + 1 + 48 = 636 px), the one exception to the 2 px gap of spec 8.12. F7: 25 tiles
+ * and "This jam's vibe" in one grid of 13 rows (13 x 48 + 12 = 636 px).
  */
 .vibes {
   position: fixed;
@@ -1789,6 +1790,22 @@ button:disabled {
   font-size: 13px;
   font-weight: 700;
 }
+/*
+ * F7 (spec 8.6): with 25 vibes the borrowing picker's "This jam's vibe" is the grid's first cell, beside Signature, so
+ * 13 rows of 48 px fit 360 x 640 (13 x 48 + 12 x 1 = 636 px). In half the width its two lines stack.
+ */
+.vibes .vibegrid .btn.vcont {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: 0 12px 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
 .vibegrid {
   flex: 0 1 auto;
   min-height: 0;
@@ -1811,6 +1828,10 @@ button:disabled {
   font-weight: 800;
   letter-spacing: -0.02em;
   text-align: left;
+}
+/* F7 (spec 10.1): Signature's tile, first in the picker, a row of its own across both columns. */
+.vibe.vsig {
+  grid-column: 1 / -1;
 }
 .vibe.on {
   background: var(--c);
@@ -2693,7 +2714,7 @@ button:disabled {
   }
 }
 
-/* T1 review E2: under 700 px wide the header's vibe control drops "All 24 vibes", so the vibe's name keeps its size. */
+/* T1 review E2: under 700 px wide the header's vibe control drops "All 25 vibes", so the vibe's name keeps its size. */
 @media (max-width: 699.98px) {
   .tablet .hdr .vibectl .vmain:not(.pending) > span {
     display: none;

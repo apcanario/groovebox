@@ -1,11 +1,11 @@
 /**
- * The launch bag (F1, spec 10.1): the vibe the app opens on is drawn from a shuffle bag of the top vibes, so each
- * comes up once before any repeats and never the one the last launch drew. The bag lives in local storage; without
- * storage the draw is plain seeded random. Every choice comes from the seeded generator. No audio dependency.
+ * The launch bag (F1, spec 10.1): the vibe the app opens on is drawn from a shuffle bag of the top vibes (TOP_IDS,
+ * Signature first in its order since F7), so each comes up once before any repeats and never the one the last launch
+ * drew. The bag lives in local storage; without storage the draw is plain seeded random. Every choice comes from the seeded generator. No audio dependency.
  */
 import type { Song } from "../engine/song.ts";
 import { createRng, type Rng } from "../music/random.ts";
-import { rollVibe, TOP_FOURTEEN } from "../music/styles.ts";
+import { rollVibe, TOP_IDS } from "../music/styles.ts";
 
 /** The part of local storage the bag uses (a Map-backed one in the tests). */
 export interface BagStorage {
@@ -75,7 +75,7 @@ function refill(ids: readonly string[], avoid: readonly (string | null)[], rng: 
 export function drawFromBag(
   seed: number,
   store: BagStorage | null,
-  ids: readonly string[] = TOP_FOURTEEN,
+  ids: readonly string[] = TOP_IDS,
   launch = false,
 ): { id: string; roll: number } | null {
   if (!ids.length) return null;
@@ -111,7 +111,7 @@ export function drawFromBag(
 export function drawLaunch(
   seed: number,
   store: BagStorage | null,
-  ids: readonly string[] = TOP_FOURTEEN,
+  ids: readonly string[] = TOP_IDS,
   launch = false,
 ): { id: string; song: Song } | null {
   const got = drawFromBag(seed, store, ids, launch);

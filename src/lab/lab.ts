@@ -375,8 +375,11 @@ export const SHORT_SEEDS = 3;
 export const SHORT_BARS = 8;
 /** The versions the short round plays, one on each of A and B. */
 export const ROUND3_VERSIONS: readonly LeadVersion[] = [3, 4];
-/** The four top vibes the short round leaves out: no band (lab only, C41) or version 3's planner either way (MELODY-SPEC 5). */
-export const SHORT_OUT: readonly string[] = ["progressive", "dubTechno", "ambient", "drone"];
+/**
+ * The top vibes the short round leaves out: no band (lab only, C41) or version 3's planner either way (MELODY-SPEC 5);
+ * F7's Signature plays "v3", so it is out too and the round keeps its 30 pairs.
+ */
+export const SHORT_OUT: readonly string[] = ["progressive", "dubTechno", "ambient", "drone", "signature"];
 /** A short round order: the version on A, then on B. */
 export type Order3 = [LeadVersion, LeadVersion];
 export const ORDERS3: readonly Order3[] = [

@@ -14,8 +14,8 @@ P5: Layer 1 sounds in each of the five lead styles, and its voice glides and acc
 P6: every lead dial of every style turned while playing reaches the section, the output never clips, the lane
 counts the phrase's bars, and the layer switched off lets every voice go (no stuck note); Simple picks the style.
 P10: the Drop (tools/dropcheck.py): its button and motion, a drop that stays on, the wind-down landing on a bar line in
-the same section and in a tapped one, the song document unchanged, a cancel, the Drop page; and in all 24 vibes the
-drop within 1 dB of its section, measurably wider, the master never clipping (parts drop-1 to drop-6, four vibes each).
+the same section and in a tapped one, the song document unchanged, a cancel, the Drop page; and in all 25 vibes the
+drop within 1 dB of its section, measurably wider, the master never clipping (parts drop-1 to drop-6: five vibes in drop-1, Signature first, four in each other).
 P11: Morph (tools/morphcheck.py): its switch beside DROP, the Speed dial and the Morph page; Morph off moving nothing;
 ten minutes of Ambient never repeating a 16-bar stretch and never leaving the key, its journey the seeded one; a hand
 holding a dial for 16 bars; a drop holding Morph.
@@ -2002,7 +2002,7 @@ PICKER = """() => {
   const r = v.getBoundingClientRect();
   const tiles = [...v.querySelectorAll('[data-vibe]')].map((t) => {
     const b = t.getBoundingClientRect();
-    return { id: t.dataset.vibe, name: t.innerText.trim(), x: b.left, y: b.top, bottom: b.bottom, hgt: b.height, c: getComputedStyle(t).getPropertyValue('--c').trim() };
+    return { id: t.dataset.vibe, name: t.innerText.trim(), x: b.left, y: b.top, bottom: b.bottom, hgt: b.height, w: b.width, c: getComputedStyle(t).getPropertyValue('--c').trim() };
   });
   return { tiles, scrolls: v.scrollHeight > v.clientHeight + 1, bottom: r.bottom, h: window.innerHeight,
            groups: [...v.querySelectorAll('[data-group]')].map((g) => g.dataset.group), more: !!v.querySelector('#vibe-more'),
@@ -2012,7 +2012,7 @@ PICKER = """() => {
 
 def walk_picker_open(page, failures: list) -> None:
     """F1 (spec 10.1): the app opens on the Play tab with a top vibe loaded and no picker. The picker, a sheet from the
-    vibe control's name: the top vibes first in two columns, coloured by family, then the other vibes; where both do not
+    vibe control's name: Signature first on a full-width tile (F7), the top vibes in two columns, coloured by family, then the other vibes; where both do not
     fit at 48 px a tile, a More switch swaps them; "Surprise me"; no scroll and no tile under 48 px. Closed with Escape."""
     E = "window.__groovebox"
     if not wait_for(page, "!!document.querySelector('.shell')", 3.0) or page.locator(".vpick, .vibes").count():
@@ -2055,6 +2055,10 @@ def walk_picker_open(page, failures: list) -> None:
         got = [t["id"] for q in sets for t in q["tiles"]]
         if got != top + others:
             failures.append(f"{where}: tiles {got}, expected the top vibes then the others")
+        # F7 (spec 10.1): Signature first, on a tile of its own across both columns.
+        tt = sets[0]["tiles"]
+        if len(tt) > 2 and (tt[0]["id"] != "signature" or tt[0]["w"] < 2 * tt[1]["w"] or abs(tt[1]["y"] - tt[0]["y"]) < 1 or abs(tt[1]["y"] - tt[2]["y"]) > 0.5):
+            failures.append(f"{where}: Signature is not first on a full-width tile of its own: {tt[:3]}")
         for q in sets:
             xs = sorted({round(t["x"]) for t in q["tiles"]})
             if len(xs) != 2:
@@ -3497,11 +3501,11 @@ def lab_level(page, seconds: float, settle: float, layer: str | None = None) -> 
 
 
 def walk_lab(browser, failures: list) -> None:
-    """F3 (spec 10.3) and M8 (MELODY-SPEC 8.4), in a fresh browser context at 1280 x 800: `#lab` lists the fourteen top
-    vibes with 8 seeds each, a viewport readout and the reach test. Round 1 (pinned to version 3): both sides of Deep
+    """F3 (spec 10.3) and M8 (MELODY-SPEC 8.4), in a fresh browser context at 1280 x 800: `#lab` lists the fifteen top
+    vibes (F7: Signature first) with 8 seeds each, a viewport readout and the reach test. Round 1 (pinned to version 3): both sides of Deep
     techno's first seed play (versions 1 and 3), Keep on A is stored, and after a reload the round 1 tally still counts
     it. Round 2 (the default): versions 1, 3 and 4 each sound on Deep techno's first seed, read on the lead layer (C55c); Best and Same are stored and
-    survive a reload; Drone and Ambient offer round 1 only. Copy results puts the stored string on the clipboard, and the fallback
+    survive a reload; Drone, Ambient and Signature offer round 1 only. Copy results puts the stored string on the clipboard, and the fallback
     box appears, selected, when the clipboard refuses. The lab writes nothing but its own key: no song store. No control
     is under 48 px at 1280 x 800 and at 360 x 640; at 360 x 640 no button label overflows or wraps and the document is
     no wider than the viewport, in both rounds and with the fallback box (M8 S2).
@@ -3534,15 +3538,17 @@ def walk_lab(browser, failures: list) -> None:
         if not wait_for(page, f"{E}.round() === 2", 3.0) or page.evaluate(f"{E}.forward() || {E}.bright()"):
             failures.append("lab: round 2 opened with Lead forward or Bright lead on")
         vibes = page.evaluate("[...document.querySelectorAll('[data-lab-vibe]')].map(e => e.dataset.labVibe)")
-        if len(vibes) != 14:
-            failures.append(f"lab: {len(vibes)} vibes listed, not the fourteen top vibes: {vibes}")
+        # F7: the fifteen top vibes, Signature first.
+        if len(vibes) != 15 or vibes[0] != "signature":
+            failures.append(f"lab: {len(vibes)} vibes listed, not the fifteen top vibes with Signature first: {vibes}")
         only1 = page.evaluate("[...document.querySelectorAll('[data-lab-only1]')].map(e => e.closest('[data-lab-vibe]').dataset.labVibe)")
-        # W3 c: Ambient's melody is "v3" since V2 (MELODY-SPEC 4.9, 8.2), so the note is on Ambient and Drone.
-        if sorted(only1) != ["ambient", "drone"]:
-            failures.append(f"lab: the round-1-only note is on {only1}, not on Ambient and Drone")
+        # W3 c: Ambient's melody is "v3" since V2 (MELODY-SPEC 4.9, 8.2), so the note is on Ambient and Drone; F7's
+        # Signature plays "v3" too.
+        if sorted(only1) != ["ambient", "drone", "signature"]:
+            failures.append(f"lab: the round-1-only note is on {only1}, not on Ambient, Drone and Signature")
         n2 = page.evaluate("document.querySelectorAll('[data-lab-play*=\":r2:\"]').length")
-        if n2 != (len(vibes) - 2) * 8 * 3:
-            failures.append(f"lab: round 2 shows {n2} play buttons, not 8 seeds of A, B and C for {len(vibes) - 2} vibes")
+        if n2 != (len(vibes) - 3) * 8 * 3:
+            failures.append(f"lab: round 2 shows {n2} play buttons, not 8 seeds of A, B and C for {len(vibes) - 3} vibes")
         if page.evaluate("document.querySelectorAll('[data-lab-play^=\"drone:\"]:not([data-lab-play*=\":r2:\"])').length") != 16:
             failures.append("lab: Drone does not offer round 1 in the round 2 view")
         small = page.evaluate(LAB_SMALL)
@@ -4220,7 +4226,7 @@ def part_core(browser, page, failures: list, shot) -> None:
 
 
 def part_vibes(browser, page, failures: list, shot) -> None:
-    # P3's 24 vibes from the picker and P4's Simple Chords.
+    # P3's vibes (25 since F7) from the picker and P4's Simple Chords.
     walk_p3(page, failures)
     walk_p4(page, failures)
 
@@ -4236,8 +4242,8 @@ def part_effects(browser, page, failures: list, shot) -> None:
 
 
 # P10's Drop (spec 8.9, tools/dropcheck.py) in six parts: drop-1 walks the Drop, its button and Drop page, then each
-# part measures its loudness and width in one group of four of the 24 vibes (Ambient and Drone in drop-6, which also
-# makes the drop at the loudest settings), each group in its own browser so a failure on one vibe reruns only its group.
+# part measures its loudness and width in one group of the 25 vibes (five in drop-1, Signature first; four in each
+# other; Ambient and Drone in drop-6, which also makes the drop at the loudest settings), each group in its own browser so a failure on one vibe reruns only its group.
 def part_drop_1(browser, page, failures: list, shot) -> None:
     walk_drop(page, failures)
     drop_vibes(page, failures, 1)

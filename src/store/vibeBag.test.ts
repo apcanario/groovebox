@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { LIMITS, validateSong } from "../engine/song.ts";
 import { NOTE_NAMES } from "../music/scales.ts";
-import { STYLES, TOP_FOURTEEN, vibeBpmRange } from "../music/styles.ts";
+import { STYLES, TOP_FOURTEEN, TOP_IDS, vibeBpmRange } from "../music/styles.ts";
 import { BAG_KEY, drawFromBag, drawLaunch, type BagStorage } from "./vibeBag.ts";
 
 class MapStorage implements BagStorage {
@@ -54,20 +54,26 @@ describe("top vibes (spec 10.2)", () => {
 });
 
 describe("the launch bag (spec 10.1)", () => {
-  it("14 draws from a fresh bag give 14 different vibes and the 15th differs from the 14th", () => {
+  it("F7: the bag holds the fifteen top vibes, Signature first in its order", () => {
+    expect(TOP_IDS).toHaveLength(15);
+    expect(STYLES[TOP_IDS[0]].signature).toBe(true);
+    expect(TOP_IDS.slice(1)).toEqual(TOP_FOURTEEN);
+  });
+
+  it("15 draws from a fresh bag give 15 different vibes, Signature among them, and the 16th differs from the 15th", () => {
     for (let seed = 1; seed <= 200; seed++) {
       const store = new MapStorage();
-      const got = Array.from({ length: 15 }, (_, i) => drawFromBag(seed * 7919 + i, store)!.id);
-      expect(new Set(got.slice(0, 14)).size, `seed ${seed}`).toBe(14);
-      expect([...got.slice(0, 14)].sort()).toEqual([...TOP_FOURTEEN].sort());
-      expect(got[14], `seed ${seed}`).not.toBe(got[13]);
+      const got = Array.from({ length: 16 }, (_, i) => drawFromBag(seed * 7919 + i, store)!.id);
+      expect(new Set(got.slice(0, 15)).size, `seed ${seed}`).toBe(15);
+      expect([...got.slice(0, 15)].sort()).toEqual([...TOP_IDS].sort());
+      expect(got[15], `seed ${seed}`).not.toBe(got[14]);
     }
   });
 
   it("every bag after the first also holds each vibe once and never opens on the last draw", () => {
     const store = new MapStorage();
-    const got = Array.from({ length: 14 * 6 }, () => drawFromBag(42, store)!.id);
-    for (let b = 0; b < 6; b++) expect(new Set(got.slice(b * 14, b * 14 + 14)).size).toBe(14);
+    const got = Array.from({ length: 15 * 6 }, () => drawFromBag(42, store)!.id);
+    for (let b = 0; b < 6; b++) expect(new Set(got.slice(b * 15, b * 15 + 15)).size).toBe(15);
     for (let i = 1; i < got.length; i++) expect(got[i]).not.toBe(got[i - 1]);
   });
 
@@ -116,7 +122,7 @@ describe("the launch bag (spec 10.1)", () => {
     drawFromBag(5, a);
     drawFromBag(5, b);
     expect(drawFromBag(111, a)).toEqual(drawFromBag(999, b));
-    expect(JSON.parse(a.getItem(BAG_KEY)!).bag).toHaveLength(12);
+    expect(JSON.parse(a.getItem(BAG_KEY)!).bag).toHaveLength(13);
   });
 
   it("is seeded only: the same seed and storage draw the same vibes", () => {
@@ -131,17 +137,17 @@ describe("the launch bag (spec 10.1)", () => {
     const seen = new Set<string>();
     for (let seed = 0; seed < 400; seed++) {
       const got = drawFromBag(seed, null)!;
-      expect(TOP_FOURTEEN).toContain(got.id);
+      expect(TOP_IDS).toContain(got.id);
       expect(drawFromBag(seed, null)).toEqual(got);
       seen.add(got.id);
     }
-    expect(seen.size).toBe(TOP_FOURTEEN.length);
+    expect(seen.size).toBe(TOP_IDS.length);
   });
 
   it("broken or refusing storage still draws a top vibe; a stale id leaves the bag", () => {
     const bad = new MapStorage();
     bad.setItem(BAG_KEY, "{not json");
-    expect(TOP_FOURTEEN).toContain(drawFromBag(3, bad)!.id);
+    expect(TOP_IDS).toContain(drawFromBag(3, bad)!.id);
     const refusing: BagStorage = {
       getItem: () => {
         throw new Error("denied");
@@ -150,10 +156,10 @@ describe("the launch bag (spec 10.1)", () => {
         throw new Error("denied");
       },
     };
-    expect(TOP_FOURTEEN).toContain(drawFromBag(3, refusing)!.id);
+    expect(TOP_IDS).toContain(drawFromBag(3, refusing)!.id);
     const stale = new MapStorage();
     stale.setItem(BAG_KEY, JSON.stringify({ seed: 9, bag: ["gone"], last: null }));
-    expect(TOP_FOURTEEN).toContain(drawFromBag(3, stale)!.id);
+    expect(TOP_IDS).toContain(drawFromBag(3, stale)!.id);
   });
 });
 
@@ -176,18 +182,18 @@ describe("the launch draw (spec 10.1)", () => {
     }
     expect(keys.size).toBe(NOTE_NAMES.length);
     // One vibe does not open the same twice: its bpm varies across draws.
-    for (const id of TOP_FOURTEEN) expect(bpms.get(id)?.size ?? 0, id).toBeGreaterThan(1);
+    for (const id of TOP_IDS) expect(bpms.get(id)?.size ?? 0, id).toBeGreaterThan(1);
   });
 
   it("uses the bag when there is storage", () => {
     const s = new MapStorage();
-    const ids = Array.from({ length: 14 }, () => drawLaunch(8, s)!.id);
-    expect(new Set(ids).size).toBe(14);
+    const ids = Array.from({ length: 15 }, () => drawLaunch(8, s)!.id);
+    expect(new Set(ids).size).toBe(15);
   });
 
   it("through the bag too, rolls the key from the twelve and the bpm inside the vibe's range", () => {
     const s = new MapStorage();
-    for (let i = 0; i < 14 * 4; i++) {
+    for (let i = 0; i < 15 * 4; i++) {
       const got = drawLaunch(8, s)!;
       const [lo, hi] = vibeBpmRange(STYLES[got.id]);
       expect(NOTE_NAMES, got.id).toContain(got.song.key);

@@ -79,6 +79,29 @@ describe("Morph in the engine (P11, spec 8.11)", () => {
     expect(r.trace.flatMap((t) => t.out)).toEqual([]);
   });
 
+  it("F7: ten minutes of Signature, Morph on by default inside its limits: no stretch repeated, in key", () => {
+    const e = loaded("signature");
+    expect(e.morphPlan().on).toBe(true);
+    const bars = tenMinutes("signature");
+    expect(bars).toBe(308);
+    const r = e.morphDry(bars)!;
+    expect(r.trace).toHaveLength(bars);
+    expect(repeats(r.trace.map((t) => t.sig))).toEqual([]);
+    expect(r.trace.flatMap((t) => t.out)).toEqual([]);
+    expect(r.trace.reduce((a, t) => a + t.notes, 0)).toBeGreaterThan(bars);
+    const song = e.getSong();
+    expect([song.key, song.mood]).toEqual([STYLES.signature.key, STYLES.signature.mood]);
+    const ops = new Set(r.moves.map((m) => m.op));
+    for (const op of ["setMacro", "setPad"]) expect(ops.has(op as MorphMade["op"]), op).toBe(true);
+    // Its recipe drops only Synth or Layer 1.
+    for (const m of r.moves.filter((x) => x.op === "toggleInstrument")) expect(["synth", "layer1"], JSON.stringify(m.a)).toContain(m.a[1]);
+    expect(validateSong(song)).toEqual([]);
+    // The check has teeth: without Morph, Signature's loop repeats.
+    const still = vibeSong("signature")!;
+    still.morph = { on: false };
+    expect(repeats(loaded("signature", still).morphDry(bars)!.trace.map((t) => t.sig)).length).toBeGreaterThan(0);
+  });
+
   it("the same seed gives the same ten minutes twice; another seed another journey", () => {
     const a = loaded("ambient").morphDry(160)!;
     const b = loaded("ambient").morphDry(160)!;

@@ -5,7 +5,7 @@
  * is whatever is in `src/styles/`.
  */
 import { useEffect, useState } from "preact/hooks";
-import { STYLES, STYLE_IDS, TOP_IDS, stepVibe, vibeSong, vibeStart, vibeTiles, type VibeTile } from "../music/styles.ts";
+import { SIGNATURE_IDS, STYLES, STYLE_IDS, TOP_IDS, stepVibe, vibeSong, vibeStart, vibeTiles, type VibeTile } from "../music/styles.ts";
 import type { StyleFamily } from "../music/data.ts";
 import type { Song } from "../engine/song.ts";
 import { drawLaunch, localBagStorage } from "../store/vibeBag.ts";
@@ -62,7 +62,7 @@ async function loadWith(ctx: Ctx, pick: () => { doc: Song; section: number } | n
 
 /**
  * A keyboard's Escape closes a picker (a desktop browser, and the scripts). C9 (P8, spec 8.6): the borrowing picker
- * has no title row and no Close, so 24 tiles and "This jam's vibe" fit at 360 x 640; "This jam's vibe" is the way back.
+ * has no title row and no Close, so the tiles and "This jam's vibe" fit at 360 x 640; "This jam's vibe" is the way back.
  */
 function useEscape(onClose: () => void): void {
   useEffect(() => {
@@ -74,10 +74,13 @@ function useEscape(onClose: () => void): void {
   }, [onClose]);
 }
 
+/** F7 (spec 10.1): Signature's tile, a row of its own across both columns. */
+const isSig = (id: string): boolean => SIGNATURE_IDS.includes(id);
+
 function Tile({ tile, on, onPick, off }: { tile: VibeTile; on: boolean; onPick: () => void; off?: boolean }) {
   return (
     <button
-      class={`vibe${on ? " on" : ""}`}
+      class={`vibe${on ? " on" : ""}${isSig(tile.id) ? " vsig" : ""}`}
       disabled={off}
       style={{ "--c": FAMILY_COLOR[tile.family] }}
       data-vibe={tile.id}
@@ -114,7 +117,7 @@ function useViewHeight(): number {
  * The vibe picker (F1, spec 10.1), a sheet from the bottom: "Surprise me" beside the title, the top vibes in two
  * columns, a line, the other vibes. Where both groups do not fit at 48 px a tile (picker.ts), the line carries a
  * "More" switch that swaps the top group for the others and back. A tile loads its vibe and plays; on the next bar
- * line while playing. Tapping outside the sheet, or Escape, closes it. Signature's tile (F7) is not here yet.
+ * line while playing. Tapping outside the sheet, or Escape, closes it. F7: Signature's tile comes first, full width.
  */
 export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
   const { engine, song } = ctx;
@@ -125,7 +128,8 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   // F1 review M2: the top group in spec 10.2's order (TOP_IDS), the others in family order.
   const top = TOP_IDS.map((id) => tiles.find((t) => t.id === id)).filter((t): t is VibeTile => !!t);
   const others = tiles.filter((t) => !TOP_IDS.includes(t.id));
-  const plan = pickerPlan(height, top.length, others.length);
+  // F7: Signature first, on a row of its own (TOP_IDS puts it first).
+  const plan = pickerPlan(height, top.length, others.length, top.filter((t) => isSig(t.id)).length);
   const pending = engine.pendingLoad();
   const current = pending ? pending.style : song.style;
   const st = engine.recordInfo().state;
@@ -186,10 +190,14 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   );
 }
 
-/** The vibe picker borrowing chords (P4): the same tiles on one screen; a tap chooses whose cards Simple Chords shows. */
+/**
+ * The vibe picker borrowing chords (P4): the same tiles on one screen; a tap chooses whose cards Simple Chords shows.
+ * F7 (spec 8.6): with 25 vibes, "This jam's vibe" is the grid's first cell, beside Signature, so 13 rows of 48 px
+ * still fit 360 x 640 (13 x 48 + 12 x 1 = 636 px).
+ */
 export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () => void; borrow: Borrow }) {
   const tiles = vibeTiles();
-  const rows = Math.ceil(tiles.length / 2);
+  const rows = Math.ceil((tiles.length + 1) / 2);
   const own = ctx.song.style;
   useEscape(onClose);
   const pick = (id: string | undefined): void => {
@@ -198,11 +206,11 @@ export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () =
   };
   return (
     <div class="vibes" role="dialog" aria-label="Borrow a vibe's chords">
-      <button class="btn vcont" id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
-        <span>This jam's vibe</span>
-        <small>{vibeName(own) ?? "Every vibe"}</small>
-      </button>
       <div class="vibegrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(48px, 64px))` }}>
+        <button class="btn vcont" id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
+          <span>This jam's vibe</span>
+          <small>{vibeName(own) ?? "Every vibe"}</small>
+        </button>
         {tiles.map((t) => (
           <button
             key={t.id}

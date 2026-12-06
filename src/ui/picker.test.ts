@@ -6,14 +6,25 @@ import type { Ctx } from "./App.tsx";
 import { loadDrawn } from "./vibes.tsx";
 import { bothHeight, groupHeight, pickerPlan, PICK_GAP, PICK_GROUP, PICK_ROW, swapHeight } from "./picker.ts";
 
-// F7 slice a: the two-column top group plans for the fourteen; Signature (TOP_IDS[0]) gets its own tile in slice b.
-const TOP = TOP_FOURTEEN.length;
+// F7: the top group is Signature on a full-width row of its own (WIDE), then the fourteen in two columns.
+const TOP = TOP_IDS.length;
+const WIDE = 1;
 const OTHER = STYLE_IDS.length - TOP_IDS.length;
 
 describe("vibe picker plan (F1, spec 10.1)", () => {
-  it("counts the vibes it plans for: the top vibes and the other ten", () => {
-    expect(TOP).toBe(14);
+  it("counts the vibes it plans for: Signature, the fourteen top vibes and the other ten", () => {
+    expect(TOP).toBe(15);
+    expect(TOP_IDS.slice(1)).toEqual(TOP_FOURTEEN);
+    expect(STYLES[TOP_IDS[0]].signature).toBe(true);
     expect(OTHER).toBe(10);
+  });
+
+  it("F7: measures Signature's full-width tile as a row of its own above the two columns", () => {
+    expect(groupHeight(15, 2, 1)).toBe(8 * PICK_ROW + 7 * PICK_GAP);
+    expect(groupHeight(16, 2, 1)).toBe(9 * PICK_ROW + 8 * PICK_GAP);
+    expect(groupHeight(16, 2, 1)).toBeGreaterThan(groupHeight(16));
+    expect(groupHeight(1, 2, 1)).toBe(PICK_ROW);
+    expect(groupHeight(0, 2, 1)).toBe(0);
   });
 
   it("measures a group as 48 px rows in two columns with 2 px gaps", () => {
@@ -25,28 +36,30 @@ describe("vibe picker plan (F1, spec 10.1)", () => {
   });
 
   it("shows both groups where they fit at 48 px a tile, and the More switch where they do not", () => {
-    expect(pickerPlan(640, TOP, OTHER).both).toBe(false);
-    expect(pickerPlan(740, TOP, OTHER).both).toBe(true);
-    expect(pickerPlan(915, TOP, OTHER).both).toBe(true);
-    expect(pickerPlan(1280, TOP, OTHER).both).toBe(true);
-    expect(pickerPlan(800, TOP, OTHER).both).toBe(true);
+    expect(pickerPlan(640, TOP, OTHER, WIDE).both).toBe(false);
+    // F7: Signature's row makes both groups 777 px; a 740 px screen now swaps them.
+    expect(bothHeight(TOP, OTHER, WIDE)).toBe(777);
+    expect(pickerPlan(740, TOP, OTHER, WIDE).both).toBe(false);
+    expect(pickerPlan(915, TOP, OTHER, WIDE).both).toBe(true);
+    expect(pickerPlan(1280, TOP, OTHER, WIDE).both).toBe(true);
+    expect(pickerPlan(800, TOP, OTHER, WIDE).both).toBe(true);
     // At its edge: exactly the height both need.
-    const need = bothHeight(TOP, OTHER);
-    expect(pickerPlan(need, TOP, OTHER).both).toBe(true);
-    expect(pickerPlan(need - 1, TOP, OTHER).both).toBe(false);
+    const need = bothHeight(TOP, OTHER, WIDE);
+    expect(pickerPlan(need, TOP, OTHER, WIDE).both).toBe(true);
+    expect(pickerPlan(need - 1, TOP, OTHER, WIDE).both).toBe(false);
   });
 
   it("fits one group at a time with the More switch on the smallest phone, 360 x 640", () => {
-    expect(swapHeight(TOP, OTHER)).toBeLessThanOrEqual(640);
+    expect(swapHeight(TOP, OTHER, WIDE)).toBeLessThanOrEqual(640);
   });
 
   it("keeps the larger group's height for a swapped group, so the More switch stays under the thumb", () => {
-    expect(pickerPlan(640, TOP, OTHER).place).toBe(groupHeight(TOP));
+    expect(pickerPlan(640, TOP, OTHER, WIDE).place).toBe(groupHeight(TOP, 2, WIDE));
     expect(pickerPlan(640, 4, 10).place).toBe(groupHeight(10));
   });
 
   it("needs no switch when there are no other vibes", () => {
-    expect(pickerPlan(100, TOP, 0).both).toBe(true);
+    expect(pickerPlan(100, TOP, 0, WIDE).both).toBe(true);
   });
 
   it("matches the stylesheet's sizes", () => {
