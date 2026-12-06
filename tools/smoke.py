@@ -2224,7 +2224,8 @@ def load_vibe_and_check(page, failures: list, v: dict, how: str) -> bool:
 
 def walk_p3(page, failures: list) -> None:
     """P3: every vibe loads from the picker mid-jam, lands on the bar line as a new song, and plays every instrument
-    audibly in its groove section; the arrows step to the next vibe from the next bar."""
+    audibly in its groove section; the arrows step to the next vibe from the next bar. F7: Signature loads from the bag
+    and every one of its sections sounds (walk_signature_bag)."""
     E = "window.__groovebox"
     if page.locator("#take-close").count():
         page.click("#take-close")
@@ -2305,6 +2306,76 @@ def walk_p3(page, failures: list) -> None:
             failures.append("a tap outside the picker did not close it")
     check_sizes(page, "simple play with the vibe control", failures)
     print("vibe arrows: next and previous landed on the bar")
+    walk_signature_bag(page, failures, vibes)
+
+
+# F7 (spec 10.2): what each of Signature's sections plays, by name.
+SIGNATURE_SECTIONS = {
+    "Intro": ["layer1", "layer2"],
+    "Groove": ["drums", "bass", "synth", "layer1", "layer2"],
+    "Break": ["bass", "synth", "layer1", "layer2"],
+    "Outro": ["drums", "layer2"],
+}
+
+
+def walk_signature_bag(page, failures: list, vibes: list) -> None:
+    """F7 review B1: Signature loads from the bag (the dice, the bag seeded in local storage so the draw is Signature)
+    and every section sounds: each section in turn from the next bar line, four bars of each instrument it has on, a
+    tone and above -60 dB. Morph is switched off for the walk so an instrument it drops for a while is not read as
+    silence (Morph's own walk is the morph part's). Then the last vibe of the picker walk is loaded again, so P4's walk
+    starts where it did."""
+    E = "window.__groovebox"
+    sig = next((v for v in vibes if v["id"] == "signature"), None)
+    if not sig:
+        return failures.append("Signature is not among the vibes")
+    page.evaluate("(k) => localStorage.setItem(k, JSON.stringify({ seed: 7, bag: ['signature'], last: null, lastLaunch: null }))",
+                  "groovebox.vibeBag")
+    wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
+    page.click("#vibe-dice")
+    if not wait_for(page, f"!!{E}.pendingLoad() || {E}.getSong().style === 'signature'", 2.0):
+        return failures.append("Signature from the bag: the dice queued nothing")
+    if not load_vibe_and_check(page, failures, sig, "bag"):
+        return
+    left = page.evaluate("JSON.parse(localStorage.getItem('groovebox.vibeBag'))")
+    if (left or {}).get("last") != "signature":
+        failures.append(f"Signature from the bag: the bag's state after the draw is {left}")
+    page.evaluate(f"{E}.setMorph({{on: false}})")
+    bar = 4 * 60 / page.evaluate(f"{E}.bpm")
+    names = [x["name"] for x in page.evaluate(f"{E}.getSong().sections")]
+    if names != list(SIGNATURE_SECTIONS):
+        failures.append(f"Signature's sections are {names}, expected {list(SIGNATURE_SECTIONS)}")
+    said = []
+    for i, name in enumerate(names):
+        want = SIGNATURE_SECTIONS.get(name, [])
+        on = [k for k in LAYERS if page.evaluate(f"{E}.getSong().sections[{i}].on[{k!r}]")]
+        if on != want:
+            failures.append(f"Signature {name}: plays {on}, expected {want}")
+        if page.evaluate(f"{E}.position().section") != i:
+            wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
+            page.evaluate(f"{E}.switchSection({i})")
+            if not wait_for(page, f"{E}.position().section === {i}", 2 * bar + 2.0):
+                failures.append(f"Signature {name}: section {i} never started")
+                continue
+        time.sleep(0.4)  # the scheduler runs a look-ahead before what is heard
+        tones = page.evaluate(TONAL, [on, 4 * bar + 0.3, TONE_CROSSINGS]) if on else {}
+        quiet = [f"{k} {tones[k]['top']:.1f} dB" for k in on if tones[k]["top"] < -60]
+        frozen = [f"{k} {tones[k]['tonal']} of {tones[k]['sounding']}" for k in on
+                  if tones[k]["top"] >= -60 and tones[k]["tonal"] < TONAL_SHARE * tones[k]["sounding"]]
+        if quiet:
+            failures.append(f"Signature from the bag, {name}: silent: {', '.join(quiet)}")
+        if frozen:
+            failures.append(f"Signature from the bag, {name}: sound without a tone, windows with a tone: {', '.join(frozen)}")
+        said.append(f"{name} " + (", ".join(f"{k} {tones[k]['tonal']}/{tones[k]['sounding']}" for k in on) or "nothing on"))
+    print("Signature from the bag (dice): landed on the bar; every section audible with a tone: " + "; ".join(said))
+    # Back to where the picker walk left the jam.
+    last = vibes[-1]
+    wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
+    page.click("#vibe-open")
+    if wait_for(page, "!!document.querySelector('.vpick')", 2.0):
+        page.click(f'[data-vibe="{last["id"]}"]')
+        load_vibe_and_check(page, failures, last, "picker, after the bag")
+    else:
+        failures.append("the vibe control did not open the picker after Signature's sections")
 
 
 # What Simple Chords must not show (P4 Done when: no scale or degree name). Scale names and the mood words that

@@ -6,7 +6,7 @@ on the Simple Mix tab and the Morph page in Advanced (five switches, Speed and D
 loaded mid-jam with Morph on by default: no 16-bar stretch repeats exactly (each bar's notes and every value Morph
 moves), no note leaves the key, the master never clips, and the live engine's journey is the seeded one: its moves and
 its bars equal those the same song gives played without audio (window.__morphDry), so the same seed gives the same ten
-minutes. Then a hand on the synth's Bright dial: Morph leaves it alone for 16 bars; a drop holds Morph from the press
+minutes. F7: ten minutes of Signature (Morph on by default) run dry in the page, no stretch repeated, in key. Then a hand on the synth's Bright dial: Morph leaves it alone for 16 bars; a drop holds Morph from the press
 to its end; and Morph switched off makes no move.
 It checks what is scheduled and that sound comes out. It cannot judge how it sounds.
 """
@@ -212,6 +212,33 @@ def walk_morph(page, failures: list) -> None:
         failures.append(f"P11: the live bars are not the seeded ones from bar {first}")
     else:
         print(f"P11: the live journey equals the seeded one, move for move ({len(moves)}) and bar for bar ({bars})")
+
+    # F7 review S1 (spec 10.2): ten minutes of Signature with Morph on by default, run dry in the page (no audio; the
+    # live-equals-dry proof above for Ambient stands for the live engine): no 16-bar stretch repeated, no note out of key.
+    sig_start = page.evaluate("window.__vibes.find(v => v.id === 'signature').start")
+    sig_song = page.evaluate("window.__vibeSong('signature')")
+    sig_bpm = sig_song["bpm"]
+    sig_bars = int(-(-MINUTES * 60 * sig_bpm // 240))
+    sig = page.evaluate(f"(a) => window.__morphDry(a[0], a[1], {sig_bars})", [sig_song, sig_start])
+    if not sig or len(sig["trace"]) < sig_bars:
+        failures.append(f"P11/F7: the dry run of Signature gave {len(sig['trace']) if sig else 0} of {sig_bars} bars")
+    else:
+        sig_rep = repeats([t["sig"] for t in sig["trace"]])
+        sig_out = [n for t in sig["trace"] for n in t["out"]]
+        sig_notes = sum(t["notes"] for t in sig["trace"])
+        sig_ops = {}
+        for m in sig["moves"]:
+            sig_ops[m["op"]] = sig_ops.get(m["op"], 0) + 1
+        print(f"P11/F7: {sig_bars} bars of Signature ({MINUTES} min at {sig_bpm} bpm) run dry with Morph on: {sig_notes} notes, "
+              f"{len(sig_out)} out of key, {len(sig_rep)} 16-bar stretches repeated, moves {sig_ops}")
+        if sig_rep:
+            failures.append(f"P11/F7: ten minutes of Signature repeat a 16-bar stretch exactly, from bars {sig_rep[:8]}")
+        if sig_out:
+            failures.append(f"P11/F7: ten minutes of Signature leave the key: notes {sig_out[:8]}")
+        if sig_notes < sig_bars:
+            failures.append(f"P11/F7: ten minutes of Signature played only {sig_notes} notes")
+        if not (sig_ops.get("setMacro") and sig_ops.get("setPad")):
+            failures.append(f"P11/F7: Morph did not move the macros and the voicings in ten minutes of Signature: {sig_ops}")
 
     # Hands win: the synth's Bright dial turned by hand is left alone for 16 bars.
     page.click('[data-tab="synth"]')
