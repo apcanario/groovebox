@@ -16,5 +16,7 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | Backlog items retired when phase 4 was planned, full text | `backlog-to-phase-4.md` | 27 Nov 2026 |
 | Phase 4 mockup sources | `../design/phase4/mock.html`, `gen.py` | 27 Nov 2026 |
 | Carried items closed by K1, full text | `backlog-carried-k1.md` | 29 Nov 2026 |
+| Signature UI style spec v1 (the single source for every app) | `../design/SIGNATURE-UI.md` | 6 Dec 2026 |
+| Signature look mockups: Simple Play and Simple Layer 1, with source | `../design/signature/` | 6 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.
