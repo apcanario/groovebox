@@ -2393,19 +2393,22 @@ export class Engine {
         const held = e.inst !== "bass" && e.inst !== "synth" && (e.hold || e.glide !== undefined);
         const pad = e.inst !== "bass" && e.inst !== "synth" && (e.mode === "pad" || e.mode === "drone");
         const until = held ? Infinity : t + e.len * sixteenth;
+        // G7 fix: the drop doubles a lead note at its planned velocity, not at LEAD_TRIM's (+9 dB doubled hooks moved
+        // the drop's width bar to bar: P10b, docs/reviews/G7.md).
+        const dv = isLead(e) ? e.vel / LEAD_TRIM : e.vel;
         // A note that outlasts its bar is kept, and doubled once for as long as it sounds (P10 review S8); a new note
         // of the instrument replaces what it held.
         const long = until > barEnd + 0.01 && notes.length > 0;
-        if (long) this.sustain[e.inst] = { notes, vel: e.vel, until, pad };
+        if (long) this.sustain[e.inst] = { notes, vel: dv, until, pad };
         else if (notes.length) this.unsustain(e.inst, t);
         if (doubling && long) {
           // F5 slice c: a held drone or swooping pad moved by the harmony pad: its doubling glides with it.
           if (e.inst !== "bass" && e.inst !== "synth" && e.hand && ov.glideHeld(e.inst, notes, t, e.glide ?? 0.06)) {
             /* followed */
-          } else if (this.mayHold(e.inst)) this.holdOver(e.inst, notes, t, until - t, e.vel, pad);
+          } else if (this.mayHold(e.inst)) this.holdOver(e.inst, notes, t, until - t, dv, pad);
           else this.unsustain(e.inst, t);
         }
-        else if (doubling && notes.length) this.doubleNotes(e.inst, notes, t, until - t, e.vel, false, pad);
+        else if (doubling && notes.length) this.doubleNotes(e.inst, notes, t, until - t, dv, false, pad);
       }
       switch (e.inst) {
         case "drums": {
@@ -2511,5 +2514,10 @@ export { STEPS_PER_BAR };
  * recorded keep the planner's velocities (0..1). Arp, pad and drone notes, and harmony bends, are untouched.
  */
 export function leadForward(events: StepResult["events"]): StepResult["events"] {
-  return events.map((e) => ((e.inst === "layer1" || e.inst === "layer2") && e.mode === "generative" && !e.bend ? { ...e, vel: e.vel * LEAD_TRIM } : e));
+  return events.map((e) => (isLead(e) ? { ...e, vel: e.vel * LEAD_TRIM } : e));
+}
+
+/** A Lead-mode note of a layer (not a harmony bend): what `leadForward` trims, and what the drop doubles untrimmed. */
+export function isLead(e: StepResult["events"][number]): boolean {
+  return (e.inst === "layer1" || e.inst === "layer2") && e.mode === "generative" && !e.bend;
 }

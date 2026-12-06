@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Sequencer, type StepResult } from "./sequencer.ts";
 import { STYLES, vibeSong, vibeStart } from "../music/styles.ts";
 import { LEAD_TRIM, PAD_TRIM } from "../music/sound.ts";
-import { leadForward } from "./index.ts";
+import { isLead, leadForward } from "./index.ts";
 
 /**
  * G7, second slice (Pedro: "I can't listen to melodies"): a layer in Lead mode plays forward in the mix. Measured at
@@ -33,6 +33,16 @@ function vels(id: string): Record<string, { mode: string; vel: number; planned: 
 describe("G7: the lead sits forward in the mix", () => {
   it("LEAD_TRIM is +9 dB", () => {
     expect(db(LEAD_TRIM)).toBeGreaterThan(8.9);
+  });
+  it("the drop doubles a lead note at its planned velocity: isLead marks exactly what leadForward trims", () => {
+    for (const id of TOP) {
+      const s = new Sequencer(vibeSong(id)!);
+      (s as unknown as { enterSection(i: number): void }).enterSection(vibeStart(id));
+      for (let k = 0; k < BARS * 16; k++) {
+        const ev = s.next().events;
+        leadForward(ev).forEach((e, i) => expect(isLead(ev[i]) ? e.vel / LEAD_TRIM : e.vel).toBeCloseTo(ev[i].vel, 9));
+      }
+    }
   });
   for (const id of TOP) {
     it(`${id}: Lead-mode notes sound at a median velocity of +3 dB or more, planned in 0..1, spread kept; arp and pad notes as before`, () => {
