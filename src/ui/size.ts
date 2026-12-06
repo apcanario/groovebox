@@ -54,11 +54,126 @@ export const PANEL_TABS = ["harmony", "chords", "drums", "bass", "synth", "layer
 export type PanelTab = (typeof PANEL_TABS)[number];
 
 /**
+ * F6 slice a (spec 10.6): the panel a tablet opens on. Tablet landscape (the desk, the Y700 held in two hands) opens with
+ * the right half on Harmony, so the pads are under the left thumb and the harmony pad under the right; tablet portrait
+ * opens on Chords as before. A phone has no panel half; Chords is kept as the tablet's last panel should it rotate.
+ */
+export function openingPanel(layout: SizeClass): PanelTab {
+  return layout === "landscape" ? "harmony" : "chords";
+}
+
+/**
  * The panel a tablet shows for the chosen tab: the pads are always on screen, so Play picks no panel and the last
  * panel stays; any other tab is its own panel.
  */
 export function tabletPanel(tab: string, last: PanelTab): PanelTab {
   return (PANEL_TABS as readonly string[]).includes(tab) ? (tab as PanelTab) : last;
+}
+
+/*
+ * F6 (spec 10.6): sizing in millimetres on the Lenovo Legion Y700. The screen is about 189.5 x 118.5 mm (8.8 inch,
+ * 16:10). H5's reach test gives the viewport and each thumb's reach; no `Notes:` numbers came with F6, so the row
+ * assumes a 1280 x 800 viewport and a 65 mm reach on both sides (recorded under Choices in docs/reviews/F6.md). Other
+ * tablets keep spec 9.1's rules; the millimetre rule converts by the Y700's pixels per millimetre (Y700_PX_PER_MM),
+ * never by their own. Pure numbers and functions, exported for slices b (the controls) and c (the PERFORM_MM checks).
+ */
+
+/** The Y700's screen in mm (spec 10.6), long side and short side. Kept equal to the lab's `Y700_LONG_MM`. */
+export const Y700_LONG_MM = 189.5;
+export const Y700_SHORT_MM = 118.5;
+
+/** The Y700's CSS viewport in landscape: assumed, as no H5 numbers were given (F6 Choices). */
+export const Y700_VIEWPORT = { w: 1280, h: 800 } as const;
+/** Each thumb's reach on the Y700 in mm, from its bottom corner: assumed, as no H5 numbers were given (F6 Choices). */
+export const Y700_REACH_MM = { left: 65, right: 65 } as const;
+
+/** Spec 10.6: wide lanes, punch pads, section pads and DROP measure at least this on their short side. */
+export const PERFORM_MIN_MM = 10;
+
+/**
+ * CSS px per mm for a Y700 viewport of `w` x `h` CSS px, either orientation: the long side over the screen's long side
+ * (the lab's reach test converts the same way). 0 for an unmeasured viewport.
+ */
+export function pxPerMm(w: number, h: number): number {
+  if (!(w > 0 && h > 0)) return 0;
+  return Math.max(w, h) / Y700_LONG_MM;
+}
+
+/** The stored pixels per millimetre: the Y700 at its viewport (1280 / 189.5, about 6.75). */
+export const Y700_PX_PER_MM = pxPerMm(Y700_VIEWPORT.w, Y700_VIEWPORT.h);
+
+/** `mm` millimetres in CSS px at `ppmm` (default: the stored Y700 figure). */
+export function mmToPx(mm: number, ppmm: number = Y700_PX_PER_MM): number {
+  return mm * ppmm;
+}
+
+/** `px` CSS px in millimetres at `ppmm` (default: the stored Y700 figure); 0 when `ppmm` is not positive. */
+export function pxToMm(px: number, ppmm: number = Y700_PX_PER_MM): number {
+  return ppmm > 0 ? px / ppmm : 0;
+}
+
+/** The least whole CSS px a performing control's short side takes (10 mm at `ppmm`, rounded up): 68 px on the Y700. */
+export function performMinPx(ppmm: number = Y700_PX_PER_MM): number {
+  // The epsilon keeps a product like 67.000000001 from rounding up a whole pixel.
+  return Math.ceil(mmToPx(PERFORM_MIN_MM, ppmm) - 1e-9);
+}
+
+/** Whether a control whose box is `w` x `h` CSS px is at least 10 mm on its short side at `ppmm`. */
+export function performSized(w: number, h: number, ppmm: number = Y700_PX_PER_MM): boolean {
+  return pxToMm(Math.min(w, h), ppmm) >= PERFORM_MIN_MM - 1e-9;
+}
+
+export type Side = "left" | "right";
+
+/** A thumb's reach: a quarter disc centred on a bottom corner of the viewport, radius in CSS px (y grows downward). */
+export interface ReachArc {
+  side: Side;
+  cx: number;
+  cy: number;
+  r: number;
+}
+
+/**
+ * The reach arc of one thumb on a `w` x `h` viewport: centred on that side's bottom corner (where the lab's reach test
+ * measures from), its radius the reach in mm at `ppmm`.
+ */
+export function reachArc(side: Side, w: number, h: number, reachMm: number, ppmm: number = pxPerMm(w, h)): ReachArc {
+  return { side, cx: side === "left" ? 0 : w, cy: h, r: Math.max(0, mmToPx(reachMm, ppmm)) };
+}
+
+/** The left thumb's arc (default: the Y700 viewport and its stored left reach). */
+export function leftReach(w: number = Y700_VIEWPORT.w, h: number = Y700_VIEWPORT.h, reachMm: number = Y700_REACH_MM.left): ReachArc {
+  return reachArc("left", w, h, reachMm);
+}
+
+/** The right thumb's arc (default: the Y700 viewport and its stored right reach). */
+export function rightReach(w: number = Y700_VIEWPORT.w, h: number = Y700_VIEWPORT.h, reachMm: number = Y700_REACH_MM.right): ReachArc {
+  return reachArc("right", w, h, reachMm);
+}
+
+/** Whether the point (x, y) in CSS px lies inside the arc (its edge counts as inside). */
+export function inReach(arc: ReachArc, x: number, y: number): boolean {
+  return Math.hypot(x - arc.cx, y - arc.cy) <= arc.r + 1e-9;
+}
+
+/**
+ * The arc's top edge at column x: the least y still inside it, or null where the column lies outside the reach (more
+ * than `r` across from the corner). For slice b to fit controls under the arc.
+ */
+export function arcTop(arc: ReachArc, x: number): number | null {
+  const dx = Math.abs(x - arc.cx);
+  if (dx > arc.r) return null;
+  return arc.cy - Math.sqrt(arc.r * arc.r - dx * dx);
+}
+
+/** The side whose thumb plays a control centred at x on a `w` px wide viewport: the left half left, the right half right. */
+export function sideOf(x: number, w: number): Side {
+  return x < w / 2 ? "left" : "right";
+}
+
+/** Whether a control centred at (x, y) on a `w` px wide viewport lies inside the reach of the thumb on its own side. */
+export function inOwnReach(x: number, y: number, w: number, left: ReachArc, right: ReachArc): boolean {
+  return inReach(sideOf(x, w) === "left" ? left : right, x, y);
 }
 
 type Listener = (c: SizeClass) => void;

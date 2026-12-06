@@ -20,7 +20,7 @@ import { SectionSheet, SongsSheet } from "./sheets.tsx";
 import { VibeControl, VibePicker } from "./vibes.tsx";
 import { loadMode, saveMode } from "./mode.ts";
 import { TABS, TAB_COLOR, TAB_NAME, TabIcon, type Tab } from "./theme.tsx";
-import { PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
+import { openingPanel, PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
 import { PlayTab } from "./tabs/PlayTab.tsx";
 import { DeskPads } from "./tabs/DeskPads.tsx";
 import { DropButton } from "./drop.tsx";
@@ -371,7 +371,8 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
     if (padShown && tab === "harmony") setTab("play");
   };
   // T1: on a tablet the pads are always on screen, so the instrument half keeps its last panel while Play is chosen.
-  const lastPanel = useRef<PanelTab>("chords");
+  // F6 (spec 10.6): tablet landscape opens on Harmony, tablet portrait on Chords as before.
+  const lastPanel = useRef<PanelTab>(openingPanel(size));
   const panel = tabletPanel(tab, lastPanel.current);
   lastPanel.current = panel;
   const [advanced, setAdvancedState] = useState(() => loadMode() === "advanced");

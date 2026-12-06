@@ -1,6 +1,34 @@
 import { describe, expect, it } from "vitest";
 import sizeSource from "./size.ts?raw";
-import { parseForced, ROOMY_PORTRAIT_PX, ROOMY_PX, roomyFor, sizeClass, SizeWatch, tabletPanel } from "./size.ts";
+import { pxPerMm as labPxPerMm, Y700_LONG_MM as LAB_LONG_MM } from "../lab/lab.ts";
+import {
+  arcTop,
+  inOwnReach,
+  inReach,
+  leftReach,
+  mmToPx,
+  openingPanel,
+  parseForced,
+  PERFORM_MIN_MM,
+  performMinPx,
+  performSized,
+  pxPerMm,
+  pxToMm,
+  reachArc,
+  rightReach,
+  ROOMY_PORTRAIT_PX,
+  ROOMY_PX,
+  roomyFor,
+  sideOf,
+  sizeClass,
+  SizeWatch,
+  tabletPanel,
+  Y700_LONG_MM,
+  Y700_PX_PER_MM,
+  Y700_REACH_MM,
+  Y700_SHORT_MM,
+  Y700_VIEWPORT,
+} from "./size.ts";
 
 describe("size class (spec 9.1)", () => {
   it("chooses the layout at the sizes T1 names", () => {
@@ -54,6 +82,156 @@ describe("size class (spec 9.1)", () => {
     expect(tabletPanel("play", "bass")).toBe("bass");
     expect(tabletPanel("mix", "bass")).toBe("mix");
     expect(tabletPanel("layer2", "chords")).toBe("layer2");
+  });
+});
+
+describe("the opening panel (F6, spec 10.6)", () => {
+  it("opens tablet landscape on Harmony and tablet portrait on Chords", () => {
+    expect(openingPanel("landscape")).toBe("harmony");
+    expect(openingPanel("portrait")).toBe("chords");
+    expect(openingPanel("phone")).toBe("chords");
+  });
+
+  it("the Y700 viewport is the desk, so it opens on Harmony; Play keeps it", () => {
+    const layout = sizeClass(Y700_VIEWPORT.w, Y700_VIEWPORT.h);
+    expect(layout).toBe("landscape");
+    expect(tabletPanel("play", openingPanel(layout))).toBe("harmony");
+    expect(tabletPanel("play", openingPanel(sizeClass(800, 1280)))).toBe("chords");
+    expect(tabletPanel("play", openingPanel(sizeClass(768, 1024)))).toBe("chords");
+  });
+});
+
+describe("millimetre sizing on the Y700 (F6, spec 10.6)", () => {
+  it("stores the assumed viewport and reach (F6 Choices) and the screen's size", () => {
+    expect(Y700_VIEWPORT).toEqual({ w: 1280, h: 800 });
+    expect(Y700_REACH_MM).toEqual({ left: 65, right: 65 });
+    expect(Y700_LONG_MM).toBe(189.5);
+    expect(Y700_SHORT_MM).toBe(118.5);
+    expect(PERFORM_MIN_MM).toBe(10);
+  });
+
+  it("agrees with the lab's reach test conversion", () => {
+    expect(Y700_LONG_MM).toBe(LAB_LONG_MM);
+    expect(pxPerMm(1280, 800)).toBeCloseTo(labPxPerMm(1280), 12);
+  });
+
+  it("gives pixels per millimetre from the long side, in either orientation", () => {
+    expect(Y700_PX_PER_MM).toBeCloseTo(1280 / 189.5, 12);
+    expect(Y700_PX_PER_MM).toBeCloseTo(6.7546, 3);
+    expect(pxPerMm(800, 1280)).toBe(pxPerMm(1280, 800));
+    // 16:10: the short side gives the same figure within a percent.
+    expect(800 / Y700_SHORT_MM / Y700_PX_PER_MM).toBeGreaterThan(0.99);
+    expect(800 / Y700_SHORT_MM / Y700_PX_PER_MM).toBeLessThan(1.01);
+    expect(pxPerMm(0, 800)).toBe(0);
+    expect(pxPerMm(NaN, 800)).toBe(0);
+  });
+
+  it("converts both ways", () => {
+    expect(mmToPx(10)).toBeCloseTo(67.546, 2);
+    expect(pxToMm(mmToPx(37))).toBeCloseTo(37, 9);
+    expect(mmToPx(10, 4)).toBe(40);
+    expect(pxToMm(40, 4)).toBe(10);
+    expect(pxToMm(40, 0)).toBe(0);
+  });
+
+  it("10 mm is 68 px on the Y700, and the 48 px floor is under it", () => {
+    expect(performMinPx()).toBe(68);
+    expect(performMinPx(4)).toBe(40);
+    expect(performMinPx(6.7)).toBe(67);
+    expect(performMinPx()).toBeGreaterThan(48);
+  });
+
+  it("measures a control by its short side", () => {
+    expect(performSized(68, 200)).toBe(true);
+    expect(performSized(200, 68)).toBe(true);
+    expect(performSized(67, 200)).toBe(false);
+    expect(performSized(200, 48)).toBe(false);
+    expect(performSized(40, 40, 4)).toBe(true);
+    expect(performSized(39.9, 40, 4)).toBe(false);
+  });
+});
+
+describe("reach arcs (F6, spec 10.6)", () => {
+  const W = Y700_VIEWPORT.w;
+  const H = Y700_VIEWPORT.h;
+  const R = 65 * Y700_PX_PER_MM; // about 439 px
+
+  it("centres each thumb's arc on its bottom corner, 65 mm across", () => {
+    const l = leftReach();
+    const r = rightReach();
+    expect(l).toMatchObject({ side: "left", cx: 0, cy: H });
+    expect(r).toMatchObject({ side: "right", cx: W, cy: H });
+    expect(l.r).toBeCloseTo(R, 9);
+    expect(r.r).toBeCloseTo(R, 9);
+    expect(R).toBeCloseTo(439.05, 1);
+  });
+
+  it("takes another viewport and reach", () => {
+    const a = reachArc("right", 1000, 600, 50, 5);
+    expect(a).toEqual({ side: "right", cx: 1000, cy: 600, r: 250 });
+    expect(leftReach(1000, 625, 80).r).toBeCloseTo(80 * (1000 / 189.5), 9);
+    expect(reachArc("left", 1280, 800, -5).r).toBe(0);
+  });
+
+  it("holds points inside, on and outside the arc", () => {
+    const l = leftReach();
+    expect(inReach(l, 0, H)).toBe(true);
+    expect(inReach(l, R, H)).toBe(true);
+    expect(inReach(l, 0, H - R)).toBe(true);
+    expect(inReach(l, R + 1, H)).toBe(false);
+    expect(inReach(l, 0, H - R - 1)).toBe(false);
+    // The diagonal: 0.7 of the radius each way is inside, 0.72 is not.
+    expect(inReach(l, 0.7 * R, H - 0.7 * R)).toBe(true);
+    expect(inReach(l, 0.72 * R, H - 0.72 * R)).toBe(false);
+    const r = rightReach();
+    expect(inReach(r, W - 100, H - 100)).toBe(true);
+    expect(inReach(r, 100, H - 100)).toBe(false);
+    expect(inReach(l, W - 100, H - 100)).toBe(false);
+  });
+
+  it("is mirror-symmetric between the two thumbs", () => {
+    const l = leftReach();
+    const r = rightReach();
+    for (const [x, y] of [
+      [50, 790],
+      [300, 500],
+      [420, 700],
+      [10, 370],
+    ]) {
+      expect(inReach(r, W - x, y)).toBe(inReach(l, x, y));
+      expect(arcTop(r, W - x)).toBeCloseTo(arcTop(l, x)!, 9);
+    }
+  });
+
+  it("gives the arc's top edge by column, null past its reach", () => {
+    const a = reachArc("left", 1000, 600, 50, 5); // r = 250
+    expect(arcTop(a, 0)).toBe(350);
+    expect(arcTop(a, 150)).toBe(400); // 600 - sqrt(250^2 - 150^2)
+    expect(arcTop(a, 250)).toBe(600);
+    expect(arcTop(a, 251)).toBeNull();
+    const b = reachArc("right", 1000, 600, 50, 5);
+    expect(arcTop(b, 850)).toBe(400);
+    expect(arcTop(b, 700)).toBeNull();
+    // A point at the top edge is inside; a pixel above is not.
+    expect(inReach(a, 150, 400)).toBe(true);
+    expect(inReach(a, 150, 399)).toBe(false);
+  });
+
+  it("gives each control the thumb of its own half", () => {
+    expect(sideOf(0, W)).toBe("left");
+    expect(sideOf(639, W)).toBe("left");
+    expect(sideOf(640, W)).toBe("right");
+    expect(sideOf(1279, W)).toBe("right");
+    const l = leftReach();
+    const r = rightReach();
+    expect(inOwnReach(200, 700, W, l, r)).toBe(true);
+    expect(inOwnReach(1100, 700, W, l, r)).toBe(true);
+    // The middle of the screen is past both thumbs at 65 mm.
+    expect(inOwnReach(600, 700, W, l, r)).toBe(false);
+    expect(inOwnReach(700, 700, W, l, r)).toBe(false);
+    // The top corners are out of reach.
+    expect(inOwnReach(20, 20, W, l, r)).toBe(false);
+    expect(inOwnReach(1260, 20, W, l, r)).toBe(false);
   });
 });
 
