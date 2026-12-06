@@ -10,6 +10,7 @@ import {
   laneBands,
   laneIndexAt,
   scalePitchClasses,
+  WIDE_WEIGHT,
   type HarmonyFollow,
   type HarmonyPos,
   type Lane,
@@ -56,6 +57,24 @@ export function padView(song: Song, section: number, sectionStep: number, pos: H
     next = { name: name(after.chord), beats: Math.ceil(at.remaining / STEPS_PER_BEAT) };
   }
   return { lanes, now: name(at.chord), next, touched: pos ? laneIndexAt(raw, pos.height) : null };
+}
+
+/**
+ * F6 slice b (spec 10.6): the most lane units (a thin lane 1, a wide lane WIDE_WEIGHT) any chord of the song gives, so
+ * the desk sizes the lanes once per song and a chord change never resizes them under a held finger.
+ */
+export function songLaneUnits(song: Song): number {
+  const scale = scalePitchClasses(song.key, song.mood);
+  let most = 0;
+  for (const sec of song.sections) {
+    let step = 0;
+    for (const c of sec.chords) {
+      const lanes = harmonyLanes(chordAt(song, sec, step).chord, scale);
+      most = Math.max(most, lanes.reduce((a, l) => a + (l.wide ? WIDE_WEIGHT : 1), 0));
+      step += Math.round(c.bars * 16);
+    }
+  }
+  return most;
 }
 
 /** A point on the pad (client coordinates) as a position: height 0 at the bottom, expression 0 at the left. */

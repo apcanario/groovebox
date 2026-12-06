@@ -3665,3 +3665,38 @@ button:disabled {
 .hchips .chip.latch {
   --c: var(--yellow);
 }
+
+/*
+ * F6 slice b (spec 10.6): the desk sized in millimetres on the Legion Y700. --perform is 10 mm by the stored pixels per
+ * millimetre (performMinPx in src/ui/size.ts, 68 px; the test reads it back): the punch pads, the section pads and DROP
+ * at least that on their short side. The left thumb's pads lead from the left edge (the grid's row labels at its right,
+ * the section columns at most --deskcol, set by deskColumnPx); the harmony pad's lanes take a box of --lanes-h by
+ * --lanes-w (deskLanes) in the bottom right corner against the Colour column, under the right thumb. Only the desk.
+ */
+.tablet.landscape {
+  --perform: 68px;
+  --punch: var(--perform);
+}
+.tablet.landscape .sec {
+  height: var(--perform);
+}
+.tablet.landscape .deck .drop,
+.tablet.landscape .deck .tog.morph {
+  height: var(--perform);
+}
+.tablet.landscape .secs .seclabel {
+  padding-left: 10px;
+}
+.tablet.landscape .rowhead.deskrow {
+  box-shadow: inset -4px 0 0 var(--c);
+}
+.tablet.landscape .hpad {
+  justify-content: flex-end;
+}
+.tablet.landscape .hbody {
+  flex: 0 1 var(--lanes-h);
+  justify-content: flex-end;
+}
+.tablet.landscape .hlanes {
+  flex: 0 1 var(--lanes-w);
+}

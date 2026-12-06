@@ -58,3 +58,15 @@ export function rowPlays(
 export function padLabel(name: string, letter: string, v: PadView): string {
   return `${name} in section ${letter}: ${v.on ? "on" : "off"}${v.pending ? ", switching on the next bar" : ""}${v.live ? ", playing" : ""}`;
 }
+
+/**
+ * The columns of the desk's grid and of the strip under it (its column labels). F6 slice b (spec 10.6): on the desk
+ * (`land`) the section columns start at the frame's left edge, each at most `--deskcol` wide (deskColumnPx, so the
+ * last section pad's centre stays inside the left thumb's reach), and the row labels take the rest at their right.
+ * Elsewhere (the dock in tablet portrait, the phone) the labels lead, as before.
+ */
+export function deskColumns(n: number, land: boolean): string {
+  return land
+    ? `repeat(${n}, minmax(0, var(--deskcol))) minmax(var(--rowhead), 1fr)`
+    : `var(--rowhead) repeat(${n}, minmax(0, 1fr))`;
+}

@@ -176,6 +176,76 @@ export function inOwnReach(x: number, y: number, w: number, left: ReachArc, righ
   return inReach(sideOf(x, w) === "left" ? left : right, x, y);
 }
 
+/*
+ * F6 slice b (spec 10.6): where the performing controls sit on the desk (tablet landscape), from the layout's own edges.
+ * Each figure mirrors src/style.css (the test reads it back): the frame's side margin (--pad), the gap between tiles
+ * (--gap), the instrument half's bottom padding, the harmony chips (--hit) and the Colour column. The left thumb plays
+ * the section pads under the grid, the right thumb the harmony pad's wide lanes; both are fitted under their arc here.
+ */
+
+/** The frame's side margin (--pad) and the gap between tiles of a group (--gap), CSS px. */
+export const DESK_EDGE_PX = 12;
+export const DESK_GAP_PX = 2;
+/** The deck's bottom padding (8 px) under DROP, and the instrument half's bottom padding under the harmony chips. */
+export const DESK_FOOT_PX = 8;
+/** The harmony chips' row (--hit) under the lanes, and the Colour column (56 px) at the lanes' right. */
+export const HCHIPS_PX = 48;
+export const HCOLOUR_PX = 56;
+/** What a fitted control leaves inside its arc, so a rounding of the layout does not take its centre out. */
+export const REACH_SLACK_PX = 4;
+
+/**
+ * How far above the viewport's bottom edge the section strip's centre sits on the desk: the deck's foot, DROP (10 mm),
+ * the deck's top gap and half a strip tile (10 mm). 112 px on the Y700.
+ */
+export function stripCentreDy(ppmm: number = Y700_PX_PER_MM): number {
+  const p = performMinPx(ppmm);
+  return DESK_FOOT_PX + p + DESK_GAP_PX + p / 2;
+}
+
+/**
+ * The widest column of the desk's grid (and so of its strip tiles, the section pads) for which the last of `n` section
+ * pads still has its centre inside the left thumb's arc: the columns start at the frame's edge, the row labels at their
+ * right (F6). Never under 10 mm: where 10 mm does not fit the arc, 10 mm wins and the shots check reports it.
+ */
+export function deskColumnPx(n: number, arc: ReachArc = leftReach(), ppmm: number = Y700_PX_PER_MM): number {
+  const p = performMinPx(ppmm);
+  const k = Math.max(1, Math.round(n));
+  const dy = stripCentreDy(ppmm);
+  if (dy >= arc.r) return p;
+  const dx = Math.sqrt(arc.r * arc.r - dy * dy) - REACH_SLACK_PX;
+  // The last pad's centre: edge + (k - 1) (w + gap) + w / 2 <= dx.
+  const w = Math.floor((dx - DESK_EDGE_PX - (k - 1) * DESK_GAP_PX) / (k - 0.5));
+  return Math.max(p, w);
+}
+
+/** The harmony lanes' box on the desk: its height and width in CSS px, and whether every wide lane's centre is in reach. */
+export interface LanesBox {
+  height: number;
+  width: number;
+  reach: boolean;
+}
+
+/**
+ * The harmony pad's lanes on the desk (F6): tall enough that a wide lane is 10 mm with `units` thin-lane units in the
+ * octave (a wide lane counts `weight`), and narrow enough, against the Colour column at the bottom right, that the top
+ * wide lane's centre (the highest, so the farthest) lies inside the right thumb's arc. The lowest wide lanes are nearer.
+ * Where no width reaches (too many lanes for the arc), the lanes keep 20 mm of width and `reach` is false.
+ */
+export function deskLanes(units: number, weight: number, arc: ReachArc = rightReach(), ppmm: number = Y700_PX_PER_MM): LanesBox {
+  const p = performMinPx(ppmm);
+  const u = Math.max(weight, units);
+  const height = Math.ceil((u * p) / weight - 1e-9);
+  const wide = (height * weight) / u;
+  const dy = DESK_FOOT_PX + HCHIPS_PX + DESK_GAP_PX + height - wide / 2;
+  const right = DESK_EDGE_PX + HCOLOUR_PX + DESK_GAP_PX;
+  const min = 2 * p;
+  if (dy >= arc.r) return { height, width: min, reach: false };
+  const dx = Math.sqrt(arc.r * arc.r - dy * dy) - REACH_SLACK_PX;
+  const width = Math.floor(2 * (dx - right));
+  return width >= min ? { height, width, reach: true } : { height, width: min, reach: false };
+}
+
 type Listener = (c: SizeClass) => void;
 
 /**

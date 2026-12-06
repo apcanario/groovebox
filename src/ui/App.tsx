@@ -15,12 +15,13 @@ import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { Icon } from "./icons.tsx";
 import { showLanes, startMotion } from "./motion.ts";
+import { deskColumns } from "./desk.ts";
 import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, tapPlay } from "./logic.ts";
 import { SectionSheet, SongsSheet } from "./sheets.tsx";
 import { VibeControl, VibePicker } from "./vibes.tsx";
 import { loadMode, saveMode } from "./mode.ts";
 import { TABS, TAB_COLOR, TAB_NAME, TabIcon, type Tab } from "./theme.tsx";
-import { openingPanel, PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
+import { deskColumnPx, openingPanel, PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
 import { PlayTab } from "./tabs/PlayTab.tsx";
 import { DeskPads } from "./tabs/DeskPads.tsx";
 import { DropButton } from "./drop.tsx";
@@ -56,6 +57,8 @@ export interface Ctx {
   roomy: boolean;
   /** A tablet layout (spec 9.1): display only. T2: Advanced panels there show every page at once where they fit (useFull in tabs/full.ts). */
   tablet: boolean;
+  /** F6 slice b (spec 10.6): the desk (tablet landscape), where the performing controls are fitted to the thumbs' reach. */
+  desk?: boolean;
   /** Start the audio (from a tap); false when it failed (the error is shown). */
   startAudio: () => Promise<boolean>;
   /** Open the vibe picker. */
@@ -295,8 +298,9 @@ function TabletShell(p: {
       <MorphButton ctx={ctx} />
     </div>
   );
+  // F6 slice b (spec 10.6): the section columns' widest, so the last section pad sits in the left thumb's reach.
   const pads = land ? (
-    <section class="pads">
+    <section class="pads" style={{ "--deskcol": `${deskColumnPx(ctx.song.sections.length)}px` }}>
       <main class="body padsbody">
         <DeskPads ctx={ctx} />
       </main>
@@ -483,6 +487,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
     advanced,
     roomy,
     tablet,
+    desk: size === "landscape",
     startAudio,
     openVibes: () => setVibes(true),
   };
@@ -496,7 +501,11 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   // F5 slice d (spec 10.4, 8.9): on a phone's Play tab the Harmony switch is the strip's first cell, in the column under
   // the grid's row heads (Advanced's "Sections" label), in both modes, so DROP and Morph keep the whole of their row.
   const harmonyCell = !tablet && (tab === "play" || tab === "harmony");
-  const stripCols = `${gridStrip || harmonyCell ? "var(--rowhead) " : ""}repeat(${count}, minmax(0, 1fr))`;
+  // F6 slice b (spec 10.6): on the desk the section pads lead from the left edge and the "Sections" label is last.
+  const deskStrip = size === "landscape";
+  const stripCols = deskStrip
+    ? deskColumns(count, true)
+    : `${gridStrip || harmonyCell ? "var(--rowhead) " : ""}repeat(${count}, minmax(0, 1fr))`;
 
   // The pieces every layout shares (T1): the phone stacks them as spec 8.6 says; a tablet arranges them by spec 9.2 and 9.3.
   const header = (
@@ -564,7 +573,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
           </span>
         </button>
       ) : (
-        gridStrip && <div class="seclabel">Sections</div>
+        gridStrip && !deskStrip && <div class="seclabel">Sections</div>
       )}
       {song.sections.map((s, i) => (
         <StripTile
@@ -576,6 +585,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
           onHold={() => setHeld(i)}
         />
       ))}
+      {deskStrip && <div class="seclabel">Sections</div>}
     </div>
   );
   const transport = (

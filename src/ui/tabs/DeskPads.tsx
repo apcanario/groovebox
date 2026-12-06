@@ -8,7 +8,7 @@
  */
 import { INSTRUMENTS, type InstrumentId, type LaneBar } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
-import { padLabel, padView, rowPlays } from "../desk.ts";
+import { deskColumns, padLabel, padView, rowPlays } from "../desk.ts";
 import { Playhead } from "../lanes.tsx";
 import { laneRects, sectionLetter } from "../logic.ts";
 import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
@@ -62,12 +62,13 @@ export function DeskPads({ ctx, lanes = false }: { ctx: Ctx; lanes?: boolean }) 
     <section class={`deskpads${lanes ? " docklanes" : ""}`}>
       {/* T3 (spec 9.2 and 9.3): the six punch pads on top of the pads. */}
       <PunchPads ctx={ctx} band />
-      {lanes ? <NowView ctx={ctx} /> : <DeskGrid ctx={ctx} />}
+      {lanes ? <NowView ctx={ctx} /> : <DeskGrid ctx={ctx} land={!!ctx.desk} />}
     </section>
   );
 }
 
-function DeskGrid({ ctx }: { ctx: Ctx }) {
+/** `land`: the desk (F6 slice b), the row labels at the right of the section columns. */
+function DeskGrid({ ctx, land }: { ctx: Ctx; land: boolean }) {
   const { engine, song, pending, playing, lanes, pos } = ctx;
   const cols = song.sections.length;
   const input = {
@@ -78,9 +79,9 @@ function DeskGrid({ ctx }: { ctx: Ctx }) {
     running: pos.playing,
   };
   return (
-      <div class="grid deskgrid" style={{ gridTemplateColumns: `var(--rowhead) repeat(${cols}, minmax(0, 1fr))` }}>
+      <div class="grid deskgrid" style={{ gridTemplateColumns: deskColumns(cols, land) }}>
         {INSTRUMENTS.map((id) => [
-          <RowHead key={id} ctx={ctx} id={id} />,
+          !land && <RowHead key={id} ctx={ctx} id={id} />,
           ...song.sections.map((_, i) => {
             const v = padView(song, i, id, input);
             return (
@@ -99,6 +100,7 @@ function DeskGrid({ ctx }: { ctx: Ctx }) {
               </button>
             );
           }),
+          land && <RowHead key={id} ctx={ctx} id={id} />,
         ])}
       </div>
   );

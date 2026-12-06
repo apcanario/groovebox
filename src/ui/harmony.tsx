@@ -6,8 +6,9 @@
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Ctx } from "./App.tsx";
-import { MOOD_TABLE } from "../engine/index.ts";
-import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, type PadCall, type PadState } from "./harmonyPad.ts";
+import { MOOD_TABLE, WIDE_WEIGHT } from "../engine/index.ts";
+import { deskLanes } from "./size.ts";
+import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, songLaneUnits, type PadCall, type PadState } from "./harmonyPad.ts";
 
 /**
  * F5 slice d (spec 10.4): Colour, five stops from darker (bottom) to brighter (top) beside the lanes, the vibe's own
@@ -95,8 +96,11 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
     send(r.call);
   };
   const dot = act.pos;
+  // F6 slice b (spec 10.6): on the desk the lanes take a box fitted to 10 mm wide lanes under the right thumb's arc
+  // (the variables are read by the tablet landscape rules only; the phone and tablet portrait ignore them).
+  const box = deskLanes(songLaneUnits(song), WIDE_WEIGHT);
   return (
-    <div class="hpad" data-hpad>
+    <div class="hpad" data-hpad style={{ "--lanes-h": `${box.height}px`, "--lanes-w": `${box.width}px` }}>
       <div class="hstrip" aria-live="off">
         <span class="hnow">
           <small>Now</small>

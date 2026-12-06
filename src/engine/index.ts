@@ -87,7 +87,7 @@ export { LEAD_SHAPES, LEAD_STYLES, LOCK_FROZEN, PHRASE_BARS, type LeadParams, ty
 export type { Pending, PendingChords, PendingToggle } from "./queue.ts";
 export type { LaneBar, LaneNote, LaneNotes, LanePhrase } from "./sequencer.ts";
 export { chordAt } from "./sequencer.ts";
-export { FOLLOW_DEFAULT, harmonyLanes, laneBands, laneIndexAt, type HarmonyFollow, type HarmonyPos, type Lane } from "../music/harmony.ts";
+export { FOLLOW_DEFAULT, WIDE_WEIGHT, harmonyLanes, laneBands, laneIndexAt, type HarmonyFollow, type HarmonyPos, type Lane } from "../music/harmony.ts";
 export { scalePitchClasses } from "../music/scales.ts";
 export { LOG_OPS, type LogEvent, type LogOp } from "./eventlog.ts";
 export { DROP_BUILDS, DROP_CLIFFS, DROP_WINDS, windSteps, type WindBar, type WindState, type DropBuild, type DropCliff, type DropIntent, type DropPhase, type DropRecipe, type DropSettings, type DropWind } from "../music/drop.ts";
