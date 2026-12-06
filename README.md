@@ -123,7 +123,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | W5 | The lab's short round (versions 3 and 4, 30 pairs at most, one tap a pair) and a Bright lead switch | Done (2 Dec 2026); only `#lab`; H9 is next, Pedro's ears |
 | F5 | The harmony pad: lanes from the chord and the scale, the lead, arp, Synth and (by chip) pad and drone follow, the bass never; Latch; Colour, five mood stops on the bar line | Done (2 Dec 2026); 360 x 640 wide lanes under 48 px (below the phone floor); how it sounds and plays is for the ear and the thumb (H8) |
 | F6 | Perform on the Y700: tablet landscape opens on Harmony; at 1280 x 800 the performing controls 10 mm and inside a 65 mm reach; the punch pads a column at the desk's left edge | Done (6 Dec 2026); 15 of 20 grid pads out of reach (C62, D17); 1280 x 800 and 65 mm assumed until H5; how it plays is for the thumbs |
-| F7 | Phase 4: Signature, the 25th vibe: its own full-width tile first in the picker, first in the bag and the lab, its drop, Morph and Colour clamp | Built (6 Dec 2026); the version 4 peak around bar 6 not built (it plays version 3); whether it sounds like him is Pedro's ear |
+| F7 | Phase 4: Signature, the 25th vibe: its own full-width tile first in the picker, first in the bag and the lab, its drop, Morph and Colour clamp | Done (6 Dec 2026); the version 4 peak around bar 6 not built (it plays version 3, C63); whether it sounds like him is Pedro's ear |
 | G7 | Retouch from Pedro's notes | Always open |
 | M9 | New jams on lead version 4, vibe by vibe, from Pedro's short round tally | Planned, waits for the tally (H9) |
 
