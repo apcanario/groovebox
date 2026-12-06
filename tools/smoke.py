@@ -61,13 +61,13 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, LAB_FIT, LAB_SMALL, PERFORM_MM, SMALL, perform_config, perform_mm_failures, perform_mm_selftest, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
 from shots import walk_kick_pad  # noqa: E402
-from shots import HARMONY_SIZES, harmony_failures  # noqa: E402
+from shots import HARMONY_SIZES, harmony_failures, walk_perform_mm  # noqa: E402
 from shots import E, Fingers, _settle, _wait  # noqa: E402
 from dropcheck import drop_group  # noqa: E402
 
@@ -3326,34 +3326,6 @@ def wait_for(page, expr: str, timeout: float) -> bool:
             return True
         time.sleep(0.02)
     return False
-
-
-def walk_perform_mm(page, failures: list) -> None:
-    """F6 Done-when (spec 10.6): at the Y700 viewport (src/ui/size.ts) with Harmony open, in Simple and Advanced, every
-    performing control (wide lanes, punch pads, section pads, DROP) at least 10 mm on its short side by the stored pixels
-    per millimetre and its centre inside its side's reach arc (shots.PERFORM_MM); first the check's self-test, which must
-    fail a control one pixel under 10 mm. Leaves the phone at 390 x 844 in Simple on the Play tab."""
-    wrong = perform_mm_selftest()
-    if wrong:
-        failures.append(f"PERFORM_MM self-test: {wrong[:3]}")
-    cfg = perform_config()
-    vw, vh = cfg["viewport"]
-    page.set_viewport_size({"width": vw, "height": vh})
-    if not wait_for(page, "document.documentElement.dataset.size === 'landscape'", 2.0):
-        failures.append(f"PERFORM_MM: {vw}x{vh} is not the desk")
-    else:
-        page.click('.rail [data-tab="harmony"]')
-        for mode in ("simple", "advanced"):
-            page.click(f'[data-appmode="{mode}"]')
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            m = page.evaluate(PERFORM_MM)
-            for b in perform_mm_failures(m, cfg):
-                failures.append(f"{vw}x{vh} {mode}: {b}")
-            print(f"PERFORM_MM {vw}x{vh} {mode}: {len(m['controls'])} controls")
-    page.click('[data-appmode="simple"]')
-    page.set_viewport_size({"width": 390, "height": 844})
-    wait_for(page, "document.documentElement.dataset.size === 'phone'", 2.0)
-    page.click('[data-tab="play"]')
 
 
 def open_app(page, failures: list) -> None:

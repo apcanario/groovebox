@@ -4,7 +4,7 @@
  * while a held finger keeps its height; under them the follow chips and Latch. Up and down picks the note, left to
  * right is expression. One pointer plays the pad; other fingers stay free for the punch pads, sections and DROP (9.6).
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Ctx } from "./App.tsx";
 import { MOOD_TABLE, WIDE_WEIGHT } from "../engine/index.ts";
 import { deskLanes } from "./size.ts";
@@ -97,8 +97,9 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
   };
   const dot = act.pos;
   // F6 slice b (spec 10.6): on the desk the lanes take a box fitted to 10 mm wide lanes under the right thumb's arc
-  // (the variables are read by the tablet landscape rules only; the phone and tablet portrait ignore them).
-  const box = deskLanes(songLaneUnits(song), WIDE_WEIGHT);
+  // (the variables are read by the tablet landscape rules only; the phone and tablet portrait ignore them). Worked out
+  // once per song (F6 review M4), not on every render.
+  const box = useMemo(() => deskLanes(songLaneUnits(song), WIDE_WEIGHT), [song]);
   return (
     <div class="hpad" data-hpad style={{ "--lanes-h": `${box.height}px`, "--lanes-w": `${box.width}px` }}>
       <div class="hstrip" aria-live="off">

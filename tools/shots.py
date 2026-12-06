@@ -321,15 +321,23 @@ def harmony_failures(sizes: list) -> list[str]:
 # and its centre lies inside the reach arc of its side (a quarter disc on that side's bottom corner; a control belongs to
 # the half its centre is in). The figures are src/ui/size.ts's, read from the source (perform_config), never restated.
 PERFORM_MM = r"""() => {
-  const out = [], box = (name, e) => { if (!e.getClientRects().length) return; const b = e.getBoundingClientRect();
-    out.push({ name, w: b.width, h: b.height, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }); };
+  const out = [], box = (name, e, mm = true, fail = true) => { if (!e.getClientRects().length) return; const b = e.getBoundingClientRect();
+    out.push({ name, w: b.width, h: b.height, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, mm, fail }); };
   document.querySelectorAll('.shell .hpad .hlane.wide').forEach((e, i) => box(`wide lane ${i + 1}`, e));
   document.querySelectorAll('.shell .punchpads [data-punch]').forEach((e) => box(`punch pad ${e.dataset.punch}`, e));
   document.querySelectorAll('.shell .secs [data-strip]').forEach((e) => box(`section pad ${+e.dataset.strip + 1}`, e));
   document.querySelectorAll('.shell #drop').forEach((e) => box('DROP', e));
-  return { vw: document.documentElement.clientWidth, vh: document.documentElement.clientHeight, controls: out };
+  // F6 review S2 (spec 10.6, "nothing a thumb must hit while playing"): reach, not 10 mm, for Morph, Play and the
+  // harmony pad's follow chips with Latch; the grid's pads are measured and printed (docs/reviews/F6.md, Open).
+  document.querySelectorAll('.shell .deck .tog.morph').forEach((e) => box('Morph', e, false));
+  document.querySelectorAll('.shell .deck #play').forEach((e) => box('Play', e, false));
+  document.querySelectorAll('.shell .hchips .chip').forEach((e) => box(`chip ${e.textContent.trim()}`, e, false));
+  document.querySelectorAll('.shell .deskgrid [data-cell]').forEach((e) => box(`grid pad ${e.dataset.cell}`, e, false, false));
+  return { vw: document.documentElement.clientWidth, vh: document.documentElement.clientHeight, controls: out,
+           sections: window.__groovebox.getSong().sections.length };
 }"""
-PERFORM_KINDS = {"wide lane": 1, "punch pad": 6, "section pad": 1, "DROP": 1}
+# F6 review M2: every section pad of the song (counted in the page as "sections"), at least a triad's three wide lanes.
+PERFORM_KINDS = {"wide lane": 3, "punch pad": 6, "section pad": "sections", "DROP": 1, "Morph": 1, "Play": 1, "chip": 6}
 SIZE_TS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "ui", "size.ts")
 
 
@@ -364,18 +372,39 @@ def perform_mm_failures(m: dict, cfg: dict) -> list[str]:
     ppmm, vw, vh = cfg["ppmm"], m["vw"], m["vh"]
     need = math.ceil(cfg["min_mm"] * ppmm - 1e-9)
     for kind, least in PERFORM_KINDS.items():
+        least = m.get("sections", 1) if least == "sections" else least
         got = sum(1 for c in m["controls"] if c["name"] == kind or c["name"].startswith(kind + " "))
         if got < least:
             out.append(f"PERFORM_MM: {got} {kind} measured, not at least {least}")
     for c in m["controls"]:
+        if not c.get("fail", True):
+            continue
         short = min(c["w"], c["h"])
-        if short < need - 0.05:
+        if c.get("mm", True) and short < need - 0.05:
             out.append(f"PERFORM_MM: {c['name']} is {short:.1f} px on its short side, needs {need} px (10 mm at {ppmm:.3f} px/mm)")
-        side = "left" if c["x"] < vw / 2 else "right"
-        r = cfg["reach_mm"][side] * max(vw, vh) / (max(cfg["viewport"]) / ppmm)
-        d = math.hypot(c["x"] - (0 if side == "left" else vw), c["y"] - vh)
+        side, d, r = perform_reach(c, m, cfg)
         if d > r + 1e-6:
             out.append(f"PERFORM_MM: {c['name']}'s centre is {d:.0f} px from the {side} corner, outside the {side} thumb's reach ({r:.0f} px)")
+    return out
+
+
+def perform_reach(c: dict, m: dict, cfg: dict) -> tuple:
+    """A control's side (the half its centre is in), its centre's distance from that side's bottom corner and the arc."""
+    vw, vh = m["vw"], m["vh"]
+    side = "left" if c["x"] < vw / 2 else "right"
+    r = cfg["reach_mm"][side] * max(vw, vh) / (max(cfg["viewport"]) / cfg["ppmm"])
+    return side, math.hypot(c["x"] - (0 if side == "left" else vw), c["y"] - vh), r
+
+
+def perform_mm_outside(m: dict, cfg: dict) -> list[str]:
+    """The measured controls PERFORM_MM prints and does not fail (the grid's pads) whose centre is out of reach."""
+    out = []
+    for c in m["controls"]:
+        if c.get("fail", True):
+            continue
+        side, d, r = perform_reach(c, m, cfg)
+        if d > r + 1e-6:
+            out.append(f"{c['name']} {d:.0f} px from the {side} corner (arc {r:.0f} px)")
     return out
 
 
@@ -388,26 +417,90 @@ def perform_mm_selftest(cfg: dict | None = None) -> list[str]:
     need = math.ceil(cfg["min_mm"] * cfg["ppmm"] - 1e-9)
     ok = [{"name": f"punch pad {p}", "w": need, "h": need, "x": 12 + need / 2, "y": vh - 8 - need / 2 - i * (need + 2)} for i, p in enumerate(PUNCH_ORDER)]
     ok += [{"name": "section pad 1", "w": 92, "h": need, "x": 138, "y": vh - 112}, {"name": "DROP", "w": 79, "h": need, "x": 131, "y": vh - 42},
-           {"name": "wide lane 1", "w": 266, "h": need, "x": vw - 203, "y": vh - 100}]
+           {"name": "Morph", "w": 88, "h": need, "x": 136, "y": vh - 42, "mm": False}, {"name": "Play", "w": 56, "h": 52, "x": 200, "y": vh - 42, "mm": False}]
+    ok += [{"name": f"wide lane {i + 1}", "w": 266, "h": need, "x": vw - 203, "y": vh - 100 - i * need} for i in range(3)]
+    ok += [{"name": f"chip {i}", "w": 68, "h": 48, "x": vw - 46 - i * 70, "y": vh - 32, "mm": False} for i in range(6)]
     wrong = []
-    if perform_mm_failures({"vw": vw, "vh": vh, "controls": ok}, cfg):
-        wrong.append(f"a desk at 10 mm in reach fails: {perform_mm_failures({'vw': vw, 'vh': vh, 'controls': ok}, cfg)[:2]}")
+    desk = {"vw": vw, "vh": vh, "sections": 1}
+    if perform_mm_failures(dict(desk, controls=ok), cfg):
+        wrong.append(f"a desk at 10 mm in reach fails: {perform_mm_failures(dict(desk, controls=ok), cfg)[:2]}")
     for i, c in enumerate(ok):
         for dim in ("w", "h"):
             under = [dict(x, **({dim: need - 1} if j == i else {})) for j, x in enumerate(ok)]
-            if min(under[i]["w"], under[i]["h"]) >= need:
+            if min(under[i]["w"], under[i]["h"]) >= need or not c.get("mm", True):
                 continue
-            got = perform_mm_failures({"vw": vw, "vh": vh, "controls": under}, cfg)
+            got = perform_mm_failures(dict(desk, controls=under), cfg)
             if not any(c["name"] in g and f"{need - 1}.0 px" in g and f"needs {need} px" in g for g in got):
                 wrong.append(f"{c['name']} one pixel under 10 mm ({dim} {need - 1} px) passes")
-    far = [dict(x, **({"y": 0} if x["name"] == "DROP" else {})) for x in ok]
-    if not any("DROP's centre" in g for g in perform_mm_failures({"vw": vw, "vh": vh, "controls": far}, cfg)):
-        wrong.append("DROP with its centre at the top edge passes the reach")
-    if not perform_mm_failures({"vw": vw, "vh": vh, "controls": ok[1:]}, cfg):
+    for name in ("DROP", "Morph", "Play", "chip 5"):
+        far = [dict(x, **({"y": 0} if x["name"] == name else {})) for x in ok]
+        if not any(f"{name}'s centre" in g for g in perform_mm_failures(dict(desk, controls=far), cfg)):
+            wrong.append(f"{name} with its centre at the top edge passes the reach")
+    if not perform_mm_failures(dict(desk, controls=ok[1:]), cfg):
         wrong.append("five punch pads pass")
+    if not perform_mm_failures(dict(desk, controls=ok, sections=2), cfg):
+        wrong.append("one section pad of a two-section song passes")
+    if not perform_mm_failures(dict(desk, controls=[x for x in ok if x["name"] != "wide lane 3"]), cfg):
+        wrong.append("two wide lanes pass")
     if cfg["column_w"] != PUNCH_COLUMN_MIN_W:
         wrong.append(f"shots' PUNCH_COLUMN_MIN_W {PUNCH_COLUMN_MIN_W} is not size.ts's {cfg['column_w']}")
     return wrong
+
+
+def walk_opening_panel(page, failures: list) -> None:
+    """F6 row bullet, review S3 (spec 10.6): a fresh launch at the Y700's viewport opens the instrument half on Harmony,
+    before any rail tap; at 800 x 1280 (tablet portrait) it opens on Chords. Each in a new page of its own."""
+    base = page.url.split("#")[0]
+    for (w, h), size, want in (((1280, 800), "landscape", "harmony"), ((800, 1280), "portrait", "chords")):
+        fresh = page.context.browser.new_page()
+        try:
+            fresh.set_viewport_size({"width": w, "height": h})
+            fresh.goto(base)
+            got = None
+            end = time.time() + 5
+            while time.time() < end:
+                got = fresh.evaluate("() => document.documentElement.dataset.size === %r ? (document.querySelector('.shell .inst')?.dataset.panel || null) : null" % size)
+                if got:
+                    break
+                time.sleep(0.05)
+            if got != want:
+                failures.append(f"{w}x{h}: a fresh launch opens the instrument half on {got!r}, not {want!r}")
+            else:
+                print(f"opening panel {w}x{h}: {got}")
+        finally:
+            fresh.close()
+
+
+def walk_perform_mm(page, failures: list) -> None:
+    """F6 Done-when (spec 10.6): at the Y700 viewport (src/ui/size.ts) with Harmony open, in Simple and Advanced, every
+    performing control (wide lanes, punch pads, section pads, DROP) at least 10 mm on its short side by the stored pixels
+    per millimetre and its centre inside its side's reach arc, Morph, Play and the follow chips inside it too, the grid's
+    pads printed (PERFORM_MM); first the check's self-test, which must fail a control one pixel under 10 mm, then the
+    opening panel of a fresh launch. Run by shots (main, after walk_tablet) and core. Leaves the phone at 390 x 844 in
+    Simple on the Play tab."""
+    wrong = perform_mm_selftest()
+    if wrong:
+        failures.append(f"PERFORM_MM self-test: {wrong[:3]}")
+    walk_opening_panel(page, failures)
+    cfg = perform_config()
+    vw, vh = cfg["viewport"]
+    page.set_viewport_size({"width": vw, "height": vh})
+    if not _wait(page, "document.documentElement.dataset.size === 'landscape'", 2.0):
+        failures.append(f"PERFORM_MM: {vw}x{vh} is not the desk")
+    else:
+        page.click('.rail [data-tab="harmony"]')
+        for mode in ("simple", "advanced"):
+            page.click(f'[data-appmode="{mode}"]')
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            m = page.evaluate(PERFORM_MM)
+            for b in perform_mm_failures(m, cfg):
+                failures.append(f"{vw}x{vh} {mode}: {b}")
+            outside = perform_mm_outside(m, cfg)
+            print(f"PERFORM_MM {vw}x{vh} {mode}: {len(m['controls'])} controls; out of reach, printed: {len(outside)} ({'; '.join(outside[:3])}{' ...' if len(outside) > 3 else ''})")
+    page.click('[data-appmode="simple"]')
+    page.set_viewport_size({"width": 390, "height": 844})
+    _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0)
+    page.click('[data-tab="play"]')
 
 
 def _settle(page) -> None:
@@ -1797,7 +1890,6 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
                 if t == "harmony":
                     _settle(page)
                     HARMONY_SIZES.append((f"{size[0]}x{size[1]} {label}", page.evaluate(HARMONY_LANES)))
-
                 if adv and t == "chords":
                     # T2 review E2: whole or paged does not follow the chord count (1 chord, then 8, then as it was).
                     _settle(page)
@@ -2054,6 +2146,8 @@ def main() -> int:
             walk_play_button(page, failures, "Ambient, Morph on")
             # T1: the tablet sizes, last (the walks above are the phone's).
             n += walk_tablet(page, failures, out)
+            # F6 (spec 10.6, review S1): PERFORM_MM at the Y700 viewport, both modes, and the opening panel.
+            walk_perform_mm(page, failures)
             # T3 slice b: the punch pads pressed while playing, then while stopped.
             walk_punch(page, failures, True)
             # T3 slice c: many fingers, and the movement on and off.

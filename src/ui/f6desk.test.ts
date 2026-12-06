@@ -32,6 +32,10 @@ import {
 import appSource from "./App.tsx?raw";
 import deskSource from "./tabs/DeskPads.tsx?raw";
 
+// F6 review M3: source text is compared with every run of whitespace as one space, so a reformat does not fail it.
+const flat = (t: string) => t.replace(/\s+/g, " ");
+const flatIn = (t: string) => flat(t).trim();
+
 const { w: W, h: H } = Y700_VIEWPORT;
 const L = leftReach(), R = rightReach();
 /** A CSS custom property's value inside the first rule for `sel`. */
@@ -60,8 +64,8 @@ describe("F6 slice b: the desk's figures mirror the stylesheet", () => {
     expect(css).toMatch(new RegExp(`\\.deck \\{[^}]*padding: var\\(--gap\\) var\\(--pad\\) ${DESK_FOOT_PX}px`));
   });
   it("the section pads, DROP and the punch pads take --perform on the desk only", () => {
-    for (const sel of [".tablet.landscape .sec", ".tablet.landscape .deck .tog.morph"]) expect(css).toContain(`${sel} {\n  height: var(--perform);`);
-    expect(css).toContain(".tablet.landscape .deck .drop,");
+    for (const sel of [".tablet.landscape .sec", ".tablet.landscape .deck .tog.morph"]) expect(flat(css)).toContain(flatIn(`${sel} {\n  height: var(--perform);`));
+    expect(flat(css)).toContain(flatIn(".tablet.landscape .deck .drop,"));
     expect(css.match(/--perform/g)!.length).toBeGreaterThan(3);
     // Nothing outside the desk reads it: every rule naming --perform sits under .tablet.landscape.
     for (const m of bare.matchAll(/([^{}]+)\{[^}]*var\(--perform\)/g)) expect(m[1].trim().split(",").every((s) => s.trim().startsWith(".tablet.landscape"))).toBe(true);
@@ -94,11 +98,11 @@ describe("F6 slice b: the section pads under the left thumb", () => {
   it("the desk's columns lead from the left edge, the row labels last; elsewhere the labels lead", () => {
     expect(deskColumns(4, true)).toBe("repeat(4, minmax(0, var(--deskcol))) minmax(var(--rowhead), 1fr)");
     expect(deskColumns(3, false)).toBe("var(--rowhead) repeat(3, minmax(0, 1fr))");
-    expect(appSource).toContain("deskColumnPx(ctx.song.sections.length)");
-    expect(appSource).toContain('desk: size === "landscape"');
-    expect(deskSource).toContain("<DeskGrid ctx={ctx} land={!!ctx.desk} />");
-    expect(appSource).toContain("<DeskPads ctx={ctx} lanes={!advanced} />");
-    expect(deskSource).toContain("gridTemplateColumns: deskColumns(cols, land)");
+    expect(flat(appSource)).toContain(flatIn("deskColumnPx(ctx.song.sections.length)"));
+    expect(flat(appSource)).toContain(flatIn('desk: size === "landscape"'));
+    expect(flat(deskSource)).toContain(flatIn("<DeskGrid ctx={ctx} land={!!ctx.desk} />"));
+    expect(flat(appSource)).toContain(flatIn("<DeskPads ctx={ctx} lanes={!advanced} />"));
+    expect(flat(deskSource)).toContain(flatIn("gridTemplateColumns: deskColumns(cols, land)"));
   });
 });
 
@@ -149,8 +153,8 @@ describe("F6 slice c: the punch pads as a column under the left thumb", () => {
     expect(deskPunchColumn(1366)).toBe(true);
     expect(deskPunchColumn(1279)).toBe(false);
     expect(deskPunchColumn(1024)).toBe(false);
-    expect(css).toContain(`@media (min-width: ${DESK_PUNCH_COLUMN_MIN_W}px) {\n  .tablet.landscape .pads > .padsbody {`);
-    expect(css).toContain(".tablet.landscape .pads {\n    display: grid;");
+    expect(flat(css)).toContain(flatIn(`@media (min-width: ${DESK_PUNCH_COLUMN_MIN_W}px) {\n  .tablet.landscape .pads > .padsbody {`));
+    expect(flat(css)).toContain(flatIn(".tablet.landscape .pads {\n    display: grid;"));
     expect(css).toMatch(/\.tablet\.landscape \.pads > \.punchslot \{\n {4}grid-column: 1;[^}]*margin: 0 0 8px var\(--pad\);[^}]*grid-template-rows: repeat\(6, var\(--perform\)\);/);
   });
   it("six 10 mm pads, Cut on top, each centre inside the left arc", () => {
@@ -181,9 +185,9 @@ describe("F6 slice c: the punch pads as a column under the left thumb", () => {
     expect(deskColumnPx(4)).toBe(115);
   });
   it("the shell holds the desk's punch pads and passes both column widths; the dock keeps them in DeskPads", () => {
-    expect(appSource).toContain("<PunchPads ctx={ctx} band />");
-    expect(appSource).toContain("<PunchPads ctx={ctx} band />\n      <main class=\"body padsbody\">\n        <DeskPads ctx={ctx} />");
-    expect(appSource).toContain('"--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true), advanced)}px`');
-    expect(deskSource).toContain("{!ctx.desk && <PunchPads ctx={ctx} band />}");
+    expect(flat(appSource)).toContain(flatIn("<PunchPads ctx={ctx} band />"));
+    expect(flat(appSource)).toContain(flatIn("<PunchPads ctx={ctx} band />\n      <main class=\"body padsbody\">\n        <DeskPads ctx={ctx} />"));
+    expect(flat(appSource)).toContain(flatIn('"--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true), advanced)}px`'));
+    expect(flat(deskSource)).toContain(flatIn("{!ctx.desk && <PunchPads ctx={ctx} band />}"));
   });
 });

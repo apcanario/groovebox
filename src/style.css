@@ -3744,6 +3744,34 @@ button:disabled {
   .tablet.landscape.adv .deck {
     flex-direction: column;
   }
+  /* F6 review S2 (spec 10.6): Morph is hit while playing, so it stands first in DROP's row, at the left thumb, and
+     narrower (88 px): Advanced's Morph centre comes from 543 px to the corner inside the 439 px arc, and Simple's Play
+     (beside DROP's row) from 447 px to under it. */
+  .tablet.landscape .deck .droprow {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+  .tablet.landscape .deck .droprow > .tog.morph {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tablet.landscape .deck .droprow > .drop {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  /* Simple, DROP's row beside the transport bar: at most 300 px, so Play's centre is 425 px from the corner; the bar takes
+     the rest. */
+  .tablet.landscape:not(.adv) .deck .droprow {
+    flex: 0 1 300px;
+  }
+  .tablet.landscape:not(.adv) .deck .top {
+    flex: 1 1 0;
+  }
+  /* F6 review S2: the follow chips and Latch under the right thumb, 420 px from the right edge's padding: Lead's centre
+     399 px from the corner (it was 481 in Simple, 609 in Advanced). */
+  .tablet.landscape .hchips {
+    width: min(100%, 420px);
+    margin-left: auto;
+  }
   .tablet.landscape .pads > .punchslot .tog.punchpad {
     flex-direction: column;
     gap: 2px;
