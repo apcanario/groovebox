@@ -35,7 +35,9 @@ C55b (N1 slice d): last, the lab walk (walk_lab_shots): `#lab` at 360 x 640 and 
 Usage: python3 tools/shots.py [dist] [out_dir] [--lab]    (builds first: npm run build)
 Exits 1 on any failure.
 """
+import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -312,6 +314,100 @@ def harmony_failures(sizes: list) -> list[str]:
         elif m["min"] < 48:
             out.append(f"harmony pad {where}: a wide lane is {m['min']:.1f} px tall, under 48 px (spec 10.4, F5 Done-when)")
     return out
+
+
+# F6 slice c (spec 10.6, F6 Done-when): at the Y700's viewport every performing control (the harmony pad's wide lanes,
+# the punch pads, the section pads, DROP) measures at least 10 mm on its short side by the stored pixels per millimetre,
+# and its centre lies inside the reach arc of its side (a quarter disc on that side's bottom corner; a control belongs to
+# the half its centre is in). The figures are src/ui/size.ts's, read from the source (perform_config), never restated.
+PERFORM_MM = r"""() => {
+  const out = [], box = (name, e) => { if (!e.getClientRects().length) return; const b = e.getBoundingClientRect();
+    out.push({ name, w: b.width, h: b.height, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }); };
+  document.querySelectorAll('.shell .hpad .hlane.wide').forEach((e, i) => box(`wide lane ${i + 1}`, e));
+  document.querySelectorAll('.shell .punchpads [data-punch]').forEach((e) => box(`punch pad ${e.dataset.punch}`, e));
+  document.querySelectorAll('.shell .secs [data-strip]').forEach((e) => box(`section pad ${+e.dataset.strip + 1}`, e));
+  document.querySelectorAll('.shell #drop').forEach((e) => box('DROP', e));
+  return { vw: document.documentElement.clientWidth, vh: document.documentElement.clientHeight, controls: out };
+}"""
+PERFORM_KINDS = {"wide lane": 1, "punch pad": 6, "section pad": 1, "DROP": 1}
+SIZE_TS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "ui", "size.ts")
+
+
+def perform_config(path: str = SIZE_TS) -> dict:
+    """The stored Y700 figures of src/ui/size.ts: viewport, screen's long side, each thumb's reach, the 10 mm rule, the
+    punch column's least width."""
+    with open(path) as fh:
+        src = fh.read()
+
+    def num(pat: str) -> float:
+        m = re.search(pat, src)
+        if not m:
+            raise SystemExit(f"src/ui/size.ts: no match for {pat}")
+        return float(m.group(1))
+
+    vw = num(r"Y700_VIEWPORT = \{ w: (\d+(?:\.\d+)?), h: \d+")
+    vh = num(r"Y700_VIEWPORT = \{ w: \d+(?:\.\d+)?, h: (\d+(?:\.\d+)?)")
+    long_mm = num(r"Y700_LONG_MM = (\d+(?:\.\d+)?);")
+    return {
+        "viewport": (int(vw), int(vh)),
+        "ppmm": max(vw, vh) / long_mm,
+        "reach_mm": {"left": num(r"Y700_REACH_MM = \{ left: (\d+(?:\.\d+)?)"), "right": num(r"Y700_REACH_MM = \{ left: \d+(?:\.\d+)?, right: (\d+(?:\.\d+)?)")},
+        "min_mm": num(r"PERFORM_MIN_MM = (\d+(?:\.\d+)?);"),
+        "column_w": int(num(r"DESK_PUNCH_COLUMN_MIN_W = (\d+);")),
+    }
+
+
+def perform_mm_failures(m: dict, cfg: dict) -> list[str]:
+    """PERFORM_MM's reading `m` against the stored figures: each control's short side at least 10 mm (the least whole px,
+    as performMinPx), its centre inside its side's arc, and every kind present (six punch pads)."""
+    out = []
+    ppmm, vw, vh = cfg["ppmm"], m["vw"], m["vh"]
+    need = math.ceil(cfg["min_mm"] * ppmm - 1e-9)
+    for kind, least in PERFORM_KINDS.items():
+        got = sum(1 for c in m["controls"] if c["name"] == kind or c["name"].startswith(kind + " "))
+        if got < least:
+            out.append(f"PERFORM_MM: {got} {kind} measured, not at least {least}")
+    for c in m["controls"]:
+        short = min(c["w"], c["h"])
+        if short < need - 0.05:
+            out.append(f"PERFORM_MM: {c['name']} is {short:.1f} px on its short side, needs {need} px (10 mm at {ppmm:.3f} px/mm)")
+        side = "left" if c["x"] < vw / 2 else "right"
+        r = cfg["reach_mm"][side] * max(vw, vh) / (max(cfg["viewport"]) / ppmm)
+        d = math.hypot(c["x"] - (0 if side == "left" else vw), c["y"] - vh)
+        if d > r + 1e-6:
+            out.append(f"PERFORM_MM: {c['name']}'s centre is {d:.0f} px from the {side} corner, outside the {side} thumb's reach ({r:.0f} px)")
+    return out
+
+
+def perform_mm_selftest(cfg: dict | None = None) -> list[str]:
+    """PERFORM_MM against known boxes at the Y700 viewport: a desk that passes, then the same with one control a pixel
+    under 10 mm, one centre out of reach and a punch pad missing, each of which must fail; and shots' punch column width
+    equal to size.ts's. Returns what it got wrong."""
+    cfg = cfg or perform_config()
+    vw, vh = cfg["viewport"]
+    need = math.ceil(cfg["min_mm"] * cfg["ppmm"] - 1e-9)
+    ok = [{"name": f"punch pad {p}", "w": need, "h": need, "x": 12 + need / 2, "y": vh - 8 - need / 2 - i * (need + 2)} for i, p in enumerate(PUNCH_ORDER)]
+    ok += [{"name": "section pad 1", "w": 92, "h": need, "x": 138, "y": vh - 112}, {"name": "DROP", "w": 79, "h": need, "x": 131, "y": vh - 42},
+           {"name": "wide lane 1", "w": 266, "h": need, "x": vw - 203, "y": vh - 100}]
+    wrong = []
+    if perform_mm_failures({"vw": vw, "vh": vh, "controls": ok}, cfg):
+        wrong.append(f"a desk at 10 mm in reach fails: {perform_mm_failures({'vw': vw, 'vh': vh, 'controls': ok}, cfg)[:2]}")
+    for i, c in enumerate(ok):
+        for dim in ("w", "h"):
+            under = [dict(x, **({dim: need - 1} if j == i else {})) for j, x in enumerate(ok)]
+            if min(under[i]["w"], under[i]["h"]) >= need:
+                continue
+            got = perform_mm_failures({"vw": vw, "vh": vh, "controls": under}, cfg)
+            if not any(c["name"] in g and f"{need - 1}.0 px" in g and f"needs {need} px" in g for g in got):
+                wrong.append(f"{c['name']} one pixel under 10 mm ({dim} {need - 1} px) passes")
+    far = [dict(x, **({"y": 0} if x["name"] == "DROP" else {})) for x in ok]
+    if not any("DROP's centre" in g for g in perform_mm_failures({"vw": vw, "vh": vh, "controls": far}, cfg)):
+        wrong.append("DROP with its centre at the top edge passes the reach")
+    if not perform_mm_failures({"vw": vw, "vh": vh, "controls": ok[1:]}, cfg):
+        wrong.append("five punch pads pass")
+    if cfg["column_w"] != PUNCH_COLUMN_MIN_W:
+        wrong.append(f"shots' PUNCH_COLUMN_MIN_W {PUNCH_COLUMN_MIN_W} is not size.ts's {cfg['column_w']}")
+    return wrong
 
 
 def _settle(page) -> None:
@@ -998,7 +1094,12 @@ TABLET_SCREENS = {
     for o in ("landscape", "portrait")
 }
 
-# The desk's own layout: five labelled rows by every section, the punch pads' space above the grid, the strip under the
+# F6 slice c (spec 9.2, 10.6): from this viewport width the desk's punch pads are a column at the left edge. Kept equal to
+# DESK_PUNCH_COLUMN_MIN_W in src/ui/size.ts (perform_mm_selftest reads it back).
+PUNCH_COLUMN_MIN_W = 1280
+
+# The desk's own layout: five labelled rows by every section, the punch pads' space above the grid (from
+# PUNCH_COLUMN_MIN_W wide a column at the left of the grid, the strip and DROP; F6 slice c), the strip under the
 # grid's columns as their labels, DROP and the transport bar side by side under the strip (under 960 px wide, DROP with
 # Morph over the transport bar), the playing column's pads drawing their notes, both halves on screen side by side and
 # nothing under the bottom edge.
@@ -1015,7 +1116,11 @@ DESK = r"""() => {
   const cells = [...grid.querySelectorAll('[data-cell]')];
   if (cells.length !== 5 * n) bad.push(`${cells.length} pads, not ${5 * n}`);
   const g = r(grid), sl = r(slot), st = r(secs), d = r(drop), pl = r(play), ph = r(pads), ih = r(inst);
-  if (sl.height < 47.5 || sl.bottom > g.top + 0.5) bad.push(`no space of 48 px for the punch pads above the grid (${sl.height.toFixed(0)} px)`);
+  // F6 slice c (spec 9.2, 10.6): from PUNCH_COLUMN_MIN_W wide the punch pads are a column at the left edge, beside the
+  // grid, the strip and DROP; narrower, the band over the grid.
+  if (innerWidth >= PUNCH_COLUMN_MIN_W) {
+    if (sl.width < 47.5 || sl.right > Math.min(g.left, st.left, d.left) + 0.5) bad.push(`no column of 48 px for the punch pads at the left of the grid, the strip and DROP (${sl.width.toFixed(0)} px)`);
+  } else if (sl.height < 47.5 || sl.bottom > g.top + 0.5) bad.push(`no space of 48 px for the punch pads above the grid (${sl.height.toFixed(0)} px)`);
   if (st.top < g.bottom - 0.5) bad.push('the strip is not under the grid');
   for (let i = 0; i < n; i++) {
     const t = q(`[data-strip="${i}"]`), c = q(`[data-cell="${i}:drums"]`);
@@ -1036,7 +1141,7 @@ DESK = r"""() => {
   if (live.length !== 5) bad.push(`${live.length} pads in the playing column, not 5`);
   if (e.playing && live.length && !live.every((c) => c.querySelector('.padnotes'))) bad.push('the playing column\'s pads do not draw their notes');
   return bad;
-}"""
+}""".replace("PUNCH_COLUMN_MIN_W", str(PUNCH_COLUMN_MIN_W))
 
 # T1 slice c (spec 9.3): tablet portrait, the dock. The chosen panel on top under the header; the dock below it, top to
 # bottom: the punch pads' space (48 px at least), the five lanes (Simple) or the labelled grid with the strip as its
@@ -1136,7 +1241,7 @@ SCREEN_HELD = """() => ({ panel: document.querySelector('.shell .inst')?.dataset
 # T3 slice b (spec 9.4): the six punch pads, on the phone's Punch page of the Mix tab ("page") or in the band over the
 # tablet pads ("band"): all six there in order, each at least 48 px each way, inside the screen, none overlapping
 # another, nothing drawn over any of them (the element at its centre is the pad), and the band inside its 48 px space
-# over the grid or the lanes. Absent pads fail.
+# over the grid or the lanes (on a desk from PUNCH_COLUMN_MIN_W wide, a column beside the grid; F6 slice c). Absent pads fail.
 PUNCH_ORDER = ["cut", "filter", "stutter", "echo", "wash", "riser"]
 PUNCH = r"""([where, order]) => {
   const bad = [];
@@ -1164,11 +1269,15 @@ PUNCH = r"""([where, order]) => {
   });
   if (where === 'band') {
     const under = document.querySelector('.shell .deskgrid') || document.querySelector('.dock .nowlist');
-    if (under && bx.bottom > under.getBoundingClientRect().top + 0.5) bad.push('the punch pads overlap the pads under them');
+    // F6 slice c: on a desk from PUNCH_COLUMN_MIN_W wide the pads are a column beside the grid, not a band over it.
+    const column = !!document.querySelector('.tablet.landscape') && innerWidth >= PUNCH_COLUMN_MIN_W;
+    if (column) {
+      if (under && bx.right > under.getBoundingClientRect().left + 0.5) bad.push('the punch pads overlap the pads beside them');
+    } else if (under && bx.bottom > under.getBoundingClientRect().top + 0.5) bad.push('the punch pads overlap the pads under them');
     if (bx.height < 47.5) bad.push(`the punch band is ${bx.height.toFixed(0)} px tall`);
   }
   return bad;
-}"""
+}""".replace("PUNCH_COLUMN_MIN_W", str(PUNCH_COLUMN_MIN_W))
 
 # Where the punch walk presses the pads: the phone's Punch page and both tablet layouts.
 PUNCH_SIZES = [((390, 844), "phone"), ((1280, 800), "landscape"), ((800, 1280), "portrait")]
@@ -1687,6 +1796,7 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
                 if t == "harmony":
                     _settle(page)
                     HARMONY_SIZES.append((f"{size[0]}x{size[1]} {label}", page.evaluate(HARMONY_LANES)))
+
                 if adv and t == "chords":
                     # T2 review E2: whole or paged does not follow the chord count (1 chord, then 8, then as it was).
                     _settle(page)

@@ -61,7 +61,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, LAB_FIT, LAB_SMALL, PERFORM_MM, SMALL, perform_config, perform_mm_failures, perform_mm_selftest, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -3328,6 +3328,34 @@ def wait_for(page, expr: str, timeout: float) -> bool:
     return False
 
 
+def walk_perform_mm(page, failures: list) -> None:
+    """F6 Done-when (spec 10.6): at the Y700 viewport (src/ui/size.ts) with Harmony open, in Simple and Advanced, every
+    performing control (wide lanes, punch pads, section pads, DROP) at least 10 mm on its short side by the stored pixels
+    per millimetre and its centre inside its side's reach arc (shots.PERFORM_MM); first the check's self-test, which must
+    fail a control one pixel under 10 mm. Leaves the phone at 390 x 844 in Simple on the Play tab."""
+    wrong = perform_mm_selftest()
+    if wrong:
+        failures.append(f"PERFORM_MM self-test: {wrong[:3]}")
+    cfg = perform_config()
+    vw, vh = cfg["viewport"]
+    page.set_viewport_size({"width": vw, "height": vh})
+    if not wait_for(page, "document.documentElement.dataset.size === 'landscape'", 2.0):
+        failures.append(f"PERFORM_MM: {vw}x{vh} is not the desk")
+    else:
+        page.click('.rail [data-tab="harmony"]')
+        for mode in ("simple", "advanced"):
+            page.click(f'[data-appmode="{mode}"]')
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            m = page.evaluate(PERFORM_MM)
+            for b in perform_mm_failures(m, cfg):
+                failures.append(f"{vw}x{vh} {mode}: {b}")
+            print(f"PERFORM_MM {vw}x{vh} {mode}: {len(m['controls'])} controls")
+    page.click('[data-appmode="simple"]')
+    page.set_viewport_size({"width": 390, "height": 844})
+    wait_for(page, "document.documentElement.dataset.size === 'phone'", 2.0)
+    page.click('[data-tab="play"]')
+
+
 def open_app(page, failures: list) -> None:
     """The opening of every part: F1 (spec 10.1), the Play tab with the launch jam (from the bag run_part seeds) and no
     picker, the picker's check, then the default song (FIRST_SONG) from Songs, the app in Simple, Play."""
@@ -4179,6 +4207,8 @@ def part_core(browser, page, failures: list, shot) -> None:
     print(f"tablet walk: {n} screens at 1280 x 800, 1024 x 768, 880 x 620, 800 x 1280, 768 x 1024 and 600 x 960, both modes")
     # F5 slice c (spec 10.4): every harmony pad the frame and tablet walks opened has its wide lanes at least 48 px.
     failures += harmony_failures(HARMONY_SIZES)
+    # F6 slice c (spec 10.6): at the Y700 viewport every performing control 10 mm and inside its thumb's reach.
+    walk_perform_mm(page, failures)
     if not page.evaluate("window.__groovebox.playing"):
         failures.append("the transport stopped during the tablet walk")
     # T3 slice b: the punch pads on the phone's Mix page and both tablet layouts, a finger held, slid off and lifted.

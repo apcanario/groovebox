@@ -16,12 +16,13 @@ import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { Icon } from "./icons.tsx";
 import { showLanes, startMotion } from "./motion.ts";
 import { deskColumns } from "./desk.ts";
+import { PunchPads } from "./punch.tsx";
 import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, tapPlay } from "./logic.ts";
 import { SectionSheet, SongsSheet } from "./sheets.tsx";
 import { VibeControl, VibePicker } from "./vibes.tsx";
 import { loadMode, saveMode } from "./mode.ts";
 import { TABS, TAB_COLOR, TAB_NAME, TabIcon, type Tab } from "./theme.tsx";
-import { deskColumnPx, openingPanel, PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
+import { deskColumnPx, deskLeftPx, openingPanel, PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
 import { PlayTab } from "./tabs/PlayTab.tsx";
 import { DeskPads } from "./tabs/DeskPads.tsx";
 import { DropButton } from "./drop.tsx";
@@ -299,8 +300,14 @@ function TabletShell(p: {
     </div>
   );
   // F6 slice b (spec 10.6): the section columns' widest, so the last section pad sits in the left thumb's reach.
+  // F6 slice c (spec 9.2, 10.6): from 1280 px wide the punch pads stand as a column at the left edge (the stylesheet
+  // places them and switches --deskcol to --deskcolp, the columns' widest beside them); narrower, a band over the grid.
   const pads = land ? (
-    <section class="pads" style={{ "--deskcol": `${deskColumnPx(ctx.song.sections.length)}px` }}>
+    <section
+      class="pads"
+      style={{ "--deskcol": `${deskColumnPx(ctx.song.sections.length)}px`, "--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true))}px` }}
+    >
+      <PunchPads ctx={ctx} band />
       <main class="body padsbody">
         <DeskPads ctx={ctx} />
       </main>

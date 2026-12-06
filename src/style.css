@@ -3700,3 +3700,49 @@ button:disabled {
 .tablet.landscape .hlanes {
   flex: 0 1 var(--lanes-w);
 }
+
+/*
+ * F6 slice c (spec 9.2, 10.6): the punch pads on the desk are the shell's, a child of the pads half. Under 1280 px wide
+ * (DESK_PUNCH_COLUMN_MIN_W) they are the band over the grid, where the body's top padding and the group gap had them.
+ * From 1280 px (the Y700) they stand as one column at the frame's left edge, six 10 mm squares from the deck's foot upward, under
+ * the left thumb; the grid, the strip and the deck take the rest, the section columns at most --deskcolp wide.
+ */
+.tablet.landscape .pads > .punchslot {
+  margin: 8px var(--pad) calc(var(--group) - 8px);
+}
+@media (min-width: 1280px) {
+  .tablet.landscape .pads > .padsbody {
+    grid-row: 1;
+  }
+  .tablet.landscape .pads {
+    display: grid;
+    grid-template-columns: calc(var(--pad) + var(--perform)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .tablet.landscape .pads > * {
+    grid-column: 2;
+    --deskcol: var(--deskcolp);
+  }
+  .tablet.landscape .pads > .secs {
+    grid-row: 2;
+  }
+  .tablet.landscape .pads > .deck {
+    grid-row: 3;
+  }
+  .tablet.landscape .pads > .punchslot {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: end;
+    height: auto;
+    margin: 0 0 8px var(--pad);
+    grid-template-columns: var(--perform);
+    grid-template-rows: repeat(6, var(--perform));
+    grid-auto-rows: var(--perform);
+  }
+  .tablet.landscape .pads > .punchslot .tog.punchpad {
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+}

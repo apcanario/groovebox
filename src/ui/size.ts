@@ -208,15 +208,50 @@ export function stripCentreDy(ppmm: number = Y700_PX_PER_MM): number {
  * pads still has its centre inside the left thumb's arc: the columns start at the frame's edge, the row labels at their
  * right (F6). Never under 10 mm: where 10 mm does not fit the arc, 10 mm wins and the shots check reports it.
  */
-export function deskColumnPx(n: number, arc: ReachArc = leftReach(), ppmm: number = Y700_PX_PER_MM): number {
+export function deskColumnPx(
+  n: number,
+  arc: ReachArc = leftReach(),
+  ppmm: number = Y700_PX_PER_MM,
+  left: number = DESK_EDGE_PX,
+): number {
   const p = performMinPx(ppmm);
   const k = Math.max(1, Math.round(n));
   const dy = stripCentreDy(ppmm);
   if (dy >= arc.r) return p;
   const dx = Math.sqrt(arc.r * arc.r - dy * dy) - REACH_SLACK_PX;
-  // The last pad's centre: edge + (k - 1) (w + gap) + w / 2 <= dx.
-  const w = Math.floor((dx - DESK_EDGE_PX - (k - 1) * DESK_GAP_PX) / (k - 0.5));
+  // The last pad's centre: left + (k - 1) (w + gap) + w / 2 <= dx.
+  const w = Math.floor((dx - left - (k - 1) * DESK_GAP_PX) / (k - 0.5));
   return Math.max(p, w);
+}
+
+/*
+ * F6 slice c (spec 9.2, 10.6): the punch pads under the left thumb. On a desk from DESK_PUNCH_COLUMN_MIN_W wide (the
+ * Y700's 1280 x 800 among them) the six punch pads stand as one column at the frame's left edge, 10 mm square, from the
+ * deck's foot upward, Cut on top; the grid, the strip and the deck sit at its right. A narrower desk keeps the band over
+ * the grid (spec 9.2): beside the column its grid's pads fall under 48 px (880 x 620) and Advanced's DROP under 10 mm
+ * wide (47 px at 1200 x 800).
+ */
+
+/** From this viewport width (CSS px) the desk shows the punch pads as a column at the left edge. Mirrors src/style.css. */
+export const DESK_PUNCH_COLUMN_MIN_W = 1280;
+
+/** Whether a desk `w` CSS px wide stands the punch pads as a column at the left edge (else a band over the grid). */
+export function deskPunchColumn(w: number): boolean {
+  return w >= DESK_PUNCH_COLUMN_MIN_W;
+}
+
+/** The section columns' left edge on the desk: the frame's margin, and with the punch column its width and a margin. */
+export function deskLeftPx(column: boolean, ppmm: number = Y700_PX_PER_MM): number {
+  return column ? DESK_EDGE_PX + performMinPx(ppmm) + DESK_EDGE_PX : DESK_EDGE_PX;
+}
+
+/** The six punch pads' centres in the column on a viewport `h` px tall, top (Cut) to bottom (Riser). */
+export function punchColumnCentres(h: number, ppmm: number = Y700_PX_PER_MM): { x: number; y: number }[] {
+  const p = performMinPx(ppmm);
+  return Array.from({ length: 6 }, (_, i) => ({
+    x: DESK_EDGE_PX + p / 2,
+    y: h - DESK_FOOT_PX - p / 2 - (5 - i) * (p + DESK_GAP_PX),
+  }));
 }
 
 /** The harmony lanes' box on the desk: its height and width in CSS px, and whether every wide lane's centre is in reach. */

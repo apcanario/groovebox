@@ -10,15 +10,20 @@ import {
   DESK_EDGE_PX,
   DESK_FOOT_PX,
   DESK_GAP_PX,
+  DESK_PUNCH_COLUMN_MIN_W,
   HCHIPS_PX,
   HCOLOUR_PX,
   Y700_VIEWPORT,
   deskColumnPx,
   deskLanes,
+  deskLeftPx,
+  deskPunchColumn,
   inOwnReach,
   leftReach,
   performMinPx,
   performSized,
+  punchColumnCentres,
+  REACH_SLACK_PX,
   reachArc,
   rightReach,
   stripCentreDy,
@@ -133,5 +138,44 @@ describe("F6 slice b: the harmony lanes under the right thumb", () => {
   });
   it("every vibe's lanes reach on the Y700", () => {
     for (const id of Object.keys(STYLES)) expect(deskLanes(songLaneUnits(vibeSong(id)!), WIDE_WEIGHT).reach).toBe(true);
+  });
+});
+
+describe("F6 slice c: the punch pads as a column under the left thumb", () => {
+  it("the column from 1280 px wide (the Y700), the band under it; the stylesheet's breakpoint agrees", () => {
+    expect(DESK_PUNCH_COLUMN_MIN_W).toBe(W);
+    expect(deskPunchColumn(W)).toBe(true);
+    expect(deskPunchColumn(1366)).toBe(true);
+    expect(deskPunchColumn(1279)).toBe(false);
+    expect(deskPunchColumn(1024)).toBe(false);
+    expect(css).toContain(`@media (min-width: ${DESK_PUNCH_COLUMN_MIN_W}px) {\n  .tablet.landscape .pads > .padsbody {`);
+    expect(css).toContain(".tablet.landscape .pads {\n    display: grid;");
+    expect(css).toMatch(/\.tablet\.landscape \.pads > \.punchslot \{\n {4}grid-column: 1;[^}]*margin: 0 0 8px var\(--pad\);[^}]*grid-template-rows: repeat\(6, var\(--perform\)\);/);
+  });
+  it("six 10 mm pads, Cut on top, each centre inside the left arc", () => {
+    const c = punchColumnCentres(H);
+    expect(c).toHaveLength(6);
+    expect(c[5].y).toBe(H - DESK_FOOT_PX - performMinPx() / 2);
+    for (const p of c) expect(inOwnReach(p.x, p.y, W, L, R)).toBe(true);
+    expect(Math.hypot(c[0].x, H - c[0].y)).toBeLessThan(L.r - REACH_SLACK_PX);
+  });
+  it("beside the column the section pads stay 10 mm and in reach for 1 to 4 sections", () => {
+    const left = deskLeftPx(true);
+    expect(left).toBe(DESK_EDGE_PX + performMinPx() + DESK_EDGE_PX);
+    expect(deskLeftPx(false)).toBe(DESK_EDGE_PX);
+    for (let n = 1; n <= 4; n++) {
+      const w = deskColumnPx(n, L, undefined, left);
+      expect(w).toBeGreaterThanOrEqual(performMinPx());
+      for (let k = 0; k < n; k++) expect(inOwnReach(left + k * (w + DESK_GAP_PX) + w / 2, H - stripCentreDy(), W, L, R)).toBe(true);
+    }
+    expect(deskColumnPx(4, L, undefined, left)).toBe(92);
+    // The band (narrower desks) keeps slice b's columns.
+    expect(deskColumnPx(4)).toBe(115);
+  });
+  it("the shell holds the desk's punch pads and passes both column widths; the dock keeps them in DeskPads", () => {
+    expect(appSource).toContain("<PunchPads ctx={ctx} band />");
+    expect(appSource).toContain("<PunchPads ctx={ctx} band />\n      <main class=\"body padsbody\">\n        <DeskPads ctx={ctx} />");
+    expect(appSource).toContain('"--deskcolp": `${deskColumnPx(ctx.song.sections.length, undefined, undefined, deskLeftPx(true))}px`');
+    expect(deskSource).toContain("{!ctx.desk && <PunchPads ctx={ctx} band />}");
   });
 });

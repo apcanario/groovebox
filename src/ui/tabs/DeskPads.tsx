@@ -60,8 +60,8 @@ function RowHead({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
 export function DeskPads({ ctx, lanes = false }: { ctx: Ctx; lanes?: boolean }) {
   return (
     <section class={`deskpads${lanes ? " docklanes" : ""}`}>
-      {/* T3 (spec 9.2 and 9.3): the six punch pads on top of the pads. */}
-      <PunchPads ctx={ctx} band />
+      {/* T3 (spec 9.3): the six punch pads on top of the pads. On the desk (F6 slice c) the shell places them. */}
+      {!ctx.desk && <PunchPads ctx={ctx} band />}
       {lanes ? <NowView ctx={ctx} /> : <DeskGrid ctx={ctx} land={!!ctx.desk} />}
     </section>
   );
