@@ -44,6 +44,8 @@ function ColourStrip({ ctx }: { ctx: Ctx }) {
   );
 }
 
+const noop = (): void => {};
+
 export function HarmonyPad({ ctx }: { ctx: Ctx }) {
   const { engine, song, pos, playing } = ctx;
   const latched = !!song.sections[playing]?.harmony;
@@ -130,6 +132,9 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        // G7: a tap handler makes the lanes a target of the browser's touch adjustment, so a finger near their bottom or
+        // right edge plays the pad instead of being moved onto a follow chip or a Colour stop (and cancelled there).
+        onClick={noop}
       >
         {view.lanes.map((l, i) => (
           <div
@@ -155,7 +160,8 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
             aria-checked={act.follow[c.key]}
             aria-label={`${c.label} follows the pad: ${act.follow[c.key] ? "on" : "off"}`}
             data-follow={c.key}
-            onClick={() => send(padFollow(stateRef.current, c.key, !act.follow[c.key]))}
+            // G7: on the press, not a click: a second finger, while the first holds the pad, gets no click on a phone.
+            onPointerDown={() => send(padFollow(stateRef.current, c.key, !engine.harmonyState().follow[c.key]))}
           >
             {c.label}
           </button>
@@ -169,7 +175,8 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
           aria-checked={state.latch}
           aria-label={`Latch: ${state.latch ? "on, the position stays with the section" : "off, release returns home"}`}
           data-latch={state.latch ? "on" : "off"}
-          onClick={() => {
+          // G7: on the press, so Latch can be switched by a second finger while the first holds the pad (spec 10.4).
+          onPointerDown={() => {
             const r = padLatch(stateRef.current);
             setState(r.state);
             if (r.call) send(r.call);

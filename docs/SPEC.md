@@ -615,7 +615,7 @@ The lead styles, their names and their twelve knobs (8.5) stay. What changes is 
 
 Replaces Later row L10. A theremin for the whole piece: the patterns keep their rhythm, the finger gives the pitch.
 
-- **Lanes.** The pad is a stack of note lanes over an octave, from the chord's root to the root above, low at the bottom. Wide lanes are the triad of the chord sounding now (root, 3rd, 5th and the root on top), three times as tall as a thin lane and at least 48 px on every size from a Samsung S25+ class phone up (F5 slice c: two octaves gave 11 wide lanes for a five-note chord, 13 to 44 px); thin lanes are the scale notes between, a 7th or 9th among them labelled with its role. When the chord changes the lanes redraw, and a held finger keeps its height, so its pitch follows the chord. A strip over the pad shows the chord now and the next one with beats to go.
+- **Lanes.** The pad is a stack of note lanes over an octave, from the chord's root to the root above, low at the bottom; the octave is the one over the chord as voiced (G7: from the voiced root's own octave the upper half of the pad sat at or under where the Synth and the pads already sound, and moved nothing). Wide lanes are the triad of the chord sounding now (root, 3rd, 5th and the root on top), three times as tall as a thin lane and at least 48 px on every size from a Samsung S25+ class phone up (F5 slice c: two octaves gave 11 wide lanes for a five-note chord, 13 to 44 px); thin lanes are the scale notes between, a 7th or 9th among them labelled with its role. When the chord changes the lanes redraw, and a held finger keeps its height, so its pitch follows the chord. A strip over the pad shows the chord now and the next one with beats to go.
 - **What follows the finger,** each switchable by a chip under the pad:
 
 | Instrument | Follows by | Default |
@@ -623,7 +623,7 @@ Replaces Later row L10. A theremin for the whole piece: the patterns keep their 
 | Layer in Lead mode | Its pitch window centres on the touched note; rhythm and contour stay | on |
 | Layer in Arp mode | Its octave range centres on the touched note | on |
 | Synth | Re-voiced so its top note is the touched note or the nearest chord tone below | on |
-| Layer in Pad or Drone mode | Voicing opens upward | off |
+| Layer in Pad or Drone mode | Voicing opens upward | on (G7; off before) |
 | Bass | Never. It stays on the roots. | locked |
 
 - **It acts at once,** like a knob (section 3), not on the bar line. Sliding glides sounding notes to the new pitch (about 60 ms); nothing is retriggered. A tap jumps.

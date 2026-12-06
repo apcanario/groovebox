@@ -17,7 +17,8 @@ export interface HarmonyFollow {
   synth: boolean;
   pad: boolean;
 }
-export const FOLLOW_DEFAULT: HarmonyFollow = { lead: true, arp: true, synth: true, pad: false };
+/** G7: the Pad chip starts on (spec 10.4 had it off): in most vibes the pad is the loudest chord heard. */
+export const FOLLOW_DEFAULT: HarmonyFollow = { lead: true, arp: true, synth: true, pad: true };
 
 /** A slide glides sounding notes to the new pitch over about this many seconds. */
 export const HARMONY_GLIDE = 0.06;
@@ -28,6 +29,12 @@ export const HARMONY_JUMP = 0.005;
  * and three times as tall as the scale notes between, every wide lane is at least 48 px on every target size.
  */
 export const LANE_SPAN = 12;
+/**
+ * G7: the lanes sit this many semitones over the chord's root as voiced (A3..G#4), so their octave runs from the
+ * root above. The Synth is voiced under the touched note and a pad opens up to it; from the voiced root's own
+ * octave the top half of the pad was at or under where they already sound and moved nothing (docs/reviews/G7.md).
+ */
+export const LANE_LIFT = 12;
 /** Wide lanes are this many times as tall as thin ones. */
 export const WIDE_WEIGHT = 3;
 /** The cap on wide lanes: the chord's first three tones (root, 3rd, 5th) are wide; a 7th or 9th is a thin lane. */
@@ -47,12 +54,12 @@ export interface Lane {
 const pc = (m: number): number => ((m % 12) + 12) % 12;
 
 /**
- * The pad's lanes, low first: every note of the scale from the chord's root (as voiced, A3..G#4) up an octave, and
+ * The pad's lanes, low first: every note of the scale from the chord's root an octave over its voicing (A4..G#5) up an octave, and
  * any chord tone off the scale. Wide lanes are the triad's tones (at most WIDE_TONES pitch classes, four lanes with
  * the root on top); thin lanes are the notes between, a 7th or 9th among them with its role.
  */
 export function harmonyLanes(chord: { notes: readonly number[]; tones: readonly number[] }, scale: readonly number[]): Lane[] {
-  const lo = chord.notes[0];
+  const lo = chord.notes[0] + LANE_LIFT;
   const lanes: Lane[] = [];
   for (let m = lo; m <= lo + LANE_SPAN; m++) {
     const c = pc(m);

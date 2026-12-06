@@ -1772,6 +1772,69 @@ def _slide(page, t, box, frm: float, to: float, hits: set, diagonal: bool = Fals
             hits.add((hit[0], hit[1]))
 
 
+def walk_harmony_phone(page, failures: list) -> None:
+    """G7 (Pedro: "The harmony isn't doing anything"): on the phone (412 x 915, Simple, the Play tab's Harmony page), playing,
+    the pad takes a touch 2 and 5 px inside the lanes' bottom and right edges (before G7 the browser's touch adjustment
+    moved such a touch onto a follow chip or a Colour stop, where it was cancelled: 12 of 33 edge touches lost), and a
+    second finger on Latch while the first holds the pad latches it (before G7 Latch acted on click, which a phone
+    does not send for a second finger). The latch is cleared, the pad hidden and the viewport put back."""
+    size = page.viewport_size
+    page.set_viewport_size({"width": 412, "height": 915})
+    if not _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0):
+        failures.append("harmony phone: 412x915 is not the phone")
+        return
+    page.click('[data-appmode="simple"]')
+    page.click('[data-tab="play"]')
+    if not page.evaluate(f"{E}.playing"):
+        page.click("#play")
+        wait_for(page, f"{E}.playing", 4.0)
+    shown = page.get_attribute("#harmony", "data-harmony") if page.locator("#harmony").count() else None
+    if shown is None:
+        failures.append("harmony phone: no Harmony switch on the phone's Play tab")
+        return
+    if shown != "on":
+        page.click("#harmony")
+    _settle(page)
+    box = page.locator(".hpad .hlanes").first.bounding_box()
+    if not box:
+        failures.append("harmony phone: no harmony pad")
+        return
+    t = Fingers(page)
+    lost = []
+    pts = [(box["x"] + box["width"] * f, box["y"] + box["height"] - d) for f in (0.15, 0.5, 0.85) for d in (2, 5)]
+    pts += [(box["x"] + box["width"] - d, box["y"] + box["height"] * f) for f in (0.3, 0.6, 0.85) for d in (2, 5)]
+    for x, y in pts:
+        t.down(1, x, y)
+        time.sleep(0.12)
+        if page.evaluate(f"{E}.harmonyState().pos") is None:
+            lost.append(f"({x - box['x']:.0f}, {y - box['y']:.0f})")
+        t.up(1)
+        time.sleep(0.12)
+    if lost:
+        failures.append(f"harmony phone: {len(lost)} of {len(pts)} touches just inside the lanes' edges did not reach the pad: {', '.join(lost)}")
+    sec = page.evaluate(f"{E}.position().section")
+    lb = page.locator("[data-latch]").first.bounding_box()
+    t.down(1, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    time.sleep(0.2)
+    t.down(2, lb["x"] + lb["width"] / 2, lb["y"] + lb["height"] / 2)
+    time.sleep(0.08)
+    t.up(2)
+    time.sleep(0.15)
+    t.up(1)
+    time.sleep(0.3)
+    latched = page.evaluate(f"{E}.getSong().sections[{sec}].harmony ?? null")
+    if page.get_attribute("[data-latch]", "data-latch") != "on" or latched is None:
+        failures.append(f"harmony phone: Latch tapped by a second finger while the first held the pad did not latch (switch {page.get_attribute('[data-latch]', 'data-latch')}, section {latched})")
+    print(f"harmony phone: {len(pts) - len(lost)} of {len(pts)} edge touches reached the pad; second-finger Latch {'latched' if latched else 'did not latch'}", flush=True)
+    if page.get_attribute("[data-latch]", "data-latch") == "on":
+        page.click("[data-latch]")
+    page.evaluate(f"{E}.harmony(null, {{ latch: false }})")
+    if page.get_attribute("#harmony", "data-harmony") == "on":
+        page.click("#harmony")
+    if size:
+        page.set_viewport_size(size)
+
+
 def walk_harmony_slide(page, failures: list, vibes: list, label: str) -> None:
     """F5 slice e (spec 10.4): in each vibe, playing, a recorded take of one finger on the harmony pad (the desk, Simple,
     the Harmony panel) sliding across every lane, bottom to top and back, then lifted. On every instrument that can follow
@@ -4355,6 +4418,8 @@ def part_drop_1(browser, page, failures: list, shot) -> None:
     failures += check_peak(page)
     # F5 slice e (spec 10.4): the harmony slide's take in this group's first three vibes.
     walk_harmony_slide(page, failures, drop_one_vibes(page)[:3], "harmony slide (drop-1)")
+    # G7: the phone's pad takes touches at its edges, and Latch a second finger.
+    walk_harmony_phone(page, failures)
 
 
 def part_drop_2(browser, page, failures: list, shot) -> None:

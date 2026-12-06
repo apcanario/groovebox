@@ -4,7 +4,7 @@ import { cloneSong, defaultSong, type Song } from "../engine/song.ts";
 import { STYLE_IDS, vibeSong } from "./styles.ts";
 import { PROGRESSIONS, PROGRESSION_IDS, progressionChords } from "./progressions.ts";
 import { scalePitchClasses } from "./scales.ts";
-import { harmonyLanes, laneBands, LANE_SPAN, WIDE_TONES, WIDE_WEIGHT } from "./harmony.ts";
+import { harmonyLanes, laneBands, LANE_LIFT, LANE_SPAN, WIDE_TONES, WIDE_WEIGHT } from "./harmony.ts";
 
 /**
  * F5 slice c (spec 10.4, Done-when "wide lanes at least 48 px tall on every size"): the shortest pad of the sizes
@@ -42,7 +42,7 @@ describe("F5 slice c: the lane span and the cap on wide lanes", () => {
     let n = 0;
     for (const { where, chord, scale } of everyChord()) {
       const lanes = harmonyLanes(chord, scale);
-      expect(lanes[0].midi, where).toBe(chord.notes[0]);
+      expect(lanes[0].midi, where).toBe(chord.notes[0] + LANE_LIFT); // G7: the root an octave over the voicing
       expect(lanes[lanes.length - 1].midi - lanes[0].midi, where).toBe(LANE_SPAN);
       const wide = lanes.filter((l) => l.wide);
       expect(wide.length, where).toBeLessThanOrEqual(WIDE_TONES + 1);
@@ -74,7 +74,7 @@ describe("F5 slice c: the lane span and the cap on wide lanes", () => {
 
   it("bands: wide lanes WIDE_WEIGHT times a thin one, filling 0..1", () => {
     const lanes = harmonyLanes({ notes: [57, 60, 64], tones: [9, 0, 4] }, [9, 11, 0, 2, 4, 5, 7]);
-    expect(lanes.map((l) => l.midi)).toEqual([57, 59, 60, 62, 64, 65, 67, 69]);
+    expect(lanes.map((l) => l.midi)).toEqual([69, 71, 72, 74, 76, 77, 79, 81]); // G7: A4 to A5
     expect(lanes.map((l) => l.wide)).toEqual([true, false, true, false, true, false, false, true]);
     const b = laneBands(lanes);
     expect(b[0].lo).toBe(0);
@@ -82,7 +82,7 @@ describe("F5 slice c: the lane span and the cap on wide lanes", () => {
     expect((b[0].hi - b[0].lo) / (b[1].hi - b[1].lo)).toBeCloseTo(WIDE_WEIGHT, 9);
     // a 7th is a thin lane with its role
     const seventh = harmonyLanes({ notes: [57, 60, 64, 67], tones: [9, 0, 4, 7] }, [9, 11, 0, 2, 4, 5, 7]);
-    const g = seventh.find((l) => l.midi === 67)!;
+    const g = seventh.find((l) => l.midi === 79)!;
     expect(g.wide).toBe(false);
     expect(g.role).toBe("7th");
   });
