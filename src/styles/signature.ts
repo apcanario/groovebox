@@ -101,14 +101,14 @@ export default {
       layer2: { mode: "pad", pad: { attack: 2, release: 5, motion: 0.85 } },
     },
     {
-      // Kick out, the pad wide open, the lead an octave lower and sparser.
+      // Kick out, the pad wide open, the lead an octave lower (register 0.7 to 0.2: 12 semitones, leadWindow) and sparser.
       name: "Break",
       on: ["bass", "synth", "layer1", "layer2"],
       chords: [[5, 2], [6, 2], [0, 2], [2, 2]],
       beat: "signature",
       bass: "long",
       synth: "pluck",
-      layer1: { mode: "generative", gen: { register: 0.35, density: 0.35 } },
+      layer1: { mode: "generative", gen: { register: 0.2, density: 0.35 } },
       layer2: { mode: "pad", pad: { attack: 3, release: 8, motion: 1, brightness: 1 } },
     },
     {

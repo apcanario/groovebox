@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { CELL_LIST } from "./cells.ts";
 import { FEELS, type StyleDef } from "./data.ts";
 import { AUDIT_SEEDS, auditVibe } from "./leadAudit.ts";
+import { leadWindow } from "./leadKit.ts";
 import { LEAD_VERSION } from "./leadPlanned.ts";
 import { DRUM_PATTERNS, DRUM_PRESETS } from "./presets.ts";
 import { PROGRESSIONS, findProgression, progressionsFor } from "./progressions.ts";
@@ -69,6 +70,10 @@ describe("Signature, the style file (spec 10.2)", () => {
     expect(on[3]).toEqual(["drums", "layer2"]);
     const [groove, brk] = [song.sections[1].layer1.gen, song.sections[2].layer1.gen];
     expect(brk.register!).toBeLessThan(groove.register!);
+    // Spec 10.2 "an octave lower" (F7 review S2): the Break's pitch window sits 12 semitones under the Groove's.
+    const [gw, bw] = [leadWindow(groove.range!, groove.register!), leadWindow(brk.range!, brk.register!)];
+    expect(gw.lo - bw.lo).toBe(12);
+    expect(gw.hi - bw.hi).toBe(12);
     expect(brk.density!).toBeLessThan(groove.density!);
   });
 });

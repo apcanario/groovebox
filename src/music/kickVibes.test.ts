@@ -49,9 +49,11 @@ describe("Thump (spec 10.5)", () => {
 });
 
 describe("the fourteen top vibes' kick (spec 10.3's Drums column)", () => {
-  it("are fourteen, each with a kick field on its drum patch, every setting present and in range, Root on", () => {
+  it("F7 review S4: the fifteen (Signature's round tuned kick too), each with a kick field on its drum patch, every setting present and in range, Root on", () => {
     expect(TOP_FOURTEEN).toHaveLength(14);
-    for (const id of TOP_FOURTEEN) {
+    expect(TOP_IDS).toHaveLength(15);
+    expect(TOP_IDS).toContain("signature");
+    for (const id of TOP_IDS) {
       const ref = STYLES[id].patches.drums;
       expect(typeof ref, id).toBe("object");
       const kick = typeof ref === "object" ? ref.kick : undefined;
