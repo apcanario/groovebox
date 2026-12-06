@@ -56,3 +56,24 @@ Reviewer: fresh Opus 5.5 agent, 6 Dec 2026. Diff `de0c8d4..bb259aa` (slices a an
 ## Verdict
 
 **FIX.** 1 blocker, 5 should-fix, 6 nits. Nothing needs a rebuild: B1 and S1 are smoke coverage, S2 one value and a test, S3 a Carried item, S4 and S5 test lists.
+
+## Fixes
+
+Fixer: fresh Opus 5.5 agent, 6 Dec 2026, base fbf8959.
+
+| Finding | State | What |
+|---|---|---|
+| B1 | Fixed | `tools/smoke.py` `walk_signature_bag` (called at the end of `walk_p3`, vibes part): the bag seeded in local storage (`groovebox.vibeBag`, seed 7, bag `["signature"]`), the dice pressed mid-bar, Signature checked to land on the bar line as a whole song, then each of its four sections in turn from the next bar line, its on-instruments checked against spec 10.2 (Intro layer1, layer2; Groove all five; Break bass, synth, layer1, layer2; Outro drums, layer2) and four bars of each through `TONAL` (above -60 dB, a tone in at least half the sounding windows). Morph is switched off for that walk so an instrument it takes out for a phrase is not read as silence. The last picker vibe is loaded again after, so P4 starts where it did. |
+| S1 | Fixed | `tools/morphcheck.py` `walk_morph`: after Ambient's live-equals-dry proof, ten minutes of Signature (308 bars at 123 bpm) through `window.__morphDry` in the page: fails on a repeated 16-bar stretch, a note out of key, fewer notes than bars, or no macro and voicing moves. |
+| S2 | Fixed | `src/styles/signature.ts` Break `register` 0.35 to 0.2; `src/music/signature.test.ts` asserts the Break's `leadWindow` sits exactly 12 semitones under the Groove's (lo and hi). `leadProfiles.test.ts` and the 8-seed band test pass with it. F7.md's Sections row updated. |
+| S3 | Carried | Item text written in `docs/reviews/F7.md` (Lead bands) for the close to add to Carried in `docs/BACKLOG.md`, owner M9 or V3. |
+| S4 | Fixed | `src/music/kickVibes.test.ts`: the kick-settings `it` runs over `TOP_IDS` (15, Signature's kick included). |
+| S5 | Fixed | `src/store/vibeBag.test.ts`: the launch tests call `drawFromBag(..., undefined, true)`, the default list `drawLaunch` uses (15): 15 launches all different and the 16th not the 15th; 15 launches empty the bag before the dice; the fixed-bag test on the default list too. |
+| N1 | Fixed | Spec 8.6: "The vibe picker fits its tiles at 360 x 640 (...; 25 tiles since F7)". |
+| N2 | Fixed | README Signature line: the drop's opening is the build's filter sweep and the drop's bright saws, the song synth's own filter stays; the ten Morph minutes are a dry run without audio (unit test and the morph check). |
+| N3 | Fixed | `src/engine/f5fix.test.ts` describe renamed: the top vibes' Colour clamps, fifteen since F7. |
+| N4 | Fixed | F7.md Sections row: the two readings (Outro's drums layer brings the quiet hat; Intro has no kick). |
+| N5 | Noted, no change | The 8-seed band test is not loosened or changed. A one-off run of `auditVibe("signature", 64)` (scratch test, not kept): 63 of 64 seeds inside every band; the one outside is under `chordTones`' floor 0.6. The margin is thin on `chordTones`; recorded here, no threshold moved. |
+| N6 | Fixed | `walk_p4` (vibes part): at 360 x 640 `#borrow-own` must fit its text: no overflow of the cell, no line overflowing or wrapping (a Range's line boxes), each line inside the cell. |
+
+### Runs

@@ -2334,8 +2334,21 @@ def walk_signature_bag(page, failures: list, vibes: list) -> None:
     page.click("#vibe-dice")
     if not wait_for(page, f"!!{E}.pendingLoad() || {E}.getSong().style === 'signature'", 2.0):
         return failures.append("Signature from the bag: the dice queued nothing")
-    if not load_vibe_and_check(page, failures, sig, "bag"):
-        return
+    pend = page.evaluate(f"{E}.pendingLoad()")
+    if not pend or pend.get("style") != "signature":
+        failures.append(f"Signature from the bag: the dice did not queue Signature for the bar line (pending {pend})")
+    if not wait_for(page, f"{E}.getSong().style === 'signature'", 10.0):
+        return failures.append("Signature from the bag: did not land")
+    time.sleep(0.4)  # the scheduler runs a look-ahead before what is heard
+    # The bag rolls a bpm inside the vibe's range in the same draw (spec 10.1), so the range, not the default bpm.
+    landed = page.evaluate(f"{E}.landed.slice(-1)[0]")
+    if not landed or (landed.get("loaded") or {}).get("style") != "signature" or landed["pending"]["section"] != sig["start"]:
+        failures.append(f"Signature from the bag: not landed on a bar line as a whole song: {landed}")
+    lo, hi = sig["range"]
+    bpm = page.evaluate(f"{E}.bpm")
+    if not lo <= bpm <= hi or page.evaluate(f"{E}.position().section") != sig["start"]:
+        failures.append(f"Signature from the bag: plays at {bpm} bpm (range {lo} to {hi}) in section "
+                        f"{page.evaluate(f'{E}.position().section')}, expected {sig['start']}")
     left = page.evaluate("JSON.parse(localStorage.getItem('groovebox.vibeBag'))")
     if (left or {}).get("last") != "signature":
         failures.append(f"Signature from the bag: the bag's state after the draw is {left}")
@@ -2366,13 +2379,14 @@ def walk_signature_bag(page, failures: list, vibes: list) -> None:
         if frozen:
             failures.append(f"Signature from the bag, {name}: sound without a tone, windows with a tone: {', '.join(frozen)}")
         said.append(f"{name} " + (", ".join(f"{k} {tones[k]['tonal']}/{tones[k]['sounding']}" for k in on) or "nothing on"))
-    print("Signature from the bag (dice): landed on the bar; every section audible with a tone: " + "; ".join(said))
+    print(f"Signature from the bag (dice): landed on the bar at {bpm} bpm (range {lo} to {hi}); every section audible with a tone: " + "; ".join(said))
     # Back to where the picker walk left the jam.
     last = vibes[-1]
     wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
     page.click("#vibe-open")
     if wait_for(page, "!!document.querySelector('.vpick')", 2.0):
         page.click(f'[data-vibe="{last["id"]}"]')
+        wait_for(page, f"!!{E}.pendingLoad() || {E}.getSong().style === {last['id']!r}", 2.0)
         load_vibe_and_check(page, failures, last, "picker, after the bag")
     else:
         failures.append("the vibe control did not open the picker after Signature's sections")
