@@ -156,7 +156,7 @@ describe("F5 fix S6: Colour lands exactly on the bar line", () => {
   }
 });
 
-describe("F5 fix M1: the fourteen Colour clamps, pinned", () => {
+describe("F5 fix M1: the top vibes' Colour clamps, pinned (fifteen since F7)", () => {
   it("each top vibe's clamp is the one F5 gave it", () => {
     const want: Record<string, [number, number]> = {
       ambient: [-2, 0],

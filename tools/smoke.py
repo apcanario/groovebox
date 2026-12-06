@@ -2508,6 +2508,24 @@ def walk_p4(page, failures: list) -> None:
             failures.append("borrow picker at 360 x 640: a tile is off the screen")
         check_sizes(page, "borrow picker at 360 x 640", failures)
         print(f"borrow picker at 360 x 640: {len(tiles)} tiles, lowest {min(t['hgt'] for t in tiles):.1f} px")
+        # F7 review N6: "This jam's vibe" (two stacked lines in a half-width cell) fits its text at 360 x 640: no
+        # line wraps, clips or overflows the cell.
+        own = page.evaluate("""() => { const b = document.querySelector('#borrow-own'); if (!b) return null;
+          const r = b.getBoundingClientRect(), bad = [];
+          if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) bad.push(`cell ${b.scrollWidth}x${b.scrollHeight} > ${b.clientWidth}x${b.clientHeight}`);
+          for (const c of b.children) { const q = c.getBoundingClientRect();
+            if (c.scrollWidth > c.clientWidth + 1) bad.push(`${c.tagName} overflows ${c.scrollWidth} > ${c.clientWidth}`);
+            const rg = document.createRange(); rg.selectNodeContents(c);
+            const tops = new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+            if (tops.size > 1) bad.push(`${c.tagName} wraps onto ${tops.size} lines`);
+            if (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5) bad.push(`${c.tagName} outside the cell`); }
+          return { text: [...b.children].map((c) => c.textContent).join(' / '), bad }; }""")
+        if not own:
+            failures.append("borrow picker at 360 x 640: no This jam's vibe cell")
+        elif own["bad"]:
+            failures.append(f"borrow picker at 360 x 640: This jam's vibe ({own['text']}) does not fit its text: {own['bad']}")
+        else:
+            print(f"borrow picker at 360 x 640: This jam's vibe ({own['text']}) fits its text")
         page.set_viewport_size({"width": 390, "height": 844})
         time.sleep(0.15)
         page.click(f'[data-borrow="{other["id"]}"]')
