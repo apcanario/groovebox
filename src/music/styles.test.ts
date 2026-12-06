@@ -33,8 +33,9 @@ import { freeName } from "../store/library.ts";
 import { LAUNCH_VIBES, PROGRESSIONS, PROGRESSION_IDS, findProgression, progressionsFor } from "./progressions.ts";
 import type { Mood } from "./scales.ts";
 
-/** Spec 8.2's launch set, in its table's order (family, then place in the family). */
+/** Spec 8.2's launch set, in its table's order (family, then place in the family), with F7's Signature first (spec 10.2). */
 const LAUNCH = [
+  "Signature",
   "Deep house",
   "Tropical house",
   "Progressive",
@@ -60,7 +61,7 @@ const LAUNCH = [
   "Electro",
   "Trap",
 ];
-const FAMILY_SIZES: [string, number][] = [["house", 5], ["techno", 4], ["breaks", 5], ["slow", 5], ["other", 5]];
+const FAMILY_SIZES: [string, number][] = [["house", 6], ["techno", 4], ["breaks", 5], ["slow", 5], ["other", 5]];
 
 /** Which instruments play at least one note in `bars` bars of a section. */
 function heard(seq: Sequencer, bars: number): Set<InstrumentId> {
@@ -72,8 +73,8 @@ function heard(seq: Sequencer, bars: number): Set<InstrumentId> {
 const appStyles = import.meta.glob("../styles/*.ts", { eager: true }) as DataFiles;
 const fixtureStyles = import.meta.glob("./fixtures/styles/*.ts", { eager: true }) as DataFiles;
 
-describe("the 24 launch styles (spec 8.2)", () => {
-  it("are the 24 of spec 8.2, in family order, each named in at most 14 characters", () => {
+describe("the 25 styles (spec 8.2, 10.2)", () => {
+  it("are the 24 of spec 8.2 and Signature, in family order, each named in at most 14 characters", () => {
     expect(STYLE_IDS.map((id) => STYLES[id].name)).toEqual(LAUNCH);
     for (const id of STYLE_IDS) expect(STYLES[id].name.length).toBeLessThanOrEqual(14);
     expect(vibeTiles().map((t) => t.family)).toEqual(FAMILY_SIZES.flatMap(([f, n]) => Array<string>(n).fill(f)));
@@ -155,7 +156,7 @@ describe("adding a style is one new file (spec 8.2)", () => {
       style.sections.forEach((s, i) => {
         const found = findProgression(style.mood as Mood, s.chords.map(([degree, bars]) => ({ degree, bars })));
         if (!found) problems.push(`${id} section ${i}: not in the library`);
-        // The 24 are tagged with their own sections' progressions; a 25th the library does not know shows every vibe's.
+        // The 25 are tagged with their own sections' progressions; a 26th the library does not know shows every vibe's.
         else if ((LAUNCH_VIBES as readonly string[]).includes(id) && !PROGRESSIONS[found].vibes.includes(id)) problems.push(`${id} section ${i}: ${found} is not tagged ${id}`);
       });
     }
@@ -313,10 +314,11 @@ describe("the full lists of spec 8.7 (P8)", () => {
 describe("the vibe arrows and names", () => {
   it("step to the next and previous vibe, wrapping; from no vibe to the first or last", () => {
     expect(stepVibe("deepHouse", 1)).toBe("tropicalHouse");
-    expect(stepVibe("deepHouse", -1)).toBe("trap");
-    expect(stepVibe("trap", 1)).toBe("deepHouse");
+    expect(stepVibe("deepHouse", -1)).toBe("signature");
+    expect(stepVibe("trap", 1)).toBe("signature");
+    expect(stepVibe("signature", 1)).toBe("deepHouse");
     expect(stepVibe("afroHouse", 1)).toBe("deepTechno");
-    expect(stepVibe(undefined, 1)).toBe("deepHouse");
+    expect(stepVibe(undefined, 1)).toBe("signature");
     expect(stepVibe(undefined, -1)).toBe("trap");
   });
 

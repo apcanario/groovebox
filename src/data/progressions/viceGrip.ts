@@ -4,7 +4,7 @@ export default {
   order: 418,
   name: "Vice grip",
   feels: ["tense"],
-  vibes: ["idm", "electro"],
+  vibes: ["signature", "idm", "electro"],
   mood: "dark",
   voicing: "low",
   chords: [[0, 1], [3, 1], [1, 1], [0, 1]],

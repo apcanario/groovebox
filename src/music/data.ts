@@ -316,6 +316,8 @@ export interface StyleDef {
   colour?: [number, number];
   /** F1 (spec 10.2): one of the top vibes, the ones the launch bag draws from. */
   top?: boolean;
+  /** F7 (spec 10.2): Pedro's own vibe, Signature: a top vibe, first everywhere a vibe is listed. */
+  signature?: boolean;
   swing?: number;
   key: KeyName;
   mood: string;

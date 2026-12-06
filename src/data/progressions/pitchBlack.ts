@@ -4,7 +4,7 @@ export default {
   order: 321,
   name: "Pitch black",
   feels: ["dark"],
-  vibes: ["acidHouse", "deepTechno", "minimalTechno", "dubTechno", "idm"],
+  vibes: ["signature", "acidHouse", "deepTechno", "minimalTechno", "dubTechno", "idm"],
   mood: "dark",
   voicing: "low",
   chords: [[0, 2], [1, 2], [0, 2], [6, 2]],

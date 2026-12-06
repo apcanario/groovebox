@@ -12,6 +12,7 @@ import { MOODS, MOOD_TABLE, type Mood } from "./scales.ts";
  * adds the sixteen not written yet under exactly these ids, so the library's tags already point at them.
  */
 export const LAUNCH_VIBES = [
+  "signature",
   "deepHouse",
   "tropicalHouse",
   "progressive",

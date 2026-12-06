@@ -26,8 +26,8 @@ describe("the progression library", () => {
     expect(PROGRESSION_IDS.length).toBeGreaterThanOrEqual(120);
   });
 
-  it("gives every one of the 24 vibes at least seven progressions for every feel (P8, C10: two pages of cards less one)", () => {
-    expect(LAUNCH_VIBES.length).toBe(24);
+  it("gives every one of the 25 vibes at least seven progressions for every feel (P8, C10: two pages of cards less one)", () => {
+    expect(LAUNCH_VIBES.length).toBe(25);
     const short: string[] = [];
     for (const v of LAUNCH_VIBES) for (const f of FEELS) if (progressionsFor(v, f).length < 7) short.push(`${v}/${f}: ${progressionsFor(v, f).length}`);
     expect(short).toEqual([]);

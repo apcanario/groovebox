@@ -137,6 +137,8 @@ export function checkStyle(def: StyleDef, id: string, patches: Readonly<Record<s
   if (!(def.bpm >= LIMITS.bpm[0] && def.bpm <= LIMITS.bpm[1])) out.push(`bpm: must be ${LIMITS.bpm[0]}..${LIMITS.bpm[1]}`);
   if (!(NOTE_NAMES as readonly string[]).includes(def.key)) out.push("key: unknown");
   if (def.top !== undefined && typeof def.top !== "boolean") out.push("top: must be true or false");
+  if (def.signature !== undefined && typeof def.signature !== "boolean") out.push("signature: must be true or false");
+  if (def.signature === true && def.top !== true) out.push("signature: Signature is a top vibe (top: true)");
   if (def.bpmRange !== undefined) {
     const r = def.bpmRange;
     const ok =
@@ -264,6 +266,9 @@ export const TOP_IDS: readonly string[] = [
   ...TOP_ORDER.filter((id) => STYLES[id]?.top === true),
   ...STYLE_IDS.filter((id) => STYLES[id].top === true && !TOP_ORDER.includes(id)),
 ];
+
+/** F7 (spec 10.2): the styles whose file says `signature: true` (Signature), in picker order. */
+export const SIGNATURE_IDS: readonly string[] = STYLE_IDS.filter((id) => STYLES[id].signature === true);
 
 /** The bpm a launch draw may roll for a style: its `bpmRange`, else its bpm plus or minus 2, inside the app's limits. */
 export function vibeBpmRange(def: StyleDef): [number, number] {

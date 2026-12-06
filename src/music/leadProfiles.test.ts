@@ -21,7 +21,7 @@ import { phraseBars } from "./leadStyles.ts";
 import { NOTE_NAMES, scalePitchClasses } from "./scales.ts";
 import { STYLES, TOP_IDS } from "./styles.ts";
 
-const VIBES = ["deepTechno", "deepHouse", "ambient", "drumAndBass", "melodicTechno", "minimalTechno", "dubTechno", "progressive", "twoStep", "breakbeat", "loFi", "drone", "downtempo", "synthwave"] as const;
+const VIBES = ["deepTechno", "deepHouse", "ambient", "drumAndBass", "melodicTechno", "minimalTechno", "dubTechno", "progressive", "twoStep", "breakbeat", "loFi", "drone", "downtempo", "synthwave", "signature"] as const;
 /** The new planner. */
 const V = LEAD_VERSION;
 const profileOf = (id: string): LeadProfileDef => STYLES[id].lead!;
