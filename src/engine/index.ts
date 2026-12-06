@@ -13,6 +13,7 @@ import { Lfo, modsDebug } from "./mods.ts";
 import { LogWriter, type LogOp } from "./eventlog.ts";
 import { prepareTap, Recorder, type Take } from "./recorder.ts";
 import { DiffWatch, EnergyWatch, JumpWatch, type Energy, type Jumps } from "./continuity.ts";
+import { LEAD_TRIM } from "../music/sound.ts";
 import { DropConductor, checkDropSettings, dropLevels as recipeLevels, type WindBar, followRef, followStep, refSettleBars, trackBound, loopBeats, resolveDrop, rollHits, type DropBar, type DropIntent, type DropPhase, type DropRecipe, type DropSettings } from "../music/drop.ts";
 import { COMP_TOP, type OverlayGroup } from "./drop.ts";
 import { LEAD_SHAPES as SHAPES, LEAD_STYLES as STYLES } from "../music/lead.ts";
@@ -2378,7 +2379,7 @@ export class Engine {
       for (const id of ["synth", "layer1", "layer2"] as const) if (!(r.kept as string[]).includes(id)) this.unsustain(id, time);
     if (r.retrigger) this.unsustain("bass", time);
     const barEnd = time + (STEPS_PER_BAR - r.step) * sixteenth;
-    for (const e of this.dropEvents(r.events)) {
+    for (const e of leadForward(this.dropEvents(r.events))) {
       const t = time + e.shift * sixteenth; // swing: every instrument on an odd step moves together
       if (e.inst !== "drums" && e.inst !== "bass" && e.bend) {
         // F5 slice c: a harmony bend of a chord already sounding: what it holds over the bar line takes the new notes,
@@ -2503,3 +2504,12 @@ export class Engine {
 }
 
 export { STEPS_PER_BAR };
+
+/**
+ * G7 (Pedro: "I can't listen to melodies"): a layer's Lead-mode notes sound at LEAD_TRIM (+9 dB) times their planned
+ * velocity, here where events become sound, so the drop's doubling follows them. The plan, the song and what is
+ * recorded keep the planner's velocities (0..1). Arp, pad and drone notes, and harmony bends, are untouched.
+ */
+export function leadForward(events: StepResult["events"]): StepResult["events"] {
+  return events.map((e) => ((e.inst === "layer1" || e.inst === "layer2") && e.mode === "generative" && !e.bend ? { ...e, vel: e.vel * LEAD_TRIM } : e));
+}

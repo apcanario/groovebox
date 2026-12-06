@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { Sequencer, type StepResult } from "./sequencer.ts";
+import { STYLES, vibeSong, vibeStart } from "../music/styles.ts";
+import { LEAD_TRIM, PAD_TRIM } from "../music/sound.ts";
+import { leadForward } from "./index.ts";
+
+/**
+ * G7, second slice (Pedro: "I can't listen to melodies"): a layer in Lead mode plays forward in the mix. Measured at
+ * 412 x 915 before it, during the lead's notes: 16 to 24 dB under the other instruments and 0 to 10 dB under the pad
+ * (docs/reviews/G7.md). Lead notes sound (`leadForward`, where events become sound) at LEAD_TRIM (+9 dB) times their
+ * planned velocity, which stays in 0..1; their spread is kept; arp, pad and drone notes are as before. Before G7 the
+ * median lead note sounded at -3.5 to -0.5 dB of full velocity in every top vibe with a Lead layer.
+ */
+const TOP = Object.keys(STYLES).filter((id) => STYLES[id].top);
+const BARS = 8;
+const db = (v: number): number => 20 * Math.log10(v);
+
+/** Per layer, the planned and the sounded velocity of every event over BARS bars of the vibe's start section. */
+function vels(id: string): Record<string, { mode: string; vel: number; planned: number }[]> {
+  const s = new Sequencer(vibeSong(id)!);
+  (s as unknown as { enterSection(i: number): void }).enterSection(vibeStart(id));
+  const out: Record<string, { mode: string; vel: number; planned: number }[]> = {};
+  const rs: StepResult[] = Array.from({ length: BARS * 16 }, () => s.next());
+  for (const r of rs) {
+    const sounded = leadForward(r.events);
+    r.events.forEach((e, i) => {
+      if (e.inst === "layer1" || e.inst === "layer2") (out[e.inst] ??= []).push({ mode: e.mode, vel: sounded[i].vel, planned: e.vel });
+    });
+  }
+  return out;
+}
+
+describe("G7: the lead sits forward in the mix", () => {
+  it("LEAD_TRIM is +9 dB", () => {
+    expect(db(LEAD_TRIM)).toBeGreaterThan(8.9);
+  });
+  for (const id of TOP) {
+    it(`${id}: Lead-mode notes sound at a median velocity of +3 dB or more, planned in 0..1, spread kept; arp and pad notes as before`, () => {
+      for (const [, es] of Object.entries(vels(id))) {
+        const gen = es.filter((e) => e.mode === "generative");
+        const lead = gen.map((e) => e.vel).sort((a, b) => a - b);
+        if (lead.length) {
+          expect(db(lead[Math.floor(lead.length / 2)])).toBeGreaterThanOrEqual(3);
+          if (lead.length > 2) expect(lead[lead.length - 1] / lead[0]).toBeGreaterThan(1.05);
+          for (const e of gen) expect(e.planned > 0 && e.planned <= 1).toBe(true);
+        }
+        for (const e of es) if (e.mode !== "generative") expect(e.vel).toBe(e.planned);
+        for (const e of es) if (e.mode === "arp") expect(e.vel).toBeLessThanOrEqual(0.8);
+        for (const e of es) if (e.mode === "pad" || e.mode === "drone") expect(e.vel).toBeCloseTo(0.7 * PAD_TRIM, 6);
+      }
+    });
+  }
+});

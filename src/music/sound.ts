@@ -76,6 +76,14 @@ export const padMotionCents = (v: number): number => clamp01(v) * 2400;
  */
 export const PAD_TRIM = 0.25;
 
+/**
+ * G7 (Pedro: "I can't listen to melodies"): a layer in Lead mode sounds its notes at this multiple of their planned
+ * velocity (+9 dB; the engine's `leadForward`). Measured at 412 x 915 during the lead's notes, before it: 16 to 24 dB under the other instruments, 0 to
+ * 10 dB under the pad, and 1 to 10 dB under the rest in 500 Hz to 4 kHz (docs/reviews/G7.md). Arp, pad and drone
+ * notes are not touched. The notes keep their spread of velocities (spec 8.5).
+ */
+export const LEAD_TRIM = 2.8;
+
 // ---- P7 (spec 8.7, 8.10) --------------------------------------------------------------------
 
 /** Perc pitch: 110 Hz (a low tom) at 0 to 440 Hz (a high conga) at 1. */
