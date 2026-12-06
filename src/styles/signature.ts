@@ -46,7 +46,7 @@ export default {
   },
   // Version 4 plays version 3's planner for Signature (lead version 3 is what a new jam stores).
   melody: "v3",
-  // The hook's echo in dotted eighths; the pad chorused wide; the plucks echoed in eighths.
+  // The hook's echo in dotted eighths, the plucks' quieter in dotted eighths too; the pad chorused wide.
   fx: {
     drums: [{ effect: "crush" }, { effect: "echo" }],
     bass: [{ effect: "chorus" }, { effect: "fuzz" }],
