@@ -78,11 +78,12 @@ export const PAD_TRIM = 0.25;
 
 /**
  * G7 (Pedro: "I can't listen to melodies"): a layer in Lead mode sounds its notes at this multiple of their planned
- * velocity (+9 dB; the engine's `leadForward`). Measured at 412 x 915 during the lead's notes, before it: 16 to 24 dB under the other instruments, 0 to
+ * velocity (about +2.9 dB; the engine's `leadForward`), the most C4 allows with margin (each layer mode within 6 dB of
+ * the median; +9 dB broke it). Measured at 412 x 915 during the lead's notes, before it: 16 to 24 dB under the other instruments, 0 to
  * 10 dB under the pad, and 1 to 10 dB under the rest in 500 Hz to 4 kHz (docs/reviews/G7.md). Arp, pad and drone
  * notes are not touched. The notes keep their spread of velocities (spec 8.5).
  */
-export const LEAD_TRIM = 2.8;
+export const LEAD_TRIM = 1.4;
 
 // ---- P7 (spec 8.7, 8.10) --------------------------------------------------------------------
 

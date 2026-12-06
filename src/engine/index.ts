@@ -2509,7 +2509,7 @@ export class Engine {
 export { STEPS_PER_BAR };
 
 /**
- * G7 (Pedro: "I can't listen to melodies"): a layer's Lead-mode notes sound at LEAD_TRIM (+9 dB) times their planned
+ * G7 (Pedro: "I can't listen to melodies"): a layer's Lead-mode notes sound at LEAD_TRIM (about +2.9 dB) times their planned
  * velocity, here where events become sound, so the drop's doubling follows them. The plan, the song and what is
  * recorded keep the planner's velocities (0..1). Arp, pad and drone notes, and harmony bends, are untouched.
  */
