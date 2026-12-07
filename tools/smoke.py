@@ -834,12 +834,12 @@ CAPS = r"""() => {
 }"""
 
 
-BARE = """() => [...document.querySelectorAll('.pager button, .glabel, .dials.n5 .dial label')]
+BARE = """() => [...document.querySelectorAll('.pager button, .glabel')]
   .filter(e => e.getClientRects().length && !e.querySelector('[data-icon]')).map(e => e.textContent.trim())"""
 
 
 def check_bare(page, failures: list, where: str) -> None:
-    """Every page chip, group heading and instrument dial name on screen carries its icon (P1b review M1 to M3)."""
+    """Every page chip and group heading on screen carries its icon (P1b review M1 to M3). A dial's name carries none: SPEC 8.12, "A dial's name carries no icon" (the instrument dials were in this check before bundle 15)."""
     for t in page.evaluate(BARE):
         failures.append(f"{where}: {t!r} has no icon")
 
