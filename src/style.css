@@ -1161,6 +1161,41 @@ button:disabled > * {
   font-size: 14px;
 }
 
+/*
+ * U2 fixer (spec 8.12 Shapes; U2 review E6): on a phone a group heading is a 20 px row of its own, and between groups
+ * and between dials the 2 px gap shows as a paper rule. The rule is drawn in the gap itself: a heading's ::before fills
+ * the 2 px above it, and a dial (or a Chords card, feel or tool) paints the 2 px around it with an outline, so nothing
+ * moves and no tile changes size. Chords' 10 px between its groups goes to the cards, which stretch.
+ */
+.shell:not(.tablet) .glabel {
+  position: relative;
+  height: 20px;
+  line-height: 20px;
+}
+.shell:not(.tablet) .glabel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--rule));
+  height: var(--rule);
+  background: var(--paper);
+}
+.shell:not(.tablet) .roomy .glabel {
+  margin-top: 0;
+}
+.shell:not(.tablet) .dials > *,
+.shell:not(.tablet) .feels > *,
+.shell:not(.tablet) .cards > *,
+.shell:not(.tablet) .cardtools > * {
+  outline: var(--rule) solid var(--paper);
+}
+.shell:not(.tablet) .feels,
+.shell:not(.tablet) .cards,
+.shell:not(.tablet) .cardtools {
+  margin-top: 0;
+}
+
 /* ---- On / Off of an instrument ---- */
 .tog {
   min-width: 72px;
