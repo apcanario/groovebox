@@ -114,7 +114,7 @@ function DropPage({ engine }: { engine: Engine }) {
             ))}
           </div>
         </div>
-        <Dial id="dropWidth" label="Width" value={r.width} min={0} max={1} color="var(--yellow)" onChange={(v) => engine.setDrop({ width: Math.round(v * 100) / 100 })} />
+        <Dial id="dropWidth" label="Width" value={r.width} min={0} max={1} color="var(--paper)" onChange={(v) => engine.setDrop({ width: Math.round(v * 100) / 100 })} />
       </div>
     </div>
   );
@@ -172,9 +172,9 @@ function MasterDials({ ctx }: { ctx: Ctx }) {
   const set = (k: MixKey) => (v: number) => engine.setMix(k, v);
   return (
     <div class="dials n3">
-      <Dial id="sweep" label="Filter" value={mix.sweep} min={-1} max={1} bipolar display={sweepLabel(mix.sweep)} color="var(--orange)" onChange={set("sweep")} />
-      <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--teal)" onChange={set("pump")} />
-      <Dial id="saturation" label="Saturate" value={mix.saturation} min={0} max={1} color="var(--coral)" onChange={set("saturation")} />
+      <Dial id="sweep" label="Filter" value={mix.sweep} min={-1} max={1} bipolar display={sweepLabel(mix.sweep)} color="var(--paper)" onChange={set("sweep")} />
+      <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--paper)" onChange={set("pump")} />
+      <Dial id="saturation" label="Saturate" value={mix.saturation} min={0} max={1} color="var(--paper)" onChange={set("saturation")} />
     </div>
   );
 }
@@ -257,15 +257,15 @@ function SpaceDials({ ctx }: { ctx: Ctx }) {
         min={0}
         max={1}
         display={secondsText(mixValue(mix, "reverbDecay"))}
-        color="var(--teal)"
+        color="var(--paper)"
         onChange={(p) => engine.setMix("reverbDecay", knobValue(DECAY, p))}
       />
-      <Dial id="air" label="Air" value={mixValue(mix, "air")} min={0} max={1} color="var(--blue)" onChange={(v) => engine.setMix("air", v)} />
+      <Dial id="air" label="Air" value={mixValue(mix, "air")} min={0} max={1} color="var(--paper)" onChange={(v) => engine.setMix("air", v)} />
       {/* P9 (spec 8.8): the lo-fi master as one on/off, a tile beside the dials (review M8: no group label over a
           button that names itself, and no empty band above it). */}
       <button
         class={`tog fxbtn${lofi ? " on" : " off"}`}
-        style={{ "--c": "var(--coral)" }}
+        style={{ "--c": "var(--paper)" }}
         role="switch"
         aria-checked={lofi}
         aria-label={`Lo-fi ${lofi ? "on" : "off"}`}
@@ -295,9 +295,9 @@ function PagedMix({ ctx, sref, chosenPage, setPage }: { ctx: Ctx; sref: { curren
       <Pager id="mix" pages={pages} page={page} onPage={setPage} />
       {page === "master" && (
         <div class={`dials ${ctx.advanced ? "n3" : "n4"}`}>
-          <Dial id="sweep" label={ctx.advanced ? "Filter" : "Tone"} value={mix.sweep} min={-1} max={1} bipolar display={ctx.advanced ? sweepLabel(mix.sweep) : simpleSweepLabel(mix.sweep)} color="var(--orange)" onChange={set("sweep")} />
-          <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--teal)" onChange={set("pump")} />
-          <Dial id="saturation" label={ctx.advanced ? "Saturate" : "Grit"} value={mix.saturation} min={0} max={1} color="var(--coral)" onChange={set("saturation")} />
+          <Dial id="sweep" label={ctx.advanced ? "Filter" : "Tone"} value={mix.sweep} min={-1} max={1} bipolar display={ctx.advanced ? sweepLabel(mix.sweep) : simpleSweepLabel(mix.sweep)} color="var(--paper)" onChange={set("sweep")} />
+          <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--paper)" onChange={set("pump")} />
+          <Dial id="saturation" label={ctx.advanced ? "Saturate" : "Grit"} value={mix.saturation} min={0} max={1} color="var(--paper)" onChange={set("saturation")} />
           {/* P11 (spec 8.11): Simple's one Morph dial; Advanced has it on the Morph page. */}
           {!ctx.advanced && <MorphSpeed engine={engine} label="Morph speed" />}
         </div>

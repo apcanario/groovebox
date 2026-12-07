@@ -567,7 +567,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         <button
           id="harmony"
           class={`tog harm ${padShown ? "on" : "off"}`}
-          style={{ "--c": "var(--teal)" }}
+          style={{ "--c": "var(--paper)" }}
           role="switch"
           aria-checked={padShown}
           aria-label={`Harmony pad: ${padShown ? "shown" : "hidden"}`}

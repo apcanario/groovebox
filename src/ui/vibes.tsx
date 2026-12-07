@@ -15,11 +15,11 @@ import { pickerPlan } from "./picker.ts";
 
 /** Each family's colour (spec 8.2: tiles coloured by family; as in docs/design/phase2/groovebox-6). */
 export const FAMILY_COLOR: Record<StyleFamily, string> = {
-  house: "var(--coral)",
-  techno: "var(--purple)",
-  breaks: "var(--yellow)",
-  slow: "var(--teal)",
-  other: "var(--blue)",
+  house: "var(--paper)",
+  techno: "var(--paper)",
+  breaks: "var(--paper)",
+  slow: "var(--paper)",
+  other: "var(--paper)",
 };
 
 /** A vibe's name, or null for an unknown id (a song started before P3 has none). */
@@ -262,7 +262,7 @@ export function VibeControl({ ctx, onOpen }: { ctx: Ctx; onOpen: () => void }) {
       <button
         class={`tile vmain ${vibeName(shown) ? "on" : "off"}${pending ? " pending" : ""}`}
         id="vibe-open"
-        style={{ "--c": shown && STYLES[shown] ? FAMILY_COLOR[STYLES[shown].family] : "var(--coral)" }}
+        style={{ "--c": "var(--red)" }}
         aria-label={`Vibe: ${name}${pending ? ", loading on the next bar" : ""}. Tap for all vibes`}
         onClick={onOpen}
       >

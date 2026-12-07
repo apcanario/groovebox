@@ -3,11 +3,11 @@ import type { InstrumentId } from "../engine/song.ts";
 import { Icon, type IconThing } from "./icons.tsx";
 
 export const INST_COLOR: Record<InstrumentId, string> = {
-  drums: "var(--coral)",
-  bass: "var(--teal)",
-  synth: "var(--blue)",
-  layer1: "var(--purple)",
-  layer2: "var(--yellow)",
+  drums: "var(--salmon)",
+  bass: "var(--mint)",
+  synth: "var(--sky)",
+  layer1: "var(--violet)",
+  layer2: "var(--mustard)",
 };
 
 export const INST_NAME: Record<InstrumentId, "Drums" | "Bass" | "Synth" | "Layer 1" | "Layer 2"> = {
@@ -20,10 +20,10 @@ export const INST_NAME: Record<InstrumentId, "Drums" | "Bass" | "Synth" | "Layer
 
 /** The colour of each tab's marker and active icon. */
 export const TAB_COLOR: Record<Tab, string> = {
-  play: "var(--coral)",
-  harmony: "var(--teal)",
-  chords: "var(--yellow)",
-  mix: "var(--orange)",
+  play: "var(--paper)",
+  harmony: "var(--paper)",
+  chords: "var(--paper)",
+  mix: "var(--paper)",
   ...INST_COLOR,
 };
 

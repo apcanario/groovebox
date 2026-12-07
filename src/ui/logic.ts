@@ -155,7 +155,7 @@ export function fitSize(start: number, fits: (px: number) => boolean, min = 10, 
 // ---- Chord sequence edits (each returns a new array, or the same one when refused) ----
 
 /** Each chord of the key by colour, its place in the key fixing it (Simple draws chords as coloured blocks, spec 8.4). */
-export const CHORD_COLOR: readonly string[] = ["var(--coral)", "var(--orange)", "var(--yellow)", "var(--teal)", "var(--blue)", "var(--purple)", "var(--text)"];
+export const CHORD_COLOR: readonly string[] = ["var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)"];
 
 export function addChord(seq: ChordStep[], degree: number): ChordStep[] {
   if (seq.length >= MAX_CHORDS) return seq;
@@ -371,15 +371,15 @@ export const SIMPLE_WAVE_LABEL: Record<string, string> = { sawtooth: "Buzzy", sq
 
 /** Each macro dial's colour, as in docs/design/look/ (Busy purple, Evolve yellow, Bright orange, Space teal). */
 export const MACRO_COLOR: Record<string, string> = {
-  busy: "var(--purple)",
-  evolve: "var(--yellow)",
-  bright: "var(--orange)",
-  space: "var(--teal)",
-  punch: "var(--coral)",
-  hats: "var(--yellow)",
-  swing: "var(--purple)",
-  weight: "var(--blue)",
-  level: "var(--teal)",
+  busy: "var(--paper)",
+  evolve: "var(--paper)",
+  bright: "var(--paper)",
+  space: "var(--paper)",
+  punch: "var(--paper)",
+  hats: "var(--paper)",
+  swing: "var(--paper)",
+  weight: "var(--paper)",
+  level: "var(--paper)",
 };
 
 // ---- The kick quadrant (F2, spec 10.5) ----------------------------------------------------
@@ -527,25 +527,25 @@ const amount = (key: LeadKnobKey, label: string, color: string): LeadDial => ({ 
 /** The lead's pages in Advanced (spec 8.5): Notes and Feel for every style, six dials each; Pulse's own three. */
 export const LEAD_PAGES: { notes: readonly LeadDial[]; feel: readonly LeadDial[]; pulse: readonly LeadDial[] } = {
   notes: [
-    amount("density", "Busy", "var(--purple)"),
-    amount("lock", "Lock", "var(--coral)"),
-    { key: "shape", label: "Shape", min: 0, max: LEAD_SHAPES.length - 1, step: 1, color: "var(--yellow)" },
-    amount("range", "Range", "var(--orange)"),
-    amount("register", "Register", "var(--blue)"),
-    amount("tension", "Tension", "var(--teal)"),
+    amount("density", "Busy", "var(--paper)"),
+    amount("lock", "Lock", "var(--paper)"),
+    { key: "shape", label: "Shape", min: 0, max: LEAD_SHAPES.length - 1, step: 1, color: "var(--paper)" },
+    amount("range", "Range", "var(--paper)"),
+    amount("register", "Register", "var(--paper)"),
+    amount("tension", "Tension", "var(--paper)"),
   ],
   feel: [
-    amount("noteLength", "Note length", "var(--purple)"),
-    { key: "phrase", label: "Phrase", min: 0, max: PHRASE_BARS.length - 1, step: 1, color: "var(--coral)" },
-    amount("variation", "Variation", "var(--yellow)"),
-    amount("repeats", "Repeats", "var(--orange)"),
-    amount("slide", "Slide", "var(--blue)"),
-    amount("accent", "Accent", "var(--teal)"),
+    amount("noteLength", "Note length", "var(--paper)"),
+    { key: "phrase", label: "Phrase", min: 0, max: PHRASE_BARS.length - 1, step: 1, color: "var(--paper)" },
+    amount("variation", "Variation", "var(--paper)"),
+    amount("repeats", "Repeats", "var(--paper)"),
+    amount("slide", "Slide", "var(--paper)"),
+    amount("accent", "Accent", "var(--paper)"),
   ],
   pulse: [
-    { key: "hits", label: "Hits", min: 1, max: 16, step: 1, color: "var(--purple)" },
-    { key: "rotate", label: "Rotate", min: 0, max: 15, step: 1, color: "var(--blue)" },
-    { key: "length", label: "Length", min: 2, max: 16, step: 1, color: "var(--yellow)" },
+    { key: "hits", label: "Hits", min: 1, max: 16, step: 1, color: "var(--paper)" },
+    { key: "rotate", label: "Rotate", min: 0, max: 15, step: 1, color: "var(--paper)" },
+    { key: "length", label: "Length", min: 2, max: 16, step: 1, color: "var(--paper)" },
   ],
 };
 

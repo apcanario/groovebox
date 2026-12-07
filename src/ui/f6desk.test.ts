@@ -57,11 +57,11 @@ describe("F6 slice b: the desk's figures mirror the stylesheet", () => {
     expect(ruleVar(".tablet.landscape", "--punch")).toBe("var(--perform)");
   });
   it("the frame's margin and gap, the harmony chips and the Colour column", () => {
-    expect(ruleVar(":root", "--pad")).toBe(`${DESK_EDGE_PX}px`);
-    expect(ruleVar(":root", "--gap")).toBe(`${DESK_GAP_PX}px`);
+    // U1 (spec 8.12): the side margin is a plain 12 px until U1 c gives it to the layout; the gap is the rule.
+    expect(ruleVar(":root", "--rule")).toBe(`${DESK_GAP_PX}px`);
     expect(ruleVar(":root", "--hit")).toBe(`${HCHIPS_PX}px`);
     expect(css).toMatch(new RegExp(`\\.hcolour \\{[^}]*width: ${HCOLOUR_PX}px`));
-    expect(css).toMatch(new RegExp(`\\.deck \\{[^}]*padding: var\\(--gap\\) var\\(--pad\\) ${DESK_FOOT_PX}px`));
+    expect(css).toMatch(new RegExp(`\\.deck \\{[^}]*padding: var\\(--rule\\) ${DESK_EDGE_PX}px ${DESK_FOOT_PX}px`));
   });
   it("the section pads, DROP and the punch pads take --perform on the desk only", () => {
     for (const sel of [".tablet.landscape .sec", ".tablet.landscape .deck .tog.morph"]) expect(flat(css)).toContain(flatIn(`${sel} {\n  height: var(--perform);`));
@@ -155,7 +155,7 @@ describe("F6 slice c: the punch pads as a column under the left thumb", () => {
     expect(deskPunchColumn(1024)).toBe(false);
     expect(flat(css)).toContain(flatIn(`@media (min-width: ${DESK_PUNCH_COLUMN_MIN_W}px) {\n  .tablet.landscape .pads > .padsbody {`));
     expect(flat(css)).toContain(flatIn(".tablet.landscape .pads {\n    display: grid;"));
-    expect(css).toMatch(/\.tablet\.landscape \.pads > \.punchslot \{\n {4}grid-column: 1;[^}]*margin: 0 0 8px var\(--pad\);[^}]*grid-template-rows: repeat\(6, var\(--perform\)\);/);
+    expect(css).toMatch(/\.tablet\.landscape \.pads > \.punchslot \{\n {4}grid-column: 1;[^}]*margin: 0 0 8px 12px;[^}]*grid-template-rows: repeat\(6, var\(--perform\)\);/);
   });
   it("six 10 mm pads, Cut on top, each centre inside the left arc", () => {
     const c = punchColumnCentres(H);

@@ -25,12 +25,12 @@ export const PUNCH_NAME: Record<PunchPad, "Cut" | "Filter" | "Stutter" | "Echo" 
 };
 
 const PUNCH_COLOR: Record<PunchPad, string> = {
-  cut: "var(--coral)",
-  filter: "var(--orange)",
-  stutter: "var(--teal)",
-  echo: "var(--blue)",
-  wash: "var(--purple)",
-  riser: "var(--yellow)",
+  cut: "var(--paper)",
+  filter: "var(--paper)",
+  stutter: "var(--paper)",
+  echo: "var(--paper)",
+  wash: "var(--paper)",
+  riser: "var(--paper)",
 };
 
 /**

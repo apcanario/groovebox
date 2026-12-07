@@ -1,43 +1,47 @@
 /*
- * Groovebox: the look (P1b, spec 8.12). A hardware faceplate, flat, in the existing colours: 3 px corners,
- * tiles 2 px apart, groups 10 px apart, no shadows, no glow, no gradients but the moving band. One typeface,
- * DM Sans, shipped with the app. Every control at least 48 px; no hover states; nothing scrolls.
- *
- * States (spec 8.12): on = filled with the colour, black text; off = dark with a 4 px edge of the colour;
- * next bar = a hatched frame in the colour around a dark centre, with the words "Next bar"; playing
- * section = filled teal; editing = a yellow inset line. Motion comes from the custom properties set by
- * src/ui/motion.ts (--p, --p16, --beat, --f-*); with the root class "still" nothing moves.
+ * Groovebox: the look (spec 8.12, the signature look in dark mode; source docs/design/SIGNATURE-UI.md).
+ * Two neutrals and seven hues, as the tokens below and nothing else; no radius but the record dot; no shadow,
+ * glow, blur or tint; the only gradients are the hatch (next bar) and the XY pad's dot grid. Two faces, shipped
+ * with the app: Anton (names, numbers, in capitals) and Newsreader (what things are set to, sentence case).
+ * Every control at least 48 px; no hover states; nothing scrolls. Motion comes from the custom properties set
+ * by src/ui/motion.ts (--p, --p16, --beat); with the root class "still" nothing moves.
  */
 @font-face {
-  font-family: "DM Sans";
+  font-family: "Anton";
   font-style: normal;
-  font-weight: 100 1000;
+  font-weight: 400;
   font-display: block;
-  src: url("./assets/dm-sans-latin-wght.woff2") format("woff2-variations"), url("./assets/dm-sans-latin-wght.woff2") format("woff2");
+  src: url("./assets/anton-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: block;
+  src: url("./assets/newsreader-latin-opsz-wght.woff2") format("woff2-variations"), url("./assets/newsreader-latin-opsz-wght.woff2") format("woff2");
 }
 
 :root {
   color-scheme: dark;
-  --bg: #0a0a0c;
-  --card: #18181d;
-  --line: #26262d;
-  --grid: #1f1f25;
-  --text: #f2f2f4;
-  --dim: #8d8d99;
-  --mute: #4a4a55;
-  --coral: #ff6b6b;
-  --orange: #f4a261;
-  --teal: #2a9d8f;
-  --blue: #457b9d;
-  --purple: #9b5de5;
-  --yellow: #e9c46a;
-  --body: "DM Sans", sans-serif;
+  /* neutrals */
+  --ink: #0b0b0b;
+  --paper: #F1E9DA;
+  /* hues: always carry --ink text */
+  --salmon: #FF8F80;
+  --mint: #3FD0AC;
+  --sky: #5AA7F2;
+  --violet: #A98BF0;
+  --mustard: #FFC233;
+  --red: #F2503F;
+  --pistachio: #B6DB3F;
+  /* structure */
+  --rule: 2px; /* between tiles */
+  --outline: 2px; /* outlined elements; 1.5 px allowed under 28 px tall */
   --hit: 48px; /* smallest touch target */
   --rowhead: 76px; /* the Play grid's row labels, and the strip's indent under them */
-  --pad: 12px; /* side margin of the frame */
-  --r: 3px; /* every tile, button, chip and pad */
-  --gap: 2px; /* tiles in a group: one panel */
-  --group: 10px; /* between groups */
+  /* the two faces */
+  --display: "Anton", sans-serif;
+  --serif: "Newsreader", serif;
   /* Motion (src/ui/motion.ts): playhead in steps, fraction of the bar, fraction of the beat. */
   --p16: -1;
   --p: 0;
@@ -54,9 +58,11 @@
 html,
 body {
   height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--body);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-optical-sizing: auto;
   overscroll-behavior: none;
   overflow: hidden;
   user-select: none;
@@ -89,7 +95,7 @@ button,
   white-space: nowrap;
 }
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -123,10 +129,8 @@ button:disabled {
 .sec.playing,
 .chip.on,
 .mode.on {
-  background: linear-gradient(90deg, var(--c) 50%, var(--card) 50%);
-  background-size: 220% 100%;
-  background-position: 0 0;
-  color: var(--bg);
+  background: var(--c);
+  color: var(--ink);
 }
 .tile,
 .cell,
@@ -134,11 +138,7 @@ button:disabled {
 .sec,
 .chip,
 .mode {
-  /* Twice the tile and a bit, so the half not shown never shows a sliver at the edge. */
-  background: linear-gradient(90deg, var(--c, var(--card)) 50%, var(--card) 50%);
-  background-size: 220% 100%;
-  background-position: 100% 0;
-  transition: background-position 0.14s ease-out;
+  background: var(--ink);
 }
 .still .tile,
 .still .cell,
@@ -168,9 +168,7 @@ button:disabled {
   left: 0;
   right: 0;
   z-index: -1;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--c), #fff 32%) 50%, transparent 90%) no-repeat;
-  background-size: 50% 100%;
-  background-position: calc(var(--p) * 300% - 100%) 0;
+  display: none;
   pointer-events: none;
 }
 /* Motion off: no band. Only the band: a queued tile's ::before is its hatched frame, which stays (P1b review E1). */
@@ -185,8 +183,7 @@ button:disabled {
 .tile.off:not(.pending),
 .cell.off:not(.pending),
 .tog.off:not(.pending) {
-  box-shadow: inset 4px 0 0 var(--c);
-  color: var(--dim);
+  color: var(--paper);
 }
 
 /*
@@ -202,8 +199,7 @@ button:disabled {
 .tog.pending,
 .tog.on.pending {
   position: relative;
-  background-position: 100% 0;
-  box-shadow: none;
+  isolation: isolate;
   color: var(--c);
 }
 .sec.pending::before,
@@ -213,14 +209,10 @@ button:disabled {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--r);
-  padding: 5px;
-  background: repeating-linear-gradient(-45deg, var(--c) 0 5px, transparent 5px 10px);
-  background-size: 14.142px 14.142px;
-  background-position: calc(var(--p) * 8 * 14.142px) 0;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  z-index: -1;
+  background: repeating-linear-gradient(135deg, var(--c) 0 5px, var(--ink) 5px 11px);
+  background-size: 15.556px 15.556px;
+  background-position: calc(var(--p) * 4 * 15.556px) 0;
   pointer-events: none;
 }
 .sec.pending::after,
@@ -229,11 +221,14 @@ button:disabled {
 .tog.pending::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: var(--r);
-  border: 2px solid var(--c);
-  opacity: calc(0.75 * (1 - var(--beat)));
+  inset: 7px;
+  z-index: -1;
+  background: var(--ink);
   pointer-events: none;
+}
+/* A pad of the grid carries no words: hatched whole. */
+.cell.pending::after {
+  display: none;
 }
 .still .sec.pending::before,
 .still .tile.pending::before,
@@ -241,20 +236,14 @@ button:disabled {
 .still .tog.pending::before {
   background-position: 0 0;
 }
-.still .sec.pending::after,
-.still .tile.pending::after,
-.still .cell.pending::after,
-.still .tog.pending::after {
-  opacity: 0;
-}
 
 /* ---- header: New jam, Songs, Simple / Advanced ---- */
 .hdr {
   flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 2fr);
-  gap: var(--gap);
-  padding: 8px var(--pad) 0;
+  gap: var(--rule);
+  padding: 8px 12px 0;
 }
 .hdr .btn {
   display: flex;
@@ -265,22 +254,23 @@ button:disabled {
   min-width: 0;
 }
 #new-jam .ic {
-  color: var(--coral);
+  color: var(--red);
 }
 .modesw {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
   margin-left: 8px;
 }
 .modesw .btn {
-  color: var(--dim);
+  color: var(--paper);
 }
 .modesw .btn.on {
-  box-shadow: none;
-  background: var(--coral);
-  color: var(--bg);
-  font-weight: 700;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 /* ---- transport ---- */
@@ -288,14 +278,13 @@ button:disabled {
   flex: none;
   display: flex;
   align-items: stretch;
-  gap: var(--gap);
-  padding: var(--gap) var(--pad) 8px;
+  gap: var(--rule);
+  padding: var(--rule) 12px 8px;
 }
 .play,
 .rec {
   width: 56px;
   height: 52px;
-  border-radius: var(--r);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -303,13 +292,13 @@ button:disabled {
 }
 .play {
   width: 68px;
-  background: var(--coral);
+  background: var(--red);
 }
 .play i {
   display: block;
   width: 0;
   height: 0;
-  border-left: 18px solid var(--bg);
+  border-left: 18px solid var(--ink);
   border-top: 11px solid transparent;
   border-bottom: 11px solid transparent;
   margin-left: 4px;
@@ -318,23 +307,22 @@ button:disabled {
   width: 18px;
   height: 18px;
   border: 0;
-  background: var(--bg);
+  background: var(--ink);
   margin: 0;
 }
 .rec {
-  background: var(--card);
+  background: var(--ink);
 }
 .rec i {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2.5px solid var(--coral);
+  border: 2.5px solid var(--red);
 }
 .pill {
   height: 52px;
   min-width: 56px;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   padding: 0 10px;
   display: flex;
   flex-direction: column;
@@ -346,7 +334,9 @@ button:disabled {
 /* Large numbers: weight 800, tight; tabular, in a fixed box so they never shift. */
 .pill b {
   font-size: 22px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 1.05;
   white-space: nowrap;
@@ -354,9 +344,11 @@ button:disabled {
 }
 .pill span {
   font-size: 11px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
 }
 .pill.drag {
   touch-action: none;
@@ -374,8 +366,7 @@ button:disabled {
   flex: 1 1 0;
   min-width: 48px;
   height: 52px;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -384,28 +375,30 @@ button:disabled {
 .beats i {
   width: 11px;
   height: 11px;
-  background: var(--line);
+  background: var(--paper);
 }
 .beats i.on {
-  background: var(--dim);
+  background: var(--paper);
 }
 .beats i.on.one {
-  background: var(--text);
+  background: var(--paper);
 }
 
 /* ---- section strip ---- */
 .secs {
   flex: none;
   display: grid;
-  gap: var(--gap);
-  padding: var(--group) var(--pad) 0;
+  gap: var(--rule);
+  padding: 10px 12px 0;
 }
 .seclabel {
   align-self: center;
   font-size: 11px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
   white-space: nowrap;
 }
 /* P10d: the Play tab's strip is taller in both modes, so DROP's row sits on it at one place (spec 8.6). */
@@ -413,10 +406,9 @@ button:disabled {
   height: 64px;
 }
 .sec {
-  --c: var(--teal);
+  --c: var(--pistachio);
   height: 52px;
   touch-action: manipulation;
-  border-radius: var(--r);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -425,7 +417,9 @@ button:disabled {
 }
 .sec b {
   font-size: 24px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 1;
 }
@@ -434,29 +428,31 @@ button:disabled {
 }
 .sec span {
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
   padding: 0 4px;
 }
 .sec.playing,
 .sec.playing span {
-  color: var(--bg);
+  color: var(--ink);
 }
 .sec.playing span {
-  opacity: 0.8;
 }
 .sec.edit:not(.pending) {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  background: var(--paper);
+  color: var(--ink);
 }
 .sec.edit:not(.pending) span {
-  color: var(--yellow);
+  color: var(--ink);
 }
 .sec.pending span {
-  color: var(--teal);
+  color: var(--pistachio);
 }
 .sec.pending b {
-  color: var(--text);
+  color: var(--paper);
 }
 
 /* ---- tab body ---- */
@@ -465,7 +461,7 @@ button:disabled {
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
-  padding: 8px var(--pad) 0;
+  padding: 8px 12px 0;
   display: flex;
   flex-direction: column;
 }
@@ -474,7 +470,7 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 /* One page of a tab: fills what is left; on a tall screen the XY pad below it takes the rest. */
 .page {
@@ -482,7 +478,7 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .roomy .page {
   flex: none;
@@ -490,7 +486,9 @@ button:disabled {
 /* Names: weight 800, tight. */
 .head {
   font-size: 22px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -501,9 +499,11 @@ button:disabled {
 }
 .head .sub {
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -530,10 +530,12 @@ button:disabled {
 .glabel {
   flex: none;
   font-size: 11px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   line-height: 14px;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
   white-space: nowrap;
 }
 .roomy .glabel {
@@ -563,16 +565,16 @@ button:disabled {
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
   min-width: 0;
 }
 .note {
   font-size: 12px;
   line-height: 1.3;
-  color: var(--dim);
+  color: var(--paper);
 }
 .err {
-  color: var(--coral);
+  color: var(--red);
   font-size: 13px;
   margin-bottom: 10px;
 }
@@ -582,25 +584,25 @@ button:disabled {
   min-height: var(--hit);
   min-width: var(--hit);
   padding: 0 14px;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   font-size: 15px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .btn.wide {
   width: 100%;
-  color: var(--dim);
+  color: var(--paper);
 }
 .btn.danger {
-  color: var(--coral);
+  color: var(--paper);
 }
 
 /* ---- lanes (spec 8.12): the bar as notes, a faint line every beat, one playhead ---- */
 .lane {
   position: relative;
   min-width: 0;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   overflow: hidden;
 }
 .lane .bl {
@@ -608,21 +610,20 @@ button:disabled {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--line);
+  background: var(--paper);
 }
 .lane .n {
   position: absolute;
   background: var(--c);
   min-width: 2px;
   /* A note brightens while the playhead is over it. */
-  opacity: calc(0.62 + 0.38 * clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
 }
 .still .lane .n {
   opacity: 1;
 }
 .lane.off .n {
-  background: var(--mute);
-  opacity: 0.7;
+  background: var(--paper);
+  opacity: 0.55;
 }
 /* The playhead: a track the width of the lanes, moved by --p, holding a 2 px line at its left edge. */
 .ph {
@@ -641,7 +642,7 @@ button:disabled {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--text);
+  background: var(--paper);
 }
 /* On instrument tabs the lane sits above the controls. */
 /* 40 px tall, so the drum lane's three rows read (P1b review M5). */
@@ -661,7 +662,7 @@ button:disabled {
 .lanerow {
   flex: none;
   display: flex;
-  gap: var(--gap);
+  gap: var(--rule);
   align-items: stretch;
 }
 .lanerow .lane {
@@ -676,8 +677,10 @@ button:disabled {
   gap: 8px;
   padding: 0 12px;
   background: var(--c);
-  color: var(--bg);
-  font-weight: 700;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 /* ---- Play tab: Simple "Now" lanes, Advanced "Song" grid sitting on the strip ---- */
@@ -687,7 +690,7 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
   grid-template-rows: repeat(5, minmax(48px, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
   position: relative;
 }
 .nowlist .lane {
@@ -698,7 +701,7 @@ button:disabled {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(38% + var(--gap));
+  left: calc(38% + var(--rule));
   right: 0;
   overflow: hidden;
   pointer-events: none;
@@ -708,7 +711,6 @@ button:disabled {
   --f: 0;
   min-height: var(--hit);
   min-width: 0;
-  border-radius: var(--r);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -718,40 +720,42 @@ button:disabled {
   text-align: left;
   touch-action: manipulation;
   position: relative;
-  color: var(--text);
+  color: var(--paper);
 }
 .tile b {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 19px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 .tile > span {
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 .tile.on {
-  color: var(--bg);
+  color: var(--ink);
 }
 .tile.on > span {
-  opacity: 0.8;
 }
 .tile.pending > span {
   color: var(--c);
 }
 .tile.pending b {
-  color: var(--text);
+  color: var(--paper);
 }
 /* The label brightens briefly on each note it plays (--f from the motion loop). */
 .tile .flash {
   position: absolute;
   inset: 0;
-  background: #fff;
-  opacity: calc(var(--f) * 0.22);
+  display: none;
   pointer-events: none;
   z-index: -1;
 }
@@ -765,17 +769,18 @@ button:disabled {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
-  gap: var(--gap);
+  gap: var(--rule);
   grid-template-rows: repeat(5, minmax(48px, 1fr));
 }
 .rowhead {
   min-height: var(--hit);
   min-width: 0;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   color: var(--c);
   font-size: 13px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   text-align: left;
   padding: 0 8px;
   display: flex;
@@ -789,17 +794,15 @@ button:disabled {
 .cell {
   min-height: var(--hit);
   min-width: var(--hit);
-  border-radius: var(--r);
 }
 .cell.live:not(.on):not(.pending) {
-  box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1px var(--line);
 }
 
 /* ---- sheet (section options, songs, take) ---- */
 .shade {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--ink);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -809,17 +812,18 @@ button:disabled {
   width: 100%;
   max-width: 480px;
   max-height: 100%;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
-  border-radius: var(--r) var(--r) 0 0;
+  background: var(--ink);
+  border-top: 1px solid var(--paper);
   padding: 18px 14px 24px;
   display: flex;
   flex-direction: column;
-  gap: var(--group);
+  gap: 10px;
 }
 .sheet h2 {
   font-size: 20px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -828,62 +832,66 @@ button:disabled {
 }
 .rename {
   display: flex;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .rename input {
   flex: 1;
   min-width: 0;
   min-height: var(--hit);
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   padding: 0 14px;
   font-size: 16px;
   user-select: text;
   -webkit-user-select: text;
-  box-shadow: inset 0 0 0 1px var(--line);
+  outline: var(--outline) solid var(--paper);
+  outline-offset: calc(-1 * var(--outline));
 }
 .rename input:focus {
-  outline: 2px solid var(--yellow);
+  outline: 2px solid var(--paper);
 }
 .menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .btn.on {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 /* ---- chips ---- */
 .chip {
-  --c: var(--chip, var(--purple));
+  --c: var(--chip, var(--paper));
   min-height: var(--hit);
   min-width: 0;
-  border-radius: var(--r);
   font-size: 14px;
-  font-weight: 600;
-  color: var(--dim);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
 }
 .chip.on {
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .chordtab {
-  --chip: var(--yellow);
+  --chip: var(--paper);
 }
 .row5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .row2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .row6 {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 
 /* ---- Chords tab ---- */
@@ -893,14 +901,13 @@ button:disabled {
   grid-template-rows: repeat(2, minmax(48px, 1fr));
   flex: 0 1 126px;
   min-height: 0;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .degree,
 .step {
   min-height: var(--hit);
   min-width: var(--hit);
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -910,16 +917,20 @@ button:disabled {
 .degree b,
 .step b {
   font-size: 20px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 .degree span,
 .step span {
   font-size: 11px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
 }
 .seq {
   display: grid;
@@ -927,24 +938,24 @@ button:disabled {
   grid-template-rows: repeat(2, minmax(48px, 1fr));
   flex: 0 1 126px;
   min-height: 0;
-  gap: var(--gap);
+  gap: var(--rule);
   margin-top: 8px;
 }
 .step {
-  background: var(--yellow);
-  color: var(--bg);
+  background: var(--paper);
+  color: var(--ink);
 }
 .step span {
-  color: var(--bg);
-  opacity: 0.75;
+  color: var(--ink);
 }
 .step.on {
-  background: var(--card);
-  color: var(--yellow);
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  background: var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
 }
 .step.on span {
-  color: var(--yellow);
+  color: var(--ink);
 }
 /* ---- Simple Chords (P4, spec 8.4): feel, four cards, Lower / More chords / Higher ---- */
 .btn.cvibe {
@@ -955,21 +966,24 @@ button:disabled {
   align-items: center;
   gap: 4px;
   padding: 0 8px 0 12px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .btn.cvibe span {
   min-width: 0;
 }
 .btn.cvibe.borrowed {
-  box-shadow: inset 0 0 0 2px var(--yellow);
-  color: var(--yellow);
+  background: var(--paper);
+  color: var(--ink);
+  color: var(--ink);
 }
 .feels {
   flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-  margin-top: calc(var(--group) - var(--gap));
+  gap: var(--rule);
+  margin-top: calc(10px - var(--rule));
 }
 /* Two rows of three at every size, as groovebox-3 (P4 review M5). */
 .feels .chip {
@@ -978,7 +992,7 @@ button:disabled {
 }
 /* The feel and page over the cards (groovebox-3's "Dreamy · 1 of 2"). */
 .glabel.cardline {
-  margin-top: var(--gap);
+  margin-top: var(--rule);
 }
 /* On a phone of 640 to 759 px the four cards sit two by two; taller, one under another as in groovebox-3. */
 .cards {
@@ -987,8 +1001,8 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(var(--hit), 1fr));
-  gap: var(--gap);
-  margin-top: calc(var(--group) - var(--gap));
+  gap: var(--rule);
+  margin-top: calc(10px - var(--rule));
 }
 .tile.card {
   min-height: var(--hit);
@@ -1005,7 +1019,9 @@ button:disabled {
   display: block;
   min-width: 0;
   font-size: 16px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -1022,12 +1038,13 @@ button:disabled {
 .card .blocks i {
   flex-basis: 0;
   min-width: 4px;
-  border-radius: 2px;
 }
 .card small {
   grid-area: word;
   font-size: 11px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--c);
 }
@@ -1048,27 +1065,26 @@ button:disabled {
   }
 }
 .card.playing:not(.pending) {
-  box-shadow: inset 0 0 0 3px var(--c);
 }
 .row3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .cardtools {
   flex: none;
-  margin-top: calc(var(--group) - var(--gap));
+  margin-top: calc(10px - var(--rule));
 }
 .cardtools .btn {
   padding: 0 6px;
 }
 .cardtools .more {
-  color: var(--yellow);
+  color: var(--paper);
 }
 .seqtools {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .seqtools .btn {
   padding: 0 6px;
@@ -1080,13 +1096,14 @@ button:disabled {
   min-width: 72px;
   height: var(--hit);
   padding: 0 14px;
-  border-radius: var(--r);
   flex: none;
   font-size: 15px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .tog.on {
-  color: var(--bg);
+  color: var(--ink);
 }
 
 /* ---- Dial (spec 8.12): square-cut arc, three ticks, white pointer, value 800, name under ---- */
@@ -1095,7 +1112,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(64px, 104px);
-  gap: var(--gap);
+  gap: var(--rule);
   flex: 1 1 0;
   min-height: 0;
   align-content: start;
@@ -1112,8 +1129,7 @@ button:disabled {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .dial {
-  background: var(--card);
-  border-radius: var(--r);
+  background: var(--ink);
   min-height: 64px;
   min-width: var(--hit);
   display: flex;
@@ -1152,10 +1168,9 @@ button:disabled {
   height: 3px;
   margin-top: -1.5px;
   box-sizing: border-box;
-  border-right: 9px solid var(--text);
+  border-right: 9px solid var(--paper);
   transform-origin: 0 50%;
-  transform: rotate(calc(135deg + 270deg * var(--mv, 0)));
-  opacity: calc(var(--mo, 0) * 0.7);
+  transform: rotate(calc(135deg + 270deg * var(--mv, 0))) scaleX(clamp(0, var(--mo, 0) * 1000, 1));
   pointer-events: none;
 }
 .still .dial .ghost {
@@ -1166,14 +1181,14 @@ button:disabled {
   stroke-width: 8;
 }
 .dial .track {
-  stroke: #2c2c34;
+  stroke: var(--paper);
 }
 .dial .ticks {
-  stroke: var(--dim);
+  stroke: var(--paper);
   stroke-width: 2;
 }
 .dial .pointer {
-  stroke: var(--text);
+  stroke: var(--paper);
   stroke-width: 2.5;
 }
 /* The value sits inside the ring: its box is the ring's inner square, and text is fitted to it. */
@@ -1185,7 +1200,9 @@ button:disabled {
   align-items: center;
   justify-content: center;
   font-size: 19px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1199,7 +1216,9 @@ button:disabled {
   gap: 3px;
   max-width: 100%;
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 1.2;
   margin-top: 3px;
@@ -1212,8 +1231,7 @@ button:disabled {
   position: relative;
   flex: 1 1 0;
   min-height: 120px;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   overflow: hidden;
   touch-action: none;
 }
@@ -1225,12 +1243,12 @@ button:disabled {
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: #34343e;
+  fill: var(--paper);
 }
 .xy .hx,
 .xy .hy {
   position: absolute;
-  background: var(--orange);
+  background: var(--paper);
 }
 .xy .hx {
   left: 0;
@@ -1253,8 +1271,7 @@ button:disabled {
   width: var(--hd);
   height: var(--hd);
   margin: calc(var(--hd) / -2) 0 0 calc(var(--hd) / -2);
-  border-radius: 50%;
-  background: var(--orange);
+  background: var(--paper);
 }
 /* The axis names, like the readout, sit on a dark backing above the dot, so the dot never hides them (bundle 10 S1). */
 .xy .lx,
@@ -1263,12 +1280,13 @@ button:disabled {
   z-index: 1;
   left: 8px;
   padding: 1px 4px;
-  border-radius: var(--r);
-  background: color-mix(in srgb, var(--card) 85%, transparent);
+  background: var(--ink);
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
 }
 .xy .lx {
   bottom: 8px;
@@ -1283,12 +1301,13 @@ button:disabled {
   right: 8px;
   top: 6px;
   padding: 2px 4px;
-  border-radius: var(--r);
-  background: color-mix(in srgb, var(--card) 85%, transparent);
+  background: var(--ink);
   font-size: 13px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: var(--orange);
+  color: var(--paper);
 }
 
 /* ---- Send bars ---- */
@@ -1296,11 +1315,10 @@ button:disabled {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .send {
-  background: var(--card);
-  border-radius: var(--r);
+  background: var(--ink);
   height: var(--hit);
   position: relative;
   overflow: hidden;
@@ -1308,7 +1326,9 @@ button:disabled {
   align-items: center;
   padding: 0 12px;
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
   touch-action: none;
 }
@@ -1327,7 +1347,9 @@ button:disabled {
 .send b {
   margin-left: auto;
   font-size: 14px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1336,7 +1358,7 @@ button:disabled {
   flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .seg.two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1347,22 +1369,26 @@ button:disabled {
   justify-content: center;
   gap: 8px;
   min-height: var(--hit);
-  border-radius: var(--r);
-  background: var(--card);
-  color: var(--dim);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 14px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   min-width: 0;
   padding: 0 4px;
 }
 .seg button.on {
-  background: var(--text);
-  color: var(--bg);
-  font-weight: 700;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .seg button.armed {
-  box-shadow: inset 0 0 0 2px var(--coral);
-  color: var(--coral);
+  outline: var(--outline) solid var(--red);
+  outline-offset: calc(-1 * var(--outline));
+  color: var(--red);
 }
 .roomy .pager {
   margin-top: 8px;
@@ -1385,7 +1411,7 @@ button:disabled {
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
-  background: var(--card);
+  background: var(--ink);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs .marker {
@@ -1414,9 +1440,11 @@ button:disabled {
   justify-content: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0;
-  color: var(--dim);
+  color: var(--paper);
   white-space: nowrap;
 }
 .tab .ic {
@@ -1424,8 +1452,10 @@ button:disabled {
   height: 26px;
 }
 .tab.on {
-  color: var(--text);
-  font-weight: 700;
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .tab.on .ic {
   color: var(--c);
@@ -1455,7 +1485,7 @@ button:disabled {
 .chips {
   flex: none;
   display: grid;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .chips .chip {
   padding: 0 4px;
@@ -1464,35 +1494,38 @@ button:disabled {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumseq .cell {
-  --c: var(--coral);
+  --c: var(--salmon);
   min-height: var(--hit);
   min-width: 0;
   font-size: 13px;
-  font-weight: 700;
-  color: var(--dim);
-  box-shadow: none;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
 }
 .drumseq .cell.on {
-  color: var(--bg);
+  color: var(--ink);
 }
 .drumseq .cell.now {
-  box-shadow: inset 0 0 0 2px var(--text);
+  background: var(--paper);
+  color: var(--ink);
 }
 .meter {
   flex: none;
   position: relative;
   height: var(--hit);
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   overflow: hidden;
   display: flex;
   align-items: center;
   padding: 0 12px;
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 /* T3 review S2: drawn by the motion loop (src/ui/motion.ts) as transforms only: the fill scaled from the left, the
@@ -1510,7 +1543,7 @@ button:disabled {
   top: 0;
   bottom: 0;
   width: 100%;
-  background: var(--teal);
+  background: var(--paper);
   opacity: 0.55;
   transform-origin: left;
   transform: scaleX(0);
@@ -1522,7 +1555,7 @@ button:disabled {
   bottom: 0;
   left: 0;
   width: 2px;
-  background: var(--coral);
+  background: var(--paper);
   transform: translateX(0);
   pointer-events: none;
 }
@@ -1533,7 +1566,9 @@ button:disabled {
 .meter b {
   margin-left: auto;
   font-size: 14px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1542,7 +1577,7 @@ button:disabled {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .modegroup {
   display: contents;
@@ -1564,29 +1599,32 @@ button:disabled {
   min-height: var(--hit);
   min-width: 0;
   padding: 0 6px;
-  border-radius: var(--r);
   font-size: 15px;
-  font-weight: 600;
-  color: var(--dim);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 .mode.on {
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .arprow {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 
 /* ---- Record and songs (G5) ---- */
 .rec.armed i {
-  background: var(--coral);
-  opacity: 0.45;
+  background: var(--red);
+  opacity: 0.55;
 }
 .rec.recording,
 .rec.finishing {
@@ -1594,7 +1632,7 @@ button:disabled {
   min-width: 56px;
   padding: 0 10px;
   gap: 6px;
-  background: var(--coral);
+  background: var(--red);
 }
 /* Recording: the dot pulses with the beat. */
 .rec.recording i,
@@ -1602,27 +1640,28 @@ button:disabled {
   width: 12px;
   height: 12px;
   border: 0;
-  background: var(--bg);
-  opacity: calc(0.35 + 0.65 * (1 - var(--beat)));
+  background: var(--ink);
 }
 .rec.finishing i,
 .still .rec.recording i {
   opacity: 1;
 }
 .rec.finishing i {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 .rec b {
   font-size: 14px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: var(--bg);
+  color: var(--ink);
   white-space: nowrap;
 }
 .songlist {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
   max-height: 40vh;
   overflow-y: auto;
 }
@@ -1638,12 +1677,15 @@ button:disabled {
 }
 .btn.song small {
   font-size: 12px;
+  font-family: var(--serif);
   font-weight: 400;
-  color: var(--dim);
+  text-transform: none;
+  color: var(--paper);
   flex: none;
 }
 .btn.song.on {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 /* ---- Simple instrument tabs (P2, spec 8.3): picker, four macro dials, XY pad lowest ---- */
@@ -1683,7 +1725,7 @@ button:disabled {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .btn.seedbtn {
   display: flex;
@@ -1694,7 +1736,7 @@ button:disabled {
   min-width: 0;
 }
 .btn.seedbtn:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 .lanerow .btn.seedbtn {
   flex: none;
@@ -1708,8 +1750,8 @@ button:disabled {
   display: grid;
   /* F1 (spec 10.1): the dice, then the arrows either side of the vibe's name; the dice stands a little apart. */
   grid-template-columns: calc(var(--hit) + 6px) var(--hit) minmax(0, 1fr) var(--hit);
-  gap: var(--gap);
-  margin-bottom: var(--group);
+  gap: var(--rule);
+  margin-bottom: 10px;
 }
 .vibectl .vdice {
   margin-right: 6px;
@@ -1757,11 +1799,11 @@ button:disabled {
   z-index: 20;
   max-width: 480px;
   margin: 0 auto;
-  background: var(--bg);
-  padding: 0 var(--pad);
+  background: var(--ink);
+  padding: 0 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
   overflow: hidden;
 }
 @media (max-height: 647.98px) {
@@ -1772,8 +1814,8 @@ button:disabled {
 }
 @media (min-height: 720px) {
   .vibes {
-    padding: 8px var(--pad) 10px;
-    gap: var(--group);
+    padding: 8px 12px 10px;
+    gap: 10px;
   }
 }
 .btn.vcont {
@@ -1782,13 +1824,16 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  box-shadow: inset 0 0 0 2px var(--teal);
+  background: var(--paper);
+  color: var(--ink);
   font-size: 17px;
 }
 .btn.vcont small {
-  color: var(--teal);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 /*
  * F7 (spec 8.6): with 25 vibes the borrowing picker's "This jam's vibe" is the grid's first cell, beside Signature, so
@@ -1802,7 +1847,9 @@ button:disabled {
   gap: 0;
   padding: 0 12px 0 16px;
   font-size: 15px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -1811,21 +1858,21 @@ button:disabled {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 /* Spec 8.12: names at 800, tight; off is a dark tile with a 4 px edge of its colour, on is filled. */
 .vibe {
-  --c: var(--coral);
+  --c: var(--paper);
   min-height: var(--hit);
   min-width: 0;
-  border-radius: var(--r);
-  background: var(--card);
-  box-shadow: inset 4px 0 0 var(--c);
+  background: var(--ink);
   display: flex;
   align-items: center;
   padding: 0 12px 0 16px;
   font-size: 17px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   text-align: left;
 }
@@ -1835,8 +1882,7 @@ button:disabled {
 }
 .vibe.on {
   background: var(--c);
-  box-shadow: none;
-  color: var(--bg);
+  color: var(--ink);
 }
 .vnote {
   flex: none;
@@ -1853,15 +1899,15 @@ button:disabled {
  * title row, 48 px tile rows with 2 px gaps, 10 px between parts, a 28 px line (48 px when it carries "More").
  */
 .sheet.vpick {
-  padding: 12px var(--pad);
-  gap: var(--group);
+  padding: 12px 12px;
+  gap: 10px;
 }
 .vphead {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--group);
+  gap: 10px;
   min-height: var(--hit);
 }
 .btn.vsurprise {
@@ -1869,7 +1915,9 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .vpick .vibegrid {
   flex: none;
@@ -1878,17 +1926,21 @@ button:disabled {
 }
 .vother .vibe {
   font-size: 15px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .vline {
   flex: none;
   min-height: 28px;
   display: flex;
   align-items: center;
-  gap: var(--group);
-  color: var(--dim);
+  gap: 10px;
+  color: var(--paper);
   font-size: 12px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .vline.swap {
@@ -1898,18 +1950,21 @@ button:disabled {
   flex: 1 1 0;
   min-width: 0;
   height: 1px;
-  background: var(--line);
+  background: var(--paper);
 }
 .btn.vmore {
   flex: none;
   /* One width for "More" and "Back", so the switch does not move when it flips. */
   min-width: 72px;
-  color: var(--text);
-  font-weight: 700;
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .chip.more {
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  outline: var(--outline) solid var(--paper);
+  outline-offset: calc(-1 * var(--outline));
 }
 
 /* ---- Lead screens (P6, spec 8.5 and 8.6) ---- */
@@ -1924,19 +1979,19 @@ button:disabled {
   gap: 2px;
   pointer-events: none;
 }
-/* Unlit segments in --dim, so the row of the phrase's bars reads as a row, not one beat marker (P6 review M2). */
+/* Unlit segments at 55%, so the row of the phrase's bars reads as a row, not one beat marker (P6 review M2). */
 .lane .phr i {
   flex: 1 1 0;
-  background: var(--dim);
+  background: var(--paper);
 }
 .lane .phr i.on {
-  background: var(--text);
+  background: var(--paper);
 }
 /* Advanced Layer, tall screen: Back and New idea on the name row (docs/design/look/ phone 3). */
 .headrow .seedpair {
   flex: none;
   display: flex;
-  gap: var(--gap);
+  gap: var(--rule);
   align-self: stretch;
 }
 .headrow .seedpair .btn.seedbtn {
@@ -1982,7 +2037,7 @@ button:disabled {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .tog.fxbtn {
   display: flex;
@@ -1995,7 +2050,9 @@ button:disabled {
   font-size: 15px;
 }
 .tog.fxbtn.off {
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .fxslots button span {
   white-space: nowrap;
@@ -2018,18 +2075,22 @@ button:disabled {
 }
 .btn.fxpick span {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--dim);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
 }
 .btn.fxpick b {
   font-size: 15px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 /* The effect picker sheet: twelve tiles, three across. */
 .fxgrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .fxgrid .chip {
   display: flex;
@@ -2043,7 +2104,7 @@ button:disabled {
   flex: 1 1 0;
   min-height: 98px;
   display: flex;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .xyrow .xy {
   flex: 1 1 0;
@@ -2072,8 +2133,8 @@ button:disabled {
 /* Seven page chips (Drums with FX, a Pulse lead with FX, on a short phone): the row takes the side margins and each
    chip sets its icon over its word, as the tab bar does, so every chip stays 48 px wide. */
 .pager.many {
-  margin-left: calc(6px - var(--pad));
-  margin-right: calc(6px - var(--pad));
+  margin-left: calc(6px - 12px);
+  margin-right: calc(6px - 12px);
   gap: 1px;
 }
 .pager.many button {
@@ -2136,12 +2197,12 @@ button:disabled {
   display: grid;
   /* P11 (spec 8.6): DROP, then the Morph switch beside it. */
   grid-template-columns: minmax(0, 1fr) 104px;
-  gap: var(--gap);
-  margin-top: calc(var(--group) - var(--gap));
+  gap: var(--rule);
+  margin-top: calc(10px - var(--rule));
 }
 .drop {
-  --c: var(--yellow);
-  --hc: var(--yellow);
+  --c: var(--mustard);
+  --hc: var(--mustard);
   --p: 0;
   position: relative;
   overflow: hidden;
@@ -2149,9 +2210,8 @@ button:disabled {
   height: 56px;
   min-height: var(--hit);
   min-width: 0;
-  border-radius: var(--r);
-  background: var(--yellow);
-  color: var(--bg);
+  background: var(--mustard);
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2164,7 +2224,9 @@ button:disabled {
 }
 .drop b {
   font-size: 26px;
-  font-weight: 900;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.24em;
   line-height: 1;
 }
@@ -2172,7 +2234,9 @@ button:disabled {
   font-style: normal;
   margin-left: auto;
   font-size: 22px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   min-width: 1.3em;
@@ -2189,9 +2253,8 @@ button:disabled {
 }
 .drop .segs i {
   width: 9px;
-  border-radius: 1px;
   background: currentColor;
-  opacity: 0.25;
+  opacity: 0.55;
 }
 .drop .segs i.lit {
   opacity: 1;
@@ -2206,7 +2269,6 @@ button:disabled {
 .drop .dring {
   position: absolute;
   inset: 0;
-  border-radius: var(--r);
   border: 2px solid var(--hc);
   opacity: 0;
   pointer-events: none;
@@ -2214,54 +2276,39 @@ button:disabled {
 .drop.build,
 .drop.wind,
 .drop.off.pending {
-  background: var(--card);
-  color: var(--text);
+  background: var(--ink);
+  color: var(--paper);
 }
 .drop.build .dfill {
-  background: repeating-linear-gradient(-45deg, var(--yellow) 0 8px, color-mix(in srgb, var(--yellow), #000 40%) 8px 16px);
-  background-size: 22.627px 22.627px;
-  background-position: calc(var(--p) * 4 * 22.627px) 0;
+  background: repeating-linear-gradient(135deg, var(--mustard) 0 5px, var(--ink) 5px 11px);
+  background-size: 15.556px 15.556px;
+  background-position: calc(var(--p) * 4 * 15.556px) 0;
   transform: translateX(calc(((var(--di) + var(--p)) / var(--dl) - 1) * 100%));
 }
 .drop.wind .dfill {
-  background: color-mix(in srgb, var(--yellow), #000 25%);
+  background: var(--paper);
   transform: translateX(calc(-1 * (var(--di) + var(--p)) / var(--dl) * 100%));
 }
-.running .drop.on::before {
+.drop.pending::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  background: repeating-linear-gradient(135deg, var(--hc) 0 5px, var(--ink) 5px 11px);
+  background-size: 15.556px 15.556px;
+  background-position: calc(var(--p) * 4 * 15.556px) 0;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--yellow), #fff 45%) 50%, transparent 90%) no-repeat;
-  background-size: 60% 100%;
-  background-position: calc((var(--db) + var(--p)) / 4 * 400% - 150%) 0;
-}
-.drop.on.pending {
-  --hc: var(--bg);
 }
 .drop.pending::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: var(--r);
-  padding: 5px;
-  background: repeating-linear-gradient(-45deg, var(--hc) 0 5px, transparent 5px 10px);
-  background-size: 14.142px 14.142px;
-  background-position: calc(var(--p) * 8 * 14.142px) 0;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  inset: 7px;
+  z-index: -1;
+  background: var(--ink);
   pointer-events: none;
 }
-.running .drop.pending .dring {
-  opacity: calc(0.75 * (1 - var(--beat, 0)));
-}
-.still .drop.on::before {
-  display: none;
-}
 .still .drop.build .dfill,
-.still .drop.pending::after {
+.still .drop.pending::before {
   background-position: 0 0;
 }
 .still .drop .dring {
@@ -2286,7 +2333,9 @@ button:disabled {
   align-items: center;
   gap: 5px;
   font-size: 15px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .tog.morph .ic {
@@ -2295,9 +2344,11 @@ button:disabled {
 }
 .tog.morph small {
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
 }
 .tog.morph.on small {
   color: inherit;
@@ -2316,12 +2367,12 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .morphthings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .morphthings .tog.fxbtn {
   height: var(--hit);
@@ -2336,20 +2387,20 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .droplow {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--gap);
+  gap: var(--rule);
   align-items: stretch;
 }
 .dropwind {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
   min-width: 0;
 }
 .droplow .dial {
@@ -2412,7 +2463,7 @@ button:disabled {
 }
 .tablet.landscape .desk {
   flex-direction: row;
-  gap: var(--group);
+  gap: 10px;
 }
 .tablet.landscape .inst {
   padding-top: 8px;
@@ -2431,17 +2482,17 @@ button:disabled {
 }
 .tablet.portrait .pads {
   order: 1;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--paper);
 }
 .rail {
   flex: none;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
-  gap: var(--gap);
-  background: var(--card);
+  gap: var(--rule);
+  background: var(--ink);
 }
 .tablet.landscape .rail {
-  margin: 0 var(--pad);
+  margin: 0 12px;
 }
 .tablet.portrait .rail {
   padding-bottom: env(safe-area-inset-bottom);
@@ -2488,7 +2539,7 @@ button:disabled {
 .punchslot {
   flex: none;
   height: var(--punch);
-  margin-bottom: var(--group);
+  margin-bottom: 10px;
 }
 .deskgrid {
   grid-template-rows: repeat(5, minmax(var(--hit), 1fr));
@@ -2503,32 +2554,34 @@ button:disabled {
   justify-content: center;
   gap: 3px;
   padding: 0 10px 0 12px;
-  box-shadow: inset 4px 0 0 var(--c);
 }
 .rowhead.deskrow b {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 17px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  color: var(--text);
+  color: var(--paper);
 }
 .rowhead.deskrow b .ic {
   color: var(--c);
 }
 .rowhead.deskrow > span {
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
 }
 .rowhead.deskrow .flash {
   position: absolute;
   inset: 0;
-  background: var(--c);
-  opacity: calc(var(--f) * 0.18);
+  display: none;
   pointer-events: none;
   z-index: -1;
 }
@@ -2542,15 +2595,14 @@ button:disabled {
 }
 /* The column a section switch lands on: an outline in the strip's colour until the bar line. */
 .deskgrid .cell.nextcol:not(.pending) {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--pistachio);
   outline-offset: -2px;
 }
 /* T3 (spec 9.5): a pad of the playing section pulses with its instrument's level meter (--m, from the motion loop). */
 .deskgrid .cell .pulse {
   position: absolute;
   inset: 0;
-  background: var(--text);
-  opacity: calc(var(--m, 0) * 0.32);
+  display: none;
   pointer-events: none;
 }
 .still .deskgrid .cell .pulse {
@@ -2567,11 +2619,10 @@ button:disabled {
 .padnotes .n {
   position: absolute;
   min-width: 2px;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  opacity: calc(0.62 + 0.38 * clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
+  background: var(--ink);
 }
 .cell.off .padnotes .n {
-  background: var(--mute);
+  background: var(--paper);
 }
 .cell.pending .padnotes .n {
   background: var(--c);
@@ -2583,8 +2634,8 @@ button:disabled {
 .deck {
   flex: none;
   display: flex;
-  gap: var(--gap);
-  padding: var(--gap) var(--pad) 8px;
+  gap: var(--rule);
+  padding: var(--rule) 12px 8px;
 }
 .deck .droprow {
   flex: 1 1 0;
@@ -2780,8 +2831,8 @@ button:disabled {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
-  gap: var(--group);
-  margin-top: calc(var(--group) - var(--gap));
+  gap: 10px;
+  margin-top: calc(10px - var(--rule));
 }
 .whole .col {
   flex: 1 1 0;
@@ -2789,13 +2840,13 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--group);
+  gap: 10px;
 }
 .whole .grp {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .whole .grp .dials {
   flex: none;
@@ -2845,12 +2896,12 @@ button:disabled {
 .fxboth {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .fxslot {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
   min-width: 0;
 }
 .whole .fxboth .dials .tog.fxbtn,
@@ -2876,14 +2927,14 @@ button:disabled {
   .whole [data-grp="fx"] {
     order: 4;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--group);
+    column-gap: 10px;
   }
   .whole .xy {
     order: 5;
   }
   .whole [data-grp="sends"] {
     order: 6;
-    margin-top: calc(var(--gap) - var(--group));
+    margin-top: calc(var(--rule) - 10px);
   }
 }
 
@@ -2914,7 +2965,7 @@ button:disabled {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .fader {
   min-width: var(--hit);
@@ -2923,14 +2974,15 @@ button:disabled {
   flex-direction: column;
   gap: 4px;
   padding: 4px 4px 6px;
-  background: var(--card);
-  border-radius: var(--r);
+  background: var(--ink);
 }
 .fader .fval {
   flex: none;
   text-align: center;
   font-size: 15px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -2940,8 +2992,7 @@ button:disabled {
   min-width: 0;
   position: relative;
   overflow: hidden;
-  border-radius: var(--r);
-  background: #2c2c34;
+  background: var(--ink);
   touch-action: none;
 }
 .fader .ffill {
@@ -2958,8 +3009,7 @@ button:disabled {
   right: 0;
   bottom: 0;
   width: 7px;
-  background: var(--text);
-  opacity: 0.8;
+  background: var(--paper);
   transform-origin: bottom;
   /* Empty until the motion loop draws it (src/ui/motion.ts). */
   transform: scaleY(0);
@@ -2973,7 +3023,9 @@ button:disabled {
   gap: 3px;
   min-width: 0;
   font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -2998,7 +3050,7 @@ button:disabled {
  */
 .insttab.drumwhole {
   flex-direction: row;
-  gap: var(--group);
+  gap: 10px;
 }
 /* T2 review M1, M4: the beat chips and the grid are one group (the beat and its steps, 2 px apart), so the column has
    room to spare (FIT_SLACK); a voice's two rows sit 1 px apart and the voices 3 px, every other voice on a lighter
@@ -3009,7 +3061,7 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumwhole .dgrid {
   flex: 1 1 0;
@@ -3033,31 +3085,33 @@ button:disabled {
   min-height: var(--hit);
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr)) minmax(86px, 1fr);
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumwhole .drow .cell {
   min-width: 0;
   min-height: var(--hit);
   font-size: 12px;
-  font-weight: 700;
-  color: var(--dim);
-  border-radius: var(--r);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
 }
 .drumwhole .drow .cell.beat:not(.on) {
-  color: var(--text);
+  color: var(--paper);
 }
 .drumwhole .drow .cell.on {
-  color: var(--bg);
+  color: var(--ink);
 }
 /* 96 narrow cells at fractional widths: a solid fill, so no cell shows a sliver of the wipe's other half at its edge. */
 .drumwhole .drow .cell:not(.on) {
-  background: var(--card);
+  background: var(--ink);
 }
 .drumwhole .dvoice.alt .drow .cell:not(.on) {
-  background: #2a2a31;
+  background: var(--ink);
 }
 .drumwhole .drow .cell.now {
-  box-shadow: inset 0 0 0 2px var(--text);
+  background: var(--paper);
+  color: var(--ink);
 }
 .drumwhole .drow .dials {
   display: contents;
@@ -3087,10 +3141,10 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumwhole .dright .headrow {
-  margin-bottom: calc(var(--group) - var(--gap));
+  margin-bottom: calc(10px - var(--rule));
 }
 .drumwhole .dright .head {
   flex: 1 1 0;
@@ -3111,7 +3165,7 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 56px;
   grid-template-rows: var(--hit);
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumwhole .dpick > .btn {
   min-height: 0;
@@ -3132,8 +3186,8 @@ button:disabled {
 .drumwhole .dright > .lane {
   flex: none;
   height: 14px;
-  margin-top: calc(var(--gap) - var(--group));
-  margin-bottom: calc(var(--group) - var(--gap));
+  margin-top: calc(var(--rule) - 10px);
+  margin-bottom: calc(10px - var(--rule));
 }
 .drumwhole .fxboth .dials.fxdials > .btn.fxpick {
   grid-column: span 2;
@@ -3141,7 +3195,7 @@ button:disabled {
 .drumwhole .sends {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumwhole .sends .send {
   padding: 0 8px;
@@ -3200,7 +3254,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(var(--hit), 112px);
-  gap: var(--gap);
+  gap: var(--rule);
   flex: 1 1 0;
   min-height: 0;
   align-content: start;
@@ -3228,14 +3282,18 @@ button:disabled {
   -webkit-touch-callout: none;
 }
 .tog.punchpad b {
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .tog.punchpad.held {
-  box-shadow: inset 0 0 0 2px var(--text);
+  background: var(--paper);
+  color: var(--ink);
 }
 .tog.punchpad.off.held:not(.pending) {
-  box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 2px var(--text);
+  background: var(--paper);
+  color: var(--ink);
 }
 .punchslot .tog.punchpad {
   font-size: 13.5px;
@@ -3287,31 +3345,34 @@ button:disabled {
 .rootsw {
   min-width: var(--hit);
   min-height: var(--hit);
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   padding: 0 4px;
-  color: var(--text);
+  color: var(--paper);
 }
 .rootsw b {
   font-size: 15px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .rootsw span {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--dim);
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
 }
 .rootsw.on {
   background: var(--c);
-  color: var(--bg);
+  color: var(--ink);
 }
 .rootsw.on span {
-  color: var(--bg);
+  color: var(--ink);
 }
 /* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px). */
 .drumwhole .dright > .dials {
@@ -3323,7 +3384,7 @@ button:disabled {
   flex: 1 1 0;
   min-height: 96px;
   display: flex;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .drumwhole .xypair .xy {
   --hd: 30px;
@@ -3333,7 +3394,7 @@ button:disabled {
 }
 /* F2 review M6: a dial nothing hears now (Tune with Root on): it still turns. */
 .dial.dim .knob {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 /* F3 (spec 10.3, 10.6): the lab at #lab, a plain page; it scrolls on its own over the app's fixed body. */
@@ -3342,8 +3403,8 @@ button:disabled {
   inset: 0;
   overflow-y: auto;
   padding: 12px;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--ink);
+  color: var(--paper);
   touch-action: pan-y;
 }
 .lab h1,
@@ -3356,17 +3417,17 @@ button:disabled {
 }
 .lab-note,
 .lab-vp {
-  color: var(--dim);
+  color: var(--paper);
 }
 .lab-tally {
   padding: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--paper);
 }
 .lab-warn {
-  color: #ff8a7a;
+  color: var(--red);
 }
 .lab-vibe {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--paper);
   padding-top: 4px;
 }
 .lab-seed {
@@ -3378,7 +3439,7 @@ button:disabled {
 }
 .lab-seed-n {
   width: 100%;
-  color: var(--dim);
+  color: var(--paper);
 }
 .lab-side {
   display: flex;
@@ -3389,15 +3450,15 @@ button:disabled {
   flex: 1 1 0;
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--paper);
   background: transparent;
-  color: var(--text);
+  color: var(--paper);
   font: inherit;
   white-space: nowrap;
 }
 .lab-btn.on {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--paper);
+  color: var(--ink);
 }
 /* M8 (MELODY-SPEC 8.2, 8.3): the round switch, Lead forward, Copy results and its fallback box. */
 .lab-bar,
@@ -3417,17 +3478,17 @@ button:disabled {
   gap: 6px;
   margin: 8px 0;
   padding: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--paper);
 }
 .lab-pair .lab-side {
   flex: none;
 }
 .lab-pair.open {
-  border-color: var(--text);
+  border-color: var(--paper);
 }
 .lab-pair .lab-pair-head {
   margin: 0;
-  color: var(--dim);
+  color: var(--paper);
 }
 /* M8 M1: on a phone, round 2's sides each take their own row, so a Keep reads with its side. */
 @media (max-width: 599px) {
@@ -3446,25 +3507,33 @@ button:disabled {
   width: 100%;
   box-sizing: border-box;
   background: transparent;
-  color: var(--text);
-  border: 1px solid var(--line);
+  color: var(--paper);
+  border: 1px solid var(--paper);
   font: inherit;
 }
 .lab-reach-box {
   position: relative;
   height: 60vh;
   min-height: 240px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--paper);
   touch-action: none;
-  background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px), var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+.lab-reach-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--paper);
+  pointer-events: none;
 }
 .lab-dot {
   position: absolute;
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  border-radius: 50%;
-  background: var(--text);
+  background: var(--paper);
   pointer-events: none;
 }
 
@@ -3488,11 +3557,15 @@ button:disabled {
   align-items: center;
   gap: 1px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .tog.harm.on .mword {
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .tog.harm .ic {
   width: 16px;
@@ -3510,7 +3583,7 @@ button:disabled {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .inst .body > .hpad {
   height: 100%;
@@ -3523,8 +3596,7 @@ button:disabled {
   justify-content: space-between;
   gap: 10px;
   padding: 0 10px;
-  border-radius: var(--r);
-  background: var(--card);
+  background: var(--ink);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -3536,13 +3608,17 @@ button:disabled {
 }
 .hstrip small {
   font-size: 11.5px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--paper);
 }
 .hstrip b {
   font-size: 16px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   letter-spacing: -0.02em;
 }
 .hbeats {
@@ -3553,7 +3629,7 @@ button:disabled {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .hcolour {
   flex: none;
@@ -3563,29 +3639,32 @@ button:disabled {
   gap: 2px;
 }
 .hstop {
-  --c: var(--teal);
+  --c: var(--paper);
   flex: 1 1 0;
   min-height: 0;
   padding: 0 2px;
-  border-radius: var(--r);
-  background: color-mix(in srgb, var(--card) calc(60% - var(--k) * 15%), var(--c));
-  color: var(--text);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 11px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   touch-action: manipulation;
 }
 .hstop.on {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--paper);
   outline-offset: -2px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .hstop.pending {
-  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 9px);
+  background-image: repeating-linear-gradient(135deg, var(--pistachio) 0 5px, var(--ink) 5px 11px);
 }
 .hstop.none {
-  background: var(--bg);
+  background: var(--ink);
 }
 /* F5 second fix (spec 7: 48 px): where the lanes are shorter than five 48 px stops (360 x 640), the stops take two
    columns in three rows: darkest at the bottom left, home across both in the middle, brightest at the top right. */
@@ -3623,12 +3702,11 @@ button:disabled {
   position: relative;
   display: flex;
   flex-direction: column-reverse;
-  border-radius: var(--r);
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--bg);
+  background: var(--ink);
 }
 .hlane {
   flex-basis: 0;
@@ -3636,20 +3714,20 @@ button:disabled {
   display: flex;
   align-items: center;
   padding: 0 10px;
-  box-shadow: inset 0 1px 0 var(--line);
-  background: var(--grid);
+  background: var(--ink);
 }
 .hlane.wide {
-  background: color-mix(in srgb, var(--teal) 22%, var(--bg));
-  box-shadow: inset 0 1px 0 var(--bg);
+  background: var(--ink);
 }
 .hlane.hit {
-  background: var(--teal);
-  color: var(--bg);
+  background: var(--paper);
+  color: var(--ink);
 }
 .hlane span {
   font-size: 13px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -3658,33 +3736,36 @@ button:disabled {
   width: 22px;
   height: 22px;
   margin: 0 0 -11px -11px;
-  border-radius: 50%;
-  border: 2px solid #fff;
+  border: 2px solid var(--paper);
   pointer-events: none;
 }
 .hchips {
   flex: none;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--rule);
 }
 .hchips .chip {
-  --c: var(--teal);
+  --c: var(--paper);
   min-width: 0;
   height: var(--hit);
   font-size: 13px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
   padding: 0 2px;
   white-space: nowrap;
 }
 .hchips .chip.on {
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .hchips .chip.locked {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 .hchips .chip.latch {
-  --c: var(--yellow);
+  --c: var(--paper);
 }
 
 /*
@@ -3709,7 +3790,6 @@ button:disabled {
   padding-left: 10px;
 }
 .tablet.landscape .rowhead.deskrow {
-  box-shadow: inset -4px 0 0 var(--c);
 }
 .tablet.landscape .hpad {
   justify-content: flex-end;
@@ -3729,7 +3809,7 @@ button:disabled {
  * the left thumb; the grid, the strip and the deck take the rest, the section columns at most --deskcolp wide.
  */
 .tablet.landscape .pads > .punchslot {
-  margin: 8px var(--pad) calc(var(--group) - 8px);
+  margin: 8px 12px calc(10px - 8px);
 }
 @media (min-width: 1280px) {
   .tablet.landscape .pads > .padsbody {
@@ -3737,7 +3817,7 @@ button:disabled {
   }
   .tablet.landscape .pads {
     display: grid;
-    grid-template-columns: calc(var(--pad) + var(--perform)) minmax(0, 1fr);
+    grid-template-columns: calc(12px + var(--perform)) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto auto;
   }
   .tablet.landscape .pads > * {
@@ -3755,7 +3835,7 @@ button:disabled {
     grid-row: 1 / 4;
     align-self: end;
     height: auto;
-    margin: 0 0 8px var(--pad);
+    margin: 0 0 8px 12px;
     grid-template-columns: var(--perform);
     grid-template-rows: repeat(6, var(--perform));
     grid-auto-rows: var(--perform);

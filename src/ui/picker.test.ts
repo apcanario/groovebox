@@ -68,15 +68,14 @@ describe("vibe picker plan (F1, spec 10.1)", () => {
       expect(i).toBeGreaterThanOrEqual(0);
       return css.slice(i, css.indexOf("}", i));
     };
-    expect(rule(".sheet.vpick")).toContain("padding: 12px var(--pad)");
-    expect(rule(".sheet.vpick")).toContain("gap: var(--group)");
+    expect(rule(".sheet.vpick")).toContain("padding: 12px 12px");
+    expect(rule(".sheet.vpick")).toContain("gap: 10px");
     expect(rule(".vpick .vibegrid")).toContain("grid-auto-rows: var(--hit)");
     expect(rule(".vline")).toContain("min-height: 28px");
     expect(rule(".vline.swap")).toContain("min-height: var(--hit)");
     expect(rule(".vphead")).toContain("min-height: var(--hit)");
     expect(css).toMatch(/--hit: 48px;/);
-    expect(css).toMatch(/--group: 10px;/);
-    expect(css).toMatch(/--gap: 2px;/);
+    expect(css).toMatch(/--rule: 2px;/);
     expect(PICK_GROUP).toBe(10);
   });
 });

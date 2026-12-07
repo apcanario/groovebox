@@ -47,7 +47,7 @@ function Card({ id, state, locked, onTap }: { id: string; state: "playing" | "pe
   return (
     <button
       class={`tile card${state ? ` ${state}` : ""}`}
-      style={{ "--c": "var(--yellow)" }}
+      style={{ "--c": "var(--paper)" }}
       data-prog={id}
       aria-pressed={state === "playing"}
       disabled={locked}
@@ -112,7 +112,7 @@ export function SimpleChords({ ctx, title = "Chords" }: { ctx: Ctx; title?: stri
     <section class="chordtab simple">
       <div class="headrow">
         <h1 class="head">
-          <em style={{ color: "var(--yellow)" }}>
+          <em style={{ color: "var(--paper)" }}>
             <Icon name="piano" />
             {title}
           </em>

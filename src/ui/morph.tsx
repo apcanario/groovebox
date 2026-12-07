@@ -16,7 +16,7 @@ export function MorphButton({ ctx }: { ctx: Ctx }) {
     <button
       id="morph"
       class={`tog morph ${on ? "on" : "off"}`}
-      style={{ "--c": "var(--purple)", "--mb": pos.bar % 4 }}
+      style={{ "--c": "var(--paper)", "--mb": pos.bar % 4 }}
       role="switch"
       aria-checked={on}
       aria-label={`Morph ${on ? "on" : "off"}: the jam changes by itself, slowly`}
@@ -44,7 +44,7 @@ export const MORPH_NAME: Record<MorphThing, string> = {
 /** The Speed dial (Simple shows it on the Mix tab's Master page; Advanced on the Morph page). */
 export function MorphSpeed({ engine, label = "Speed" }: { engine: Engine; label?: string }) {
   const p = engine.morphPlan();
-  return <Dial id="morphSpeed" label={label} value={p.speed} min={0} max={1} color="var(--purple)" onChange={(v) => engine.setMorph({ speed: Math.round(v * 100) / 100 })} />;
+  return <Dial id="morphSpeed" label={label} value={p.speed} min={0} max={1} color="var(--paper)" onChange={(v) => engine.setMorph({ speed: Math.round(v * 100) / 100 })} />;
 }
 
 /** The Morph page (Advanced): a switch per thing it may move, the speed and the depth. */
@@ -57,7 +57,7 @@ export function MorphPage({ engine }: { engine: Engine }) {
           <button
             key={k}
             class={`tog fxbtn ${p.moves[k] ? "on" : "off"}`}
-            style={{ "--c": "var(--purple)" }}
+            style={{ "--c": "var(--paper)" }}
             role="switch"
             aria-checked={p.moves[k]}
             aria-label={`Morph moves ${MORPH_NAME[k].toLowerCase()}: ${p.moves[k] ? "on" : "off"}`}
@@ -70,7 +70,7 @@ export function MorphPage({ engine }: { engine: Engine }) {
       </div>
       <div class="dials n2">
         <MorphSpeed engine={engine} />
-        <Dial id="morphDepth" label="Depth" value={p.depth} min={0} max={1} color="var(--purple)" onChange={(v) => engine.setMorph({ depth: Math.round(v * 100) / 100 })} />
+        <Dial id="morphDepth" label="Depth" value={p.depth} min={0} max={1} color="var(--paper)" onChange={(v) => engine.setMorph({ depth: Math.round(v * 100) / 100 })} />
       </div>
       <p class="note" id="morph-help">{morphHelp(p.moves.sections, p.recipe.sections)}</p>
     </div>
