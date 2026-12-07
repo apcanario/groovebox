@@ -28,5 +28,6 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | V4's record: what was read, what each overridden sentence became, the type test, choices, requests | `../reviews/V4.md` | 6 Dec 2026 |
 | U1's record: slices (a) to (c) (tokens, faces, icons and tests; the shared parts; the frame), how each removed token was moved, Done-when state, carried cases, and the fixer's section on the review | `../reviews/U1.md` | 7 Dec 2026 |
 | U1's review (fresh reviewer): check and shots.py results, the path guard, Done-when line by line, findings (1 error, 6 should-fix, 8 minor), the phone screens against `v4`, verdict fix | `../reviews/U1-review.md` | 7 Dec 2026 |
+| U2's review (fresh reviewer): check and the smoke part drop-1 results, the path guard, Done-when line by line, the phone screens against `v4`, the tools edits, findings (6 errors, 7 should-fix, 7 minor), verdict fix | `../reviews/U2-review.md` | 7 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.
