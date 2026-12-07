@@ -23,7 +23,7 @@ function FxButton({ ctx, inst, slot, onOff = false }: { ctx: Ctx; inst: Instrume
   const name = fxName(s.effect);
   return (
     <button
-      class={`tog fxbtn${s.on ? " on" : " off"}${onOff ? " onoff" : ""}`}
+      class={`tog fxbtn${s.on ? " on" : " off"}`}
       style={{ "--c": INST_COLOR[inst] }}
       role="switch"
       aria-checked={s.on}
@@ -55,7 +55,7 @@ export function FxButtons({ ctx, inst, column = false, bare = false }: { ctx: Ct
 function FxPicker({ ctx, inst, slot, onClose }: { ctx: Ctx; inst: InstrumentId; slot: number; onClose: () => void }) {
   const s = slotsOf(ctx, inst)[slot];
   return (
-    <Sheet onClose={onClose} band={INST_COLOR[inst]}>
+    <Sheet onClose={onClose}>
       <h2>Slot {slot + 1} effect</h2>
       <div class="fxgrid" style={{ "--chip": INST_COLOR[inst] }}>
         {EFFECTS.map((e) => (
@@ -75,7 +75,7 @@ function FxPicker({ ctx, inst, slot, onClose }: { ctx: Ctx; inst: InstrumentId; 
         ))}
       </div>
       <button class="btn wide" id="fx-close" onClick={onClose}>
-        <span>Close</span>
+        Close
       </button>
     </Sheet>
   );

@@ -178,12 +178,12 @@ export function inOwnReach(x: number, y: number, w: number, left: ReachArc, righ
 
 /*
  * F6 slice b (spec 10.6): where the performing controls sit on the desk (tablet landscape), from the layout's own edges.
- * Each figure mirrors src/style.css (the test reads it back): the frame's side margin (12 px), the gap between tiles
- * (--rule), the instrument half's bottom padding, the harmony chips (--hit) and the Colour column. The left thumb plays
+ * Each figure mirrors src/style.css (the test reads it back): the frame's side margin (--pad), the gap between tiles
+ * (--gap), the instrument half's bottom padding, the harmony chips (--hit) and the Colour column. The left thumb plays
  * the section pads under the grid, the right thumb the harmony pad's wide lanes; both are fitted under their arc here.
  */
 
-/** The frame's side margin (12 px) and the gap between tiles of a group (--rule), CSS px. */
+/** The frame's side margin (--pad) and the gap between tiles of a group (--gap), CSS px. */
 export const DESK_EDGE_PX = 12;
 export const DESK_GAP_PX = 2;
 /** The deck's bottom padding (8 px) under DROP, and the instrument half's bottom padding under the harmony chips. */

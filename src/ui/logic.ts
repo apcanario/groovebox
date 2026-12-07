@@ -94,22 +94,20 @@ export function stripState(i: number, s: StripInput): StripView {
 }
 
 /**
- * Width of each printable ASCII character (space to "~") at 10 px in the larger of the app's two faces, in px:
- * Anton in capitals with the strip's 0.02em spacing, and Newsreader 500 (spec 8.12). Measured in Chrome from the
- * app's own font files by tools/glyph_widths.py, rounded up to 0.1, plus 0.1. Anything else counts as WIDE_PX.
+ * Width of each printable ASCII character (space to "~") in DM Sans at 10 px with the strip's letter
+ * spacing, in px: measured in Chrome, rounded up, plus 0.1. Anything else counts as WIDE_PX.
  */
 const GLYPH_PX = [
-  2.7, 3.3, 4.6, 6.6, 6.6, 10.9, 8.1, 2.5, 3.5, 3.5, 4.9, 5.6, 2.9, 4.1, 2.9, 4.5, 6.6, 6.6, 6.6, 6.6, 6.6, 6.6, 6.6, 6.6,
-  6.6, 6.6, 3.1, 3.2, 5.6, 5.6, 5.6, 5.8, 9.5, 8.2, 7.4, 7.7, 8.4, 7.4, 6.9, 8.3, 9.0, 4.2, 5.5, 8.3, 6.9, 11.0, 8.6, 8.4,
-  7.1, 8.4, 7.7, 6.5, 7.7, 8.5, 8.0, 11.1, 8.3, 7.8, 7.0, 3.9, 4.5, 3.9, 5.6, 4.3, 5.2, 5.7, 6.4, 5.3, 6.6, 5.6, 4.4, 5.9,
-  6.7, 3.5, 5.0, 6.5, 4.3, 9.8, 6.8, 6.2, 6.6, 6.4, 5.1, 5.1, 4.4, 6.5, 6.4, 8.7, 6.1, 6.3, 5.3, 3.8, 3.0, 3.8, 5.6,
+  3.0, 2.8, 3.3, 8.4, 6.1, 8.2, 7.7, 1.9, 4.1, 4.1, 5.1, 5.8, 2.2, 5.8, 2.3, 3.2, 7.2, 3.5, 6.1, 6.3, 6.4, 6.4, 6.6, 5.7,
+  6.4, 6.6, 2.4, 2.6, 5.8, 5.8, 5.8, 5.6, 10.4, 7.0, 6.4, 7.5, 7.2, 6.0, 5.7, 7.9, 7.2, 2.7, 5.4, 6.2, 5.6, 8.8, 7.3, 8.1,
+  6.1, 8.1, 6.3, 6.1, 6.0, 6.9, 7.0, 10.0, 6.4, 6.1, 5.8, 3.5, 3.0, 3.5, 6.6, 6.9, 2.5, 5.8, 6.6, 6.1, 6.6, 6.0, 3.7, 5.9,
+  6.1, 2.7, 2.8, 5.4, 2.6, 9.3, 6.1, 6.3, 6.6, 6.6, 4.0, 5.4, 4.3, 6.1, 5.6, 8.0, 5.3, 5.9, 4.9, 4.6, 2.7, 4.6, 5.8,
 ];
 const WIDE_PX = 13;
 const ELLIPSIS = "…";
-/** The ellipsis, measured the same way. */
-export const ELLIPSIS_PX = 7.6;
+const ELLIPSIS_PX = 6;
 
-/** Estimated width of `text` at 10 px (an upper bound for Anton in capitals and for Newsreader 500). */
+/** Estimated width of `text` at 10 px (an upper bound for DM Sans). */
 export function textPx(text: string): number {
   let w = 0;
   for (const ch of text) {
@@ -157,7 +155,7 @@ export function fitSize(start: number, fits: (px: number) => boolean, min = 10, 
 // ---- Chord sequence edits (each returns a new array, or the same one when refused) ----
 
 /** Each chord of the key by colour, its place in the key fixing it (Simple draws chords as coloured blocks, spec 8.4). */
-export const CHORD_COLOR: readonly string[] = ["var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)", "var(--paper)"];
+export const CHORD_COLOR: readonly string[] = ["var(--coral)", "var(--orange)", "var(--yellow)", "var(--teal)", "var(--blue)", "var(--purple)", "var(--text)"];
 
 export function addChord(seq: ChordStep[], degree: number): ChordStep[] {
   if (seq.length >= MAX_CHORDS) return seq;
@@ -373,15 +371,15 @@ export const SIMPLE_WAVE_LABEL: Record<string, string> = { sawtooth: "Buzzy", sq
 
 /** Each macro dial's colour, as in docs/design/look/ (Busy purple, Evolve yellow, Bright orange, Space teal). */
 export const MACRO_COLOR: Record<string, string> = {
-  busy: "var(--paper)",
-  evolve: "var(--paper)",
-  bright: "var(--paper)",
-  space: "var(--paper)",
-  punch: "var(--paper)",
-  hats: "var(--paper)",
-  swing: "var(--paper)",
-  weight: "var(--paper)",
-  level: "var(--paper)",
+  busy: "var(--purple)",
+  evolve: "var(--yellow)",
+  bright: "var(--orange)",
+  space: "var(--teal)",
+  punch: "var(--coral)",
+  hats: "var(--yellow)",
+  swing: "var(--purple)",
+  weight: "var(--blue)",
+  level: "var(--teal)",
 };
 
 // ---- The kick quadrant (F2, spec 10.5) ----------------------------------------------------
@@ -529,25 +527,25 @@ const amount = (key: LeadKnobKey, label: string, color: string): LeadDial => ({ 
 /** The lead's pages in Advanced (spec 8.5): Notes and Feel for every style, six dials each; Pulse's own three. */
 export const LEAD_PAGES: { notes: readonly LeadDial[]; feel: readonly LeadDial[]; pulse: readonly LeadDial[] } = {
   notes: [
-    amount("density", "Busy", "var(--paper)"),
-    amount("lock", "Lock", "var(--paper)"),
-    { key: "shape", label: "Shape", min: 0, max: LEAD_SHAPES.length - 1, step: 1, color: "var(--paper)" },
-    amount("range", "Range", "var(--paper)"),
-    amount("register", "Register", "var(--paper)"),
-    amount("tension", "Tension", "var(--paper)"),
+    amount("density", "Busy", "var(--purple)"),
+    amount("lock", "Lock", "var(--coral)"),
+    { key: "shape", label: "Shape", min: 0, max: LEAD_SHAPES.length - 1, step: 1, color: "var(--yellow)" },
+    amount("range", "Range", "var(--orange)"),
+    amount("register", "Register", "var(--blue)"),
+    amount("tension", "Tension", "var(--teal)"),
   ],
   feel: [
-    amount("noteLength", "Note length", "var(--paper)"),
-    { key: "phrase", label: "Phrase", min: 0, max: PHRASE_BARS.length - 1, step: 1, color: "var(--paper)" },
-    amount("variation", "Variation", "var(--paper)"),
-    amount("repeats", "Repeats", "var(--paper)"),
-    amount("slide", "Slide", "var(--paper)"),
-    amount("accent", "Accent", "var(--paper)"),
+    amount("noteLength", "Note length", "var(--purple)"),
+    { key: "phrase", label: "Phrase", min: 0, max: PHRASE_BARS.length - 1, step: 1, color: "var(--coral)" },
+    amount("variation", "Variation", "var(--yellow)"),
+    amount("repeats", "Repeats", "var(--orange)"),
+    amount("slide", "Slide", "var(--blue)"),
+    amount("accent", "Accent", "var(--teal)"),
   ],
   pulse: [
-    { key: "hits", label: "Hits", min: 1, max: 16, step: 1, color: "var(--paper)" },
-    { key: "rotate", label: "Rotate", min: 0, max: 15, step: 1, color: "var(--paper)" },
-    { key: "length", label: "Length", min: 2, max: 16, step: 1, color: "var(--paper)" },
+    { key: "hits", label: "Hits", min: 1, max: 16, step: 1, color: "var(--purple)" },
+    { key: "rotate", label: "Rotate", min: 0, max: 15, step: 1, color: "var(--blue)" },
+    { key: "length", label: "Length", min: 2, max: 16, step: 1, color: "var(--yellow)" },
   ],
 };
 
@@ -779,6 +777,20 @@ export function laneRects(
 export function playhead(step: number, sinceMs: number, stepMs: number, still: boolean): number {
   if (still || stepMs <= 0) return step;
   return step + Math.max(0, Math.min(1, sinceMs / stepMs));
+}
+
+/**
+ * How bright an instrument's label flashes (0..1) at playhead `p` (in steps): full on a note's start,
+ * fading over 1.5 steps. Only notes that start in this bar count (not those held over).
+ */
+export function flashLevel(notes: readonly { step: number; shift: number; held?: boolean }[], p: number): number {
+  let best = Infinity;
+  for (const n of notes) {
+    if (n.held) continue;
+    const since = p - (n.step + n.shift);
+    if (since >= 0 && since < best) best = since;
+  }
+  return best === Infinity ? 0 : Math.max(0, 1 - best / 1.5);
 }
 
 /**

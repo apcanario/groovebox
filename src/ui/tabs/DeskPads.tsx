@@ -40,10 +40,11 @@ function RowHead({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
     <button
       class="rowhead deskrow"
       data-row={id}
-      style={{ "--c": INST_COLOR[id] }}
+      style={{ "--c": INST_COLOR[id], "--f": `var(--f-${id})` }}
       aria-label={`${INST_NAME[id]}: ${sub}. Tap to open its panel`}
       onClick={() => ctx.goTab(id)}
     >
+      <i class="flash" aria-hidden="true" />
       <b>
         <InstName id={id} />
       </b>

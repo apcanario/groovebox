@@ -1,52 +1,43 @@
 /*
- * Groovebox: the look (spec 8.12, the signature look in dark mode; source docs/design/SIGNATURE-UI.md).
- * Two neutrals and seven hues, as the tokens below and nothing else; no radius but the record dot; no shadow,
- * glow, blur or tint; the only gradients are the hatch (next bar) and the XY pad's dot grid. Two faces, shipped
- * with the app: Anton (names, numbers, in capitals) and Newsreader (what things are set to, sentence case).
- * Every control at least 48 px; no hover states; nothing scrolls. Motion comes from the custom properties set
- * by src/ui/motion.ts (--p, --p16, --beat); with the root class "still" nothing moves.
+ * Groovebox: the look (P1b, spec 8.12). A hardware faceplate, flat, in the existing colours: 3 px corners,
+ * tiles 2 px apart, groups 10 px apart, no shadows, no glow, no gradients but the moving band. One typeface,
+ * DM Sans, shipped with the app. Every control at least 48 px; no hover states; nothing scrolls.
+ *
+ * States (spec 8.12): on = filled with the colour, black text; off = dark with a 4 px edge of the colour;
+ * next bar = a hatched frame in the colour around a dark centre, with the words "Next bar"; playing
+ * section = filled teal; editing = a yellow inset line. Motion comes from the custom properties set by
+ * src/ui/motion.ts (--p, --p16, --beat, --f-*); with the root class "still" nothing moves.
  */
 @font-face {
-  font-family: "Anton";
+  font-family: "DM Sans";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 1000;
   font-display: block;
-  src: url("./assets/anton-latin-400.woff2") format("woff2");
-  /* Anton's own box is 1.5 em tall (ascent 1.18, descent 0.33) for capitals 0.86 em tall. Anton is set only in
-     capitals here, so its box is drawn to them: 1 em, the capitals centred, as Newsreader's box is 1 em. */
-  ascent-override: 92%;
-  descent-override: 8%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Newsreader";
-  font-style: normal;
-  font-weight: 400 500;
-  font-display: block;
-  src: url("./assets/newsreader-latin-opsz-wght.woff2") format("woff2-variations"), url("./assets/newsreader-latin-opsz-wght.woff2") format("woff2");
+  src: url("./assets/dm-sans-latin-wght.woff2") format("woff2-variations"), url("./assets/dm-sans-latin-wght.woff2") format("woff2");
 }
 
 :root {
   color-scheme: dark;
-  /* neutrals */
-  --ink: #0b0b0b;
-  --paper: #F1E9DA;
-  /* hues: always carry --ink text */
-  --salmon: #FF8F80;
-  --mint: #3FD0AC;
-  --sky: #5AA7F2;
-  --violet: #A98BF0;
-  --mustard: #FFC233;
-  --red: #F2503F;
-  --pistachio: #B6DB3F;
-  /* structure */
-  --rule: 2px; /* between tiles */
-  --outline: 2px; /* outlined elements; 1.5 px allowed under 28 px tall */
+  --bg: #0a0a0c;
+  --card: #18181d;
+  --line: #26262d;
+  --grid: #1f1f25;
+  --text: #f2f2f4;
+  --dim: #8d8d99;
+  --mute: #4a4a55;
+  --coral: #ff6b6b;
+  --orange: #f4a261;
+  --teal: #2a9d8f;
+  --blue: #457b9d;
+  --purple: #9b5de5;
+  --yellow: #e9c46a;
+  --body: "DM Sans", sans-serif;
   --hit: 48px; /* smallest touch target */
   --rowhead: 76px; /* the Play grid's row labels, and the strip's indent under them */
-  /* the two faces */
-  --display: "Anton", sans-serif;
-  --serif: "Newsreader", serif;
+  --pad: 12px; /* side margin of the frame */
+  --r: 3px; /* every tile, button, chip and pad */
+  --gap: 2px; /* tiles in a group: one panel */
+  --group: 10px; /* between groups */
   /* Motion (src/ui/motion.ts): playhead in steps, fraction of the bar, fraction of the beat. */
   --p16: -1;
   --p: 0;
@@ -63,11 +54,9 @@
 html,
 body {
   height: 100%;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--serif);
-  font-weight: 400;
-  font-optical-sizing: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
   overscroll-behavior: none;
   overflow: hidden;
   user-select: none;
@@ -100,19 +89,11 @@ button,
   white-space: nowrap;
 }
 button:disabled {
+  opacity: 0.4;
   cursor: default;
 }
-/* U2 b, c and the fixer (spec 8.12, States; U2 review S3): disabled is its content at 55%, the tile unchanged,
-   everywhere: every tab's body, the header, the vibe control, the strip, the transport, every sheet and both pickers.
-   A button that can be disabled carries its words in an element. */
-button:disabled {
-  opacity: 1;
-}
-button:disabled > * {
-  opacity: 0.55;
-}
 
-/* Icons: Material Symbols Sharp, weight 400, beside their word. */
+/* Icons: Material Symbols outlined, weight 300, beside their word. */
 .ic {
   width: 1.35em;
   height: 1.35em;
@@ -133,8 +114,8 @@ button:disabled > * {
 /* ---- the states, shared by every tile that has them -------------------------------- */
 
 /*
- * On: filled with the hue, text in ink. A change of state is a cut (spec 8.12, Motion): anything sounding is a
- * solid fill and does not move; the playhead and the beat marks carry the time.
+ * On: filled with the colour. The fill arrives with a quick wipe from the left (background position),
+ * and anything sounding carries a lighter band of its colour that travels across once per bar.
  */
 .tile.on,
 .cell.on,
@@ -142,8 +123,10 @@ button:disabled > * {
 .sec.playing,
 .chip.on,
 .mode.on {
-  background: var(--c);
-  color: var(--ink);
+  background: linear-gradient(90deg, var(--c) 50%, var(--card) 50%);
+  background-size: 220% 100%;
+  background-position: 0 0;
+  color: var(--bg);
 }
 .tile,
 .cell,
@@ -151,7 +134,20 @@ button:disabled > * {
 .sec,
 .chip,
 .mode {
-  background: var(--ink);
+  /* Twice the tile and a bit, so the half not shown never shows a sliver at the edge. */
+  background: linear-gradient(90deg, var(--c, var(--card)) 50%, var(--card) 50%);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  transition: background-position 0.14s ease-out;
+}
+.still .tile,
+.still .cell,
+.still .tog,
+.still .sec,
+.still .chip,
+.still .mode,
+.still .tabs .marker {
+  transition: none;
 }
 .sec.playing,
 .tile.on,
@@ -161,16 +157,41 @@ button:disabled > * {
   overflow: hidden;
   isolation: isolate;
 }
-/* Off: a ground tile, text in paper; no coloured edge. */
+.running .sec.playing::before,
+.running .tile.on:not(.pending)::before,
+.running .cell.on.live:not(.pending)::before,
+.running .tog.on:not(.pending)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--c), #fff 32%) 50%, transparent 90%) no-repeat;
+  background-size: 50% 100%;
+  background-position: calc(var(--p) * 300% - 100%) 0;
+  pointer-events: none;
+}
+/* Motion off: no band. Only the band: a queued tile's ::before is its hatched frame, which stays (P1b review E1). */
+.still .sec.playing:not(.pending)::before,
+.still .tile.on:not(.pending)::before,
+.still .cell.on:not(.pending)::before,
+.still .tog.on:not(.pending)::before {
+  display: none;
+}
+
+/* Off: dark, with a 4 px edge of its colour. */
 .tile.off:not(.pending),
 .cell.off:not(.pending),
 .tog.off:not(.pending) {
-  color: var(--paper);
+  box-shadow: inset 4px 0 0 var(--c);
+  color: var(--dim);
 }
 
 /*
- * Next bar (spec 8.12): a 7 px hatched frame in the hue (::before) around a ground centre that carries the words
- * (::after). The hatch marches one stripe a beat on --beat (U1 c); the bar line cuts the tile to its fill.
+ * Next bar: a hatched frame in the colour (::before, masked to a 5 px frame) around a dark centre, and a
+ * ring that pulses on each beat (::after). The hatching marches with the bar.
  */
 .sec.pending,
 .sec.playing.pending,
@@ -181,8 +202,9 @@ button:disabled > * {
 .tog.pending,
 .tog.on.pending {
   position: relative;
-  isolation: isolate;
-  color: var(--paper);
+  background-position: 100% 0;
+  box-shadow: none;
+  color: var(--c);
 }
 .sec.pending::before,
 .tile.pending::before,
@@ -191,10 +213,14 @@ button:disabled > * {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: repeating-linear-gradient(135deg, var(--c) 0 5px, var(--ink) 5px 11px);
-  background-size: 15.556px 15.556px;
-  background-position: calc(var(--beat) * 15.556px) 0;
+  border-radius: var(--r);
+  padding: 5px;
+  background: repeating-linear-gradient(-45deg, var(--c) 0 5px, transparent 5px 10px);
+  background-size: 14.142px 14.142px;
+  background-position: calc(var(--p) * 8 * 14.142px) 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
 }
 .sec.pending::after,
@@ -203,14 +229,11 @@ button:disabled > * {
 .tog.pending::after {
   content: "";
   position: absolute;
-  inset: 7px;
-  z-index: -1;
-  background: var(--ink);
+  inset: 0;
+  border-radius: var(--r);
+  border: 2px solid var(--c);
+  opacity: calc(0.75 * (1 - var(--beat)));
   pointer-events: none;
-}
-/* A pad of the grid carries no words: hatched whole. */
-.cell.pending::after {
-  display: none;
 }
 .still .sec.pending::before,
 .still .tile.pending::before,
@@ -218,14 +241,20 @@ button:disabled > * {
 .still .tog.pending::before {
   background-position: 0 0;
 }
+.still .sec.pending::after,
+.still .tile.pending::after,
+.still .cell.pending::after,
+.still .tog.pending::after {
+  opacity: 0;
+}
 
 /* ---- header: New jam, Songs, Simple / Advanced ---- */
 .hdr {
   flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 2fr);
-  gap: var(--rule);
-  padding: 8px 12px 0;
+  gap: var(--gap);
+  padding: 8px var(--pad) 0;
 }
 .hdr .btn {
   display: flex;
@@ -235,21 +264,23 @@ button:disabled > * {
   padding: 0 8px;
   min-width: 0;
 }
+#new-jam .ic {
+  color: var(--coral);
+}
 .modesw {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
   margin-left: 8px;
 }
 .modesw .btn {
-  color: var(--paper);
+  color: var(--dim);
 }
 .modesw .btn.on {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  box-shadow: none;
+  background: var(--coral);
+  color: var(--bg);
+  font-weight: 700;
 }
 
 /* ---- transport ---- */
@@ -257,13 +288,14 @@ button:disabled > * {
   flex: none;
   display: flex;
   align-items: stretch;
-  gap: var(--rule);
-  padding: var(--rule) 12px 8px;
+  gap: var(--gap);
+  padding: var(--gap) var(--pad) 8px;
 }
 .play,
 .rec {
   width: 56px;
   height: 52px;
+  border-radius: var(--r);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -271,13 +303,13 @@ button:disabled > * {
 }
 .play {
   width: 68px;
-  background: var(--red);
+  background: var(--coral);
 }
 .play i {
   display: block;
   width: 0;
   height: 0;
-  border-left: 18px solid var(--ink);
+  border-left: 18px solid var(--bg);
   border-top: 11px solid transparent;
   border-bottom: 11px solid transparent;
   margin-left: 4px;
@@ -286,57 +318,48 @@ button:disabled > * {
   width: 18px;
   height: 18px;
   border: 0;
-  background: var(--ink);
+  background: var(--bg);
   margin: 0;
 }
 .rec {
-  background: var(--ink);
+  background: var(--card);
 }
-.rec > i {
+.rec i {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: var(--outline) solid var(--red);
+  border: 2.5px solid var(--coral);
 }
-/* U2 a (C66 S4, spec 8.12 Type and the v4 phone images): the unit sits beside its number, not under it. */
 .pill {
   height: 52px;
   min-width: 56px;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   padding: 0 10px;
   display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 5px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   text-align: left;
   flex: none;
 }
-/* Numbers: Anton; each digit in a fixed box (.dg) so the number never shifts while it counts (spec 8.12, Type). */
+/* Large numbers: weight 800, tight; tabular, in a fixed box so they never shift. */
 .pill b {
   font-size: 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .pill span {
-  font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  color: var(--paper);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dim);
 }
 .pill.drag {
   touch-action: none;
-}
-.dg {
-  display: inline-block;
-  width: 0.5em;
-  text-align: center;
-  font-style: normal;
 }
 .pill.bar {
   flex: 1 1 0;
@@ -346,13 +369,13 @@ button:disabled > * {
 .pill.bar b {
   min-width: 3.6ch;
 }
-/* Beat marks (spec 8.12): four 11 px squares that fill in turn and empty on the bar line, so a full row is beat four;
-   paper when filled, a 1.5 px paper outline when not. */
+/* Four square beat lights; they step on each beat, the first brighter. */
 .beats {
   flex: 1 1 0;
   min-width: 48px;
   height: 52px;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -361,32 +384,28 @@ button:disabled > * {
 .beats i {
   width: 11px;
   height: 11px;
-  border: 1.5px solid var(--paper);
-  background: var(--ink);
+  background: var(--line);
 }
 .beats i.on {
-  background: var(--paper);
+  background: var(--dim);
+}
+.beats i.on.one {
+  background: var(--text);
 }
 
 /* ---- section strip ---- */
 .secs {
   flex: none;
   display: grid;
-  gap: var(--rule);
-  padding: 10px 12px 0;
+  gap: var(--gap);
+  padding: var(--group) var(--pad) 0;
 }
 .seclabel {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  padding-left: 8px;
-  background: var(--ink);
+  align-self: center;
   font-size: 11px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--paper);
+  color: var(--dim);
   white-space: nowrap;
 }
 /* P10d: the Play tab's strip is taller in both modes, so DROP's row sits on it at one place (spec 8.6). */
@@ -394,9 +413,10 @@ button:disabled > * {
   height: 64px;
 }
 .sec {
-  --c: var(--pistachio);
+  --c: var(--teal);
   height: 52px;
   touch-action: manipulation;
+  border-radius: var(--r);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -405,77 +425,38 @@ button:disabled > * {
 }
 .sec b {
   font-size: 24px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 .shell.atplay .sec b {
   font-size: 28px;
 }
-/* The word under the letter ("Playing", "Next bar", "Editing" or what the section is): Newsreader 500. */
 .sec span {
   font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  color: var(--paper);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dim);
   padding: 0 4px;
 }
 .sec.playing,
 .sec.playing span {
-  color: var(--ink);
+  color: var(--bg);
+}
+.sec.playing span {
+  opacity: 0.8;
 }
 .sec.edit:not(.pending) {
-  background: var(--paper);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--yellow);
 }
 .sec.edit:not(.pending) span {
-  color: var(--ink);
+  color: var(--yellow);
 }
-.sec.pending,
 .sec.pending span {
-  color: var(--paper);
+  color: var(--teal);
 }
 .sec.pending b {
-  color: var(--paper);
-}
-
-/*
- * U1 c (spec 8.12): the phone's frame runs edge to edge. The header, the strip and the transport have no side margin;
- * their tiles sit on paper, so the 2 px gap between two tiles is the paper rule, and a 2 px paper rule closes the header
- * and opens the transport. The header's top margin and the gap under it go to the tab's content (the part that
- * stretches). The 10 px over the strip and the 8 px under the transport stay ink for now: giving them back moves DROP's
- * row (it sits on the strip) and the tab bar, so they wait for U2 (a) with DROP (docs/reviews/U1.md). The tablet's
- * frame is U3's.
- */
-.shell:not(.tablet) > .hdr {
-  padding: 0 0 var(--rule);
-  background: var(--paper);
-}
-.shell:not(.tablet) > .hdr .modesw {
-  margin-left: 0;
-}
-.shell:not(.tablet) > .body {
-  padding-top: 0;
-}
-/* On the Play tab the strip is the grid's column labels (and DROP's row sits on it), so the tab's content runs edge to
-   edge with it, in both modes: the 12 px a side go to the lanes, the grid and DROP. Every other tab keeps its 12 px
-   until U2 (b) draws its screen. */
-.shell:not(.tablet) > .body {
-  /* U2 b (spec 8.12: no side margin): every phone tab runs edge to edge, as Play does since U2 a. */
-  padding-left: 0;
-  padding-right: 0;
-}
-.shell:not(.tablet) > .secs {
-  padding: 10px 0 0;
-  background: var(--paper);
-  background-clip: content-box;
-}
-.shell:not(.tablet) > .top {
-  padding: var(--rule) 0 0;
-  margin-bottom: 8px;
-  background: var(--paper);
+  color: var(--text);
 }
 
 /* ---- tab body ---- */
@@ -484,7 +465,7 @@ button:disabled > * {
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
-  padding: 8px 12px 0;
+  padding: 8px var(--pad) 0;
   display: flex;
   flex-direction: column;
 }
@@ -493,7 +474,7 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 /* One page of a tab: fills what is left; on a tall screen the XY pad below it takes the rest. */
 .page {
@@ -501,7 +482,7 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .roomy .page {
   flex: none;
@@ -509,9 +490,7 @@ button:disabled > * {
 /* Names: weight 800, tight. */
 .head {
   font-size: 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -521,12 +500,10 @@ button:disabled > * {
   min-width: 0;
 }
 .head .sub {
-  font-size: 12.5px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dim);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -550,21 +527,14 @@ button:disabled > * {
   gap: 10px;
 }
 /* A group heading over a chip row (small labels): one line, sentence case. */
-/* A group heading over a chip row: a row of its own, its icon and its name; not a control. Spec 8.12 makes it 20 px
-   tall; it stays 14 px until the frame gives the margin and the group gap back (U1 c, U2), since 6 px more per heading
-   moves controls and overflows the short phone and the tablet panels (docs/reviews/U1.md, carried). */
 .glabel {
   flex: none;
   font-size: 11px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   line-height: 14px;
   letter-spacing: 0.02em;
-  color: var(--paper);
+  color: var(--dim);
   white-space: nowrap;
-  /* Bundle 15 player M1: inset 12 px from the edge, as v4 draws a heading; not a control, nothing moves. */
-  padding: 0 12px;
 }
 .roomy .glabel {
   margin-top: 4px;
@@ -593,27 +563,16 @@ button:disabled > * {
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
   min-width: 0;
 }
-/* Toasts and notes (spec 8.12, Screen by screen): a paper tile with ink Newsreader text, where it shows today. The
-   12 px each side is the tab margin slice (b) gave back, so a note wraps where it did. A line kept empty to hold its
-   place (.blank) shows nothing. */
 .note {
   font-size: 12px;
-  font-weight: 500;
   line-height: 1.3;
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0 12px;
-}
-.note.blank {
-  background: none;
+  color: var(--dim);
 }
 .err {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0 12px;
+  color: var(--coral);
   font-size: 13px;
   margin-bottom: 10px;
 }
@@ -623,54 +582,47 @@ button:disabled > * {
   min-height: var(--hit);
   min-width: var(--hit);
   padding: 0 14px;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .btn.wide {
   width: 100%;
-  color: var(--paper);
+  color: var(--dim);
 }
 .btn.danger {
-  color: var(--paper);
+  color: var(--coral);
 }
 
 /* ---- lanes (spec 8.12): the bar as notes, a faint line every beat, one playhead ---- */
 .lane {
   position: relative;
   min-width: 0;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   overflow: hidden;
 }
-/* Spec 8.12: a dashed 1 px paper line on every beat. The spec's 35% is not an opacity the look allows (0.55, 0, 1):
-   the line is at 0.55 (docs/reviews/U1.md, carried). */
 .lane .bl {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 0;
-  border-left: 1px dashed var(--paper);
-  opacity: 0.55;
+  width: 1px;
+  background: var(--line);
 }
 .lane .n {
   position: absolute;
   background: var(--c);
   min-width: 2px;
+  /* A note brightens while the playhead is over it. */
+  opacity: calc(0.62 + 0.38 * clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
 }
-/* Spec 8.12: a note is drawn in paper while the playhead is on it (--s <= --p16 < --e): a paper layer shown by a
-   transform, 1 on the note and 0 off it, with no render per frame. */
-.lane .n::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--paper);
-  transform: scaleX(calc(clamp(0, (var(--p16) - var(--s)) * 1000 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 1000, 1)));
+.still .lane .n {
+  opacity: 1;
 }
 .lane.off .n {
-  background: var(--paper);
-  opacity: 0.55;
+  background: var(--mute);
+  opacity: 0.7;
 }
 /* The playhead: a track the width of the lanes, moved by --p, holding a 2 px line at its left edge. */
 .ph {
@@ -689,7 +641,7 @@ button:disabled > * {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--paper);
+  background: var(--text);
 }
 /* On instrument tabs the lane sits above the controls. */
 /* 40 px tall, so the drum lane's three rows read (P1b review M5). */
@@ -709,7 +661,7 @@ button:disabled > * {
 .lanerow {
   flex: none;
   display: flex;
-  gap: var(--rule);
+  gap: var(--gap);
   align-items: stretch;
 }
 .lanerow .lane {
@@ -724,10 +676,8 @@ button:disabled > * {
   gap: 8px;
   padding: 0 12px;
   background: var(--c);
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  color: var(--bg);
+  font-weight: 700;
 }
 
 /* ---- Play tab: Simple "Now" lanes, Advanced "Song" grid sitting on the strip ---- */
@@ -737,7 +687,7 @@ button:disabled > * {
   display: grid;
   grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
   grid-template-rows: repeat(5, minmax(48px, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
   position: relative;
 }
 .nowlist .lane {
@@ -748,7 +698,7 @@ button:disabled > * {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(38% + var(--rule));
+  left: calc(38% + var(--gap));
   right: 0;
   overflow: hidden;
   pointer-events: none;
@@ -758,6 +708,7 @@ button:disabled > * {
   --f: 0;
   min-height: var(--hit);
   min-width: 0;
+  border-radius: var(--r);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -767,55 +718,64 @@ button:disabled > * {
   text-align: left;
   touch-action: manipulation;
   position: relative;
-  color: var(--paper);
+  color: var(--text);
 }
 .tile b {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-size: 19px;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
-/* U2 a (spec 8.12, Type): a tile's sub-label (what an instrument plays, "All 25 vibes", "Next bar") is Newsreader 500,
-   sentence case. */
 .tile > span {
-  font-size: 12.5px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 .tile.on {
-  color: var(--ink);
+  color: var(--bg);
+}
+.tile.on > span {
+  opacity: 0.8;
 }
 .tile.pending > span {
-  color: var(--paper);
+  color: var(--c);
 }
 .tile.pending b {
-  color: var(--paper);
+  color: var(--text);
+}
+/* The label brightens briefly on each note it plays (--f from the motion loop). */
+.tile .flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: calc(var(--f) * 0.22);
+  pointer-events: none;
+  z-index: -1;
+}
+.tile.off .flash,
+.tile.pending .flash,
+.still .tile .flash {
+  display: none;
 }
 /* P10d (C23 M1): the grid fills the tab above DROP's row, so no empty band is left above it; rows never under 48. */
 .grid {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
-  gap: var(--rule);
+  gap: var(--gap);
   grid-template-rows: repeat(5, minmax(48px, 1fr));
 }
-/* U2 a (spec 8.12, Advanced Play): row heads are ground tiles, the icon and the name in paper (a hue on the ground is
-   only for a live value). */
 .rowhead {
   min-height: var(--hit);
   min-width: 0;
-  background: var(--ink);
-  color: var(--paper);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--c);
   font-size: 13px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
   text-align: left;
   padding: 0 8px;
   display: flex;
@@ -829,38 +789,37 @@ button:disabled > * {
 .cell {
   min-height: var(--hit);
   min-width: var(--hit);
+  border-radius: var(--r);
 }
 .cell.live:not(.on):not(.pending) {
+  box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1px var(--line);
 }
 
-/* ---- sheets (spec 8.12, Sheets): the section's, Songs, the take, the effect and drum sound pickers, the vibe
-   picker. A sheet fills the screen; there is no shade and nothing shows behind it. Its title is a band across the
-   top in its owner's hue (--band: the effect picker its instrument's, the vibe picker red, a playing section's
-   pistachio), in paper where there is no owner, its name in ink Anton. The rows stay at the bottom, where they were
-   (the same 24 px under them); the ground between is the sheet's own. Tiles run edge to edge: no side margin; on a
-   screen wider than 480 px the rows keep the 480 px column they had, centred, and the band runs across. */
-.sheet {
-  --side: max(0px, calc((100vw - 480px) / 2));
+/* ---- sheet (section options, songs, take) ---- */
+.shade {
   position: fixed;
   inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   z-index: 10;
-  background: var(--ink);
-  padding: 0 var(--side) 24px;
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  border-radius: var(--r) var(--r) 0 0;
+  padding: 18px 14px 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  overflow: hidden;
+  gap: var(--group);
 }
-.sheet > h2 {
-  flex: none;
-  margin: 0 calc(-1 * var(--side)) auto;
-  padding: 9px 14px;
-  background: var(--band, var(--paper));
-  color: var(--ink);
-  font-size: 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+.sheet h2 {
+  font-size: 20px;
+  font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -869,84 +828,62 @@ button:disabled > * {
 }
 .rename {
   display: flex;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .rename input {
-  font-family: var(--serif);
-  font-weight: 400;
   flex: 1;
   min-width: 0;
   min-height: var(--hit);
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   padding: 0 14px;
   font-size: 16px;
   user-select: text;
   -webkit-user-select: text;
-  outline: var(--outline) solid var(--paper);
-  outline-offset: calc(-1 * var(--outline));
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .rename input:focus {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--yellow);
 }
 .menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .btn.on {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-/* ---- tile and rule (spec 8.12) ----
-   Tiles run edge to edge with a 2 px gap between them, and the gap shows paper: a row or grid whose tiles fill every
-   cell is paper behind its ground tiles, so the rule is the gap showing, not a border. A grid's empty filler cell is a
-   ground tile. Grids that may leave space below their tiles (.dials) and the gaps between groups wait for the frame
-   (U1 c, U2), where the margin and the group gap are given back. */
-.sends,
-.chips,
-.row5,
-.row2,
-.row6,
-.seg,
-.drumseq,
-.lanerow,
-.nowlist,
-.faders {
-  background: var(--paper);
-}
-.chips > i {
-  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--yellow);
 }
 
 /* ---- chips ---- */
-/* Spec 8.12: options and items (a style, a patch, a beat, a wave, a feel, a page chip) in Newsreader 400, sentence case. */
 .chip {
-  --c: var(--chip, var(--paper));
+  --c: var(--chip, var(--purple));
   min-height: var(--hit);
   min-width: 0;
-  font-size: 15px;
-  font-family: var(--serif);
-  font-weight: 400;
-  color: var(--paper);
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.chip.on {
+  font-weight: 700;
 }
 .chordtab {
-  --chip: var(--paper);
+  --chip: var(--yellow);
 }
 .row5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .row2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .row6 {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 
 /* ---- Chords tab ---- */
@@ -956,13 +893,14 @@ button:disabled > * {
   grid-template-rows: repeat(2, minmax(48px, 1fr));
   flex: 0 1 126px;
   min-height: 0;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .degree,
 .step {
   min-height: var(--hit);
   min-width: var(--hit);
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -972,21 +910,16 @@ button:disabled > * {
 .degree b,
 .step b {
   font-size: 20px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 .degree span,
 .step span {
-  /* 8.12 Chords, Advanced: the chord's name in Newsreader under the numeral ("Am", not "AM"). */
-  font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--paper);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dim);
 }
 .seq {
   display: grid;
@@ -994,29 +927,24 @@ button:disabled > * {
   grid-template-rows: repeat(2, minmax(48px, 1fr));
   flex: 0 1 126px;
   min-height: 0;
-  gap: var(--rule);
+  gap: var(--gap);
   margin-top: 8px;
 }
-/* 8.12 Chords, Advanced: in the progression row the chord sounding now is pistachio and the chord picked for editing
-   is paper (picked wins where both); the rest are ground tiles. */
 .step {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--yellow);
+  color: var(--bg);
 }
 .step span {
-  color: var(--paper);
-}
-.step.playing {
-  background: var(--pistachio);
-  color: var(--ink);
+  color: var(--bg);
+  opacity: 0.75;
 }
 .step.on {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--card);
+  color: var(--yellow);
+  box-shadow: inset 0 0 0 2px var(--yellow);
 }
-.step.playing span,
 .step.on span {
-  color: var(--ink);
+  color: var(--yellow);
 }
 /* ---- Simple Chords (P4, spec 8.4): feel, four cards, Lower / More chords / Higher ---- */
 .btn.cvibe {
@@ -1027,24 +955,21 @@ button:disabled > * {
   align-items: center;
   gap: 4px;
   padding: 0 8px 0 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .btn.cvibe span {
   min-width: 0;
 }
 .btn.cvibe.borrowed {
-  background: var(--paper);
-  color: var(--ink);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--yellow);
+  color: var(--yellow);
 }
 .feels {
   flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--rule);
-  margin-top: calc(10px - var(--rule));
+  gap: var(--gap);
+  margin-top: calc(var(--group) - var(--gap));
 }
 /* Two rows of three at every size, as groovebox-3 (P4 review M5). */
 .feels .chip {
@@ -1053,13 +978,7 @@ button:disabled > * {
 }
 /* The feel and page over the cards (groovebox-3's "Dreamy · 1 of 2"). */
 .glabel.cardline {
-  margin-top: var(--rule);
-  /* A hint (the feel and the page): Newsreader 500, sentence case (8.12 Type). */
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: 12px;
-  text-transform: none;
-  letter-spacing: 0;
+  margin-top: var(--gap);
 }
 /* On a phone of 640 to 759 px the four cards sit two by two; taller, one under another as in groovebox-3. */
 .cards {
@@ -1068,8 +987,8 @@ button:disabled > * {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(var(--hit), 1fr));
-  gap: var(--rule);
-  margin-top: calc(10px - var(--rule));
+  gap: var(--gap);
+  margin-top: calc(var(--group) - var(--gap));
 }
 .tile.card {
   min-height: var(--hit);
@@ -1085,12 +1004,9 @@ button:disabled > * {
   grid-area: name;
   display: block;
   min-width: 0;
-  /* U2 b (spec 8.12, Type): a progression's name is an option, Newsreader 400. */
   font-size: 16px;
-  font-family: var(--serif);
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 .card .blocks {
@@ -1106,14 +1022,14 @@ button:disabled > * {
 .card .blocks i {
   flex-basis: 0;
   min-width: 4px;
+  border-radius: 2px;
 }
 .card small {
   grid-area: word;
-  /* "Playing", "Next bar": Newsreader 500 (spec 8.12, Type). */
-  font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  color: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--c);
 }
 @media (min-height: 760px) {
   .cards {
@@ -1132,70 +1048,31 @@ button:disabled > * {
   }
 }
 .card.playing:not(.pending) {
-  background: var(--pistachio);
-  color: var(--ink);
-}
-.card.playing:not(.pending) small {
-  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--c);
 }
 .row3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .cardtools {
   flex: none;
-  margin-top: calc(10px - var(--rule));
+  margin-top: calc(var(--group) - var(--gap));
 }
 .cardtools .btn {
   padding: 0 6px;
 }
 .cardtools .more {
-  color: var(--paper);
+  color: var(--yellow);
 }
 .seqtools {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .seqtools .btn {
   padding: 0 6px;
   font-size: 14px;
-}
-
-/*
- * U2 fixer (spec 8.12 Shapes; U2 review E6): on a phone a group heading is a 20 px row of its own, and between groups
- * and between dials the 2 px gap shows as a paper rule. The rule is drawn in the gap itself: a heading's ::before fills
- * the 2 px above it, and a dial (or a Chords card, feel or tool) paints the 2 px around it with an outline, so nothing
- * moves and no tile changes size. Chords' 10 px between its groups goes to the cards, which stretch.
- */
-.shell:not(.tablet) .glabel {
-  position: relative;
-  height: 20px;
-  line-height: 20px;
-}
-.shell:not(.tablet) .glabel::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(-1 * var(--rule));
-  height: var(--rule);
-  background: var(--paper);
-}
-.shell:not(.tablet) .roomy .glabel {
-  margin-top: 0;
-}
-.shell:not(.tablet) .dials > *,
-.shell:not(.tablet) .feels > *,
-.shell:not(.tablet) .cards > *,
-.shell:not(.tablet) .cardtools > * {
-  outline: var(--rule) solid var(--paper);
-}
-.shell:not(.tablet) .feels,
-.shell:not(.tablet) .cards,
-.shell:not(.tablet) .cardtools {
-  margin-top: 0;
 }
 
 /* ---- On / Off of an instrument ---- */
@@ -1203,23 +1080,22 @@ button:disabled > * {
   min-width: 72px;
   height: var(--hit);
   padding: 0 14px;
+  border-radius: var(--r);
   flex: none;
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .tog.on {
-  color: var(--ink);
+  color: var(--bg);
 }
 
-/* ---- Dial (spec 8.12): a 2 px track, the value as a square-cut arc, the value in the centre, name under ---- */
+/* ---- Dial (spec 8.12): square-cut arc, three ticks, white pointer, value 800, name under ---- */
 /* Dials fill the rows they get: from 64 px (a short phone) up to 120 px. */
 .dials {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(64px, 104px);
-  gap: var(--rule);
+  gap: var(--gap);
   flex: 1 1 0;
   min-height: 0;
   align-content: start;
@@ -1236,7 +1112,8 @@ button:disabled > * {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .dial {
-  background: var(--ink);
+  background: var(--card);
+  border-radius: var(--r);
   min-height: 64px;
   min-width: var(--hit);
   display: flex;
@@ -1266,39 +1143,38 @@ button:disabled > * {
   fill: none;
   stroke-linecap: butt;
 }
-/* Spec 8.12 and 9.5: a dial moved by something other than a finger (a punch pad, the filter LFO, Morph) shows where
-   that puts it as one short 2 px paper line across the track (--mv its place, --mo shown). The element is a radius
-   of the ring turned to the place; its line is the outer part, from 24 to 36 of the drawing's 78 (the ring at 30). */
+/* T3 (spec 9.5): the ghost pointer of a dial moved by a punch pad or the filter LFO (--mv its place, --mo shown). */
 .dial .ghost {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46.15%;
-  height: 2px;
-  margin-top: -1px;
+  width: 46%;
+  height: 3px;
+  margin-top: -1.5px;
+  box-sizing: border-box;
+  border-right: 9px solid var(--text);
   transform-origin: 0 50%;
-  transform: rotate(calc(135deg + 270deg * var(--mv, 0))) scaleX(clamp(0, var(--mo, 0) * 1000, 1));
+  transform: rotate(calc(135deg + 270deg * var(--mv, 0)));
+  opacity: calc(var(--mo, 0) * 0.7);
   pointer-events: none;
-}
-.dial .ghost::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 66.67%;
-  right: 0;
-  background: var(--paper);
 }
 .still .dial .ghost {
   display: none;
 }
-/* Spec 8.12: a 2 px paper track and the value as an 11 px square-cut arc; no ticks, no pointer. */
+.dial .track,
+.dial .arc {
+  stroke-width: 8;
+}
 .dial .track {
-  stroke: var(--paper);
+  stroke: #2c2c34;
+}
+.dial .ticks {
+  stroke: var(--dim);
   stroke-width: 2;
 }
-.dial .arc {
-  stroke-width: 11;
+.dial .pointer {
+  stroke: var(--text);
+  stroke-width: 2.5;
 }
 /* The value sits inside the ring: its box is the ring's inner square, and text is fitted to it. */
 .dial .val {
@@ -1309,9 +1185,7 @@ button:disabled > * {
   align-items: center;
   justify-content: center;
   font-size: 19px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1325,47 +1199,50 @@ button:disabled > * {
   gap: 3px;
   max-width: 100%;
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.2;
   margin-top: 3px;
   pointer-events: none;
 }
 
-/* ---- XY pad (spec 8.12): the dot grid (paper dots on ink), two 2 px lines, a square handle, readout in the corner ---- */
+/* ---- XY pad (spec 8.12): dot grid, hairline crosshairs, readout in the corner ---- */
 .xy {
   --hd: 48px;
   position: relative;
   flex: 1 1 0;
   min-height: 120px;
-  background: radial-gradient(var(--paper) 1.5px, var(--ink) 1.5px) 0 0 / 20px 20px;
+  border-radius: var(--r);
+  background: var(--card);
   overflow: hidden;
   touch-action: none;
 }
 .xy > * {
   pointer-events: none;
 }
+.xy .dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #34343e;
+}
 .xy .hx,
 .xy .hy {
   position: absolute;
-  /* U2 b (spec 8.12, Screen by screen): every XY pad's lines and handle are in the instrument's hue. */
-  background: var(--c, var(--paper));
+  background: var(--orange);
 }
 .xy .hx {
   left: 0;
   right: 0;
   top: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fy, 0.4));
-  height: 2px;
-  margin-top: -1px;
+  height: 1px;
 }
 .xy .hy {
   top: 0;
   bottom: 0;
   left: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fx, 0.6));
-  width: 2px;
-  margin-left: -1px;
+  width: 1px;
 }
 /* The dot travels inside the pad by its radius, so it is whole at every value (P2 review M5). Its diameter is --hd,
    48 px; a small pad sets less (bundle 10 S1: at most half its short side). */
@@ -1376,7 +1253,8 @@ button:disabled > * {
   width: var(--hd);
   height: var(--hd);
   margin: calc(var(--hd) / -2) 0 0 calc(var(--hd) / -2);
-  background: var(--c, var(--paper));
+  border-radius: 50%;
+  background: var(--orange);
 }
 /* The axis names, like the readout, sit on a dark backing above the dot, so the dot never hides them (bundle 10 S1). */
 .xy .lx,
@@ -1385,13 +1263,12 @@ button:disabled > * {
   z-index: 1;
   left: 8px;
   padding: 1px 4px;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--paper);
+  color: var(--dim);
 }
 .xy .lx {
   bottom: 8px;
@@ -1406,14 +1283,12 @@ button:disabled > * {
   right: 8px;
   top: 6px;
   padding: 2px 4px;
-  background: var(--ink);
-  /* The readout in the hue on the ground: the one hue text 8.12 allows (a live value tied to a hue control). */
-  color: var(--c, var(--paper));
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
   font-size: 13px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--orange);
 }
 
 /* ---- Send bars ---- */
@@ -1421,64 +1296,38 @@ button:disabled > * {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
-/* Spec 8.12 (C47): the fill in the owner's hue from the left, in a track that stops where the value starts; the name
-   in ink on the fill and in paper on the ground; the value on the ground at the right, 10 px before the edge. */
 .send {
-  background: var(--ink);
+  background: var(--card);
+  border-radius: var(--r);
   height: var(--hit);
   position: relative;
   overflow: hidden;
   display: flex;
-  align-items: stretch;
-  padding: 0;
+  align-items: center;
+  padding: 0 12px;
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
   touch-action: none;
-}
-.send .strack {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  pointer-events: none;
 }
 .send .fill {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  background: var(--c);
+  pointer-events: none;
 }
-.send .sname {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding-left: 12px;
-  white-space: nowrap;
-  color: var(--paper);
-}
-.send .sname.on {
-  color: var(--ink);
+.send span,
+.send b {
+  position: relative;
+  pointer-events: none;
 }
 .send b {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 2.6em;
-  padding-left: 6px;
-  margin-right: 10px;
-  pointer-events: none;
-  font-size: 20px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1487,7 +1336,7 @@ button:disabled > * {
   flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .seg.two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1498,37 +1347,28 @@ button:disabled > * {
   justify-content: center;
   gap: 8px;
   min-height: var(--hit);
-  background: var(--ink);
-  color: var(--paper);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--dim);
   font-size: 14px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   min-width: 0;
   padding: 0 4px;
 }
 .seg button.on {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
 }
 .seg button.armed {
-  outline: var(--outline) solid var(--red);
-  outline-offset: calc(-1 * var(--outline));
-  color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--coral);
+  color: var(--coral);
 }
 .roomy .pager {
   margin-top: 8px;
 }
-/* Spec 8.12: a page chip is an item, Newsreader 400 in sentence case; the open page is paper. */
-.pager button,
-.pager button.on {
-  font-size: 15px;
-  font-family: var(--serif);
-  font-weight: 400;
-  text-transform: none;
+.pager button {
+  font-size: 14px;
 }
 .pager button {
   gap: 4px;
@@ -1538,14 +1378,32 @@ button:disabled > * {
   height: 16px;
 }
 
-/* ---- Tab bar (spec 8.12): icon over word; the tab in use is filled paper, a cut; no marker ---- */
+/* ---- Tab bar: icon over word; the marker slides to the chosen tab ---- */
 .tabs {
+  --ti: 0;
   flex: none;
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
-  background: var(--ink);
+  background: var(--card);
   padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs .marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 3px;
+  display: flex;
+  justify-content: center;
+  transform: translateX(calc(var(--ti) * 100%));
+  transition: transform 0.2s ease-out;
+  pointer-events: none;
+}
+.tabs .marker::before {
+  content: "";
+  width: 36%;
+  background: var(--tc);
 }
 .tab {
   min-height: 64px;
@@ -1556,11 +1414,9 @@ button:disabled > * {
   justify-content: center;
   gap: 5px;
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--paper);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--dim);
   white-space: nowrap;
 }
 .tab .ic {
@@ -1568,8 +1424,11 @@ button:disabled > * {
   height: 26px;
 }
 .tab.on {
-  background: var(--paper);
-  color: var(--ink);
+  color: var(--text);
+  font-weight: 700;
+}
+.tab.on .ic {
+  color: var(--c);
 }
 /* Under 384 px eight 48 px tabs do not fit in a row: two rows of four, all visible. */
 @media (max-width: 383px) {
@@ -1584,13 +1443,19 @@ button:disabled > * {
     width: 22px;
     height: 22px;
   }
+  /* Two rows: the marker underlines the chosen tab, so it never reads as the tab above. */
+  .tabs .marker {
+    width: 25%;
+    top: 49px;
+    transform: translate(calc(var(--ti4x) * 100%), calc(var(--ti4y) * 52px));
+  }
 }
 
 /* ---- Instrument tabs (G3): chips, pages, drum sequencer, meter ---- */
 .chips {
   flex: none;
   display: grid;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .chips .chip {
   padding: 0 4px;
@@ -1599,38 +1464,35 @@ button:disabled > * {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumseq .cell {
-  --c: var(--salmon);
+  --c: var(--coral);
   min-height: var(--hit);
   min-width: 0;
   font-size: 13px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--paper);
+  font-weight: 700;
+  color: var(--dim);
+  box-shadow: none;
 }
 .drumseq .cell.on {
-  color: var(--ink);
+  color: var(--bg);
 }
 .drumseq .cell.now {
-  background: var(--paper);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 .meter {
   flex: none;
   position: relative;
   height: var(--hit);
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   overflow: hidden;
   display: flex;
   align-items: center;
   padding: 0 12px;
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 /* T3 review S2: drawn by the motion loop (src/ui/motion.ts) as transforms only: the fill scaled from the left, the
@@ -1648,7 +1510,8 @@ button:disabled > * {
   top: 0;
   bottom: 0;
   width: 100%;
-  background: var(--paper);
+  background: var(--teal);
+  opacity: 0.55;
   transform-origin: left;
   transform: scaleX(0);
   pointer-events: none;
@@ -1659,7 +1522,7 @@ button:disabled > * {
   bottom: 0;
   left: 0;
   width: 2px;
-  background: var(--paper);
+  background: var(--coral);
   transform: translateX(0);
   pointer-events: none;
 }
@@ -1667,32 +1530,11 @@ button:disabled > * {
 .meter b {
   position: relative;
 }
-/* Spec 8.12: a paper fill on the ground with "Master" in ink on it (U1 review S2). The ink copy of the words covers
-   the meter and is clipped to the fill's fraction, --mf, which the motion loop writes with the fill. */
-.meter .mink {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  color: var(--ink);
-  clip-path: inset(0 calc((1 - var(--mf, 0)) * 100%) 0 0);
-  pointer-events: none;
-}
 .meter b {
   margin-left: auto;
   font-size: 14px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-/* A unit is Newsreader 500, never in capitals (8.12 Type). */
-.meter b .unit {
-  font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
 }
 
 /* ---- Layer tabs (G4) ---- */
@@ -1700,7 +1542,7 @@ button:disabled > * {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .modegroup {
   display: contents;
@@ -1722,32 +1564,29 @@ button:disabled > * {
   min-height: var(--hit);
   min-width: 0;
   padding: 0 6px;
+  border-radius: var(--r);
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--paper);
+  font-weight: 600;
+  color: var(--dim);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 .mode.on {
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .arprow {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 
 /* ---- Record and songs (G5) ---- */
-.rec.armed > i {
-  background: var(--red);
-  opacity: 0.55;
+.rec.armed i {
+  background: var(--coral);
+  opacity: 0.45;
 }
 .rec.recording,
 .rec.finishing {
@@ -1755,40 +1594,35 @@ button:disabled > * {
   min-width: 56px;
   padding: 0 10px;
   gap: 6px;
-  background: var(--red);
+  background: var(--coral);
 }
-/* Recording (spec 8.12): a red tile with an ink dot, cut out and back on each beat (.cut, the beat's first step: a
-   whole-step change, nothing fades). With motion off the dot stays. The dot is the button's own <i> (`>`), not the
-   timer's digit boxes (.dg), which are <i> too (U1 fixer 2: the timer read ':' only). */
-.rec.recording > i,
-.rec.finishing > i {
+/* Recording: the dot pulses with the beat. */
+.rec.recording i,
+.rec.finishing i {
   width: 12px;
   height: 12px;
   border: 0;
-  background: var(--ink);
+  background: var(--bg);
+  opacity: calc(0.35 + 0.65 * (1 - var(--beat)));
 }
-.rec.recording.cut > i {
-  visibility: hidden;
+.rec.finishing i,
+.still .rec.recording i {
+  opacity: 1;
 }
-.still .rec.recording.cut > i {
-  visibility: visible;
-}
-.rec.finishing > i {
-  opacity: 0.55;
+.rec.finishing i {
+  opacity: 0.5;
 }
 .rec b {
   font-size: 14px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--bg);
   white-space: nowrap;
 }
 .songlist {
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
   max-height: 40vh;
   overflow-y: auto;
 }
@@ -1799,25 +1633,17 @@ button:disabled > * {
   gap: 10px;
   text-align: left;
 }
-/* Songs (spec 8.12): the song's name in Newsreader, its date as a sub-label (Newsreader 500); the open song paper. */
 .btn.song span {
   min-width: 0;
-  font-size: 16px;
-  font-family: var(--serif);
-  font-weight: 400;
-  text-transform: none;
 }
 .btn.song small {
   font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
-  color: inherit;
+  font-weight: 400;
+  color: var(--dim);
   flex: none;
 }
 .btn.song.on {
-  background: var(--paper);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--yellow);
 }
 
 /* ---- Simple instrument tabs (P2, spec 8.3): picker, four macro dials, XY pad lowest ---- */
@@ -1857,7 +1683,7 @@ button:disabled > * {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .btn.seedbtn {
   display: flex;
@@ -1866,6 +1692,9 @@ button:disabled > * {
   gap: 8px;
   padding: 0 10px;
   min-width: 0;
+}
+.btn.seedbtn:disabled {
+  opacity: 0.45;
 }
 .lanerow .btn.seedbtn {
   flex: none;
@@ -1878,11 +1707,12 @@ button:disabled > * {
   flex: none;
   display: grid;
   /* F1 (spec 10.1): the dice, then the arrows either side of the vibe's name; the dice stands a little apart. */
-  /* U2 a (spec 8.12): ground tiles on paper rules; the 6 px that set the dice apart is given to the name, which stretches. */
-  grid-template-columns: var(--hit) var(--hit) minmax(0, 1fr) var(--hit);
-  gap: var(--rule);
-  margin-bottom: 10px;
-  background: var(--paper);
+  grid-template-columns: calc(var(--hit) + 6px) var(--hit) minmax(0, 1fr) var(--hit);
+  gap: var(--gap);
+  margin-bottom: var(--group);
+}
+.vibectl .vdice {
+  margin-right: 6px;
 }
 /* F1: with the dice beside the arrows, a phone under 400 px wide drops "All 25 vibes", so the vibe's name keeps its size. */
 @media (max-width: 399.98px) {
@@ -1922,15 +1752,16 @@ button:disabled > * {
  * and "This jam's vibe" in one grid of 13 rows (13 x 48 + 12 = 636 px).
  */
 .vibes {
-  --side: max(0px, calc((100vw - 480px) / 2));
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: var(--ink);
-  padding: 0 var(--side);
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--bg);
+  padding: 0 var(--pad);
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
   overflow: hidden;
 }
 @media (max-height: 647.98px) {
@@ -1941,31 +1772,23 @@ button:disabled > * {
 }
 @media (min-height: 720px) {
   .vibes {
-    padding: 8px var(--side) 10px;
-    gap: 10px;
+    padding: 8px var(--pad) 10px;
+    gap: var(--group);
   }
 }
-/* "This jam's vibe" (spec 8.12, The picker: a ground button, in Continue's place); paper while it is the one shown. */
 .btn.vcont {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--ink);
-  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--teal);
   font-size: 17px;
 }
-.btn.vcont.on {
-  background: var(--paper);
-  color: var(--ink);
-}
 .btn.vcont small {
-  color: inherit;
+  color: var(--teal);
   font-size: 13px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 /*
  * F7 (spec 8.6): with 25 vibes the borrowing picker's "This jam's vibe" is the grid's first cell, beside Signature, so
@@ -1979,9 +1802,7 @@ button:disabled > * {
   gap: 0;
   padding: 0 12px 0 16px;
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -1990,33 +1811,32 @@ button:disabled > * {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
-/* Spec 8.12 (The picker): a ground tile, the vibe's name in Anton, no coloured edge; the vibe loaded now is paper. */
+/* Spec 8.12: names at 800, tight; off is a dark tile with a 4 px edge of its colour, on is filled. */
 .vibe {
-  --c: var(--paper);
+  --c: var(--coral);
   min-height: var(--hit);
   min-width: 0;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: inset 4px 0 0 var(--c);
   display: flex;
   align-items: center;
   padding: 0 12px 0 16px;
   font-size: 17px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.02em;
   text-align: left;
 }
 /* F7 (spec 10.1): Signature's tile, first in the picker, a row of its own across both columns. */
 .vibe.vsig {
   grid-column: 1 / -1;
-  /* 8.12 The picker: Signature is the same tile at a larger size (22 px against 17). */
-  font-size: 22px;
 }
 .vibe.on {
   background: var(--c);
-  color: var(--ink);
+  box-shadow: none;
+  color: var(--bg);
 }
 .vnote {
   flex: none;
@@ -2032,44 +1852,24 @@ button:disabled > * {
  * F1 (spec 10.1): the vibe picker as a sheet. The sizes are picker.ts's (PICK_*): 12 px padding top and bottom, a 48 px
  * title row, 48 px tile rows with 2 px gaps, 10 px between parts, a 28 px line (48 px when it carries "More").
  */
-/* U2 c (spec 8.12, Sheets): the sheet fills the screen; the title row is the red band at the top, its 13 px over the
-   row taking the 12 px padding and 1 px edge the sheet had, so PICK_PAD's 25 px still add up (13 + 12). The rows keep
-   their place at the bottom; tiles run edge to edge. */
 .sheet.vpick {
-  padding: 0 var(--side) 12px;
-  gap: 10px;
+  padding: 12px var(--pad);
+  gap: var(--group);
 }
 .vphead {
   flex: none;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: calc(var(--hit) + 13px);
-  margin: 0 calc(-1 * var(--side)) auto;
-  padding: 13px 0 0 14px;
-  background: var(--band);
-}
-.vphead h2 {
-  align-self: center;
-  color: var(--ink);
-  font-size: 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  min-width: 0;
+  gap: var(--group);
+  min-height: var(--hit);
 }
 .btn.vsurprise {
-  color: var(--paper);
   flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .vpick .vibegrid {
   flex: none;
@@ -2078,47 +1878,38 @@ button:disabled > * {
 }
 .vother .vibe {
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .vline {
   flex: none;
   min-height: 28px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--paper);
+  gap: var(--group);
+  color: var(--dim);
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
   white-space: nowrap;
 }
 .vline.swap {
   min-height: var(--hit);
 }
-/* U2 c: the heading's word off the screen's edge, as a tile's name is (the row runs edge to edge). */
-.vpick .vline {
-  padding-left: 14px;
-}
 .vline i {
   flex: 1 1 0;
   min-width: 0;
   height: 1px;
-  background: var(--paper);
+  background: var(--line);
 }
 .btn.vmore {
   flex: none;
   /* One width for "More" and "Back", so the switch does not move when it flips. */
   min-width: 72px;
-  color: var(--paper);
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  color: var(--text);
+  font-weight: 700;
 }
 .chip.more {
-  color: var(--paper);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* ---- Lead screens (P6, spec 8.5 and 8.6) ---- */
@@ -2133,19 +1924,19 @@ button:disabled > * {
   gap: 2px;
   pointer-events: none;
 }
-/* Unlit segments at 55%, so the row of the phrase's bars reads as a row, not one beat marker (P6 review M2). */
+/* Unlit segments in --dim, so the row of the phrase's bars reads as a row, not one beat marker (P6 review M2). */
 .lane .phr i {
   flex: 1 1 0;
-  background: var(--paper);
+  background: var(--dim);
 }
 .lane .phr i.on {
-  background: var(--paper);
+  background: var(--text);
 }
 /* Advanced Layer, tall screen: Back and New idea on the name row (docs/design/look/ phone 3). */
 .headrow .seedpair {
   flex: none;
   display: flex;
-  gap: var(--rule);
+  gap: var(--gap);
   align-self: stretch;
 }
 .headrow .seedpair .btn.seedbtn {
@@ -2191,7 +1982,7 @@ button:disabled > * {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .tog.fxbtn {
   display: flex;
@@ -2204,9 +1995,7 @@ button:disabled > * {
   font-size: 15px;
 }
 .tog.fxbtn.off {
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .fxslots button span {
   white-space: nowrap;
@@ -2229,32 +2018,18 @@ button:disabled > * {
 }
 .btn.fxpick span {
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--paper);
+  font-weight: 600;
+  color: var(--dim);
 }
 .btn.fxpick b {
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
 }
-/* The effect picker sheet: twelve tiles, three across, on paper so the 2 px gaps are the rules (spec 8.12, Shapes). */
+/* The effect picker sheet: twelve tiles, three across. */
 .fxgrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--rule);
-  background: var(--paper);
-}
-/* U2 c (spec 8.12, Shapes: between two tiles a 2 px rule in paper, the gap showing): the picker's groups, the borrowing
-   grid and the saved songs sit on paper. Only where every cell holds a tile: the top group always fills its place; a
-   swapped-in group (a set height, "More") may not, so it keeps the ground. */
-.vpick .vibegrid[data-group="top"],
-.vpick .vibegrid:not([style]),
-.vibes .vibegrid,
-.songlist {
-  background: var(--paper);
+  gap: var(--gap);
 }
 .fxgrid .chip {
   display: flex;
@@ -2268,7 +2043,7 @@ button:disabled > * {
   flex: 1 1 0;
   min-height: 98px;
   display: flex;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .xyrow .xy {
   flex: 1 1 0;
@@ -2297,8 +2072,8 @@ button:disabled > * {
 /* Seven page chips (Drums with FX, a Pulse lead with FX, on a short phone): the row takes the side margins and each
    chip sets its icon over its word, as the tab bar does, so every chip stays 48 px wide. */
 .pager.many {
-  margin-left: calc(6px - 12px);
-  margin-right: calc(6px - 12px);
+  margin-left: calc(6px - var(--pad));
+  margin-right: calc(6px - var(--pad));
   gap: 1px;
 }
 .pager.many button {
@@ -2306,7 +2081,6 @@ button:disabled > * {
   gap: 1px;
   padding: 0 2px;
   font-size: 11.5px;
-  font-weight: 500;
 }
 .pager.many button .ic {
   width: 15px;
@@ -2322,7 +2096,6 @@ button:disabled > * {
   flex-direction: column;
   gap: 1px;
   font-size: 12px;
-  font-weight: 500;
 }
 .pager.six button .ic {
   width: 15px;
@@ -2333,8 +2106,6 @@ button:disabled > * {
     flex-direction: column;
     gap: 1px;
     font-size: 12px;
-    /* Bundle 15 player S1 (8.12 Type): Newsreader under 14 px is set at 500. */
-    font-weight: 500;
   }
   .pager.five button .ic {
     width: 15px;
@@ -2355,22 +2126,22 @@ button:disabled > * {
 
 /* ---- P10: the DROP button (spec 8.9, 8.12) ---- */
 /*
- * A full-width mustard tile with its icon and four bar segments in ink (U2 a, spec 8.12 Motion). Build: the mustard
- * hatch marching, a paper fill growing from the left a bar at a time, segments and number counting down. On: paper,
- * the word in ink. Wind-down: the paper fill shrinks back a bar at a time over the hatch. Queued for the next bar (armed, cancel, wind-down called): the hatched frame, marching on --beat. Only
- * transforms and background position move (U1 c: the beat ring is gone).
+ * A full-width yellow tile with its icon and four bar segments. Build: a dark tile filling from the left with marching
+ * stripes, segments and number counting down. On: lit, with a slow wide band (once over four bars). Wind-down: the
+ * fill drains. Queued for the next bar (armed, cancel, wind-down called): the hatched frame and the beat ring. Only
+ * transforms, opacity and background position move.
  */
 .droprow {
   flex: none;
   display: grid;
   /* P11 (spec 8.6): DROP, then the Morph switch beside it. */
   grid-template-columns: minmax(0, 1fr) 104px;
-  gap: var(--rule);
-  margin-top: calc(10px - var(--rule));
+  gap: var(--gap);
+  margin-top: calc(var(--group) - var(--gap));
 }
 .drop {
-  --c: var(--mustard);
-  --hc: var(--mustard);
+  --c: var(--yellow);
+  --hc: var(--yellow);
   --p: 0;
   position: relative;
   overflow: hidden;
@@ -2378,8 +2149,9 @@ button:disabled > * {
   height: 56px;
   min-height: var(--hit);
   min-width: 0;
-  background: var(--mustard);
-  color: var(--ink);
+  border-radius: var(--r);
+  background: var(--yellow);
+  color: var(--bg);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2390,25 +2162,17 @@ button:disabled > * {
   width: 26px;
   height: 26px;
 }
-/* Bundle 15 player M2: the word centred between the icon and the segments, as v4 draws it. */
 .drop b {
-  flex: 1 1 auto;
-  min-width: 0;
-  text-align: center;
   font-size: 26px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
+  font-weight: 900;
+  letter-spacing: 0.24em;
   line-height: 1;
 }
 .drop .dleft {
   font-style: normal;
   margin-left: auto;
   font-size: 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   min-width: 1.3em;
@@ -2425,12 +2189,11 @@ button:disabled > * {
 }
 .drop .segs i {
   width: 9px;
+  border-radius: 1px;
   background: currentColor;
-  opacity: 0;
+  opacity: 0.25;
 }
-/* U2 a (spec 8.12, C66 M8): four segments in ink that count down; at rest and armed all four show; a bar gone is gone. */
-.drop .segs i.lit,
-.drop.off .segs i {
+.drop .segs i.lit {
   opacity: 1;
 }
 .drop .dfill {
@@ -2440,70 +2203,69 @@ button:disabled > * {
   pointer-events: none;
   transform: translateX(-100%);
 }
-.drop.off.pending {
-  background: var(--ink);
-  color: var(--paper);
-}
-/* On (spec 8.12, Motion): paper, its word in ink. */
-.drop.on {
-  background: var(--paper);
-  color: var(--ink);
-}
-/* Build and wind-down (spec 8.12, Motion): the tile is the mustard hatch, marching; a paper fill (.dfill) grows over it
-   from the left a bar at a time (build) or shrinks back a bar at a time (wind-down); the word and segments in ink. */
-.drop.build .dhatch,
-.drop.wind .dhatch {
-  background: repeating-linear-gradient(135deg, var(--mustard) 0 5px, var(--ink) 5px 11px);
-  background-size: 15.556px 15.556px;
-  background-position: calc(var(--beat) * 15.556px) 0;
-}
-.drop .dhatch {
+.drop .dring {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  border-radius: var(--r);
+  border: 2px solid var(--hc);
+  opacity: 0;
   pointer-events: none;
 }
 .drop.build,
-.drop.wind {
-  background: var(--ink);
-  color: var(--ink);
-}
-.drop.build .dfill,
-.drop.wind .dfill {
-  background: var(--paper);
+.drop.wind,
+.drop.off.pending {
+  background: var(--card);
+  color: var(--text);
 }
 .drop.build .dfill {
-  transform: translateX(calc((var(--di) + 1) / var(--dl) * 100% - 100%));
+  background: repeating-linear-gradient(-45deg, var(--yellow) 0 8px, color-mix(in srgb, var(--yellow), #000 40%) 8px 16px);
+  background-size: 22.627px 22.627px;
+  background-position: calc(var(--p) * 4 * 22.627px) 0;
+  transform: translateX(calc(((var(--di) + var(--p)) / var(--dl) - 1) * 100%));
 }
 .drop.wind .dfill {
-  transform: translateX(calc(-1 * var(--di) / var(--dl) * 100%));
+  background: color-mix(in srgb, var(--yellow), #000 25%);
+  transform: translateX(calc(-1 * (var(--di) + var(--p)) / var(--dl) * 100%));
 }
-/* Waiting for the bar line: the words on the ground centre of the hatched frame are paper. */
-.drop.pending {
-  color: var(--paper);
-}
-.drop.pending::before {
+.running .drop.on::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: repeating-linear-gradient(135deg, var(--hc) 0 5px, var(--ink) 5px 11px);
-  background-size: 15.556px 15.556px;
-  background-position: calc(var(--beat) * 15.556px) 0;
   pointer-events: none;
+  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--yellow), #fff 45%) 50%, transparent 90%) no-repeat;
+  background-size: 60% 100%;
+  background-position: calc((var(--db) + var(--p)) / 4 * 400% - 150%) 0;
+}
+.drop.on.pending {
+  --hc: var(--bg);
 }
 .drop.pending::after {
   content: "";
   position: absolute;
-  inset: 7px;
-  z-index: -1;
-  background: var(--ink);
+  inset: 0;
+  border-radius: var(--r);
+  padding: 5px;
+  background: repeating-linear-gradient(-45deg, var(--hc) 0 5px, transparent 5px 10px);
+  background-size: 14.142px 14.142px;
+  background-position: calc(var(--p) * 8 * 14.142px) 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
 }
-.still .drop.build .dhatch,
-.still .drop.wind .dhatch,
-.still .drop.pending::before {
+.running .drop.pending .dring {
+  opacity: calc(0.75 * (1 - var(--beat, 0)));
+}
+.still .drop.on::before {
+  display: none;
+}
+.still .drop.build .dfill,
+.still .drop.pending::after {
   background-position: 0 0;
+}
+.still .drop .dring {
+  opacity: 0;
 }
 
 /* ---- P11: the Morph switch beside DROP (spec 8.11, 8.12): its word and icon over On or Off; on, the icon turns slowly ---- */
@@ -2524,9 +2286,7 @@ button:disabled > * {
   align-items: center;
   gap: 5px;
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
   white-space: nowrap;
 }
 .tog.morph .ic {
@@ -2534,11 +2294,10 @@ button:disabled > * {
   height: 18px;
 }
 .tog.morph small {
-  font-size: 12.5px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
-  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dim);
 }
 .tog.morph.on small {
   color: inherit;
@@ -2547,9 +2306,6 @@ button:disabled > * {
 .running .tog.morph.on .ic {
   transform: rotate(calc((var(--mb, 0) + var(--p)) * 90deg));
 }
-/* U2 c (walk_still): motion off stops the turn. `.still .tog.morph.on .ic` matches the rule above in weight and comes
-   after it; `.still .tog.morph .ic` alone weighed less, so the icon kept turning with motion off. */
-.still .tog.morph.on .ic,
 .still .tog.morph .ic {
   transform: none;
 }
@@ -2560,12 +2316,12 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .morphthings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .morphthings .tog.fxbtn {
   height: var(--hit);
@@ -2580,20 +2336,20 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .droplow {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--rule);
+  gap: var(--gap);
   align-items: stretch;
 }
 .dropwind {
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
   min-width: 0;
 }
 .droplow .dial {
@@ -2656,7 +2412,7 @@ button:disabled > * {
 }
 .tablet.landscape .desk {
   flex-direction: row;
-  gap: 10px;
+  gap: var(--group);
 }
 .tablet.landscape .inst {
   padding-top: 8px;
@@ -2675,17 +2431,17 @@ button:disabled > * {
 }
 .tablet.portrait .pads {
   order: 1;
-  border-top: 1px solid var(--paper);
+  border-top: 1px solid var(--line);
 }
 .rail {
   flex: none;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
-  gap: var(--rule);
-  background: var(--ink);
+  gap: var(--gap);
+  background: var(--card);
 }
 .tablet.landscape .rail {
-  margin: 0 12px;
+  margin: 0 var(--pad);
 }
 .tablet.portrait .rail {
   padding-bottom: env(safe-area-inset-bottom);
@@ -2732,7 +2488,7 @@ button:disabled > * {
 .punchslot {
   flex: none;
   height: var(--punch);
-  margin-bottom: 10px;
+  margin-bottom: var(--group);
 }
 .deskgrid {
   grid-template-rows: repeat(5, minmax(var(--hit), 1fr));
@@ -2747,29 +2503,37 @@ button:disabled > * {
   justify-content: center;
   gap: 3px;
   padding: 0 10px 0 12px;
+  box-shadow: inset 4px 0 0 var(--c);
 }
 .rowhead.deskrow b {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 17px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  color: var(--paper);
+  color: var(--text);
 }
 .rowhead.deskrow b .ic {
   color: var(--c);
 }
 .rowhead.deskrow > span {
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--paper);
+  color: var(--dim);
+}
+.rowhead.deskrow .flash {
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  opacity: calc(var(--f) * 0.18);
+  pointer-events: none;
+  z-index: -1;
+}
+.still .rowhead.deskrow .flash {
+  display: none;
 }
 .deskgrid .cell {
   position: relative;
@@ -2778,20 +2542,15 @@ button:disabled > * {
 }
 /* The column a section switch lands on: an outline in the strip's colour until the bar line. */
 .deskgrid .cell.nextcol:not(.pending) {
-  outline: 2px solid var(--pistachio);
+  outline: 2px solid var(--teal);
   outline-offset: -2px;
 }
-/* Spec 8.12 (9.5): a pad whose instrument sounds carries a 4 px ink bar on its right edge, as tall as the
-   instrument's level (--m, from the motion loop), moved by a transform only. */
+/* T3 (spec 9.5): a pad of the playing section pulses with its instrument's level meter (--m, from the motion loop). */
 .deskgrid .cell .pulse {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 4px;
-  background: var(--ink);
-  transform-origin: 50% 100%;
-  transform: scaleY(var(--m, 0));
+  inset: 0;
+  background: var(--text);
+  opacity: calc(var(--m, 0) * 0.32);
   pointer-events: none;
 }
 .still .deskgrid .cell .pulse {
@@ -2808,23 +2567,13 @@ button:disabled > * {
 .padnotes .n {
   position: absolute;
   min-width: 2px;
-  background: var(--ink);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  opacity: calc(0.62 + 0.38 * clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
 }
 .cell.off .padnotes .n {
-  background: var(--paper);
+  background: var(--mute);
 }
 .cell.pending .padnotes .n {
-  background: var(--c);
-}
-/* U3 fixer (review E3; spec 8.12, "The loud idea"): the playhead through the playing column's pads is ink on the hue,
-   paper on a pad that is off, as its notes. */
-.padnotes .ph i {
-  background: var(--ink);
-}
-.cell.off .padnotes .ph i {
-  background: var(--paper);
-}
-.cell.pending .padnotes .ph i {
   background: var(--c);
 }
 .still .padnotes .n {
@@ -2834,8 +2583,8 @@ button:disabled > * {
 .deck {
   flex: none;
   display: flex;
-  gap: var(--rule);
-  padding: var(--rule) 12px 8px;
+  gap: var(--gap);
+  padding: var(--gap) var(--pad) 8px;
 }
 .deck .droprow {
   flex: 1 1 0;
@@ -2989,8 +2738,6 @@ button:disabled > * {
     flex-direction: column;
     gap: 1px;
     font-size: 12px;
-    /* Bundle 15 player S1 (8.12 Type): Newsreader under 14 px is set at 500. */
-    font-weight: 500;
   }
   .tablet.landscape .pager.five button .ic {
     width: 15px;
@@ -3033,8 +2780,8 @@ button:disabled > * {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
-  gap: 10px;
-  margin-top: calc(10px - var(--rule));
+  gap: var(--group);
+  margin-top: calc(var(--group) - var(--gap));
 }
 .whole .col {
   flex: 1 1 0;
@@ -3042,13 +2789,13 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--group);
 }
 .whole .grp {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .whole .grp .dials {
   flex: none;
@@ -3098,12 +2845,12 @@ button:disabled > * {
 .fxboth {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .fxslot {
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
   min-width: 0;
 }
 .whole .fxboth .dials .tog.fxbtn,
@@ -3129,14 +2876,14 @@ button:disabled > * {
   .whole [data-grp="fx"] {
     order: 4;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 10px;
+    column-gap: var(--group);
   }
   .whole .xy {
     order: 5;
   }
   .whole [data-grp="sends"] {
     order: 6;
-    margin-top: calc(var(--rule) - 10px);
+    margin-top: calc(var(--gap) - var(--group));
   }
 }
 
@@ -3167,7 +2914,7 @@ button:disabled > * {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .fader {
   min-width: var(--hit);
@@ -3176,15 +2923,14 @@ button:disabled > * {
   flex-direction: column;
   gap: 4px;
   padding: 4px 4px 6px;
-  background: var(--ink);
+  background: var(--card);
+  border-radius: var(--r);
 }
 .fader .fval {
   flex: none;
   text-align: center;
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -3194,24 +2940,26 @@ button:disabled > * {
   min-width: 0;
   position: relative;
   overflow: hidden;
-  background: var(--ink);
+  border-radius: var(--r);
+  background: #2c2c34;
   touch-action: none;
 }
 .fader .ffill {
   position: absolute;
   left: 0;
-  right: 0;
+  right: 10px;
   bottom: 0;
   pointer-events: none;
 }
-/* The live meter (spec 8.12): a 4 px ink bar on the fill's right edge, scaled from the bottom (a transform only). */
+/* The live meter: a thin bar on the track's right edge, scaled from the bottom (a transform only, spec 8.12). */
 .fader .fmeter {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 4px;
-  background: var(--ink);
+  width: 7px;
+  background: var(--text);
+  opacity: 0.8;
   transform-origin: bottom;
   /* Empty until the motion loop draws it (src/ui/motion.ts). */
   transform: scaleY(0);
@@ -3225,9 +2973,7 @@ button:disabled > * {
   gap: 3px;
   min-width: 0;
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -3252,7 +2998,7 @@ button:disabled > * {
  */
 .insttab.drumwhole {
   flex-direction: row;
-  gap: 10px;
+  gap: var(--group);
 }
 /* T2 review M1, M4: the beat chips and the grid are one group (the beat and its steps, 2 px apart), so the column has
    room to spare (FIT_SLACK); a voice's two rows sit 1 px apart and the voices 3 px, every other voice on a lighter
@@ -3263,7 +3009,7 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumwhole .dgrid {
   flex: 1 1 0;
@@ -3287,33 +3033,31 @@ button:disabled > * {
   min-height: var(--hit);
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr)) minmax(86px, 1fr);
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumwhole .drow .cell {
   min-width: 0;
   min-height: var(--hit);
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--paper);
+  font-weight: 700;
+  color: var(--dim);
+  border-radius: var(--r);
 }
 .drumwhole .drow .cell.beat:not(.on) {
-  color: var(--paper);
+  color: var(--text);
 }
 .drumwhole .drow .cell.on {
-  color: var(--ink);
+  color: var(--bg);
 }
 /* 96 narrow cells at fractional widths: a solid fill, so no cell shows a sliver of the wipe's other half at its edge. */
 .drumwhole .drow .cell:not(.on) {
-  background: var(--ink);
+  background: var(--card);
 }
 .drumwhole .dvoice.alt .drow .cell:not(.on) {
-  background: var(--ink);
+  background: #2a2a31;
 }
 .drumwhole .drow .cell.now {
-  background: var(--paper);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 .drumwhole .drow .dials {
   display: contents;
@@ -3343,10 +3087,10 @@ button:disabled > * {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumwhole .dright .headrow {
-  margin-bottom: calc(10px - var(--rule));
+  margin-bottom: calc(var(--group) - var(--gap));
 }
 .drumwhole .dright .head {
   flex: 1 1 0;
@@ -3367,7 +3111,7 @@ button:disabled > * {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 56px;
   grid-template-rows: var(--hit);
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumwhole .dpick > .btn {
   min-height: 0;
@@ -3388,8 +3132,8 @@ button:disabled > * {
 .drumwhole .dright > .lane {
   flex: none;
   height: 14px;
-  margin-top: calc(var(--rule) - 10px);
-  margin-bottom: calc(10px - var(--rule));
+  margin-top: calc(var(--gap) - var(--group));
+  margin-bottom: calc(var(--group) - var(--gap));
 }
 .drumwhole .fxboth .dials.fxdials > .btn.fxpick {
   grid-column: span 2;
@@ -3397,7 +3141,7 @@ button:disabled > * {
 .drumwhole .sends {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumwhole .sends .send {
   padding: 0 8px;
@@ -3448,15 +3192,15 @@ button:disabled > * {
 }
 
 /*
- * T3 slice b (spec 9.4, 8.12): the punch pads. A tile each, its icon beside its word: a ground tile when off, the
- * hatched frame while it waits for its start line, filled in its colour while in, the paper fill while a finger holds
- * it. The tablet band is one row of six; the phone's Punch page on the Mix tab two rows of three.
+ * T3 slice b (spec 9.4, 8.12): the punch pads. A tile each, its icon beside its word: dark with a 4 px edge of its colour
+ * when off, the hatched frame while it waits for its start line, filled in its colour while in, a white inset line while
+ * a finger holds it. The tablet band is one row of six; the phone's Punch page on the Mix tab two rows of three.
  */
 .punchpads {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(var(--hit), 112px);
-  gap: var(--rule);
+  gap: var(--gap);
   flex: 1 1 0;
   min-height: 0;
   align-content: start;
@@ -3484,18 +3228,14 @@ button:disabled > * {
   -webkit-touch-callout: none;
 }
 .tog.punchpad b {
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
   white-space: nowrap;
 }
 .tog.punchpad.held {
-  background: var(--paper);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 .tog.punchpad.off.held:not(.pending) {
-  background: var(--paper);
-  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 2px var(--text);
 }
 .punchslot .tog.punchpad {
   font-size: 13.5px;
@@ -3547,34 +3287,31 @@ button:disabled > * {
 .rootsw {
   min-width: var(--hit);
   min-height: var(--hit);
-  background: var(--ink);
+  border-radius: var(--r);
+  background: var(--card);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   padding: 0 4px;
-  color: var(--paper);
+  color: var(--text);
 }
 .rootsw b {
   font-size: 15px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .rootsw span {
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--paper);
+  font-weight: 600;
+  color: var(--dim);
 }
 .rootsw.on {
   background: var(--c);
-  color: var(--ink);
+  color: var(--bg);
 }
 .rootsw.on span {
-  color: var(--ink);
+  color: var(--bg);
 }
 /* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px). */
 .drumwhole .dright > .dials {
@@ -3586,7 +3323,7 @@ button:disabled > * {
   flex: 1 1 0;
   min-height: 96px;
   display: flex;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .drumwhole .xypair .xy {
   --hd: 30px;
@@ -3596,174 +3333,101 @@ button:disabled > * {
 }
 /* F2 review M6: a dial nothing hears now (Tune with Root on): it still turns. */
 .dial.dim .knob {
-  opacity: 0.55;
+  opacity: 0.4;
 }
 
-/* F3 (spec 10.3, 10.6): the lab at #lab, a plain page; it scrolls on its own over the app's fixed body.
- * U3 b (spec 8.12, "Screen by screen", #lab): a plain page in the same tokens. Ground, Newsreader text, headings and
- * the seed numbers in Anton; the buttons are ground tiles on rules: a group of them sits on paper, so the 2 px gap
- * between two tiles is the paper rule, and the groups run edge to edge (no side margin; only running text keeps a
- * 12 px inset). The version playing is pistachio; a keep, kill, pick, round or switch that is set is paper. The
- * fallback box is a ground tile with a 2 px paper outline. No radius, no shadow, no opacity. */
+/* F3 (spec 10.3, 10.6): the lab at #lab, a plain page; it scrolls on its own over the app's fixed body. */
 .lab {
   position: fixed;
   inset: 0;
   overflow-y: auto;
-  padding: 0 0 12px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--serif);
-  font-weight: 400;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
   touch-action: pan-y;
 }
 .lab h1,
 .lab h2 {
-  margin: 0;
-  padding: 16px 12px 8px;
-  font-family: var(--display);
-  font-weight: 400;
-  line-height: 0.92;
-  text-transform: uppercase;
-}
-.lab h1 {
-  font-size: 30px;
-}
-.lab h2 {
-  font-size: 22px;
+  margin: 16px 0 6px;
 }
 .lab p {
-  margin: 0;
-  padding: 6px 12px;
-  font-size: 15px;
+  margin: 6px 0;
   line-height: 1.4;
 }
 .lab-note,
 .lab-vp {
-  color: var(--paper);
+  color: var(--dim);
 }
-.lab .lab-note,
-.lab .lab-vp {
-  font-size: 13px;
-  font-weight: 500;
+.lab-tally {
+  padding: 8px;
+  border: 1px solid var(--line);
 }
-/* A tally is a readout on the ground between two rules. */
-.lab .lab-tally {
-  padding: 8px 12px;
-  border-top: var(--rule) solid var(--paper);
-  font-size: 13px;
-  font-weight: 500;
+.lab-warn {
+  color: #ff8a7a;
 }
-/* A warning says so in words, in paper (8.12: red is the vibe's name, stop and play, record; no hue text on the
-   ground but the XY readout). */
-.lab .lab-warn {
-  color: var(--paper);
-  font-weight: 500;
+.lab-vibe {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
 }
-.lab-vibe,
-.lab-short,
-.lab-reach {
-  border-top: var(--rule) solid var(--paper);
-}
-/* A seed: its number, then its sides, on paper: every gap between them is a rule. A group draws the rule above it;
-   the rule under the last one is the next section's, so no two rules meet and no ink gap sits between groups. */
 .lab-seed {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: var(--rule);
-  margin: 0;
-  padding: var(--rule) 0 0;
-  background: var(--paper);
-}
-.lab-seed + .lab-seed {
-  padding-top: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
 }
 .lab-seed-n {
   width: 100%;
-  padding: 8px 12px;
-  box-sizing: border-box;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 0.92;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--dim);
 }
 .lab-side {
   display: flex;
-  gap: var(--rule);
+  gap: 4px;
   flex: 1 1 160px;
-  background: var(--paper);
 }
 .lab-btn {
   flex: 1 1 0;
   min-width: 48px;
   min-height: 48px;
-  margin: 0;
-  padding: 0 8px;
-  border: 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 15px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
   white-space: nowrap;
 }
 .lab-btn.on {
-  background: var(--paper);
-  color: var(--ink);
-}
-/* The version playing (its Play button reads "Stop A" while it plays): pistachio, the colour of what is playing now. */
-.lab-btn.on[data-lab-play] {
-  background: var(--pistachio);
-  color: var(--ink);
+  background: var(--text);
+  color: var(--bg);
 }
 /* M8 (MELODY-SPEC 8.2, 8.3): the round switch, Lead forward, Copy results and its fallback box. */
 .lab-bar,
 .lab-copy {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--rule);
-  margin: 0;
-  padding: var(--rule) 0;
-  background: var(--paper);
-}
-.lab-bar + .lab-bar {
-  padding-top: 0;
-}
-.lab-copy {
-  padding-bottom: 0;
-}
-.lab-copy > .lab-btn {
-  flex-basis: 100%;
+  gap: 6px;
+  margin: 8px 0;
 }
 .lab-best {
   flex-basis: 100%;
 }
-/* W5 (MELODY-SPEC 8.5): the short round's pairs, one block each: its place and vibe, Play A and B, then the one tap.
-   On paper, as a seed: the head a ground tile, every gap a rule. */
+/* W5 (MELODY-SPEC 8.5): the short round's pairs, one block each: its place and vibe, Play A and B, then the one tap. */
 .lab-pair {
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
-  margin: 0;
-  padding: var(--rule) 0 0;
-  border: 0;
-  background: var(--paper);
-}
-.lab-pair + .lab-pair {
-  padding-top: 0;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--line);
 }
 .lab-pair .lab-side {
   flex: none;
 }
-.lab .lab-pair .lab-pair-head {
+.lab-pair.open {
+  border-color: var(--text);
+}
+.lab-pair .lab-pair-head {
   margin: 0;
-  padding: 8px 12px;
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--dim);
 }
 /* M8 M1: on a phone, round 2's sides each take their own row, so a Keep reads with its side. */
 @media (max-width: 599px) {
@@ -3774,58 +3438,34 @@ button:disabled > * {
 .lab-manual {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
-  padding: 8px 12px;
-  box-sizing: border-box;
-  background: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
 }
 .lab-manual-box {
   min-height: 96px;
   width: 100%;
   box-sizing: border-box;
-  background: var(--ink);
-  color: var(--paper);
-  border: var(--outline) solid var(--paper);
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 13px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font: inherit;
 }
 .lab-reach-box {
   position: relative;
   height: 60vh;
   min-height: 240px;
-  border: var(--outline) solid var(--paper);
-  border-left: 0;
-  border-right: 0;
+  border: 1px solid var(--line);
   touch-action: none;
-}
-.lab-reach-box::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - var(--rule) / 2);
-  width: var(--rule);
-  background: var(--paper);
-  pointer-events: none;
+  background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px), var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 .lab-dot {
   position: absolute;
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  background: var(--paper);
+  border-radius: 50%;
+  background: var(--text);
   pointer-events: none;
-}
-/* Reset reach: a full-width ground tile under a rule. */
-.lab-reach > .lab-btn {
-  display: block;
-  width: 100%;
-  border-top: var(--rule) solid var(--paper);
-  border-bottom: var(--rule) solid var(--paper);
 }
 
 /* ---- F5: the harmony pad (spec 10.4) ---- */
@@ -3848,15 +3488,11 @@ button:disabled > * {
   align-items: center;
   gap: 1px;
   font-size: 12.5px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   white-space: nowrap;
 }
 .tog.harm.on .mword {
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 .tog.harm .ic {
   width: 16px;
@@ -3874,57 +3510,40 @@ button:disabled > * {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .inst .body > .hpad {
   height: 100%;
 }
-/* U2 a (spec 8.12, the harmony pad): the chord strip is two tiles: "Now" and its chord on pistachio, "Next" on the
-   ground, a paper rule between them; the words in Newsreader 500, the chords in Anton. */
 .hstrip {
   flex: none;
   height: 32px;
   display: flex;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  padding: 0;
-  background: var(--ink);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: var(--r);
+  background: var(--card);
   white-space: nowrap;
   overflow: hidden;
 }
-.hstrip > span {
+.hstrip span {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   min-width: 0;
-  padding: 0 10px;
-}
-.hstrip .hnow {
-  flex: none;
-  background: var(--pistachio);
-  color: var(--ink);
-}
-.hstrip .hnext {
-  flex: 1 1 auto;
-  background: var(--ink);
-  color: var(--paper);
-  border-left: var(--rule) solid var(--paper);
 }
 .hstrip small {
-  font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
-  color: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dim);
 }
 .hstrip b {
-  /* A chord's name is Newsreader, as 8.12 sets it on Chords, Advanced ("Am" keeps its minor). */
   font-size: 16px;
-  font-family: var(--serif);
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 .hbeats {
   font-variant-numeric: tabular-nums;
@@ -3934,66 +3553,39 @@ button:disabled > * {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
-  gap: var(--rule);
+  gap: var(--gap);
 }
 .hcolour {
   flex: none;
   width: 56px;
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--rule);
-  background: var(--paper);
+  gap: 2px;
 }
 .hstop {
-  --c: var(--paper);
+  --c: var(--teal);
   flex: 1 1 0;
   min-height: 0;
   padding: 0 2px;
-  background: var(--ink);
-  color: var(--paper);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--card) calc(60% - var(--k) * 15%), var(--c));
+  color: var(--text);
   font-size: 11px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   touch-action: manipulation;
 }
 .hstop.on {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  font-weight: 800;
 }
 .hstop.pending {
-  position: relative;
-  isolation: isolate;
-  color: var(--paper);
-  background-image: repeating-linear-gradient(135deg, var(--pistachio) 0 5px, var(--ink) 5px 11px);
-  background-size: 15.556px 15.556px;
-  background-position: calc(var(--beat) * 15.556px) 0;
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 9px);
 }
-/* A stop waiting for the bar line carries words: they keep a ground centre inside the 7 px hatched frame (spec 8.12). */
-.hstop.pending::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  z-index: -1;
-  background: var(--ink);
-  pointer-events: none;
-}
-.still .hstop.pending {
-  background-position: 0 0;
-}
-/* C61 b, C64 a (spec 8.12): a stop the vibe has no mood for is a ground tile with a dash at 55%. */
-.hstop.none,
-.hstop.none:disabled {
-  background: var(--ink);
-  opacity: 1;
-}
-.hstop.none .hdash {
-  opacity: 0.55;
+.hstop.none {
+  background: var(--bg);
 }
 /* F5 second fix (spec 7: 48 px): where the lanes are shorter than five 48 px stops (360 x 640), the stops take two
    columns in three rows: darkest at the bottom left, home across both in the middle, brightest at the top right. */
@@ -4031,100 +3623,68 @@ button:disabled > * {
   position: relative;
   display: flex;
   flex-direction: column-reverse;
+  border-radius: var(--r);
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--ink);
+  background: var(--bg);
 }
 .hlane {
-  position: relative;
   flex-basis: 0;
   min-height: 0;
   display: flex;
   align-items: center;
   padding: 0 10px;
-  background: var(--ink);
+  box-shadow: inset 0 1px 0 var(--line);
+  background: var(--grid);
 }
 .hlane.wide {
-  background: var(--ink);
+  background: color-mix(in srgb, var(--teal) 22%, var(--bg));
+  box-shadow: inset 0 1px 0 var(--bg);
 }
 .hlane.hit {
-  background: var(--paper);
-  color: var(--ink);
-}
-/* U2 a (spec 8.12): lanes are ground tiles separated by rules. The rule is drawn inside the upper lane's bottom edge, so
-   no lane moves or changes size. */
-.hlane + .hlane::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--rule);
-  background: var(--paper);
-  pointer-events: none;
+  background: var(--teal);
+  color: var(--bg);
 }
 .hlane span {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
-}
-/* A wide lane's note in Anton, its role in Newsreader ("F" and "root"). */
-.hlane span b {
-  font-size: 13px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-}
-.hlane span small {
-  font-size: 12px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
 }
 .hdot {
   position: absolute;
   width: 22px;
   height: 22px;
   margin: 0 0 -11px -11px;
-  border: 2px solid var(--paper);
+  border-radius: 50%;
+  border: 2px solid #fff;
   pointer-events: none;
 }
 .hchips {
   flex: none;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--rule);
-  background: var(--paper);
+  gap: var(--gap);
 }
 .hchips .chip {
-  --c: var(--paper);
+  --c: var(--teal);
   min-width: 0;
   height: var(--hit);
   font-size: 13px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 600;
   padding: 0 2px;
   white-space: nowrap;
 }
 .hchips .chip.on {
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-weight: 700;
 }
-/* Bass never follows: its content at 55%, the tile unchanged (spec 8.12, States). */
-.hchips .chip.locked:disabled {
-  opacity: 1;
-}
-.hchips .chip.locked > span {
-  opacity: 0.55;
+.hchips .chip.locked {
+  opacity: 0.45;
 }
 .hchips .chip.latch {
-  --c: var(--paper);
+  --c: var(--yellow);
 }
 
 /*
@@ -4149,6 +3709,7 @@ button:disabled > * {
   padding-left: 10px;
 }
 .tablet.landscape .rowhead.deskrow {
+  box-shadow: inset -4px 0 0 var(--c);
 }
 .tablet.landscape .hpad {
   justify-content: flex-end;
@@ -4168,7 +3729,7 @@ button:disabled > * {
  * the left thumb; the grid, the strip and the deck take the rest, the section columns at most --deskcolp wide.
  */
 .tablet.landscape .pads > .punchslot {
-  margin: 8px 12px calc(10px - 8px);
+  margin: 8px var(--pad) calc(var(--group) - 8px);
 }
 @media (min-width: 1280px) {
   .tablet.landscape .pads > .padsbody {
@@ -4176,7 +3737,7 @@ button:disabled > * {
   }
   .tablet.landscape .pads {
     display: grid;
-    grid-template-columns: calc(12px + var(--perform)) minmax(0, 1fr);
+    grid-template-columns: calc(var(--pad) + var(--perform)) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto auto;
   }
   .tablet.landscape .pads > * {
@@ -4194,7 +3755,7 @@ button:disabled > * {
     grid-row: 1 / 4;
     align-self: end;
     height: auto;
-    margin: 0 0 8px 12px;
+    margin: 0 0 8px var(--pad);
     grid-template-columns: var(--perform);
     grid-template-rows: repeat(6, var(--perform));
     grid-auto-rows: var(--perform);
@@ -4226,11 +3787,6 @@ button:disabled > * {
   .tablet.landscape:not(.adv) .deck .top {
     flex: 1 1 0;
   }
-  /* U3 fixer (review E2): the bar's tiles fill DROP's taller row, so no paper band shows under them (the deck is paper
-     for its rules). Play and Rec grow from 52 px to the row's height; their centres move down, towards the corner. */
-  .tablet.landscape:not(.adv) .deck .top > * {
-    height: auto;
-  }
   /* F6 review S2: the follow chips and Latch under the right thumb, 420 px from the right edge's padding: Lead's centre
      399 px from the corner (it was 481 in Simple, 609 in Advanced). */
   .tablet.landscape .hchips {
@@ -4243,219 +3799,4 @@ button:disabled > * {
     padding: 0 2px;
     font-size: 12px;
   }
-}
-
-/* U2 b (spec 8.12, Type): Back, New idea and an effect's name are options and items, Newsreader 400 in sentence case
-   (the v4 phone images); under 14 px Newsreader is 500. A slot's On and Off stay Anton. Sizes as they were. */
-.btn.seedbtn,
-.tog.fxbtn:not(.onoff),
-.tog.fxbtn.off:not(.onoff) {
-  font-family: var(--serif);
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-}
-.layertab.adv .lanerow .btn.seedbtn,
-.seedrow.withfx .btn.seedbtn,
-.seedrow.withfx .tog.fxbtn:not(.onoff) {
-  font-weight: 500;
-}
-/* U2 b (spec 8.12: no side margin): on a phone the tab has no margin to take, so the seven-chip row sits in place. */
-.shell:not(.tablet) .pager.many {
-  margin-left: 0;
-  margin-right: 0;
-}
-
-/*
- * U3 a (spec 8.12 Shapes, "The desk and tablet portrait"; the v4 tablet images): the desk and the dock on rules. As on
- * the phone (U1 c, U2), a group's tiles sit on paper, so the 2 px gap between two tiles is the paper rule; no tile
- * moves or changes size. The header runs edge to edge on paper and its top margin goes to what stretches below it. The
- * halves of the desk meet on a 2 px paper rule where they had a 10 px ink gap (the instrument half takes the 8 px).
- * The rail is the tab bar's tiles on rules; the punch pads, the grid, the strip and the deck sit on rules. The desk's
- * 12 px edge and 8 px foot stay: the millimetre rules of 10.6 place the performing controls from them (size.ts
- * DESK_EDGE_PX, DESK_FOOT_PX; docs/reviews/U3.md "Carried").
- */
-.shell.tablet > .hdr {
-  padding: 0 0 var(--rule);
-  background: var(--paper);
-}
-.shell.tablet > .hdr .modesw,
-.tablet .hdr .vibectl {
-  margin-left: 0;
-}
-.tablet .desk {
-  background: var(--paper);
-}
-.tablet .pads,
-.tablet .inst {
-  background: var(--ink);
-}
-.tablet.landscape .desk {
-  gap: var(--rule);
-}
-.tablet.portrait .desk {
-  gap: var(--rule);
-}
-.tablet.portrait .pads {
-  border-top: 0;
-}
-.tablet .rail {
-  background: var(--paper);
-}
-.tablet.landscape .rail {
-  padding-bottom: var(--rule);
-}
-.tablet.landscape .inst {
-  padding-top: 0;
-}
-.tablet .rail .tab:not(.on) {
-  background: var(--ink);
-}
-.tablet .punchslot,
-.tablet .deskgrid {
-  background: var(--paper);
-}
-.tablet .secs,
-.tablet .deck {
-  background: var(--paper);
-  background-clip: content-box;
-}
-.tablet .deck .top {
-  background: var(--paper);
-}
-/* The panels at the tablet sizes: the phone's group rules (U2 fixer E6), drawn in the gap, nothing resized. */
-.shell.tablet .glabel {
-  position: relative;
-}
-.shell.tablet .glabel::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(-1 * var(--rule));
-  height: var(--rule);
-  background: var(--paper);
-}
-.shell.tablet .dials > *,
-.shell.tablet .feels > *,
-.shell.tablet .cards > *,
-.shell.tablet .cardtools > * {
-  outline: var(--rule) solid var(--paper);
-}
-/* The dock's DROP row and transport on rules, as the deck's. */
-.tablet .droprow,
-.tablet .top {
-  background: var(--paper);
-}
-/* A row head of the desk's grid (spec 8.12, Advanced Play; the v4 desk image): a ground tile, its icon and name in
-   paper, what it plays under them in Newsreader 500, sentence case. The name is drawn at the image's size and shrinks
-   to fit (8.6). */
-.rowhead.deskrow b {
-  font-size: 22px;
-}
-.rowhead.deskrow b .ic {
-  color: var(--paper);
-}
-.rowhead.deskrow > span {
-  font-size: 12.5px;
-  font-family: var(--serif);
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-}
-/* C67 at every size (U3 fixer, review E4: the phone too): Advanced Chords' degree and progression rows paint the 2 px
-   around each tile paper (an empty cell of the degree row stays ground), and the desk's drum grid sits on paper, so its
-   gaps are rules (1 px between a voice's two rows, as built: a 2 px gap there would shrink every cell). */
-.degree,
-.step {
-  outline: var(--rule) solid var(--paper);
-}
-.drumwhole .dgrid {
-  background: var(--paper);
-}
-/* C67: a sheet's button grid (.menu: Songs, the section sheet, the take sheet's rows) and a swapped-in picker group
-   ("More") paint the 2 px around each tile paper, so their gaps are rules and an empty cell of an odd count stays
-   ground; no button changes size. The same element at every size. */
-.sheet .menu > *,
-/* U3 fixer (review M2): the swapped-in group by its class, not by an inline style being present. */
-.vpick .vibegrid.swapped > * {
-  outline: var(--rule) solid var(--paper);
-}
-/* C67 at every size (U3 fixer, review E4: the phone's instrument tabs too): the groups that carry no heading (the mode
-   row, the send bars, the XY pad, the page chips, Simple's seed row) paint the 2 px around their tiles paper, so the
-   gap between them and the next group is a rule; nothing moves or changes size. */
-.modes > *,
-.modes .modegroup > *,
-.sends > *,
-.xy,
-.pager > *,
-.seedrow > * {
-  outline: var(--rule) solid var(--paper);
-}
-/* U3 fixer (review E5; spec 8.12 Shapes, "no side margin"; the v4 portrait image): the dock runs edge to edge. The
-   12 px side margins of the panel, the lanes or grid, DROP's row, the strip and the transport go to what stretches;
-   10.6's millimetre rules are the desk's (1280 x 800 landscape) and do not place the dock. */
-.tablet.portrait .body,
-.tablet.portrait .secs,
-.tablet.portrait .top {
-  padding-left: 0;
-  padding-right: 0;
-}
-.tablet.portrait .deck {
-  padding-left: 0;
-  padding-right: 0;
-}
-/* The seven-chip page row reached 6 px into the 12 px the body had; with none to take, it sits in place, as on the
-   phone (U2 b). */
-.tablet.portrait .pager.many {
-  margin-left: 0;
-  margin-right: 0;
-}
-/* U3 fixer (review E4; C67, spec 8.12 Advanced Play): the phone's Advanced Play grid sits on paper as the desk's, so
-   the 2 px between its pads and row heads (ground tiles) are rules. Nothing moves or changes size. */
-.playtab .grid {
-  background: var(--paper);
-}
-/* U3 fixer (review S4; spec 8.12 Type, the v4 desk image): an effect's name in its slot and the slot chips ("Slot 1 ·
-   Echo") are items, Newsreader 400 in sentence case, as the page chips; the slot's "Effect" label stays Anton. */
-.btn.fxpick b,
-.fxslots button,
-.fxslots button.on {
-  font-family: var(--serif);
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-}
-/* U3 fixer (review S2): the desk's rail meets the halves' rule and runs to the right edge; it is not a performing
-   control, so 10.6's reach does not place it. */
-.tablet.landscape .rail {
-  margin: 0;
-}
-/* U3 fixer (review S3; spec 8.12 Shapes, rules only between tiles): a group with a heading whose tiles carry an
-   outline clips the outer edge, so it does not read as a box; the heading's rule above it stays. */
-.shell.tablet .dials,
-.shell.tablet .feels,
-.shell.tablet .cards,
-.shell.tablet .cardtools,
-.degrees,
-.seq,
-.sheet .menu {
-  clip-path: inset(0);
-}
-/* U3 fixer (review S5; spec 8.12 Step grids): the step playing now on the desk's drum grid keeps its own fill (the hue
-   on, ground off) with a 4 px paper bar along its top edge, not a whole paper cell. */
-.drumwhole .drow .cell.now {
-  background: var(--ink);
-  color: var(--paper);
-  border-top: 4px solid var(--paper);
-}
-.drumwhole .drow .cell.now.on {
-  background: var(--c);
-  color: var(--ink);
-}
-/* U3 fixer (review M1): Surprise me fills the red band's height, flush with its top and bottom (the band's 13 px top
-   padding taken back); the band keeps its height. */
-.vphead .btn.vsurprise {
-  align-self: stretch;
-  margin-top: -13px;
 }

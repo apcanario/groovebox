@@ -11,7 +11,7 @@ import { LeadStyles } from "./lead.tsx";
 import { ModeRow } from "./LayerTab.tsx";
 import { Icon } from "../icons.tsx";
 import { Lane } from "../lanes.tsx";
-import { patchName, patchOf, presetName, seedHeard, simpleXYReadout } from "../logic.ts";
+import { MACRO_COLOR, patchName, patchOf, presetName, seedHeard, simpleXYReadout } from "../logic.ts";
 import { INST_COLOR } from "../theme.tsx";
 import { HeadRow } from "./InstrumentTab.tsx";
 import { FxButtons } from "./fx.tsx";
@@ -33,7 +33,7 @@ function Macros({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
             min={0}
             max={1}
             display={String(Math.round(pos * 100))}
-            color={INST_COLOR[inst]}
+            color={MACRO_COLOR[m.id]}
             onChange={(p) => engine.setMacro(edit, inst, m.id, p)}
           />
         );

@@ -6,7 +6,7 @@ every G4 layer control (three modes, lead row, new seed, pattern and sound dials
 and walked frame by frame, the event log, songs surviving a reload, new and delete) and the P1 frame (header,
 one section strip whose tap always plays from the next bar, Simple's Now tiles, the frame walk of tools/shots.py
 at 360 x 640 and 412 x 915: nothing scrolls, no control cut off, no text that wraps, clips or overflows) and the
-P1b look (Anton and Newsreader only (U1), the spec's icons where its table says, lanes that match the engine's notes, a playhead
+P1b look (DM Sans only, the spec's icons where its table says, lanes that match the engine's notes, a playhead
 in time, sentence case, the motion switch and the states without motion) with no page error, no control under
 48 px and no more than six dials on one screen. P3: the vibe picker opens the app, every vibe loads mid-jam on the bar line
 as a new song and plays every instrument audibly in its groove section, and the vibe arrows step on the bar.
@@ -272,9 +272,7 @@ def walk_shell(page, failures: list) -> None:
     drag(page, '[data-send="reverb"]', 30, 0)
     print(f"synth cutoff {cut:.2f} -> {p['cutoff']:.2f}, resonance {p['resonance']:.2f}")
     hold(page, '[data-strip="2"]')
-    # The button's words as written (textContent): its face sets their case (spec 8.12, Type, SPEC.md 445 and 458), so the
-    # drawn text may be Anton capitals; the words must still be exactly "Stop editing".
-    if page.evaluate("document.querySelector('#section-edit')?.textContent.trim()") != "Stop editing":
+    if page.inner_text("#section-edit") != "Stop editing":
         failures.append("the edited section's sheet does not offer Stop editing")
     page.click("#section-edit")  # back to following
     if "editing" in page.inner_text('[data-strip="2"]').lower():
@@ -764,34 +762,27 @@ FONTS = r"""() => {
   const loaded = [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, ''));
   const faces = [...document.fonts].map(f => f.family.replace(/"/g, ''));
   const files = performance.getEntriesByType('resource').map(r => r.name).filter(n => /\.(woff2?|ttf|otf)(\?|$)|fonts\./.test(n));
-  const other = new Set(), caps = new Set();
+  const other = new Set();
   for (const el of document.querySelectorAll('body *')) {
-    const cs = getComputedStyle(el), f = cs.fontFamily.replace(/"/g, '');
-    if (!f.startsWith('Anton') && !f.startsWith('Newsreader')) other.add(f);
-    // Capitals only in Anton, as drawn (U1 review M6): a Newsreader element that inherits uppercase fails.
-    if (f.startsWith('Newsreader') && cs.textTransform === 'uppercase' && [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()))
-      caps.add(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`);
+    const f = getComputedStyle(el).fontFamily.replace(/"/g, '');
+    if (!f.startsWith('DM Sans')) other.add(f);
   }
-  return {loaded, faces, files, other: [...other], caps: [...caps]};
+  return {loaded, faces, files, other: [...other]};
 }"""
 
 
 def check_fonts(page, failures: list) -> None:
-    """Exactly two faces are loaded, Anton and Newsreader, each from the app's own file (spec 8.12)."""
+    """No font but DM Sans is loaded, and it is the app's own file (spec 8.12)."""
     r = page.evaluate(FONTS)
-    if set(r["faces"]) != {"Anton", "Newsreader"} or set(r["loaded"]) != {"Anton", "Newsreader"}:
-        failures.append(f"fonts: faces {r['faces']}, loaded {r['loaded']}; exactly Anton and Newsreader must be loaded")
+    if set(r["faces"]) != {"DM Sans"} or "DM Sans" not in r["loaded"]:
+        failures.append(f"fonts: faces {r['faces']}, loaded {r['loaded']}; only DM Sans may be loaded")
     for f in r["files"]:
-        name = f.rsplit("/", 1)[-1]
-        if "localhost" not in f or not (name.startswith("anton-latin-400") or name.startswith("newsreader-latin-opsz-wght")):
-            failures.append(f"fonts: a font file other than the app's Anton and Newsreader was fetched: {f}")
-    for want in ("anton-latin-400", "newsreader-latin-opsz-wght"):
-        if not any(f.rsplit("/", 1)[-1].startswith(want) for f in r["files"]):
-            failures.append(f"fonts: the app's {want} file was not fetched")
+        if "localhost" not in f or "dm-sans" not in f:
+            failures.append(f"fonts: a font file other than the app's DM Sans was fetched: {f}")
+    if not r["files"]:
+        failures.append("fonts: the DM Sans file was not fetched")
     if r["other"]:
         failures.append(f"fonts: elements drawn in another face: {r['other']}")
-    if r["caps"]:
-        failures.append(f"fonts: Newsreader drawn in capitals (capitals are Anton's only): {r['caps'][:8]}")
     print(f"fonts: {sorted(set(r['loaded']))} from {[f.rsplit('/', 1)[-1] for f in r['files']]}")
 
 
@@ -810,36 +801,27 @@ LAYER_ICONS = [
     (".headrow .head", "layers"),
 ]
 
-# Capitals follow the face (spec 8.12, Type, SPEC.md 445 and 458): Anton is set in capitals, and capitals are set by the
-# stylesheet only where the face is Anton; Newsreader is sentence case, never set in capitals and never written in them.
-# So every visible text with a letter fails if it is Anton without `text-transform: uppercase`, if it is Newsreader with
-# it, or if it is Newsreader and a word of it is written in capitals (DROP, roman numerals and WWW excepted, as before).
 CAPS = r"""() => {
   const bad = [];
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-    if (!n.parentElement || !n.parentElement.getClientRects().length || !/[A-Za-z]/.test(n.textContent)) continue;
-    const cs = getComputedStyle(n.parentElement), f = cs.fontFamily.replace(/"/g, ''), t = n.textContent.trim();
-    const up = cs.textTransform === 'uppercase';
-    if (f.startsWith('Anton')) {
-      if (!up) bad.push(`Anton not in capitals: ${t}`);
-    } else if (f.startsWith('Newsreader')) {
-      if (up) bad.push(`Newsreader set in capitals: ${t}`);
-      for (const w of n.textContent.split(/[^A-Za-z]+/)) {
-        if (w.length > 1 && w === w.toUpperCase() && w !== 'DROP' && !/^[IV]+$/.test(w) && !/^W+$/.test(w)) bad.push(`Newsreader written in capitals: ${t}`);
-      }
-    } else bad.push(`neither Anton nor Newsreader (${f}): ${t}`);
+    if (!n.parentElement || !n.parentElement.getClientRects().length) continue;
+    for (const w of n.textContent.split(/[^A-Za-z]+/)) {
+      if (w.length > 1 && w === w.toUpperCase() && w !== 'DROP' && !/^[IV]+$/.test(w) && !/^W+$/.test(w)) bad.push(n.textContent.trim());
+    }
+    const tt = getComputedStyle(n.parentElement).textTransform;
+    if (tt === 'uppercase') bad.push(`uppercase: ${n.textContent.trim()}`);
   }
   return bad;
 }"""
 
 
-BARE = """() => [...document.querySelectorAll('.pager button, .glabel')]
+BARE = """() => [...document.querySelectorAll('.pager button, .glabel, .dials.n5 .dial label')]
   .filter(e => e.getClientRects().length && !e.querySelector('[data-icon]')).map(e => e.textContent.trim())"""
 
 
 def check_bare(page, failures: list, where: str) -> None:
-    """Every page chip and group heading on screen carries its icon (P1b review M1 to M3). A dial's name carries none: SPEC 8.12, "A dial's name carries no icon" (the instrument dials were in this check before bundle 15)."""
+    """Every page chip, group heading and instrument dial name on screen carries its icon (P1b review M1 to M3)."""
     for t in page.evaluate(BARE):
         failures.append(f"{where}: {t!r} has no icon")
 
@@ -856,16 +838,14 @@ def check_icons(page, places: list, failures: list, where: str) -> None:
 
 
 PROBE = """(sel) => {
-  // The colours a tile draws, resolved (--c may be a var() chain; the ground is --ink), and its hatch layer.
+  // The colours a tile draws, resolved (--c and --card may be var() chains), and its hatch layer.
   const el = document.querySelector(sel);
   if (!el) return null;
   const probe = (v) => { const i = document.createElement('i'); i.style.color = v; el.appendChild(i);
     const c = getComputedStyle(i).color; i.remove(); return c.match(/[\\d.]+/g).slice(0, 3).map(Number); };
   const b = getComputedStyle(el, '::before');
-  const bg = getComputedStyle(el).backgroundColor.match(/[\\d.]+/g).slice(0, 3).map(Number);
-  return {c: probe('var(--c)'), card: probe('var(--ink)'), bg, cls: el.className,
-          before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition,
-          after: (a => a.display !== 'none' && a.content !== 'none' && a.content !== 'normal')(getComputedStyle(el, '::after'))};
+  return {c: probe('var(--c)'), card: probe('var(--card)'), cls: el.className,
+          before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition};
 }"""
 
 # Hide words and icons while a tile is photographed, so only its fill and frame are read.
@@ -874,8 +854,8 @@ HIDE_TEXT = "[data-probe], [data-probe] * { color: transparent !important; text-
 
 def read_tile(page, sel: str) -> dict | None:
     """What a tile shows, from its pixels: `fill`, the share of its centre in its colour; `frame`, the share
-    of its top edge in its colour; `turns`, how often that edge changes between colour and dark (hatching).
-    Plus its class, its computed fill (`bg`) and the hatch layer's computed style."""
+    of its top edge in its colour; `turns`, how often that edge changes between colour and dark (hatching);
+    `edge`, whether its left 3 px are in its colour. Plus the hatch layer's computed style."""
     import io
     from PIL import Image
 
@@ -899,36 +879,21 @@ def read_tile(page, sel: str) -> dict | None:
     inner = [mine(x, y) for x in range(9, w - 9) for y in range(9, h - 9)]
     top = [mine(x, 2) for x in range(9, w - 9)]
     turns = sum(1 for a, b in zip(top, top[1:]) if a != b)
-    st.update(fill=sum(inner) / max(len(inner), 1), frame=sum(top) / max(len(top), 1), turns=turns)
+    st.update(fill=sum(inner) / max(len(inner), 1), frame=sum(top) / max(len(top), 1), turns=turns,
+              edge=all(mine(1, y) for y in range(9, h - 9)))
     return st
 
 
-def off_class(cls: str) -> bool:
-    """The class says off (spec 8.12): a tile, cell or switch carries `off` and neither `on` nor `pending`; a
-    section tile is neither playing, editing nor queued."""
-    k = set(cls.split())
-    if "sec" in k:
-        return not k & {"playing", "edit", "pending"}
-    return "off" in k and not k & {"on", "pending"}
-
-
 def tile_state(t: dict) -> str:
-    """on, off or next, as a person reads it: filled; the ground tile of spec 8.12 (no fill, no frame, its
-    computed fill the ground, its class off); a hatched frame round a dark centre, or a grid pad hatched whole."""
+    """on, off or next, as a person reads it: filled; dark with an edge of its colour (a section not playing:
+    dark); a hatched frame round a dark centre."""
     if t["fill"] > 0.8:
         return "on"
     if t["fill"] < 0.2 and 0.2 < t["frame"] < 0.8 and t["turns"] >= 4:
         return "next"
-    # Spec 8.12, States (SPEC.md 434): a tile with no words, a pad of the grid, is hatched whole. Read as next only when
-    # the class says it is a queued grid cell (`cell` and `pending`) with no ground centre drawn (`after` false), and its
-    # pixels are the hatch: neither filled nor empty in the centre and on the top edge, the edge turning at least 4 times.
-    if ({"cell", "pending"} <= set(t["cls"].split()) and not t.get("after")
-            and 0.2 < t["fill"] < 0.8 and 0.2 < t["frame"] < 0.8 and t["turns"] >= 4):
-        return "next"
-    if t["fill"] < 0.2 and t["frame"] < 0.2 and t["bg"] == t["card"] and off_class(t["cls"]):
-        return "off"
-    return (f"unreadable (fill {t['fill']:.2f}, frame {t['frame']:.2f}, {t['turns']} turns, "
-            f"computed fill {t['bg']}, ground {t['card']}, class {t['cls']!r})")
+    if t["fill"] < 0.2 and t["frame"] < 0.2:
+        return "off" if t["edge"] else "dark"
+    return f"unreadable (fill {t['fill']:.2f}, frame {t['frame']:.2f}, {t['turns']} turns, edge {t['edge']})"
 
 
 def check_tile(page, sel: str, want: str, failures: list, where: str) -> dict | None:
@@ -977,7 +942,7 @@ def queued_tile(page, sel: str, want_now: str, undo, failures: list, where: str)
 
 
 def walk_look(page, failures: list) -> None:
-    """P1b, Simple, while playing: Anton and Newsreader only; the icons of the spec's table where it says; the five lanes
+    """P1b, Simple, while playing: DM Sans only; the icons of the spec's table where it says; the five lanes
     match the engine's notes, one playhead keeps time; sentence case; the motion switch on the Mix tab, and
     with motion off every state still told apart by fill and hatching."""
     check_fonts(page, failures)
@@ -988,14 +953,14 @@ def walk_look(page, failures: list) -> None:
         check_lane(page, f'[data-lane="{inst}"]', inst, failures, "Now view")
     check_playhead(page, ".phcol .ph", failures, "Now view")
     for b in page.evaluate(CAPS):
-        failures.append(f"capitals against the face on the Play tab: {b!r}")
+        failures.append(f"all-capital text on the Play tab: {b!r}")
     for tab in ["drums", "bass", "synth"]:
         page.click(f'[data-tab="{tab}"]')
         time.sleep(0.15)
         check_lane(page, f'[data-lane="{tab}"]', tab, failures, f"{tab} tab")
         check_icons(page, [(".headrow .head", {"drums": "adjust", "bass": "graphic_eq", "synth": "airwave"}[tab])], failures, f"{tab} tab")
         for b in page.evaluate(CAPS):
-            failures.append(f"capitals against the face on the {tab} tab: {b!r}")
+            failures.append(f"all-capital text on the {tab} tab: {b!r}")
         check_bare(page, failures, f"{tab} tab")
     page.click('[data-tab="layer1"]')
     sec = page.evaluate("window.__groovebox.position().section")
@@ -1018,17 +983,8 @@ def walk_look(page, failures: list) -> None:
     time.sleep(0.2)
     if not page.evaluate("document.documentElement.classList.contains('still')"):
         failures.append("motion off: the root is not still")
-    # Spec 8.12, States (SPEC.md 435) and Motion: the playing section is filled pistachio and nothing moves on it, so no
-    # layer is drawn over it. A pseudo-element is drawn only if its content is not none and its display is not none
-    # (a flex item's ::before reads display block even when it has no content), so read both, on both layers, and the
-    # tile's own fill must be solid: no background image.
-    band = page.evaluate("""(() => { const e = document.querySelector('.sec.playing'); if (!e) return 'no playing tile';
-      const out = [];
-      for (const w of ['::before', '::after']) { const s = getComputedStyle(e, w);
-        if (s.content !== 'none' && s.content !== 'normal' && s.display !== 'none') out.push(`${w} ${s.content} ${s.backgroundImage}`); }
-      const bi = getComputedStyle(e).backgroundImage; if (bi !== 'none') out.push(`fill ${bi}`);
-      return out.join('; '); })()""")
-    if band:
+    band = page.evaluate("getComputedStyle(document.querySelector('.sec.playing'), '::before').display")
+    if band != "none":
         failures.append(f"motion off: the moving band still shows ({band})")
     sec = page.evaluate("window.__groovebox.schedulerSection()")
     on = page.evaluate(f"{SONG}.sections[{sec}].on")
@@ -1047,7 +1003,7 @@ def walk_look(page, failures: list) -> None:
     queued_tile(page, f'[data-now="{going_off}"]', "on", toggle_back(going_off), failures, "motion off, Now tile")
     queued_tile(page, f'[data-now="{going_on}"]', "off", toggle_back(going_on), failures, "motion off, Now tile")
     other = (sec + 1) % page.evaluate(f"{SONG}.sections.length")
-    queued_tile(page, f'[data-strip="{other}"]', "off", lambda: page.evaluate(f"()=>window.__groovebox.switchSection({sec})"),
+    queued_tile(page, f'[data-strip="{other}"]', "dark", lambda: page.evaluate(f"()=>window.__groovebox.switchSection({sec})"),
                 failures, "motion off, section tile")
     check_playhead(page, ".phcol .ph", failures, "Now view, motion off", still=True)
     # Advanced: a cell of the playing section going off and one going on.
@@ -1077,7 +1033,7 @@ def walk_look(page, failures: list) -> None:
     time.sleep(0.2)
     if page.evaluate("document.documentElement.classList.contains('still')"):
         failures.append("motion on again: the root stays still")
-    print(f"look: Anton and Newsreader only, {len(ICON_PLACES) + len(LAYER_ICONS)} icons placed, 5 lanes match the engine, playhead in time, motion switch")
+    print(f"look: DM Sans only, {len(ICON_PLACES) + len(LAYER_ICONS)} icons placed, 5 lanes match the engine, playhead in time, motion switch")
 
 
 def walk_c4(page, failures: list) -> None:
@@ -2109,12 +2065,9 @@ PICKER = """() => {
   const r = v.getBoundingClientRect();
   const tiles = [...v.querySelectorAll('[data-vibe]')].map((t) => {
     const b = t.getBoundingClientRect();
-    return { id: t.dataset.vibe, name: t.innerText.trim(), x: b.left, y: b.top, bottom: b.bottom, hgt: b.height, w: b.width, c: getComputedStyle(t).getPropertyValue('--c').trim(),
-             bg: getComputedStyle(t).backgroundColor, fg: getComputedStyle(t).color, on: t.classList.contains('on') };
+    return { id: t.dataset.vibe, name: t.innerText.trim(), x: b.left, y: b.top, bottom: b.bottom, hgt: b.height, w: b.width, c: getComputedStyle(t).getPropertyValue('--c').trim() };
   });
-  const tone = (v) => { const i = document.createElement('i'); i.style.color = v; document.body.appendChild(i);
-    const c = getComputedStyle(i).color; i.remove(); return c; };
-  return { tiles, ink: tone('var(--ink)'), paper: tone('var(--paper)'), scrolls: v.scrollHeight > v.clientHeight + 1, bottom: r.bottom, h: window.innerHeight,
+  return { tiles, scrolls: v.scrollHeight > v.clientHeight + 1, bottom: r.bottom, h: window.innerHeight,
            groups: [...v.querySelectorAll('[data-group]')].map((g) => g.dataset.group), more: !!v.querySelector('#vibe-more'),
            surprise: !!v.querySelector('#vibe-surprise') };
 }"""
@@ -2122,7 +2075,7 @@ PICKER = """() => {
 
 def walk_picker_open(page, failures: list) -> None:
     """F1 (spec 10.1): the app opens on the Play tab with a top vibe loaded and no picker. The picker, a sheet from the
-    vibe control's name: Signature first on a full-width tile (F7), the top vibes in two columns, in the two neutrals (spec 8.12: the picker owns no hue), then the other vibes; where both do not
+    vibe control's name: Signature first on a full-width tile (F7), the top vibes in two columns, coloured by family, then the other vibes; where both do not
     fit at 48 px a tile, a More switch swaps them; "Surprise me"; no scroll and no tile under 48 px. Closed with Escape."""
     E = "window.__groovebox"
     if not wait_for(page, "!!document.querySelector('.shell')", 3.0) or page.locator(".vpick, .vibes").count():
@@ -2180,16 +2133,8 @@ def walk_picker_open(page, failures: list) -> None:
                 failures.append(f"{where}: tiles under 48 px tall: {low}")
             if not q["surprise"]:
                 failures.append(f"{where}: no Surprise me")
-        # Spec 8.12 (SPEC.md 415, 416 and 433): the picker owns no hue, the vibe families' colours are gone. Every tile is
-        # drawn in the two neutrals: the chosen vibe filled with paper, text in ink; every other tile the ground, text in
-        # paper. A hue, a grey or a third neutral on any tile fails.
-        for q in sets:
-            ink, paper = q["ink"], q["paper"]
-            for t in q["tiles"]:
-                want = (paper, ink) if t["on"] else (ink, paper)
-                if (t["bg"], t["fg"]) != want:
-                    failures.append(f"{where}: tile {t['id']} ({'chosen' if t['on'] else 'not chosen'}) is fill {t['bg']}, "
-                                    f"text {t['fg']}; spec 8.12 draws it fill {want[0]}, text {want[1]}")
+        if len({t["c"] for q in sets for t in q["tiles"]}) < 4:
+            failures.append(f"{where}: tiles not coloured by family")
         check_sizes(page, where, failures)
         for b in page.evaluate(OFF_SCREEN):
             failures.append(f"{where}: {b}")
@@ -2663,11 +2608,8 @@ def walk_p4(page, failures: list) -> None:
         page.click(f'[data-borrow="{other["id"]}"]')
         if page.evaluate(f"{E}.pendingLoad()") or page.evaluate(f"{E}.getSong().style") != style:
             failures.append("borrowing a vibe's chords loaded the vibe")
-        # SPEC.md 8.12 sets this button in Anton capitals by CSS text-transform, and inner_text applies the
-        # transform ("SIGNATURE"); the DOM text (text_content) still carries the vibe's name as written.
-        vibe_text = page.text_content("#chord-vibe") or ""
-        if other["name"] not in vibe_text:
-            failures.append(f"the vibe button does not name the borrowed vibe: {vibe_text!r}")
+        if other["name"] not in page.inner_text("#chord-vibe"):
+            failures.append(f"the vibe button does not name the borrowed vibe: {page.inner_text('#chord-vibe')!r}")
         page.click("#chord-vibe")
         page.click("#borrow-own")
         print(f"borrowed {other['name']}'s chords without loading it, then went back")

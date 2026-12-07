@@ -101,8 +101,8 @@ export function FilterPanel({ ctx, inst, pad }: { ctx: Ctx; inst: InstrumentId; 
     <>
       {pad ?? <FilterXY ctx={ctx} inst={inst} />}
       <div class="sends">
-        <SendBar label="Delay" value={patch.delay} color={INST_COLOR[inst]} onChange={(v) => engine.setParam(inst, "delay", v)} />
-        <SendBar label="Reverb" value={patch.reverb} color={INST_COLOR[inst]} onChange={(v) => engine.setParam(inst, "reverb", v)} />
+        <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(v) => engine.setParam(inst, "delay", v)} />
+        <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(v) => engine.setParam(inst, "reverb", v)} />
       </div>
     </>
   );
@@ -145,7 +145,7 @@ export function HeadName({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
   const queued = pending.toggles.some((t) => t.section === edit && t.instrument === inst);
   return (
       <h1 class="head">
-        <em>
+        <em style={{ color: INST_COLOR[inst] }}>
           <InstName id={inst} />
         </em>
         <span class="sub">
@@ -224,7 +224,7 @@ function DrumBeat({ ctx }: { ctx: Ctx }) {
           aria-label={edited ? `Back to the ${presetName("beat", drums.preset)} preset` : "The beat is the preset"}
           onClick={() => engine.revertDrums(edit)}
         >
-          <span>Reset</span>
+          Reset
         </button>
       </div>
       <div class="drumseq">
@@ -360,8 +360,8 @@ function WholeInstrument({ ctx, inst, f }: { ctx: Ctx; inst: InstrumentId; f: Fu
           </div>
           <FxSlots ctx={ctx} inst={inst} />
           <div class="sends" data-grp="sends">
-            <SendBar label="Delay" value={patch.delay} color={INST_COLOR[inst]} onChange={(v) => ctx.engine.setParam(inst, "delay", v)} />
-            <SendBar label="Reverb" value={patch.reverb} color={INST_COLOR[inst]} onChange={(v) => ctx.engine.setParam(inst, "reverb", v)} />
+            <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(v) => ctx.engine.setParam(inst, "delay", v)} />
+            <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(v) => ctx.engine.setParam(inst, "reverb", v)} />
           </div>
         </div>
         <div class="col playcol">
@@ -409,11 +409,11 @@ function SoundButton({ ctx }: { ctx: Ctx }) {
         <b>{now ? patchName(now) : "Edited"}</b>
       </button>
       {open && (
-        <Sheet onClose={() => setOpen(false)} band={INST_COLOR.drums}>
+        <Sheet onClose={() => setOpen(false)}>
           <h2>Drum sound</h2>
           <SoundPicker ctx={ctx} inst="drums" />
           <button class="btn wide" id="sound-close" onClick={() => setOpen(false)}>
-            <span>Close</span>
+            Close
           </button>
         </Sheet>
       )}
@@ -491,7 +491,7 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
             aria-label={edited ? `Back to the ${presetName("beat", drums.preset)} preset` : "The beat is the preset"}
             onClick={() => engine.revertDrums(edit)}
           >
-            <span>Reset</span>
+            Reset
           </button>
         </div>
         <Knobs ctx={ctx} inst="drums" knobs={DRUM_EXTRAS.map(drumKnob)}>
@@ -501,8 +501,8 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
         </Knobs>
         <FxSlots ctx={ctx} inst="drums" />
         <div class="sends" data-grp="sends">
-          <SendBar label="Delay" value={patch.delay} color={INST_COLOR.drums} onChange={(x) => engine.setParam("drums", "delay", x)} />
-          <SendBar label="Reverb" value={patch.reverb} color={INST_COLOR.drums} onChange={(x) => engine.setParam("drums", "reverb", x)} />
+          <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(x) => engine.setParam("drums", "delay", x)} />
+          <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(x) => engine.setParam("drums", "reverb", x)} />
         </div>
         {/* F2 (spec 10.5): the kick quadrant, lowest in thumb reach, with the drums' filter pad beside it (review S4). */}
         <div class="xypair">

@@ -170,6 +170,15 @@ function arc(a0: number, a1: number): string {
   const [x1, y1] = pt(a1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
+/** A short radial line at angle `a` from radius r0 to r1. */
+function tick(a: number, r0: number, r1: number): string {
+  const [x0, y0] = pt(a, r0);
+  const [x1, y1] = pt(a, r1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+/** The three tick marks (minimum, middle, maximum), outside the ring. */
+const TICKS = [135, 270, 405].map((a) => tick(a, R + 5, R + 9)).join("");
+
 export interface DialProps {
   label: string;
   value: number;
@@ -190,35 +199,17 @@ export interface DialProps {
 }
 
 /**
- * What a dial draws (spec 8.12): a 270 degree arc, a 2 px paper track, the value as an 11 px square-cut arc in the
- * owner's hue, the value in the centre and the name under it. No ticks and no pointer. The ghost (spec 9.5: where a
- * punch pad, the filter LFO or Morph puts the dial) is one short 2 px paper line across the track, placed and shown
- * by the motion loop (`--mv`, `--mo`). No hooks, so a test can draw it.
+ * A large dial turned by dragging up and down from anywhere on it, never by tracing a circle. Drawn as
+ * spec 8.12 says: a square-cut arc on a dark track, three ticks, a short white pointer at the value,
+ * the value in the middle and the name under it.
  */
-export function DialFace({ value, min, max, color, bipolar, text, label, name }: Pick<DialProps, "value" | "min" | "max" | "color" | "bipolar" | "label" | "name"> & { text: string }) {
+export function Dial({ label, value, min, max, step = 0, display, color, onChange, bipolar, id, name, dim }: DialProps) {
+  const drag = useVerticalDrag(value, min, max, onChange, step);
   const f = fraction(value, min, max);
   const end = 135 + 270 * f;
   const from = bipolar ? Math.min(270, end) : 135;
   const to = bipolar ? Math.max(270, end) : end;
-  return (
-    <>
-      <div class="knob">
-        <svg viewBox="0 0 78 78" aria-hidden="true">
-          <path d={arc(135, 405)} class="track" />
-          {to - from > 0.5 && <path d={arc(from, to)} style={{ stroke: color }} class="arc" />}
-        </svg>
-        <div class="val">{text}</div>
-        <i class="ghost" aria-hidden="true" />
-      </div>
-      <label>{name ?? label}</label>
-    </>
-  );
-}
-
-/** A large dial turned by dragging up and down from anywhere on it, never by tracing a circle. */
-export function Dial({ label, value, min, max, step = 0, display, color, onChange, bipolar, id, name, dim }: DialProps) {
-  const drag = useVerticalDrag(value, min, max, onChange, step);
-  const text = display ?? String(Math.round(fraction(value, min, max) * 100));
+  const text = display ?? String(Math.round(f * 100));
   return (
     <div
       class={dim ? "dial dim" : "dial"}
@@ -232,7 +223,18 @@ export function Dial({ label, value, min, max, step = 0, display, color, onChang
       data-dial={id ?? label.toLowerCase()}
       {...drag}
     >
-      <DialFace value={value} min={min} max={max} color={color} bipolar={bipolar} text={text} label={label} name={name} />
+      <div class="knob">
+        <svg viewBox="0 0 78 78" aria-hidden="true">
+          <path d={TICKS} class="ticks" />
+          <path d={arc(135, 405)} class="track" />
+          {to - from > 0.5 && <path d={arc(from, to)} style={{ stroke: color }} class="arc" />}
+          <path d={tick(end, R - 5, R + 5)} class="pointer" />
+        </svg>
+        <div class="val">{text}</div>
+        {/* T3 (spec 9.5): where a punch pad or the filter LFO moves this dial now; shown by the motion loop only. */}
+        <i class="ghost" aria-hidden="true" />
+      </div>
+      <label>{name ?? label}</label>
     </div>
   );
 }
@@ -277,6 +279,14 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
       onPointerUp={(e: PE) => active.current === e.pointerId && (active.current = null)}
       onPointerCancel={(e: PE) => active.current === e.pointerId && (active.current = null)}
     >
+      <svg class="dots" aria-hidden="true">
+        <defs>
+          <pattern id={`xy-dots-${id ?? "pad"}`} width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="1.1" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#xy-dots-${id ?? "pad"})`} />
+      </svg>
       <div class="hx" />
       <div class="hy" />
       <div class="dot" />
@@ -297,37 +307,13 @@ export interface SendBarProps {
   id?: string;
 }
 
-/**
- * A horizontal amount: touch or drag anywhere on the bar to set it. Spec 8.12 (C47): the bar fills with the owner's
- * hue from the left, the name in ink on the fill (in paper on the ground beyond it), the value on the ground at the
- * right with 10 px before the edge. The fill runs in the track left of the value, so it never runs under the value.
- */
+/** A horizontal amount: touch or drag anywhere on the bar to set it. */
 export function SendBar({ label, value, color, onChange, id }: SendBarProps) {
   const active = useRef<number | null>(null);
   const set = (e: PE): void => {
-    // Measured on the track, where the fill is drawn, so the fill's end follows the finger; a touch on the value
-    // box (right of the track) sets 100.
-    const el = e.currentTarget as HTMLElement;
-    const r = (el.querySelector(".strack") ?? el).getBoundingClientRect();
+    const r = e.currentTarget.getBoundingClientRect();
     onChange(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100) / 100);
   };
-  return <SendFace label={label} value={value} color={color} id={id} handlers={{
-    onPointerDown: (e: PE) => {
-      e.currentTarget.setPointerCapture(e.pointerId);
-      active.current = e.pointerId;
-      set(e);
-    },
-    onPointerMove: (e: PE) => {
-      if (active.current === e.pointerId) set(e);
-    },
-    onPointerUp: () => (active.current = null),
-    onPointerCancel: () => (active.current = null),
-  }} />;
-}
-
-/** What a send bar draws, without hooks (so a test can draw it). */
-export function SendFace({ label, value, color, id, handlers }: Omit<SendBarProps, "onChange"> & { handlers?: Record<string, unknown> }) {
-  const pct = Math.round(value * 100);
   return (
     <div
       class="send"
@@ -335,19 +321,22 @@ export function SendFace({ label, value, color, id, handlers }: Omit<SendBarProp
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={pct}
+      aria-valuenow={Math.round(value * 100)}
       data-send={id ?? label.toLowerCase()}
-      style={{ "--c": color }}
-      {...handlers}
+      onPointerDown={(e: PE) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        active.current = e.pointerId;
+        set(e);
+      }}
+      onPointerMove={(e: PE) => {
+        if (active.current === e.pointerId) set(e);
+      }}
+      onPointerUp={() => (active.current = null)}
+      onPointerCancel={() => (active.current = null)}
     >
-      <div class="strack">
-        <span class="sname">{label}</span>
-        <div class="fill" style={{ width: `${value * 100}%` }} />
-        <span class="sname on" aria-hidden="true" style={{ clipPath: `inset(0 ${100 - value * 100}% 0 0)` }}>
-          {label}
-        </span>
-      </div>
-      <b>{pct}</b>
+      <div class="fill" style={{ width: `${value * 100}%`, background: color }} />
+      <span>{label}</span>
+      <b>{Math.round(value * 100)}</b>
     </div>
   );
 }
@@ -358,7 +347,7 @@ export function SendFace({ label, value, color, id, handlers }: Omit<SendBarProp
  * T2 (spec 9.2): a vertical level fader with its live meter, for the Mix panel on the desk. A drag moves it from where
  * it was (up is louder; a touch alone changes nothing, T2 review M3). The meter beside the fill shows what the
  * instrument `meter` plays now; the motion loop draws it (src/ui/motion.ts), not this component (T2 review S2).
- * The value sits at the top on the ground, above the track, so the fill never runs under it; the name at the bottom.
+ * The value sits at the top, the name at the bottom.
  */
 export function Fader({ label, name, value, meter, color, onChange, id }: { label: string; name?: ComponentChildren; value: number; meter: string; color: string; onChange: (v: number) => void; id: string }) {
   const drag = useRef<{ pointer: number; y0: number; v0: number } | null>(null);
@@ -387,10 +376,8 @@ export function Fader({ label, name, value, meter, color, onChange, id }: { labe
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
       >
-        {/* Spec 8.12: the fill from the bottom in the hue, the meter a 4 px ink bar on the fill. */}
-        <div class="ffill" style={{ height: `${value * 100}%`, background: color }}>
-          <div class="fmeter" data-meter={meter} />
-        </div>
+        <div class="ffill" style={{ height: `${value * 100}%`, background: color }} />
+        <div class="fmeter" data-meter={meter} />
       </div>
       <span class="fname">{name ?? label}</span>
     </div>
@@ -430,35 +417,15 @@ export function Toggle({
   );
 }
 
-/**
- * A sheet (spec 8.12, Sheets): it fills the screen, with nothing dimmed behind it and no shade element. Its title
- * (the first child, an <h2>) is a band across the top in its owner's hue (`band`, a token), in paper where it has no
- * owner; its rows stay at the bottom of the screen, where they were, and the ground between is the sheet. Tapping
- * that ground closes it, as tapping the shade did.
- */
-export function Sheet({ children, onClose, band }: { children: ComponentChildren; onClose: () => void; band?: string }) {
+/** A bottom sheet over the screen; tapping the shade closes it. */
+export function Sheet({ children, onClose }: { children: ComponentChildren; onClose: () => void }) {
   return (
-    <div class="sheet" role="dialog" style={band ? { "--band": band } : undefined} onClick={(e) => groundAbove(e) && onClose()}>
-      {children}
+    <div class="shade" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="sheet" role="dialog">
+        {children}
+      </div>
     </div>
   );
-}
-
-/**
- * Whether a tap on a sheet is on its own ground above its first row, or on its title band off its buttons: the place
- * the shade held before U2 (U2 review S2). A tap in the gaps between the rows, or under the last one, was a tap on the sheet before and still closes
- * nothing. The first row is the first child after the title band (an <h2>, or the picker's `.vphead`).
- */
-export function groundAbove(e: MouseEvent): boolean {
-  const sheet = e.currentTarget as HTMLElement | null;
-  const t = e.target as HTMLElement | null;
-  if (!sheet || !t) return false;
-  // The band sits where the top of the shade was: a tap on it, off its buttons, closes the sheet as the shade did.
-  const band = [...sheet.children].find((c) => c.tagName === "H2" || c.classList.contains("vphead"));
-  if (band && band.contains(t)) return !t.closest("button");
-  if (t !== sheet) return false;
-  const row = [...sheet.children].find((c) => c.tagName !== "H2" && !c.classList.contains("vphead"));
-  return !row || e.clientY < row.getBoundingClientRect().top;
 }
 
 // ---- Chips and pages (G3) -------------------------------------------------------------
@@ -608,16 +575,7 @@ export function Meter() {
         <div class="pk" />
       </div>
       <span>Master</span>
-      <b>
-        –<small class="unit" />
-      </b>
-      {/* Spec 8.12: "Master" in ink on the paper fill. An ink copy, clipped to the fill by --mf (U1 review S2). */}
-      <div class="mink" aria-hidden="true">
-        <span>Master</span>
-        <b>
-          –<small class="unit" />
-        </b>
-      </div>
+      <b>–</b>
     </div>
   );
 }

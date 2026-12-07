@@ -4,7 +4,7 @@ import { STYLES, TOP_FOURTEEN, TOP_IDS, STYLE_IDS, vibeBpmRange, vibeStart } fro
 import type { Song } from "../engine/song.ts";
 import type { Ctx } from "./App.tsx";
 import { loadDrawn } from "./vibes.tsx";
-import { bothHeight, groupHeight, pickerPlan, PICK_GAP, PICK_GROUP, PICK_PAD, PICK_ROW, swapHeight } from "./picker.ts";
+import { bothHeight, groupHeight, pickerPlan, PICK_GAP, PICK_GROUP, PICK_ROW, swapHeight } from "./picker.ts";
 
 // F7: the top group is Signature on a full-width row of its own (WIDE), then the fourteen in two columns.
 const TOP = TOP_IDS.length;
@@ -68,18 +68,15 @@ describe("vibe picker plan (F1, spec 10.1)", () => {
       expect(i).toBeGreaterThanOrEqual(0);
       return css.slice(i, css.indexOf("}", i));
     };
-    // U2 c (spec 8.12, Sheets: a sheet fills the screen, its title a band across the top): the sheet's 12 px top
-    // padding and 1 px edge are the band's 13 px over the title row, so PICK_PAD (25) is 13 + 12 as before.
-    expect(rule(".sheet.vpick")).toContain("padding: 0 var(--side) 12px");
-    expect(rule(".vphead")).toContain("padding: 13px 0 0 14px");
-    expect(rule(".vphead")).toContain("min-height: calc(var(--hit) + 13px)");
-    expect(13 + 12).toBe(PICK_PAD);
-    expect(rule(".sheet.vpick")).toContain("gap: 10px");
+    expect(rule(".sheet.vpick")).toContain("padding: 12px var(--pad)");
+    expect(rule(".sheet.vpick")).toContain("gap: var(--group)");
     expect(rule(".vpick .vibegrid")).toContain("grid-auto-rows: var(--hit)");
     expect(rule(".vline")).toContain("min-height: 28px");
     expect(rule(".vline.swap")).toContain("min-height: var(--hit)");
+    expect(rule(".vphead")).toContain("min-height: var(--hit)");
     expect(css).toMatch(/--hit: 48px;/);
-    expect(css).toMatch(/--rule: 2px;/);
+    expect(css).toMatch(/--group: 10px;/);
+    expect(css).toMatch(/--gap: 2px;/);
     expect(PICK_GROUP).toBe(10);
   });
 });

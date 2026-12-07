@@ -11,16 +11,15 @@ import type { Song } from "../engine/song.ts";
 import { drawLaunch, localBagStorage } from "../store/vibeBag.ts";
 import type { Ctx } from "./App.tsx";
 import { Icon } from "./icons.tsx";
-import { groundAbove } from "./components.tsx";
 import { pickerPlan } from "./picker.ts";
 
 /** Each family's colour (spec 8.2: tiles coloured by family; as in docs/design/phase2/groovebox-6). */
 export const FAMILY_COLOR: Record<StyleFamily, string> = {
-  house: "var(--paper)",
-  techno: "var(--paper)",
-  breaks: "var(--paper)",
-  slow: "var(--paper)",
-  other: "var(--paper)",
+  house: "var(--coral)",
+  techno: "var(--purple)",
+  breaks: "var(--yellow)",
+  slow: "var(--teal)",
+  other: "var(--blue)",
 };
 
 /** A vibe's name, or null for an unknown id (a song started before P3 has none). */
@@ -118,7 +117,7 @@ function useViewHeight(): number {
  * The vibe picker (F1, spec 10.1), a sheet from the bottom: "Surprise me" beside the title, the top vibes in two
  * columns, a line, the other vibes. Where both groups do not fit at 48 px a tile (picker.ts), the line carries a
  * "More" switch that swaps the top group for the others and back. A tile loads its vibe and plays; on the next bar
- * line while playing. Tapping the sheet's ground above its rows, or Escape, closes it (spec 8.12: a sheet fills the screen). F7: Signature's tile comes first, full width.
+ * line while playing. Tapping outside the sheet, or Escape, closes it. F7: Signature's tile comes first, full width.
  */
 export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
   const { engine, song } = ctx;
@@ -146,7 +145,7 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
     }
   };
   const group = (list: VibeTile[], name: "top" | "other") => (
-    <div class={`vibegrid v${name}${plan.both ? "" : " swapped"}`} data-group={name} style={plan.both ? undefined : { height: `${plan.place}px` }}>
+    <div class={`vibegrid v${name}`} data-group={name} style={plan.both ? undefined : { height: `${plan.place}px` }}>
       {list.map((t) => (
         <Tile key={t.id} tile={t} on={t.id === current} off={recording} onPick={() => void run(() => loadVibe(ctx, t.id, true))} />
       ))}
@@ -154,37 +153,39 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   );
   const showOthers = !plan.both && more;
   return (
-    <div class="sheet vpick" role="dialog" aria-label="Pick a vibe" style={{ "--band": "var(--red)" }} onClick={(e) => groundAbove(e) && onClose()}>
-      <div class="vphead">
-        <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
-        <button
-          class="btn vsurprise"
-          id="vibe-surprise"
-          aria-label="Surprise me: a vibe from the bag, load it and play"
-          disabled={recording}
-          onClick={() => void run(() => loadDrawn(ctx, true))}
-        >
-          <Icon thing="New idea" />
-          <span>Surprise me</span>
-        </button>
-      </div>
-      {showOthers ? group(others, "other") : group(top, "top")}
-      <div class={`vline${plan.both ? "" : " swap"}`}>
-        <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
-        <i aria-hidden="true" />
-        {!plan.both && (
+    <div class="shade" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="sheet vpick" role="dialog" aria-label="Pick a vibe">
+        <div class="vphead">
+          <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
           <button
-            class={`btn vmore${more ? " on" : ""}`}
-            id="vibe-more"
-            aria-pressed={more}
-            aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
-            onClick={() => setMore(!more)}
+            class="btn vsurprise"
+            id="vibe-surprise"
+            aria-label="Surprise me: a vibe from the bag, load it and play"
+            disabled={recording}
+            onClick={() => void run(() => loadDrawn(ctx, true))}
           >
-            <span>{more ? "Back" : "More"}</span>
+            <Icon thing="New idea" />
+            <span>Surprise me</span>
           </button>
-        )}
+        </div>
+        {showOthers ? group(others, "other") : group(top, "top")}
+        <div class={`vline${plan.both ? "" : " swap"}`}>
+          <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
+          <i aria-hidden="true" />
+          {!plan.both && (
+            <button
+              class={`btn vmore${more ? " on" : ""}`}
+              id="vibe-more"
+              aria-pressed={more}
+              aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
+              onClick={() => setMore(!more)}
+            >
+              {more ? "Back" : "More"}
+            </button>
+          )}
+        </div>
+        {plan.both && group(others, "other")}
       </div>
-      {plan.both && group(others, "other")}
     </div>
   );
 }
@@ -206,7 +207,7 @@ export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () =
   return (
     <div class="vibes" role="dialog" aria-label="Borrow a vibe's chords">
       <div class="vibegrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(48px, 64px))` }}>
-        <button class={`btn vcont${borrow.current ? "" : " on"}`} id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
+        <button class="btn vcont" id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
           <span>This jam's vibe</span>
           <small>{vibeName(own) ?? "Every vibe"}</small>
         </button>
@@ -261,7 +262,7 @@ export function VibeControl({ ctx, onOpen }: { ctx: Ctx; onOpen: () => void }) {
       <button
         class={`tile vmain ${vibeName(shown) ? "on" : "off"}${pending ? " pending" : ""}`}
         id="vibe-open"
-        style={{ "--c": "var(--red)" }}
+        style={{ "--c": shown && STYLES[shown] ? FAMILY_COLOR[STYLES[shown].family] : "var(--coral)" }}
         aria-label={`Vibe: ${name}${pending ? ", loading on the next bar" : ""}. Tap for all vibes`}
         onClick={onOpen}
       >

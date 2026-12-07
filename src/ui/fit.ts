@@ -15,13 +15,6 @@ function leaves(c: Element): HTMLElement[] {
   const out: HTMLElement[] = [];
   const walk = (el: Element): void => {
     if (!(el instanceof HTMLElement) || el.getClientRects().length === 0) return;
-    // U1 c: a digit in its fixed box (.dg, spec 8.12 Type) is part of its number: the number is the leaf, so the
-    // digits shrink together and a box is never measured on its own.
-    if (el.classList.contains("dg")) {
-      const n = el.parentElement;
-      if (n instanceof HTMLElement && !out.includes(n)) out.push(n);
-      return;
-    }
     for (const n of el.childNodes) {
       if (n.nodeType === Node.TEXT_NODE && n.textContent && n.textContent.trim()) {
         out.push(el);
@@ -65,28 +58,17 @@ function fit(c: HTMLElement): void {
   const key = keyOf(c);
   if (done.get(c) === key) return;
   const ls = leaves(c);
-  for (const l of ls) {
-    l.style.fontSize = "";
-    l.style.fontWeight = "";
-  }
+  for (const l of ls) l.style.fontSize = "";
   if (overflows(c, ls)) {
     // The widest text gives way first; then the others, until the control fits.
     const order = [...ls].sort((a, b) => (textRect(b)?.width ?? 0) - (textRect(a)?.width ?? 0));
     for (const l of order) {
-      const cs = getComputedStyle(l);
-      const start = parseFloat(cs.fontSize);
-      // Bundle 15 player S2 (spec 8.12 Type): Newsreader under 14 px is set at 500, so a leaf shrunk under 14 px
-      // takes 500 before its fit is measured (it is wider).
-      const lighter = cs.font.includes("Newsreader") && parseInt(cs.fontWeight, 10) < 500;
-      const size = (p: number) => {
-        l.style.fontSize = `${p}px`;
-        l.style.fontWeight = lighter && p < 14 ? "500" : "";
-      };
+      const start = parseFloat(getComputedStyle(l).fontSize);
       const px = fitSize(start, (p) => {
-        size(p);
+        l.style.fontSize = `${p}px`;
         return !overflows(c, ls);
       }, MIN_PX);
-      size(px);
+      l.style.fontSize = `${px}px`;
       if (!overflows(c, ls)) break;
     }
   }

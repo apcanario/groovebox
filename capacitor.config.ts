@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appId: "com.apcanario.groovebox",
   appName: "Groovebox",
   webDir: "dist",
-  android: { backgroundColor: "#0b0b0b" },
+  android: { backgroundColor: "#0a0a0c" },
 };
 
 export default config;

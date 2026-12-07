@@ -39,5 +39,7 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | Pedro's five phone screens of the bundle 15 build, the brief for V5 and bundle 16 (Harmony on Advanced Play, Advanced Chords, the Advanced grid, Simple Layer 2 on Pad, Simple Play) | `2026-12-07-v5-notes/` | 7 Dec 2026 |
 | V5's mockups for Pedro's validation: the five screens, now beside relaxed, 412 x 850. Taken from the real build of `20f954b` with `proto.css` injected (a prototype of 8.12 "Relaxed for use", not the build's stylesheet; where it and the spec differ the spec wins) | `2026-12-07-v5-mockups/` | 7 Dec 2026 |
 | V5's record: the look relaxed for use, what each screen shows, the choices taken | `../reviews/V5.md` | 7 Dec 2026 |
+| **UI study: the signature look on grv**, tried and reverted. The study, spec 8.12 as it stood, bundles 15 and 16 as written, C66 to C68, and an index of every other record of the attempt | `2026-12-07-ui-study-signature-look/README.md` | 7 Dec 2026 |
+| The APK of the signature build (`d794cf7`) | `apk/groovebox-debug-2026-12-07-d794cf7-signature-look.apk` | 7 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.

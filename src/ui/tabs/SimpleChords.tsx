@@ -47,7 +47,7 @@ function Card({ id, state, locked, onTap }: { id: string; state: "playing" | "pe
   return (
     <button
       class={`tile card${state ? ` ${state}` : ""}`}
-      style={{ "--c": "var(--paper)" }}
+      style={{ "--c": "var(--yellow)" }}
       data-prog={id}
       aria-pressed={state === "playing"}
       disabled={locked}
@@ -57,7 +57,7 @@ function Card({ id, state, locked, onTap }: { id: string; state: "playing" | "pe
       <b>{p.name}</b>
       <span class="blocks" aria-hidden="true">
         {p.chords.map(([d, bars], i) => (
-          <i key={i} style={{ flexGrow: bars, background: state === "playing" ? "var(--ink)" : CHORD_COLOR[d], height: blockHeight(d) }} />
+          <i key={i} style={{ flexGrow: bars, background: CHORD_COLOR[d], height: blockHeight(d) }} />
         ))}
       </span>
       {word && <small>{word}</small>}
@@ -112,7 +112,7 @@ export function SimpleChords({ ctx, title = "Chords" }: { ctx: Ctx; title?: stri
     <section class="chordtab simple">
       <div class="headrow">
         <h1 class="head">
-          <em style={{ color: "var(--paper)" }}>
+          <em style={{ color: "var(--yellow)" }}>
             <Icon name="piano" />
             {title}
           </em>

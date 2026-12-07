@@ -4,8 +4,7 @@
 - No font or CDN host anywhere in the build (Google Fonts, gstatic, jsDelivr, unpkg, cdnjs, Typekit, esm.sh,
   Skypack, Bunny Fonts).
 - index.html loads nothing by an absolute URL (src=, href=), and every stylesheet's url() and @import is local.
-- Every @font-face src is a local file that exists in the build, and the faces are exactly Anton and Newsreader
-  (spec 8.12), so both ship with the app and no third face does.
+- Every @font-face src is a local file that exists in the build, so DM Sans ships with the app.
 - No script fetches, imports, or starts a worker from an http(s) URL.
 
 License texts and XML namespaces (http://www.w3.org/2000/svg) are plain strings and are allowed.
@@ -27,8 +26,6 @@ JS_NET = re.compile(
     r"""\b(fetch|import|importScripts|Worker|SharedWorker|EventSource|WebSocket|sendBeacon|open)\s*\(\s*[`"'](""" + ABS
     + r"""[^`"']+)""")
 FONT_FACE = re.compile(r"@font-face\s*\{([^}]*)\}", re.I)
-FACES = {"Anton", "Newsreader"}
-FACE_FAMILY = re.compile(r"""font-family\s*:\s*["']?([^"';]+)""", re.I)
 FACE_URL = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""", re.I)
 
 
@@ -42,7 +39,6 @@ def problems(root: str) -> list:
     if not any(f.endswith("index.html") for f in files):
         out.append(f"{root}: no index.html (build first)")
     faces = 0
-    families = set()
     for path in files:
         rel = os.path.relpath(path, root)
         if not path.endswith((".html", ".css", ".js", ".mjs", ".json", ".webmanifest", ".txt", ".svg")):
@@ -60,8 +56,6 @@ def problems(root: str) -> list:
             out += [f"{rel}: @import from the network: {m}" for m in CSS_IMPORT.findall(text)]
             for body in FONT_FACE.findall(text):
                 faces += 1
-                fam = FACE_FAMILY.search(body)
-                families.add(fam.group(1).strip() if fam else "")
                 for u in FACE_URL.findall(body):
                     u = u.strip()
                     if re.match(ABS, u) or u.startswith("data:"):
@@ -74,9 +68,7 @@ def problems(root: str) -> list:
         if path.endswith((".js", ".mjs", ".html")):
             out += [f"{rel}: {fn}() from the network: {u}" for fn, u in JS_NET.findall(text)]
     if faces == 0 and not out:
-        out.append(f"{root}: no @font-face in the build (Anton and Newsreader must ship with the app)")
-    elif faces and families != FACES:
-        out.append(f"{root}: the build's faces are {sorted(families)}; spec 8.12 ships exactly {sorted(FACES)}")
+        out.append(f"{root}: no @font-face in the build (DM Sans must ship with the app)")
     return out
 
 

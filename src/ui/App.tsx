@@ -14,7 +14,7 @@ import { holdNativeKeepAwake } from "./keepAwake.ts";
 import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { Icon } from "./icons.tsx";
-import { startMotion } from "./motion.ts";
+import { showLanes, startMotion } from "./motion.ts";
 import { deskColumns } from "./desk.ts";
 import { PunchPads } from "./punch.tsx";
 import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, tapPlay } from "./logic.ts";
@@ -80,26 +80,6 @@ function useRoomy(ref: { current: HTMLElement | null }, layout: SizeClass): bool
     // T1: a new layout mounts a new tab body; watch that one.
   }, [ref, layout]);
   return roomy;
-}
-
-/**
- * Numbers that change while playing (spec 8.12, Type): each digit in a box of its own, 0.5 em wide (Anton's widest
- * figure is 0.494 em), so the number never shifts as it counts. Anything else is plain text.
- */
-function Digits({ text }: { text: string }) {
-  return (
-    <>
-      {[...text].map((c, i) =>
-        c >= "0" && c <= "9" ? (
-          <i key={i} class="dg">
-            {c}
-          </i>
-        ) : (
-          c
-        ),
-      )}
-    </>
-  );
 }
 
 /** One tile of the section strip: a tap plays it from the next bar line; a hold opens its sheet. */
@@ -240,13 +220,13 @@ function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) 
       </p>
       <div class="menu">
         <button class="btn" id="take-save" disabled={busy} onClick={save}>
-          <span>Save MP3</span>
+          Save MP3
         </button>
         <button class="btn" id="take-share" disabled={!canShare || busy} onClick={() => void share()}>
-          <span>Share</span>
+          Share
         </button>
         <button class="btn" id="take-close" onClick={onClose}>
-          <span>Close</span>
+          Close
         </button>
       </div>
       {msg && <p class="note">{msg}</p>}
@@ -466,6 +446,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
     () => engine.lanes(pos.playing ? pos.bar : undefined),
     [engine, songRev, pos.bar, pos.playing, pos.section],
   );
+  useEffect(() => showLanes(lanes), [lanes]);
 
   useWakeLock(pos.playing);
   // G6 (spec section 2): in the APK the jam stops when the app goes to the background (background.ts).
@@ -586,7 +567,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         <button
           id="harmony"
           class={`tog harm ${padShown ? "on" : "off"}`}
-          style={{ "--c": "var(--paper)" }}
+          style={{ "--c": "var(--teal)" }}
           role="switch"
           aria-checked={padShown}
           aria-label={`Harmony pad: ${padShown ? "shown" : "hidden"}`}
@@ -626,25 +607,21 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         <i />
       </button>
       <div class="pill drag" id="bpm" role="slider" aria-label="Tempo, drag up or down" aria-valuenow={song.bpm} {...bpmDrag}>
-        <b>
-          <Digits text={String(song.bpm)} />
-        </b>
+        <b>{song.bpm}</b>
         <span>bpm</span>
       </div>
       <div class="pill bar" aria-label="Bar and beat" data-nofit>
-        <b id="bar">
-          <Digits text={barLabel(pos.playing, pos.bar, pos.step)} />
-        </b>
+        <b id="bar">{barLabel(pos.playing, pos.bar, pos.step)}</b>
         <span>bar</span>
       </div>
       <div class="beats" id="beats" data-nofit aria-label={`Beat ${lights.lastIndexOf(true) + 1} of 4`}>
         {lights.map((on, b) => (
-          <i key={b} class={on ? "on" : ""} data-beat={b} />
+          <i key={b} class={`${on ? "on" : ""}${b === 0 ? " one" : ""}`} data-beat={b} />
         ))}
       </div>
       <button
         id="rec"
-        class={`rec ${rec.state}${rec.state === "recording" && pos.playing && pos.step % 4 === 0 ? " cut" : ""}`}
+        class={`rec ${rec.state}`}
         aria-label={recordLabel(rec.state)}
         aria-pressed={rec.state !== "off"}
         disabled={rec.state === "finishing"}
@@ -653,7 +630,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         <i />
         {taking && (
           <b id="rec-time" data-nofit>
-            <Digits text={clockLabel(rec.seconds)} />
+            {clockLabel(rec.seconds)}
           </b>
         )}
       </button>
@@ -703,12 +680,21 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
 
       {transport}
 
-      {/* U1 c (spec 8.12): the tab in use is filled paper; a cut, no marker. */}
-      <nav class="tabs">
+      <nav
+        class="tabs"
+        style={{
+          "--ti": TABS.indexOf(ptab),
+          "--ti4x": TABS.indexOf(ptab) % 4,
+          "--ti4y": Math.floor(TABS.indexOf(ptab) / 4),
+          "--tc": TAB_COLOR[ptab],
+        }}
+      >
+        <i class="marker" aria-hidden="true" />
         {TABS.map((t) => (
           <button
             key={t}
             class={`tab${t === ptab ? " on" : ""}`}
+            style={{ "--c": TAB_COLOR[t] }}
             data-tab={t}
             aria-current={t === ptab}
             onClick={() => setTab(t)}

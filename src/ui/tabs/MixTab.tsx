@@ -114,7 +114,7 @@ function DropPage({ engine }: { engine: Engine }) {
             ))}
           </div>
         </div>
-        <Dial id="dropWidth" label="Width" value={r.width} min={0} max={1} color="var(--paper)" onChange={(v) => engine.setDrop({ width: Math.round(v * 100) / 100 })} />
+        <Dial id="dropWidth" label="Width" value={r.width} min={0} max={1} color="var(--yellow)" onChange={(v) => engine.setDrop({ width: Math.round(v * 100) / 100 })} />
       </div>
     </div>
   );
@@ -158,7 +158,7 @@ function Buffers({ ctx, armed, choose }: { ctx: Ctx; armed: LatencyHint | null; 
           disabled={pos.playing && hint !== h}
           onClick={() => choose(h)}
         >
-          <span>{armed === h && !pos.playing ? "Tap again" : name}</span>
+          {armed === h && !pos.playing ? "Tap again" : name}
         </button>
       ))}
     </div>
@@ -172,9 +172,9 @@ function MasterDials({ ctx }: { ctx: Ctx }) {
   const set = (k: MixKey) => (v: number) => engine.setMix(k, v);
   return (
     <div class="dials n3">
-      <Dial id="sweep" label="Filter" value={mix.sweep} min={-1} max={1} bipolar display={sweepLabel(mix.sweep)} color="var(--paper)" onChange={set("sweep")} />
-      <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--paper)" onChange={set("pump")} />
-      <Dial id="saturation" label="Saturate" value={mix.saturation} min={0} max={1} color="var(--paper)" onChange={set("saturation")} />
+      <Dial id="sweep" label="Filter" value={mix.sweep} min={-1} max={1} bipolar display={sweepLabel(mix.sweep)} color="var(--orange)" onChange={set("sweep")} />
+      <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--teal)" onChange={set("pump")} />
+      <Dial id="saturation" label="Saturate" value={mix.saturation} min={0} max={1} color="var(--coral)" onChange={set("saturation")} />
     </div>
   );
 }
@@ -206,7 +206,7 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
             <Buffers ctx={ctx} armed={armed} choose={choose} />
             <p class="note">{AUDIO_NOTE}</p>
             {/* What a tap does now, on a line of its own that is always there, so the panel keeps its height. */}
-            <p class={`note${pos.playing || armed ? "" : " blank"}`} data-audio-state>{pos.playing ? STOP_NOTE : armed ? AGAIN_NOTE : "\u00a0"}</p>
+            <p class="note" data-audio-state>{pos.playing ? STOP_NOTE : armed ? AGAIN_NOTE : "\u00a0"}</p>
           </div>
           <div class="grp" data-grp="motion">
             <MotionSwitch brief />
@@ -257,15 +257,15 @@ function SpaceDials({ ctx }: { ctx: Ctx }) {
         min={0}
         max={1}
         display={secondsText(mixValue(mix, "reverbDecay"))}
-        color="var(--paper)"
+        color="var(--teal)"
         onChange={(p) => engine.setMix("reverbDecay", knobValue(DECAY, p))}
       />
-      <Dial id="air" label="Air" value={mixValue(mix, "air")} min={0} max={1} color="var(--paper)" onChange={(v) => engine.setMix("air", v)} />
+      <Dial id="air" label="Air" value={mixValue(mix, "air")} min={0} max={1} color="var(--blue)" onChange={(v) => engine.setMix("air", v)} />
       {/* P9 (spec 8.8): the lo-fi master as one on/off, a tile beside the dials (review M8: no group label over a
           button that names itself, and no empty band above it). */}
       <button
         class={`tog fxbtn${lofi ? " on" : " off"}`}
-        style={{ "--c": "var(--paper)" }}
+        style={{ "--c": "var(--coral)" }}
         role="switch"
         aria-checked={lofi}
         aria-label={`Lo-fi ${lofi ? "on" : "off"}`}
@@ -295,9 +295,9 @@ function PagedMix({ ctx, sref, chosenPage, setPage }: { ctx: Ctx; sref: { curren
       <Pager id="mix" pages={pages} page={page} onPage={setPage} />
       {page === "master" && (
         <div class={`dials ${ctx.advanced ? "n3" : "n4"}`}>
-          <Dial id="sweep" label={ctx.advanced ? "Filter" : "Tone"} value={mix.sweep} min={-1} max={1} bipolar display={ctx.advanced ? sweepLabel(mix.sweep) : simpleSweepLabel(mix.sweep)} color="var(--paper)" onChange={set("sweep")} />
-          <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--paper)" onChange={set("pump")} />
-          <Dial id="saturation" label={ctx.advanced ? "Saturate" : "Grit"} value={mix.saturation} min={0} max={1} color="var(--paper)" onChange={set("saturation")} />
+          <Dial id="sweep" label={ctx.advanced ? "Filter" : "Tone"} value={mix.sweep} min={-1} max={1} bipolar display={ctx.advanced ? sweepLabel(mix.sweep) : simpleSweepLabel(mix.sweep)} color="var(--orange)" onChange={set("sweep")} />
+          <Dial id="pump" label="Pump" value={mix.pump} min={0} max={0.95} display={String(Math.round(mix.pump * 100))} color="var(--teal)" onChange={set("pump")} />
+          <Dial id="saturation" label={ctx.advanced ? "Saturate" : "Grit"} value={mix.saturation} min={0} max={1} color="var(--coral)" onChange={set("saturation")} />
           {/* P11 (spec 8.11): Simple's one Morph dial; Advanced has it on the Morph page. */}
           {!ctx.advanced && <MorphSpeed engine={engine} label="Morph speed" />}
         </div>
@@ -309,6 +309,7 @@ function PagedMix({ ctx, sref, chosenPage, setPage }: { ctx: Ctx; sref: { curren
               key={id}
               id={`level:${id}`}
               label={INST_NAME[id]}
+              name={<InstName id={id} />}
               value={ctx.song.patches[id].level}
               min={0}
               max={1}

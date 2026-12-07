@@ -1,10 +1,8 @@
 /**
- * The DROP button (spec 8.9, 8.12): a full-width mustard tile with its icon and four bar segments in ink. A press is
- * never immediate: armed, it shows as queued for the next bar (the hatched frame); during the build the tile is the
- * marching mustard hatch (.dhatch) and a paper fill (.dfill) grows over it from the left a bar at a time while the
- * segments and the number count the bars down; while the drop is on it is paper; during the wind-down the paper fill
- * shrinks back over the hatch a bar at a time, then the tile cuts to mustard. It reads the engine's heard state on
- * every render (each step).
+ * The DROP button (spec 8.9, 8.12): a full-width yellow tile with its icon and four bar segments. A press is never
+ * immediate: armed, it shows as queued for the next bar (the hatched frame); during the build it fills from the left
+ * with marching stripes while the segments and the number count the bars down; while the drop is on it is lit with a
+ * slow wide band; during the wind-down it drains. It reads the engine's heard state on every render (each step).
  */
 import type { Ctx } from "./App.tsx";
 import { Icon } from "./icons.tsx";
@@ -30,8 +28,8 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
       aria-label={dropLabel(v, pos.playing)}
       {...tap}
     >
-      <i class="dhatch" aria-hidden="true" />
       <i class="dfill" aria-hidden="true" />
+      <i class="dring" aria-hidden="true" />
       <Icon thing="DROP" />
       <b>DROP</b>
       {counting && (

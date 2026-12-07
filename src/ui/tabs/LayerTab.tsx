@@ -272,8 +272,8 @@ function WholeLayer({ ctx, id, f }: { ctx: Ctx; id: LayerInstrument; f: Full }) 
   const patch = ctx.song.patches[id];
   const sends = (
     <div class="sends" data-grp="sends">
-      <SendBar label="Delay" value={patch.delay} color={INST_COLOR[id]} onChange={(v) => ctx.engine.setParam(id, "delay", v)} />
-      <SendBar label="Reverb" value={patch.reverb} color={INST_COLOR[id]} onChange={(v) => ctx.engine.setParam(id, "reverb", v)} />
+      <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(v) => ctx.engine.setParam(id, "delay", v)} />
+      <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(v) => ctx.engine.setParam(id, "reverb", v)} />
     </div>
   );
   return (

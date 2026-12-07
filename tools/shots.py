@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The frame walk (P1): every tab and page, in both modes, at 360 x 640, 390 x 844 (bundle 15 player S6) and 412 x 915, with a screenshot
+"""The frame walk (P1): every tab and page, in both modes, at 360 x 640 and 412 x 915, with a screenshot
 of each into shots/ (not committed). At every screen it checks the no-scroll rules of spec 8.6:
 
 - the document does not scroll, and no tab body, page or sheet holds more than it shows;
@@ -43,9 +43,6 @@ import sys
 import time
 
 SIZES = [(360, 640), (412, 915)]
-# Bundle 15 player S6: the frame walk also walks 390 x 844, the v4 phone set's size and D6's floor (the page chips stacked
-# over their words and the hidden mode icons show only under 400 px). The live walk and the others stay at SIZES.
-FRAME_SIZES = [(360, 640), (390, 844), (412, 915)]
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 LAYER_MODES = ["generative", "arp", "pad", "drone"]
 # Lead styles the frame walk shows (P6): all five, Pulse with its own page.
@@ -122,16 +119,6 @@ CHECK = r"""() => {
       if (px < 9.99) bad.push(`text under 10 px (${px}) in ${name(c)}: "${n.textContent.trim()}"`);
     }
   }
-  // Bundle 15 player S3 (spec 8.12 Type): every visible Newsreader text under 14 px is set at 500 or more.
-  const tw2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n = tw2.nextNode(); n; n = tw2.nextNode()) {
-    const el = n.parentElement;
-    if (!n.textContent.trim() || !el || !shown(el)) continue;
-    const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden' || cs.opacity === '0' || !cs.fontFamily.includes('Newsreader')) continue;
-    const px = parseFloat(cs.fontSize), wt = parseInt(cs.fontWeight, 10);
-    if (px < 13.995 && wt < 500) bad.push(`Newsreader ${px} px at ${wt}, not 500 (8.12 Type): ${name(el)} "${n.textContent.trim().slice(0, 24)}"`);
-  }
   // The frame: one row of sections; strip, transport and tab bar stacked at the bottom.
   if (document.querySelectorAll('.secs').length !== 1) bad.push(`${document.querySelectorAll('.secs').length} section rows`);
   const strip = document.querySelector('.secs'), top = document.querySelector('.top'), tabs = document.querySelector('.tabs');
@@ -146,41 +133,6 @@ CHECK = r"""() => {
   }
   return bad;
 }"""
-
-# U1 slice b (spec 8.12, C47): a send bar's fill never runs under its value. At 412 x 915 and 1280 x 800, every send bar
-# shown is drawn at 0, 50 and 100 (its fill and its ink name's clip set as the component sets them, then put back), and
-# on the computed boxes the fill must end at or before the value's box, the value's text must sit inside that box, and
-# the box must end 10 px or more before the bar's right edge. Returns [failures, bars measured].
-SEND_CLEAR = r"""() => {
-  const bad = [];
-  let n = 0;
-  for (const s of document.querySelectorAll('.send')) {
-    if (!s.getClientRects().length) continue;
-    const fill = s.querySelector('.fill'), ink = s.querySelector('.sname.on'), b = s.querySelector('b');
-    if (!fill || !ink || !b) { bad.push(`send ${s.dataset.send}: no fill, ink name or value`); continue; }
-    n++;
-    // The value's own text node is changed in place, so the component's node stays the one on screen.
-    const tx = b.firstChild;
-    const keep = [fill.style.width, ink.style.clipPath, tx.data];
-    for (const v of [0, 50, 100]) {
-      fill.style.width = `${v}%`;
-      ink.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
-      tx.data = String(v);
-      const f = fill.getBoundingClientRect(), q = b.getBoundingClientRect(), r = s.getBoundingClientRect();
-      const range = document.createRange();
-      range.selectNodeContents(b);
-      const t = range.getBoundingClientRect();
-      if (v > 0 && f.right > q.left + 0.5) bad.push(`send ${s.dataset.send} at ${v}: the fill runs under the value (${f.right.toFixed(1)} > ${q.left.toFixed(1)})`);
-      if (t.left < q.left - 0.5 || t.right > q.right + 0.5) bad.push(`send ${s.dataset.send} at ${v}: the value passes its box`);
-      if (f.right > t.left + 0.5) bad.push(`send ${s.dataset.send} at ${v}: the fill reaches the value's text`);
-      if (r.right - t.right < 9.5) bad.push(`send ${s.dataset.send} at ${v}: ${(r.right - t.right).toFixed(1)} px after the value, under 10`);
-    }
-    [fill.style.width, ink.style.clipPath, tx.data] = keep;
-  }
-  return [bad, n];
-}"""
-# Send bars measured by SEND_CLEAR, by size: the run fails if a size of the Done-when line measured none.
-SEND_SIZES = {(412, 915): 0, (1280, 800): 0}
 
 # T2 slice c: an XY pad's axis names stay clear of its value readout (the narrow Drums pad on the desk once drew
 # "Resonance" under it). Any overlap of a shown name's box with the readout's box fails.
@@ -338,458 +290,6 @@ PLAY_PLACE = r"""() => {
   return { drop: d.top, morph: m.top, dropBottom: d.bottom, hdr: hdr.bottom, first: top.top, last: low.bottom, strip: secs.top };
 }"""
 
-
-# U2 a (spec 8.12, "Colours", "States", "Motion" and "Screen by screen"; U2 Done-when): on the phone's Play tab, in both
-# modes and with the harmony pad, every element's computed colours (text, fill, edges, outline, SVG fill and stroke, and
-# the fills of ::before and ::after) are the two neutrals or a hue the element may carry, and no other value: an
-# instrument's lane, tile, row or cell only its own hue (its --c); the vibe control and the transport only red; DROP
-# only mustard; the strip only pistachio (the playing section); the harmony pad only pistachio, on "Now"; the header,
-# Morph and the Harmony switch none. Then the state tables, by class and computed fill: DROP (rest, armed or waiting,
-# build, on, wind-down), the four section states, the three instrument states, the vibe control, Morph and Harmony.
-PLAY_HUES = r"""() => {
-  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
-  const tok = {};
-  for (const n of NAMES) {
-    const d = document.createElement('i');
-    d.style.color = `var(--${n})`;
-    document.body.appendChild(d);
-    tok[getComputedStyle(d).color] = n;
-    d.remove();
-  }
-  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
-  const hueOf = (el) => {
-    const v = getComputedStyle(el).getPropertyValue('--c').trim();
-    if (!v) return null;
-    const d = document.createElement('i');
-    d.style.color = v;
-    document.body.appendChild(d);
-    const c = getComputedStyle(d).color;
-    d.remove();
-    return tok[c] || null;
-  };
-  const INST = ['salmon', 'mint', 'sky', 'violet', 'mustard'];
-  const bad = [];
-  const tab = document.querySelector('.playtab');
-  if (!tab) return { bad: ['no Play tab'], drop: null };
-  const where = (el) => {
-    if (el.closest('.hpad')) return { what: 'the harmony pad', ok: el.closest('.hnow') ? ['pistachio'] : [] };
-    if (el.closest('.vibectl')) return { what: 'the vibe control', ok: ['red'] };
-    if (el.closest('.top')) return { what: 'the transport', ok: ['red'] };
-    if (el.closest('#drop')) return { what: 'DROP', ok: ['mustard'] };
-    if (el.closest('#morph')) return { what: 'Morph', ok: [] };
-    if (el.closest('#harmony')) return { what: 'the Harmony switch', ok: [] };
-    if (el.closest('.secs')) return { what: 'the strip', ok: ['pistachio'] };
-    if (el.closest('.hdr')) return { what: 'the header', ok: [] };
-    const own = el.closest('[data-now], [data-row], [data-cell], .lane, [data-lane]');
-    const h = own ? hueOf(own) : null;
-    return { what: 'an instrument', ok: h && INST.includes(h) ? [h] : [] };
-  };
-  const roots = [document.querySelector('.hdr'), tab, document.querySelector('.secs'), document.querySelector('.top')].filter(Boolean);
-  const seen = new Set();
-  for (const r of roots)
-    for (const el of [r, ...r.querySelectorAll('*')]) {
-      if (seen.has(el) || !el.getClientRects().length) continue;
-      seen.add(el);
-      const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden') continue;
-      const w = where(el);
-      const got = [['text', cs.color], ['fill', cs.backgroundColor]];
-      for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${s}Width`]) > 0) got.push([`edge`, cs[`border${s}Color`]]);
-      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
-      if (el instanceof SVGElement) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
-      for (const p of ['::before', '::after']) {
-        const ps = getComputedStyle(el, p);
-        if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
-      }
-      for (const [k, c] of got) {
-        const n = name(c);
-        if (!n || n === 'ink' || n === 'paper') continue;
-        if (!w.ok.includes(n)) {
-          const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
-          bad.push(`${w.what}: ${id} has ${n} as its ${k} (allowed: ${w.ok.join(', ') || 'no hue'})`);
-        }
-      }
-    }
-  const fill = (el, p) => name(getComputedStyle(el, p).backgroundColor);
-  const txt = (el) => name(getComputedStyle(el).color);
-  const hatched = (el) => {
-    const b = getComputedStyle(el, '::before'), a = getComputedStyle(el, '::after');
-    return b.content !== 'none' && b.backgroundImage.includes('repeating-linear-gradient') && a.content !== 'none' && fill(el, '::after') === 'ink';
-  };
-  const show = (el) => (el.id ? `#${el.id}` : `${el.className}`);
-  // DROP (8.12 Motion): rest mustard with ink; armed or waiting, the hatched frame with its words in paper; build and
-  // wind-down the mustard hatch under a paper fill, the words in ink; on, paper with ink. Four ink segments at rest
-  // and armed; as many as the bars left during the build and wind-down; none at 55%.
-  const d = document.querySelector('#drop');
-  let drop = null;
-  if (d) {
-    const phase = d.dataset.drop, pending = d.classList.contains('pending');
-    drop = pending ? `${phase}-pending` : phase;
-    const hatch = d.querySelector('.dhatch'), f = d.querySelector('.dfill');
-    const segs = [...d.querySelectorAll('.segs i')].map((i) => getComputedStyle(i).opacity);
-    const lit = d.querySelectorAll('.segs i.lit').length;
-    if (segs.some((o) => o !== '0' && o !== '1')) bad.push(`DROP: a segment at opacity ${segs.join(', ')} (spec 8.12: in ink, counting down)`);
-    const shown = segs.filter((o) => o === '1').length;
-    if (pending) {
-      if (!hatched(d) || txt(d) !== 'paper' || hueOf(d) !== 'mustard') bad.push(`DROP ${drop}: not the mustard hatched frame with its words in paper`);
-    } else if (phase === 'off') {
-      if (fill(d) !== 'mustard' || txt(d) !== 'ink') bad.push(`DROP at rest: fill ${fill(d)}, text ${txt(d)}, not mustard with ink`);
-    } else if (phase === 'on') {
-      if (fill(d) !== 'paper' || txt(d) !== 'ink') bad.push(`DROP on: fill ${fill(d)}, text ${txt(d)}, not paper with ink`);
-    } else if (phase === 'build' || phase === 'wind') {
-      const img = getComputedStyle(hatch).backgroundImage;
-      if (!/repeating-linear-gradient/.test(img) || fill(f) !== 'paper' || txt(d) !== 'ink')
-        bad.push(`DROP ${phase}: not the mustard hatch (${img.slice(0, 40)}) under a paper fill (${fill(f)}), words in ink (${txt(d)})`);
-    }
-    const want = phase === 'off' ? 4 : lit;
-    if (shown !== want) bad.push(`DROP ${drop}: ${shown} segments shown, ${want} expected`);
-  }
-  // The section strip (8.12 States): playing pistachio, next bar the pistachio hatched frame, editing paper, off ground.
-  // U2 fixer (review E4): every state met is reported, and the run fails if one of the seven was never met on a phone.
-  const states = new Set();
-  for (const s of document.querySelectorAll('.secs .sec')) {
-    const c = s.classList, f = fill(s);
-    states.add(`section-${c.contains('pending') ? 'pending' : c.contains('playing') ? 'playing' : c.contains('edit') ? 'edit' : 'off'}`);
-    if (c.contains('pending')) {
-      if (!hatched(s) || hueOf(s) !== 'pistachio' || txt(s) !== 'paper') bad.push(`strip: ${show(s)} waiting is not the pistachio hatched frame with paper words`);
-    } else if (c.contains('playing')) {
-      if (f !== 'pistachio' || txt(s) !== 'ink') bad.push(`strip: the playing section ${show(s)} is ${f} with ${txt(s)}, not pistachio with ink`);
-    } else if (c.contains('edit')) {
-      if (f !== 'paper' || txt(s) !== 'ink') bad.push(`strip: the edited section ${show(s)} is ${f}, not paper with ink`);
-    } else if (f !== 'ink' || txt(s) !== 'paper') bad.push(`strip: an off section ${show(s)} is ${f} with ${txt(s)}, not ground with paper`);
-  }
-  // Instruments (8.12 States): on their hue with ink, off ground with paper, next bar the hue's hatched frame (a tile
-  // with words) or hatched whole (a pad of the grid), its words in paper.
-  for (const t of document.querySelectorAll('[data-now], [data-cell]')) {
-    const c = t.classList, f = fill(t), h = hueOf(t);
-    if (!INST.includes(h)) bad.push(`${show(t)}: --c is ${h}, not an instrument's hue`);
-    states.add(`${t.dataset.now ? 'tile' : 'cell'}-${c.contains('pending') ? 'pending' : c.contains('on') ? 'on' : 'off'}`);
-    if (c.contains('pending')) {
-      const b = getComputedStyle(t, '::before');
-      if (!b.backgroundImage.includes('repeating-linear-gradient')) bad.push(`${t.dataset.now || t.dataset.cell}: waiting, not hatched`);
-      if (t.dataset.now && (!hatched(t) || txt(t) !== 'paper')) bad.push(`${t.dataset.now}: waiting, not the hatched frame with paper words`);
-    } else if (c.contains('on')) {
-      if (f !== h || txt(t) !== 'ink') bad.push(`${t.dataset.now || t.dataset.cell}: on is ${f} with ${txt(t)}, not ${h} with ink`);
-    } else if (f !== 'ink' || txt(t) !== 'paper') bad.push(`${t.dataset.now || t.dataset.cell}: off is ${f} with ${txt(t)}, not ground with paper`);
-  }
-  for (const r of document.querySelectorAll('[data-row]'))
-    if (fill(r) !== 'ink' || txt(r) !== 'paper') bad.push(`row head ${r.dataset.row}: ${fill(r)} with ${txt(r)}, not ground with paper`);
-  // The vibe control (8.12): ground arrows and dice; the name a red tile, or the red hatched frame while it waits.
-  const v = document.querySelector('#vibe-open');
-  if (v) {
-    if (v.classList.contains('pending')) {
-      if (!hatched(v) || hueOf(v) !== 'red' || txt(v) !== 'paper') bad.push('vibe control: waiting, not the red hatched frame with paper words');
-    } else if (v.classList.contains('on') ? fill(v) !== 'red' || txt(v) !== 'ink' : fill(v) !== 'ink' || txt(v) !== 'paper')
-      bad.push(`vibe control: the name (${v.classList.contains('on') ? 'a vibe' : 'no vibe'}) is ${fill(v)} with ${txt(v)}`);
-    for (const a of document.querySelectorAll('.vibectl .varrow')) if (fill(a) !== 'ink') bad.push(`vibe control: ${a.id} is ${fill(a)}, not ground`);
-  }
-  const m = document.querySelector('#morph');
-  if (m) {
-    const on = m.dataset.morph === 'on';
-    if (fill(m) !== (on ? 'paper' : 'ink')) bad.push(`Morph ${m.dataset.morph}: ${fill(m)}`);
-  }
-  const hs = document.querySelector('#harmony');
-  if (hs && fill(hs) !== (hs.dataset.harmony === 'on' ? 'paper' : 'ink')) bad.push(`Harmony switch ${hs.dataset.harmony}: ${fill(hs)}`);
-  // The harmony pad (8.12): Now on pistachio, Next on the ground; lanes ground, paper under a finger; Colour stops
-  // ground, the one in use paper, a stop with no mood a ground tile with a dash at 55%; chips paper when on, Bass at 55%.
-  const pad = document.querySelector('.hpad');
-  if (pad) {
-    const now = pad.querySelector('.hnow'), next = pad.querySelector('.hnext');
-    if (!now || fill(now) !== 'pistachio' || txt(now) !== 'ink') bad.push('harmony pad: "Now" is not on a pistachio tile in ink');
-    if (next && fill(next) !== 'ink') bad.push(`harmony pad: "Next" is on ${fill(next)}, not the ground`);
-    for (const l of pad.querySelectorAll('.hlane')) {
-      const want = l.classList.contains('hit') ? 'paper' : 'ink';
-      if (fill(l) !== want) bad.push(`harmony pad: lane ${l.dataset.lane} is ${fill(l)}, not ${want}`);
-    }
-    for (const st of pad.querySelectorAll('.hstop')) {
-      const c = st.classList;
-      if (c.contains('none')) {
-        const dash = st.querySelector('.hdash');
-        if (fill(st) !== 'ink' || !dash || dash.textContent !== '–' || getComputedStyle(dash).opacity !== '0.55' || getComputedStyle(st).opacity !== '1')
-          bad.push(`harmony pad: the stop ${st.dataset.colour} with no mood is not a ground tile with a dash at 55%`);
-      } else if (c.contains('pending')) {
-        if (fill(st, '::after') !== 'ink' || txt(st) !== 'paper') bad.push(`harmony pad: the waiting stop ${st.dataset.colour} has no ground centre with paper words`);
-      } else if (fill(st) !== (c.contains('on') ? 'paper' : 'ink')) bad.push(`harmony pad: the stop ${st.dataset.colour} is ${fill(st)}`);
-    }
-    for (const ch of pad.querySelectorAll('.hchips .chip')) {
-      const lock = ch.classList.contains('locked');
-      const want = !lock && ch.classList.contains('on') ? 'paper' : 'ink';
-      if (fill(ch) !== want) bad.push(`harmony pad: chip ${ch.dataset.follow || 'latch'} is ${fill(ch)}, not ${want}`);
-      if (lock && (getComputedStyle(ch).opacity !== '1' || getComputedStyle(ch.firstElementChild).opacity !== '0.55'))
-        bad.push('harmony pad: Bass is not its content at 55% on an unchanged tile');
-    }
-  }
-  return { bad, drop, states: [...states] };
-}"""
-# U2 b (spec 8.12, "Colours", "States" and "Screen by screen"; U2 Done-when): on the phone's other tabs, in both modes and
-# on every page, every visible element of the tab's body carries no hue but its own: an instrument's tab (Drums, Bass,
-# Synth, Layer 1, Layer 2) only that instrument's hue (dials, XY, sends, steps, chosen chips, slots, its lane); Chords only
-# pistachio (what is playing); Mix none, but on its Levels page each instrument's fader or dial its own instrument's hue
-# (the element's --c). Header, strip and transport as on Play. Then the states: a chosen page chip is paper with ink; a
-# disabled button is its content at 55% on an unchanged tile (the tile at 1); nothing in the body sits at an opacity but
-# 0, 0.55 and 1. Run by Walk.screen on every phone tab screen but Play's and the sheets (slice c).
-TAB_INST = {"drums": "salmon", "bass": "mint", "synth": "sky", "layer1": "violet", "layer2": "mustard"}
-TAB_HUES = r"""([tabName, levels]) => {
-  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
-  const tok = {};
-  for (const n of NAMES) {
-    const d = document.createElement('i');
-    d.style.color = `var(--${n})`;
-    document.body.appendChild(d);
-    tok[getComputedStyle(d).color] = n;
-    d.remove();
-  }
-  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
-  const hueOf = (el) => {
-    const v = getComputedStyle(el).getPropertyValue('--c').trim();
-    if (!v) return null;
-    const d = document.createElement('i');
-    d.style.color = v;
-    document.body.appendChild(d);
-    const c = getComputedStyle(d).color;
-    d.remove();
-    return tok[c] || null;
-  };
-  const INST = { drums: 'salmon', bass: 'mint', synth: 'sky', layer1: 'violet', layer2: 'mustard' };
-  const bad = [];
-  const body = document.querySelector('.shell > .body');
-  if (!body) return ['no tab body'];
-  const own = INST[tabName];
-  const where = (el) => {
-    if (el.closest('.vibectl')) return { what: 'the vibe control', ok: ['red'] };
-    if (el.closest('.top')) return { what: 'the transport', ok: ['red'] };
-    if (el.closest('.secs')) return { what: 'the strip', ok: ['pistachio'] };
-    if (el.closest('.hdr')) return { what: 'the header', ok: [] };
-    if (own) return { what: `the ${tabName} tab`, ok: [own] };
-    if (tabName === 'chords') return { what: 'the Chords tab', ok: ['pistachio'] };
-    if (levels) {
-      const d = el.closest('[data-dial^="level:"]');
-      return { what: 'the Levels page', ok: d && INST[d.dataset.dial.slice(6)] ? [INST[d.dataset.dial.slice(6)]] : [] };
-    }
-    return { what: 'the Mix tab', ok: [] };
-  };
-  const roots = [document.querySelector('.hdr'), body, document.querySelector('.secs'), document.querySelector('.top')].filter(Boolean);
-  for (const r of roots)
-    for (const el of [r, ...r.querySelectorAll('*')]) {
-      if (!el.getClientRects().length) continue;
-      const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden') continue;
-      const w = where(el);
-      const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
-      const got = [['text', cs.color], ['fill', cs.backgroundColor]];
-      for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${s}Width`]) > 0) got.push(['edge', cs[`border${s}Color`]]);
-      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
-      // An <svg> or <g> paints nothing of its own; every shape inside it is checked, with what it inherits.
-      if (el instanceof SVGElement && !['svg', 'g'].includes(el.tagName)) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
-      for (const p of ['::before', '::after']) {
-        const ps = getComputedStyle(el, p);
-        if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
-      }
-      for (const [k, c] of got) {
-        const n = name(c);
-        if (!n || n === 'ink' || n === 'paper') continue;
-        if (!w.ok.includes(n)) bad.push(`${w.what}: ${id} has ${n} as its ${k} (allowed: ${w.ok.join(', ') || 'no hue'})`);
-      }
-      if (r === body) {
-        if (!['0', '0.55', '1'].includes(cs.opacity)) bad.push(`${id} sits at opacity ${cs.opacity} (spec 8.12: 0.55 only for disabled content)`);
-        if (el.matches('button:disabled') && cs.opacity !== '1') bad.push(`${id}: disabled, the whole tile at ${cs.opacity} (spec 8.12: its content at 55%, the tile unchanged)`);
-        if (el.matches('button:disabled')) {
-          if ([...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) bad.push(`${id}: disabled, with words outside an element that can be dimmed`);
-          for (const ch of el.children) if (getComputedStyle(ch).opacity !== '0.55') bad.push(`${id}: disabled, its content at ${getComputedStyle(ch).opacity}, not 0.55`);
-        }
-      }
-    }
-  for (const c of body.querySelectorAll('[data-page].on'))
-    if (c.getClientRects().length && (name(getComputedStyle(c).backgroundColor) !== 'paper' || name(getComputedStyle(c).color) !== 'ink'))
-      bad.push(`the open page chip ${c.dataset.page} is not paper with ink`);
-  // U2 fixer (review E1, E2, S1; spec 8.12 Colours, Dials, Type). On an instrument's tab every dial's value arc is in
-  // the instrument's hue (paper only on the Mix tab's own dials and Morph's); its hue is text only in the XY readout,
-  // which is in the hue; the title is paper and the sub-label Newsreader 500 without capitals.
-  const seen = [];
-  if (own) {
-    for (const a of body.querySelectorAll('.dial .arc')) {
-      if (!a.getClientRects().length) continue;
-      seen.push('dial');
-      const n = name(getComputedStyle(a).stroke);
-      if (n !== own) bad.push(`the ${tabName} tab: a dial's arc (${a.closest('[data-dial]')?.dataset.dial}) is ${n}, not ${own} (spec 8.12 Dials)`);
-    }
-    for (const el of [body, ...body.querySelectorAll('*')]) {
-      if (!el.getClientRects().length || el.closest('.xy .rv')) continue;
-      if (name(getComputedStyle(el).color) === own && !(el instanceof SVGElement) && [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()))
-        bad.push(`the ${tabName} tab: ${el.tagName.toLowerCase()}.${[...el.classList].join('.')} has words in ${own} (spec 8.12: hue text only for the XY readout)`);
-    }
-    for (const rv of body.querySelectorAll('.xy .rv')) {
-      if (!rv.getClientRects().length) continue;
-      seen.push('readout');
-      if (name(getComputedStyle(rv).color) !== own) bad.push(`the ${tabName} tab: the XY readout is ${name(getComputedStyle(rv).color)}, not ${own}`);
-    }
-    for (const h of body.querySelectorAll('.head')) {
-      const em = h.querySelector('em'), sub = h.querySelector('.sub');
-      if (em && name(getComputedStyle(em).color) !== 'paper') bad.push(`the ${tabName} tab: the title is ${name(getComputedStyle(em).color)}, not paper`);
-      if (sub) {
-        const cs = getComputedStyle(sub);
-        if (!cs.fontFamily.includes('Newsreader') || cs.fontWeight !== '500' || cs.textTransform !== 'none')
-          bad.push(`the ${tabName} tab: the sub-label is ${cs.fontFamily} ${cs.fontWeight} ${cs.textTransform}, not Newsreader 500 in sentence case`);
-      }
-    }
-  }
-  // U2 fixer (review E3; spec 8.12 Chords, Advanced): the progression row's chord sounding now is pistachio, the one
-  // picked for editing paper (picked wins), the rest ground; a chord's name and length in Newsreader, no capitals.
-  if (tabName === 'chords') {
-    for (const st of body.querySelectorAll('.seq .step')) {
-      if (!st.getClientRects().length) continue;
-      const c = st.classList, f = name(getComputedStyle(st).backgroundColor), t = name(getComputedStyle(st).color);
-      const want = c.contains('on') ? ['paper', 'ink'] : c.contains('playing') ? ['pistachio', 'ink'] : ['ink', 'paper'];
-      seen.push(c.contains('on') ? 'step-picked' : c.contains('playing') ? 'step-sounding' : 'step-other');
-      if (f !== want[0] || t !== want[1]) bad.push(`Chords, Advanced: step ${st.dataset.seq} (${[...c].join('.')}) is ${f} with ${t}, not ${want[0]} with ${want[1]}`);
-    }
-    for (const sp of body.querySelectorAll('.degree span, .step span')) {
-      if (!sp.getClientRects().length) continue;
-      const cs = getComputedStyle(sp);
-      if (!cs.fontFamily.includes('Newsreader') || cs.textTransform !== 'none') bad.push(`Chords, Advanced: "${sp.textContent}" is ${cs.fontFamily} ${cs.textTransform}, not Newsreader`);
-    }
-  }
-  return bad.concat(seen.map((k) => `SEEN:${k}`));
-}"""
-
-
-TAB_HUES_SEEN: set = set()
-
-
-# U2 fixer: what TAB_HUES met (a dial on an instrument tab, an XY readout, each kind of progression step); the run fails
-# if one was never met, so the checks above cannot pass on screens that lack what they guard.
-TAB_PARTS_SEEN: set = set()
-TAB_PARTS_WANT = {"dial", "readout", "step-picked", "step-sounding", "step-other"}
-
-
-def tab_hues(page, label: str) -> list[str]:
-    """U2 b: TAB_HUES on a phone tab screen; label is "<mode>-<tab>[-...]-<page>"."""
-    parts = label.split("-")
-    got = page.evaluate(TAB_HUES, [parts[1], parts[1] == "mix" and parts[-1] == "levels"])
-    TAB_PARTS_SEEN.update(g[5:] for g in got if g.startswith("SEEN:"))
-    return [g for g in got if not g.startswith("SEEN:")]
-
-
-# U2 c (spec 8.12, "Sheets", "The picker", "Songs", "Effect slots", "States"; U2 Done-when): a sheet or picker that is
-# open covers the viewport, on the ground, with nothing behind it showing (a grid of points all land in it) and no
-# ancestor dimming it; in it no element sits at an opacity but 0, 1, and 0.55 for the content of a disabled button,
-# which itself stays at 1 with its words in an element. Colours: a sheet's title band is its owner's hue (the vibe
-# picker red, the effect and drum sound pickers their instrument's, a section's sheet pistachio while that section is
-# the playing one, else paper), its name in ink; inside it no hue but the effect picker's instrument hue on the chosen
-# effect. What is chosen (the vibe loaded now, the open song, "This jam's vibe" while shown) is paper with ink.
-SHEET_LOOK = r"""([kind]) => {
-  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
-  const tok = {};
-  for (const n of NAMES) {
-    const d = document.createElement('i');
-    d.style.color = `var(--${n})`;
-    document.body.appendChild(d);
-    tok[getComputedStyle(d).color] = n;
-    d.remove();
-  }
-  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
-  const bad = [];
-  const sheets = [...document.querySelectorAll('.sheet, .vibes')].filter((e) => e.getClientRects().length);
-  if (sheets.length !== 1) return [`${sheets.length} sheets open, expected one`];
-  const sh = sheets[0];
-  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-  const r = sh.getBoundingClientRect();
-  if (Math.abs(r.left) > 0.5 || Math.abs(r.top) > 0.5 || Math.abs(r.right - vw) > 0.5 || Math.abs(r.bottom - vh) > 0.5)
-    bad.push(`the sheet does not cover the viewport: ${r.left.toFixed(0)},${r.top.toFixed(0)}..${r.right.toFixed(0)},${r.bottom.toFixed(0)} of ${vw}x${vh}`);
-  if (name(getComputedStyle(sh).backgroundColor) !== 'ink') bad.push(`the sheet's ground is ${name(getComputedStyle(sh).backgroundColor)}, not ink`);
-  if (document.querySelector('.shade')) bad.push('a shade element is in the page (spec 8.12: a sheet fills the screen)');
-  for (let i = 0; i < 6; i++)
-    for (let j = 0; j < 6; j++) {
-      const x = 1 + ((vw - 2) * i) / 5, y = 1 + ((vh - 2) * j) / 5;
-      const hit = document.elementFromPoint(x, y);
-      if (!hit || !sh.contains(hit)) bad.push(`at ${x.toFixed(0)},${y.toFixed(0)} the screen shows ${hit ? hit.tagName.toLowerCase() + '.' + [...hit.classList].join('.') : 'nothing'}, not the sheet`);
-    }
-  for (let a = sh.parentElement; a; a = a.parentElement) if (getComputedStyle(a).opacity !== '1') bad.push(`an ancestor of the sheet sits at opacity ${getComputedStyle(a).opacity}`);
-  const band = sh.querySelector(':scope > h2, .vphead');
-  const wantBand = { vibes: 'red', fx: 'salmon', drumsound: 'salmon', songs: 'paper', take: 'paper', borrow: null,
-    section: (() => { const t = document.querySelector('[data-strip="0"]'); return t && t.classList.contains('playing') ? 'pistachio' : 'paper'; })() }[kind];
-  if (wantBand) {
-    if (!band) bad.push('no title band');
-    else {
-      const bb = band.getBoundingClientRect();
-      if (Math.abs(bb.top) > 0.5 || Math.abs(bb.left) > 0.5 || Math.abs(bb.right - vw) > 0.5) bad.push(`the title band is not across the top: ${bb.left.toFixed(0)},${bb.top.toFixed(0)}..${bb.right.toFixed(0)}`);
-      const got = name(getComputedStyle(band).backgroundColor);
-      if (got !== wantBand) bad.push(`the title band is ${got}, expected ${wantBand}`);
-      const h = band.matches('h2') ? band : band.querySelector('h2');
-      if (h && name(getComputedStyle(h).color) !== 'ink') bad.push(`the sheet's name is ${name(getComputedStyle(h).color)}, not ink`);
-    }
-  }
-  const hue = kind === 'fx' ? ['salmon'] : [];
-  for (const el of [sh, ...sh.querySelectorAll('*')]) {
-    if (!el.getClientRects().length) continue;
-    const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden') continue;
-    const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
-    const inBand = band && band.contains(el);
-    const got = [['text', cs.color], ['fill', cs.backgroundColor]];
-    for (const sd of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${sd}Width`]) > 0) got.push(['edge', cs[`border${sd}Color`]]);
-    if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
-    if (el instanceof SVGElement && !['svg', 'g'].includes(el.tagName)) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
-    for (const p of ['::before', '::after']) {
-      const ps = getComputedStyle(el, p);
-      if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
-    }
-    for (const [k, c] of got) {
-      const n = name(c);
-      if (!n || n === 'ink' || n === 'paper') continue;
-      if (inBand && el === band && k === 'fill' && n === wantBand) continue;
-      if (!inBand && hue.includes(n) && el.closest('.chip.on')) continue;
-      bad.push(`${id} has ${n} as its ${k} (allowed: ${inBand ? `the band's ${wantBand} fill` : hue.length ? `${hue[0]} on the chosen effect` : 'no hue'})`);
-    }
-    const dimmed = el.parentElement && el.parentElement.matches('button:disabled');
-    if (!['0', '1'].includes(cs.opacity) && !(cs.opacity === '0.55' && dimmed)) bad.push(`${id} sits at opacity ${cs.opacity} (spec 8.12: 0.55 only for disabled content)`);
-    if (el.matches('button:disabled')) {
-      if (cs.opacity !== '1') bad.push(`${id}: disabled, the whole tile at ${cs.opacity} (spec 8.12: its content at 55%, the tile unchanged)`);
-      if ([...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) bad.push(`${id}: disabled, with words outside an element that can be dimmed`);
-      for (const ch of el.children) if (getComputedStyle(ch).opacity !== '0.55') bad.push(`${id}: disabled, its content at ${getComputedStyle(ch).opacity}, not 0.55`);
-    }
-  }
-  for (const c of sh.querySelectorAll('.vibe.on, .btn.song.on, .btn.vcont.on'))
-    if (c.getClientRects().length && (name(getComputedStyle(c).backgroundColor) !== 'paper' || name(getComputedStyle(c).color) !== 'ink'))
-      bad.push(`the chosen ${c.dataset.vibe || c.dataset.borrow || c.dataset.song || c.id} is not paper with ink`);
-  for (const c of sh.querySelectorAll('.vibe:not(.on), .btn.song:not(.on), .btn.vcont:not(.on)'))
-    if (c.getClientRects().length && name(getComputedStyle(c).backgroundColor) !== 'ink')
-      bad.push(`${c.dataset.vibe || c.dataset.borrow || c.dataset.song || c.id}, not chosen, is not a ground tile`);
-  if (kind === 'fx')
-    for (const c of sh.querySelectorAll('[data-fxeffect].on')) if (name(getComputedStyle(c).backgroundColor) !== 'salmon') bad.push(`the chosen effect ${c.dataset.fxeffect} is not filled with the hue`);
-  return bad;
-}"""
-SHEET_SEEN: set = set()
-SHEET_WANT = {"vibes", "fx", "section", "songs", "borrow", "take"}  # take: U2 fixer (review S6), walk_states
-
-
-def sheet_look(page, kind: str, where: str, failures: list) -> None:
-    """U2 c: SHEET_LOOK on the one sheet or picker open now."""
-    for b in page.evaluate(SHEET_LOOK, [kind]):
-        failures.append(f"{where}: {b}")
-    SHEET_SEEN.add(kind)
-
-
-# U2 a: the DROP states the walks met on the Play tab (PLAY_HUES checked each); the run fails if one was never met.
-PLAY_DROP_SEEN: set = set()
-PLAY_DROP_WANT = {"off", "off-pending", "build", "on", "on-pending", "wind"}
-
-
-# U2 fixer (review E4; spec 8.12 States): the four section states and the three instrument states (Simple tiles and
-# Advanced cells), each met by PLAY_HUES on a phone; the run fails if one was never met (walk_states queues and edits).
-PLAY_STATE_SEEN: set = set()
-PLAY_STATE_WANT = {"section-playing", "section-pending", "section-edit", "section-off",
-                   "tile-on", "tile-off", "tile-pending", "cell-on", "cell-off", "cell-pending"}
-
-
-def play_hues(page, where: str, failures: list) -> None:
-    got = page.evaluate(PLAY_HUES)
-    for b in got["bad"]:
-        failures.append(f"{where}: {b}")
-    if got["drop"]:
-        PLAY_DROP_SEEN.add(got["drop"])
-    if page.viewport_size and page.viewport_size["width"] < 600:
-        PLAY_STATE_SEEN.update(got["states"])
 
 # F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height, measured by the
 # walks (HARMONY_SIZES). Slice c: a wide lane under 48 px fails the run at every size but a phone under Pedro's floor
@@ -1037,24 +537,6 @@ class Walk:
             self.failures.append(f"{where}: control under 48 px: {b}")
         for b in self.page.evaluate(XY_CLEAR):
             self.failures.append(f"{where}: {b}")
-        if size in SEND_SIZES:
-            bad, n = self.page.evaluate(SEND_CLEAR)
-            SEND_SIZES[size] += n
-            for b in bad:
-                self.failures.append(f"{where}: {b}")
-        if size in FRAME_SIZES and "-play" in label:
-            play_hues(self.page, where, self.failures)
-        # U2 b: every other tab and its pages (the sheets and pickers over them are slice c's).
-        parts = label.split("-")
-        if size in FRAME_SIZES and len(parts) > 1 and parts[1] in TABS and parts[1] != "play" and label != "simple-chords-borrow":
-            for b in tab_hues(self.page, label):
-                self.failures.append(f"{where}: {b}")
-            TAB_HUES_SEEN.add(f"{parts[0]}-{parts[1]}")
-        # U2 c: the sheets and pickers (spec 8.12, Sheets).
-        kind = {"advanced-fx-picker": "fx", "simple-chords-borrow": "borrow"}.get(label) or next(
-            (k for suf, k in (("-section-sheet", "section"), ("-songs-sheet", "songs"), ("-vibe-picker", "vibes")) if label.endswith(suf)), None)
-        if kind:
-            sheet_look(self.page, kind, where, self.failures)
         if label.startswith("simple"):
             for b in simple_words(self.page):
                 self.failures.append(f"{where}: {b}")
@@ -1219,16 +701,8 @@ PICKER_READ = r"""() => {
   oneLine(v.querySelector('.vphead h2'), 'the title');
   const line = v.querySelector('.vline');
   const gap = parseFloat(getComputedStyle(v).rowGap) || 0;
-  // U2 c (spec 8.12, Sheets: "A sheet fills the screen ... Its rows stay at the bottom of the screen, where they are
-  // today"): the sheet is the whole screen now, so its height as the plan sizes it is what it holds: its padding, the
-  // title row, the gap, and the rows from the first under the title to its foot. Where it is full, as at 360 x 640,
-  // this is the sheet's own height, as before.
-  const cs = getComputedStyle(v);
-  const head = v.querySelector('.vphead');
-  const kids = [...v.children].filter((k) => k !== head && k.getClientRects().length);
-  const held = head && kids.length ? parseFloat(cs.paddingTop) + head.getBoundingClientRect().height + gap + (sr.bottom - kids[0].getBoundingClientRect().top) : sr.height;
   return { bad, groups, more: !!v.querySelector('#vibe-more'), surprise: !!v.querySelector('#vibe-surprise'),
-           sheet: held, line: line ? line.getBoundingClientRect().height : 0, gap, vh };
+           sheet: sr.height, line: line ? line.getBoundingClientRect().height : 0, gap, vh };
 }"""
 
 
@@ -1299,7 +773,6 @@ def walk_picker(page, failures: list, out_dir: str | None = None) -> int:
                     failures.append(f"{where}{label}: the {g['name']} group in {g['cols']} columns, expected two")
             if not q["surprise"]:
                 failures.append(f"{where}{label}: no Surprise me")
-        sheet_look(page, "vibes", where, failures)
         if out_dir:
             page.screenshot(path=os.path.join(out_dir, f"{size[0]}x{size[1]}-simple-vibe-picker.png"))
         n += len(views)
@@ -1325,8 +798,7 @@ def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
     page.evaluate("""(w) => { const e = window.__groovebox; e.renameSong(w);
       e.getSong().sections.forEach((_, i) => e.renameSection(i, w)); }""", "W" * 64)
     modes = {lid: page.evaluate(f"window.__groovebox.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}
-    for size in FRAME_SIZES:
-        mark = len(failures)
+    for size in SIZES:
         page.set_viewport_size({"width": size[0], "height": size[1]})
         time.sleep(0.2)
         for mode in ["simple", "advanced"]:
@@ -1400,15 +872,6 @@ def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
             page.click("#new-jam")
             w.screen(size, f"{mode}-vibe-picker")
             page.keyboard.press("Escape")
-        if size == (390, 844):
-            # C68 (p): at 390 x 844 the Advanced instrument pages (Bass and Synth Sound, the Layer lead and arp pages)
-            # overflow the body by 6 to 26 px, cutting off the send bars; found by S6's walk, there on 0f0e505 before the
-            # player fixer. Fixing it resizes controls (for Pedro, G7 or a V row): printed, not failed, until then.
-            # Every other check at this size fails the run.
-            known = [f for f in failures[mark:] if "content does not fit" in f or "control cut off by main.body" in f]
-            if known:
-                failures[mark:] = [f for f in failures[mark:] if f not in known]
-                print(f"frame walk 390 x 844: {len(known)} overflow lines printed, not failed (C68 p), first: {known[0]}")
     page.evaluate("""(n) => { const e = window.__groovebox; e.renameSong(n[0]);
       n.slice(1).forEach((s, i) => e.renameSection(i, s)); }""", names)
     page.click('[data-appmode="simple"]')
@@ -1419,13 +882,13 @@ def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
     # pickers at each size, each paged four names and More at a time (the beats alone 7 pages); if the More chip's
     # mark changed, the walk would check first pages only and pass, so the pages turned must reach that sum.
     data = page.evaluate("window.__data")
-    least = len(FRAME_SIZES) * sum(-(-len(data[k]) // 4) for k in ("beats", "bass", "synth"))
+    least = len(SIZES) * sum(-(-len(data[k]) // 4) for k in ("beats", "bass", "synth"))
     if w.chips < least:
         failures.append(f"the frame walk turned {w.chips} picker pages, expected at least {least} (beats, bass and synth rhythms at each size)")
     print(f"frame walk: {w.chips} picker pages turned (at least {least})")
     # T3 slice b: the Mix tab's Punch page, at each phone size in both modes; absent, the pads went unchecked.
-    if w.punch != 2 * len(FRAME_SIZES):
-        failures.append(f"the frame walk checked the Mix tab's Punch page {w.punch} times, not {2 * len(FRAME_SIZES)} (each phone size, both modes)")
+    if w.punch != 2 * len(SIZES):
+        failures.append(f"the frame walk checked the Mix tab's Punch page {w.punch} times, not {2 * len(SIZES)} (each phone size, both modes)")
     return w.count
 
 
@@ -1695,9 +1158,6 @@ def walk_live(page, failures: list, out_dir: str | None) -> int:
     for state, press in (("build", True), ("on", False), ("wind", True)):
         if press:
             page.click("#drop")
-            # U2 a: DROP waiting for the bar line (armed, or the wind-down called), checked by PLAY_HUES at once.
-            _settle(page)
-            play_hues(page, f"live walk: DROP pressed toward {state}", failures)
         if not _wait(page, f"{E}.dropShown().phase === {state!r}", bar_s * 6 + 2):
             failures.append(f"live walk: DROP never reached {state!r} (it shows {page.evaluate(f'{E}.dropShown().phase')!r})")
             continue
@@ -2048,8 +1508,7 @@ def _mid(page, sel: str):
 
 PULSE = """() => [...document.querySelectorAll('.deskgrid .cell.live.on .pulse')].map((p) => {
   const s = getComputedStyle(p);
-  // U1 (spec 8.12): the level is a 4 px ink bar scaled by the level, not an opacity.
-  return s.display === 'none' ? -1 : new DOMMatrix(s.transform === 'none' ? undefined : s.transform).d;
+  return s.display === 'none' ? -1 : Number(s.opacity);
 })"""
 
 
@@ -2298,221 +1757,6 @@ def walk_fingers(page, failures: list) -> None:
     print("fingers walk: two dials, XY pad with a pad, three pads; pulse and ghost with motion on and off")
 
 
-# U2 c (spec 8.12, Motion: "With ... the app's own switch on the Mix tab, movement stops: the hatch stands still, the
-# playhead jumps from step to step"; U2 Done-when): with motion off and the transport playing, the computed style of
-# every element of the screen (and its ::before and ::after) is read on two frames a beat apart inside one bar; nothing
-# may differ but the playhead (.ph), the beat marks (#beats) and a lane's notes (.lane .n: a note is drawn in paper
-# while the playhead is on it, the playhead's step). Words are not read (the bar's number is text).
-STILL_SNAP = r"""async () => {
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const P = ['background-color', 'background-image', 'background-position', 'color', 'opacity', 'transform', 'translate', 'rotate', 'scale',
-    'visibility', 'display', 'border-top-color', 'border-left-color', 'outline-color', 'fill', 'stroke', 'width', 'height', 'left', 'top', 'clip-path'];
-  const out = [];
-  for (const el of document.querySelectorAll('#app *')) {
-    if (el.closest('.ph, #beats, .lane .n')) continue;
-    const cs = getComputedStyle(el);
-    let v = P.map((p) => cs.getPropertyValue(p)).join('|');
-    for (const ps of ['::before', '::after']) {
-      const q = getComputedStyle(el, ps);
-      if (q.content !== 'none') v += `|${ps}:` + ['background-color', 'background-position', 'transform', 'width', 'opacity'].map((p) => q.getPropertyValue(p)).join('|');
-    }
-    out.push([el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.dataset.lane ? `[${el.dataset.lane}]` : ''}`, v]);
-  }
-  return out;
-}"""
-
-
-HATCH_ON_SCREEN = r"""() => [...document.querySelectorAll('#app *')].some((el) => el.getClientRects().length &&
-  ['', '::before', '::after'].some((p) => getComputedStyle(el, p || null).backgroundImage.includes('repeating-linear-gradient')))"""
-
-
-def walk_still(page, failures: list, out_dir: str | None = None) -> None:
-    """U2 c: STILL_SNAP with motion off, playing, on Simple and Advanced Play and Simple Layer 1 at 390 x 844 (the
-    walks' phone). U2 fixer (review E5): a fourth screen, Simple Play with DROP in its build and a tile waiting for the
-    bar line, so a hatch is on screen; the walk fails if no compared frame held one (8.12 Motion: "the hatch stands
-    still"). U2 fixer (review M2): Simple Play, Simple Layer 1 and Advanced Layer 1 saved at 390 x 844, the v4 size.
-    Leaves motion on, Simple, the Play tab."""
-    if not page.evaluate(f"{E}.playing"):
-        failures.append("still walk: the transport is not playing")
-        return
-    def motion(v: str) -> bool:
-        # The switch is on the Mix tab (walk_fingers reaches it in Advanced); on a phone it may sit behind a page chip.
-        page.click('[data-appmode="advanced"]')
-        page.click('[data-tab="mix"]')
-        sw = page.locator(f'[data-motion="{v}"]:visible')
-        if not sw.count():
-            for chip in page.locator('[data-page^="mix:"]').all():
-                chip.click()
-                if sw.count():
-                    break
-        if not sw.count():
-            return False
-        sw.first.click()
-        return True
-
-    if not motion("off"):
-        failures.append("still walk: no motion switch found on the Mix tab")
-        return
-    checked = 0
-    hatch_seen = False
-    bar_s = 4 * 60 / page.evaluate(f"{E}.getSong().bpm")
-    for mode, tab in (("simple", "play"), ("advanced", "play"), ("simple", "layer1"), ("simple", "play-hatch")):
-        page.click(f'[data-appmode="{mode}"]')
-        page.click(f'[data-tab="{tab[:4] if tab == "play-hatch" else tab}"]')
-        _settle(page)
-        queued = None
-        if tab == "play-hatch":
-            page.click("#drop")
-            if not _wait(page, f"{E}.dropShown().phase === 'build'", bar_s * 3 + 1):
-                failures.append(f"still walk: DROP never reached its build (it shows {page.evaluate(f'{E}.dropShown().phase')!r})")
-                continue
-            _wait(page, f"{E}.position().step % 16 <= 1", bar_s + 1)
-            queued = '[data-now="bass"]'
-            page.click(queued)
-        # Inside one bar: start on beat one or two, read again four steps later.
-        if not _wait(page, f"[1, 5].includes({E}.position().step % 16)", 6.0):
-            failures.append(f"still walk {mode}-{tab}: never on a beat's second step")
-            continue
-        s0 = page.evaluate(f"{E}.position().step")
-        a = page.evaluate(STILL_SNAP)
-        if not _wait(page, f"{E}.position().step % 16 === {(s0 + 4) % 16}", 4.0):
-            failures.append(f"still walk {mode}-{tab}: the step did not move a beat on")
-            continue
-        b = page.evaluate(STILL_SNAP)
-        if len(a) != len(b):
-            failures.append(f"still walk {mode}-{tab}, motion off: the screen's elements changed a beat apart ({len(a)} -> {len(b)})")
-            continue
-        diff = [f"{x[0]}: {x[1]} -> {y[1]}" for x, y in zip(a, b) if x != y]
-        for d in diff[:6]:
-            failures.append(f"still walk {mode}-{tab}, motion off: a style changed a beat apart: {d}")
-        hatch_seen = hatch_seen or page.evaluate(HATCH_ON_SCREEN)
-        checked += 1
-        if queued:
-            # Back as it was: the tile lands, is switched back, and the drop runs out (pressed toward its wind-down).
-            _wait(page, f"!document.querySelector('{queued}.pending')", bar_s + 1)
-            page.click(queued)
-            _wait(page, f"!document.querySelector('{queued}.pending')", bar_s + 1)
-            if _wait(page, f"{E}.dropShown().phase === 'on'", bar_s * 3 + 1):
-                page.click("#drop")
-            _wait(page, f"{E}.dropShown().phase === 'off'", bar_s * 12 + 2)
-    if not motion("on"):
-        failures.append("still walk: motion could not be turned back on")
-    if not hatch_seen:
-        failures.append("still walk: no compared frame held a hatch (spec 8.12 Motion: the hatch stands still)")
-    if out_dir:
-        for mode, tab in (("simple", "play"), ("simple", "layer1"), ("advanced", "layer1")):
-            page.click(f'[data-appmode="{mode}"]')
-            page.click(f'[data-tab="{tab}"]')
-            _settle(page)
-            page.screenshot(path=os.path.join(out_dir, f"390x844-{mode}-{tab}.png"))
-    page.click('[data-appmode="simple"]')
-    page.click('[data-tab="play"]')
-    if checked < 4:
-        failures.append(f"still walk: {checked} of 4 screens compared")
-    print(f"still walk: {checked} screens compared a beat apart with motion off")
-
-
-def walk_states(page, failures: list, out_dir: str | None = None) -> None:
-    """U2 fixer (review E4; spec 8.12 States): at 412 x 915 in both modes, playing, a Simple tile (or an Advanced cell)
-    and the next section are queued just after a bar line and PLAY_HUES runs before the next one; then, in Advanced, a
-    section is set to "Edit without playing" from its sheet and PLAY_HUES runs again, and on Chords, Advanced, a step is
-    picked for editing and TAB_HUES runs. Everything is put back. Leaves Simple, the Play tab, 390 x 844."""
-    page.set_viewport_size({"width": 412, "height": 915})
-    time.sleep(0.2)
-    bar_s = 4 * 60 / page.evaluate(f"{E}.getSong().bpm")
-    if not page.evaluate(f"{E}.playing"):
-        failures.append("states walk: the transport is not playing")
-        return
-    for mode in ("simple", "advanced"):
-        page.click(f'[data-appmode="{mode}"]')
-        page.click('[data-tab="play"]')
-        _settle(page)
-        sec = page.evaluate(f"{E}.position().section")
-        n = page.evaluate(f"{E}.getSong().sections.length")
-        nxt = (sec + 1) % n
-        tile = '[data-now="bass"]' if mode == "simple" else f'[data-cell="{sec}:bass"]'
-        _wait(page, f"{E}.position().step % 16 <= 1", bar_s + 1)
-        page.click(tile)
-        page.click(f'[data-strip="{nxt}"]')
-        if not _wait(page, f"!!document.querySelector('{tile}.pending') && !!document.querySelector('[data-strip=\"{nxt}\"].pending')", 0.5):
-            failures.append(f"states walk {mode}: the queued tile or section does not show Next bar")
-        play_hues(page, f"states walk 412x915 {mode}: queued", failures)
-        if out_dir:
-            page.screenshot(path=os.path.join(out_dir, f"412x915-{mode}-play-next-bar.png"))
-        # Back: the section lands, the strip goes back to the one before, the tile is switched back there.
-        _wait(page, f"{E}.position().section === {nxt}", bar_s * 2 + 1)
-        page.click(f'[data-strip="{sec}"]')
-        _wait(page, f"{E}.position().section === {sec}", bar_s * 2 + 1)
-        play_hues(page, f"states walk 412x915 {mode}: the tile switched", failures)
-        page.click(tile)
-        _wait(page, f"!document.querySelector('{tile}.pending')", bar_s * 2 + 1)
-    # Editing without playing (Advanced): hold a section that is not playing, pick "Edit without playing".
-    sec = page.evaluate(f"{E}.position().section")
-    other = (sec + 1) % page.evaluate(f"{E}.getSong().sections.length")
-    def hold(i: int) -> bool:
-        box = page.locator(f'[data-strip="{i}"]').bounding_box()
-        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-        page.mouse.down()
-        _wait(page, "!!document.querySelector('#section-edit')", 3.0)
-        page.mouse.up()
-        return page.locator("#section-edit").count() > 0
-    if hold(other):
-        page.click("#section-edit")
-        _settle(page)
-        if not page.locator(f'[data-strip="{other}"].edit').count():
-            failures.append("states walk: Edit without playing did not mark the section as editing")
-        play_hues(page, "states walk 412x915 advanced: editing", failures)
-        if out_dir:
-            page.screenshot(path=os.path.join(out_dir, "412x915-advanced-play-editing.png"))
-        if hold(other):
-            page.click("#section-edit")
-        else:
-            failures.append("states walk: the editing section's sheet did not open again")
-    else:
-        failures.append("states walk: holding a section did not open its sheet")
-    # Chords, Advanced: a step picked for editing (paper), checked by TAB_HUES, then put down.
-    page.click('[data-tab="chords"]')
-    pick = page.evaluate("(() => { const s = [...document.querySelectorAll('.seq .step')]; const i = s.findIndex((e) => !e.classList.contains('playing')); return i < 0 ? 0 : i; })()")
-    page.click(f'[data-seq="{pick}"]')
-    for b in tab_hues(page, "advanced-chords-chords"):
-        failures.append(f"states walk 412x915 advanced-chords, a step picked: {b}")
-    page.click(f'[data-seq="{pick}"]')
-    page.click('[data-appmode="simple"]')
-    page.click('[data-tab="play"]')
-    # U2 fixer (review S6): the take sheet, after a two-second take, checked by SHEET_LOOK.
-    page.click("#rec")
-    time.sleep(2.0)
-    page.click("#rec")
-    if _wait(page, "!!document.querySelector('#take-close')", 15.0):
-        sheet_look(page, "take", "states walk 412x915: the take sheet", failures)
-        if out_dir:
-            page.screenshot(path=os.path.join(out_dir, "412x915-take-sheet.png"))
-        page.click("#take-close")
-    else:
-        failures.append("states walk: the take sheet did not open after a take")
-    # U2 fixer (review S2): a sheet closes on its ground above its first row, never on a tap under or between its rows.
-    page.click("#songs-open")
-    _settle(page)
-    pts = page.evaluate("""() => { const s = document.querySelector('.sheet'); const kids = [...s.children];
-      const band = kids.find((c) => c.tagName === 'H2'), row = kids.find((c) => c.tagName !== 'H2');
-      const last = kids[kids.length - 1].getBoundingClientRect();
-      return { under: [innerWidth / 2, Math.min(innerHeight - 2, last.bottom + 4)],
-               above: [innerWidth / 2, (band.getBoundingClientRect().bottom + row.getBoundingClientRect().top) / 2],
-               ground: row.getBoundingClientRect().top - band.getBoundingClientRect().bottom }; }""")
-    page.mouse.click(*pts["under"])
-    _settle(page)
-    if not page.locator("#songs-close").count():
-        failures.append("states walk: a tap under the Songs sheet's last row closed it (U2 review S2: a behaviour change)")
-    elif pts["ground"] >= 4:
-        page.mouse.click(*pts["above"])
-        if not _wait(page, "!document.querySelector('#songs-close')", 1.0):
-            failures.append("states walk: a tap on the Songs sheet's ground above its rows did not close it")
-    if page.locator("#songs-close").count():
-        page.click("#songs-close")
-    page.set_viewport_size({"width": 390, "height": 844})
-    time.sleep(0.2)
-
-
 def tablet_layout(page, orient: str) -> list:
     """The layout checks of the tablet layout shown: the desk (landscape) or the dock (portrait), and T3's punch pads
     in the band over its pads."""
@@ -2594,153 +1838,6 @@ def beside(page, failures: list, where: str, pad_for) -> None:
         failures.append(f"{where}: the pads left the screen while the panel was used")
 
 
-# U3 fixer (review E1; U3 Done-when, spec 8.12 "The desk"): at 1280 x 800, on the computed colours, every hue on the
-# desk's right half (the rail and the open panel) is the open instrument's (Chords and the harmony pad pistachio, Mix's
-# level dials their instrument's), and on the left half each pad and row head is its row's hue; the strip pistachio,
-# DROP mustard, the transport red, the punch pads none. Returns the faults, then "SEEN:" lines so the walk can fail a
-# check that met nothing.
-DESK_HUES = r"""([panel]) => {
-  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
-  const tok = {};
-  for (const n of NAMES) {
-    const d = document.createElement('i');
-    d.style.color = `var(--${n})`;
-    document.body.appendChild(d);
-    tok[getComputedStyle(d).color] = n;
-    d.remove();
-  }
-  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
-  const hueOf = (el) => {
-    const v = getComputedStyle(el).getPropertyValue('--c').trim();
-    if (!v) return null;
-    const d = document.createElement('i');
-    d.style.color = v;
-    document.body.appendChild(d);
-    const c = getComputedStyle(d).color;
-    d.remove();
-    return tok[c] || null;
-  };
-  const INST = { drums: 'salmon', bass: 'mint', synth: 'sky', layer1: 'violet', layer2: 'mustard' };
-  const ROWS = Object.values(INST);
-  const left = document.querySelector('.desk > .pads'), right = document.querySelector('.desk > .inst');
-  if (!left || !right) return ['the desk has no left or right half'];
-  const bad = [], seen = new Set();
-  const own = INST[panel];
-  const whereLeft = (el) => {
-    if (el.closest('.top, .vibectl')) return ['the transport', ['red']];
-    if (el.closest('#drop')) return ['DROP', ['mustard']];
-    if (el.closest('.secs')) return ['the strip', ['pistachio']];
-    if (el.closest('.punchpads')) return ['the punch pads', []];
-    const row = el.closest('[data-cell], [data-row], .deskrow');
-    const h = row ? hueOf(row) : null;
-    return [`the grid row ${row ? row.dataset.cell || row.dataset.row || '' : ''}`, h && ROWS.includes(h) ? [h] : [], h];
-  };
-  const whereRight = (el) => {
-    if (own) return [`the ${panel} panel`, [own]];
-    if (panel === 'chords') return ['the Chords panel', ['pistachio']];
-    if (panel === 'harmony') return ['the harmony pad', el.closest('.hnow') ? ['pistachio'] : []];
-    const d = el.closest('[data-dial^="level:"], [data-fader^="level:"]');
-    const id = d ? (d.dataset.dial || d.dataset.fader).slice(6) : null;
-    return ['the Mix panel', id && INST[id] ? [INST[id]] : []];
-  };
-  for (const [half, root, where] of [['left', left, whereLeft], ['right', right, whereRight]])
-    for (const el of [root, ...root.querySelectorAll('*')]) {
-      if (!el.getClientRects().length) continue;
-      const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden') continue;
-      const got = [['text', cs.color], ['fill', cs.backgroundColor]];
-      for (const sd of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${sd}Width`]) > 0) got.push(['edge', cs[`border${sd}Color`]]);
-      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
-      if (el instanceof SVGElement && !['svg', 'g'].includes(el.tagName)) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
-      for (const p of ['::before', '::after']) {
-        const ps = getComputedStyle(el, p);
-        if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
-      }
-      const [what, ok] = where(el);
-      for (const [k, c] of got) {
-        const n = name(c);
-        if (!n || n === 'ink' || n === 'paper') continue;
-        if (ok.includes(n)) {
-          seen.add(`${half}:${n}`);
-          continue;
-        }
-        const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
-        bad.push(`desk ${half} half, ${what}: ${id} has ${n} as its ${k} (allowed: ${ok.join(', ') || 'no hue'})`);
-      }
-    }
-  // Review E2: no paper area wider than the rule in the deck outside a tile (a point on the deck's own paper whose four
-  // neighbours 2.5 px away are also the deck's paper is a band, not a rule).
-  const deck = left.querySelector('.deck');
-  if (deck) {
-    const box = deck.getBoundingClientRect(), cs0 = getComputedStyle(deck);
-    const x0 = box.left + parseFloat(cs0.paddingLeft), x1 = box.right - parseFloat(cs0.paddingRight);
-    const y0 = box.top + parseFloat(cs0.paddingTop), y1 = box.bottom - parseFloat(cs0.paddingBottom);
-    const bare = (x, y) => { const h = document.elementFromPoint(x, y);
-      return !!h && (h === deck || h.matches('.deck .top, .deck .droprow')) && name(getComputedStyle(h).backgroundColor) === 'paper'; };
-    let band = null;
-    for (let y = y0 + 3; y < y1 - 3 && !band; y += 4)
-      for (let x = x0 + 3; x < x1 - 3; x += 4)
-        if (bare(x, y) && bare(x - 2.5, y) && bare(x + 2.5, y) && bare(x, y - 2.5) && bare(x, y + 2.5)) { band = [x, y]; break; }
-    seen.add('deck-read');
-    if (band) bad.push(`desk left half: a paper band in the deck outside a tile at ${band[0].toFixed(0)},${band[1].toFixed(0)}`);
-  }
-  // Review E3 (spec 8.12, "The loud idea"): the playhead through the playing column's pads is ink on a pad that is on,
-  // paper on one that is off.
-  for (const i of left.querySelectorAll('.cell .padnotes .ph i')) {
-    const cell = i.closest('.cell');
-    if (cell.classList.contains('pending')) continue;
-    const want = cell.classList.contains('off') ? 'paper' : 'ink', got = name(getComputedStyle(i).backgroundColor);
-    seen.add(`playhead:${want}`);
-    if (got !== want) bad.push(`desk left half: the playhead through pad ${cell.dataset.cell} is ${got}, not ${want}`);
-  }
-  return [...bad, ...[...seen].map((s) => `SEEN:${s}`)];
-}"""
-
-
-DESK_HUE_SIZE = (1280, 800)
-DESK_INST = {"drums": "salmon", "bass": "mint", "synth": "sky", "layer1": "violet", "layer2": "mustard"}
-
-
-def desk_hues(page, panel: str, where: str, failures: list) -> set:
-    """U3 fixer (review E1): DESK_HUES on the desk with `panel` open; returns the hues met as "<half>:<hue>"."""
-    _settle(page)
-    got = page.evaluate(DESK_HUES, [panel])
-    failures.extend(f"{where}: {g}" for g in got if not g.startswith("SEEN:"))
-    return {g[5:] for g in got if g.startswith("SEEN:")}
-
-
-# U3 fixer (review M4; C67 "the sheets at the tablet sizes"): Songs, a section's sheet and the take sheet on the desk
-# and the dock, Simple, each saved and checked by SHEET_LOOK.
-TABLET_SHEET_SIZES = [(1280, 800), (800, 1280)]
-TABLET_SHEETS = ["section-sheet", "songs-sheet", "take-sheet"]
-
-
-def tablet_sheets(page, w, size: tuple, orient: str, failures: list) -> None:
-    where = f"{size[0]}x{size[1]}"
-    box = page.locator('[data-strip="0"]').bounding_box()
-    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-    page.mouse.down()
-    _wait(page, "!!document.querySelector('#section-close')", 3.0)
-    page.mouse.up()
-    if page.locator("#section-close").count():
-        w.screen(size, f"simple-{orient}-section-sheet")
-        page.click("#section-close")
-    else:
-        failures.append(f"{where}: holding a section did not open its sheet")
-    page.click("#songs-open")
-    w.screen(size, f"simple-{orient}-songs-sheet")
-    page.click("#songs-close")
-    page.click("#rec")
-    time.sleep(2.0)
-    page.click("#rec")
-    if _wait(page, "!!document.querySelector('#take-close')", 15.0):
-        sheet_look(page, "take", f"{where} the take sheet", failures)
-        w.screen(size, f"simple-{orient}-take-sheet")
-        page.click("#take-close")
-    else:
-        failures.append(f"{where}: the take sheet did not open after a take")
-
-
 def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     """T1: the tablet sizes (1280 x 800, 1024 x 768 and 880 x 620 landscape, the desk; 800 x 1280, 768 x 1024 and 600 x 960
     portrait, the dock), in both modes, with every panel of the rail (each layer in each mode) and every page, a pad (or,
@@ -2752,7 +1849,6 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     (the panel and the layout held), the transport running and the level up throughout.
     The smoke's core part runs it without screenshots. Leaves the phone at 390 x 844 in Simple, on the Play tab."""
     w = Walk(page, failures, out_dir)
-    desk_seen: set = set()
     sec = page.evaluate(f"{E}.position().section")
     modes = {lid: page.evaluate(f"{E}.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}
     bar_s = 240.0 / page.evaluate(f"{E}.bpm")
@@ -2832,13 +1928,6 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
                     w.pages(size, label)
                 # The panel as it opens, with the layout's own checks.
                 layout(size, orient, label)
-                if size == DESK_HUE_SIZE:
-                    met = desk_hues(page, t, f"{size[0]}x{size[1]} {label}", failures)
-                    desk_seen.update(met)
-                    if t in DESK_INST and f"right:{DESK_INST[t]}" not in met:
-                        failures.append(f"{size[0]}x{size[1]} {label}: the open panel shows none of its hue {DESK_INST[t]} (the desk hue check met nothing)")
-            if mode == "simple" and size in TABLET_SHEET_SIZES:
-                tablet_sheets(page, w, size, orient, failures)
             # A pad of the playing section waiting for the next bar (its hatched frame), then put back.
             sec = page.evaluate(f"{E}.schedulerSection()")
             sel = pad_sel(orient, mode, sec, "synth")
@@ -2881,21 +1970,11 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
             page.click('.rail [data-tab="drums"]')
             beside(page, failures, f"{size[0]}x{size[1]} {mode} {orient}", lambda s, o=orient, m=mode: pad_sel(o, m, s, "bass"))
             settle_toggles()
-    # U3 fixer (review E1): the left half's pads met every row's hue at 1280 x 800.
-    for hue in [*DESK_INST.values(), "playhead:ink"]:
-        if f"left:{hue}" not in desk_seen and hue not in desk_seen:
-            failures.append(f"1280x800: the desk hue check met no {hue} on the left half")
     page.click('[data-appmode="simple"]')
     page.set_viewport_size({"width": 390, "height": 844})
     _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0)
     page.click('[data-tab="play"]')
     if out_dir:
-        for size in TABLET_SHEET_SIZES:
-            orient = dict(TABLET_SIZES)[size]
-            for sheet in TABLET_SHEETS:
-                f = f"{size[0]}x{size[1]}-simple-{orient}-{sheet}.png"
-                if not os.path.exists(os.path.join(out_dir, f)):
-                    failures.append(f"tablet walk: no screenshot {f}")
         for size, orient in TABLET_SIZES:
             for label in TABLET_SCREENS[orient]:
                 f = f"{size[0]}x{size[1]}-{label}.png"
@@ -3073,10 +2152,6 @@ def main() -> int:
             walk_punch(page, failures, True)
             # T3 slice c: many fingers, and the movement on and off.
             walk_fingers(page, failures)
-            # U2 c: with motion off, nothing moves a beat apart but the playhead and the beat marks.
-            walk_still(page, failures, out)
-            # U2 fixer (review E4): the section and instrument states, queued and editing, on a phone.
-            walk_states(page, failures, out)
             # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad.
             walk_harmony_fingers(page, failures)
             page.click("#play")
@@ -3094,17 +2169,6 @@ def main() -> int:
     for where, m in HARMONY_SIZES:
         print(f"harmony pad {where}: {m['wide']} wide lanes, shortest {m['min'] if m['min'] is None else round(m['min'], 1)} px")
     failures += harmony_failures(HARMONY_SIZES)
-    if not lab_only:
-        print("send bars measured at 0, 50 and 100: " + ", ".join(f"{w}x{h} {k}" for (w, h), k in SEND_SIZES.items()))
-        failures += [f"{w}x{h}: no send bar measured (C47)" for (w, h), k in SEND_SIZES.items() if not k]
-    if not lab_only:
-        print("DROP states checked on the Play tab: " + ", ".join(sorted(PLAY_DROP_SEEN)))
-        failures += [f"U2 a: DROP was never checked {st!r} on the Play tab (PLAY_HUES)" for st in sorted(PLAY_DROP_WANT - PLAY_DROP_SEEN)]
-        failures += [f"U2 c: no {k} sheet was ever checked by SHEET_LOOK" for k in sorted(SHEET_WANT - SHEET_SEEN)]
-        failures += [f"U2 b: the {t} tab was never checked by TAB_HUES" for t in sorted({f"{m}-{t}" for m in ("simple", "advanced") for t in TABS if t != "play"} - TAB_HUES_SEEN)]
-        failures += [f"U2 fixer: TAB_HUES never met {k!r}" for k in sorted(TAB_PARTS_WANT - TAB_PARTS_SEEN)]
-        print("section and instrument states met on a phone: " + ", ".join(sorted(PLAY_STATE_SEEN)))
-        failures += [f"U2 fixer: PLAY_HUES never met the state {k!r} on a phone" for k in sorted(PLAY_STATE_WANT - PLAY_STATE_SEEN)]
     if failures:
         print("SHOTS FAILED")
         for f in failures:

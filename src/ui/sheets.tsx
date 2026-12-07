@@ -32,7 +32,7 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
   const why = last ? "The only section can't be deleted." : busy ? "Switch away before deleting the playing section." : "";
   const editing = chosen === index;
   return (
-    <Sheet onClose={onClose} band={index === playing ? "var(--pistachio)" : undefined}>
+    <Sheet onClose={onClose}>
       <h2>
         Section {sectionLetter(index)} · {s.name}
       </h2>
@@ -51,7 +51,7 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
           onInput={(e) => setName((e.target as HTMLInputElement).value)}
         />
         <button type="submit" class="btn" id="section-rename" disabled={!name.trim()}>
-          <span>Rename</span>
+          Rename
         </button>
       </form>
       <div class="menu">
@@ -65,7 +65,7 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
               onClose();
             }}
           >
-            <span>{editing ? "Stop editing" : "Edit without playing"}</span>
+            {editing ? "Stop editing" : "Edit without playing"}
           </button>
         )}
         <button
@@ -76,7 +76,7 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
             if (engine.copySection(index) >= 0) onClose();
           }}
         >
-          <span>Copy</span>
+          Copy
         </button>
         <button
           class="btn"
@@ -86,7 +86,7 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
             if (engine.addSection() >= 0) onClose();
           }}
         >
-          <span>Add section</span>
+          Add section
         </button>
         <button
           class="btn danger"
@@ -96,10 +96,10 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
             if (engine.deleteSection(index)) onClose();
           }}
         >
-          <span>Delete</span>
+          Delete
         </button>
         <button class="btn" id="section-close" onClick={onClose}>
-          <span>Close</span>
+          Close
         </button>
       </div>
       {full && <p class="note">Four sections is the most a song holds.</p>}
@@ -153,7 +153,7 @@ export function SongsSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
           onInput={(e) => setName((e.target as HTMLInputElement).value)}
         />
         <button type="submit" class="btn" id="song-rename" disabled={!name.trim()}>
-          <span>Rename</span>
+          Rename
         </button>
       </form>
       <div class="songlist">
@@ -173,7 +173,7 @@ export function SongsSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
       </div>
       <div class="menu">
         <button class="btn" id="song-new" disabled={busy || !idle} onClick={() => void act(() => keeper.create())}>
-          <span>New song</span>
+          New song
         </button>
         <button
           class="btn danger"
@@ -181,10 +181,10 @@ export function SongsSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
           disabled={busy || !idle}
           onClick={() => (sure ? void act(() => keeper.remove(keeper.id)) : setSure(true))}
         >
-          <span>{sure ? "Tap to delete" : "Delete song"}</span>
+          {sure ? "Tap to delete" : "Delete song"}
         </button>
         <button class="btn" id="songs-close" onClick={onClose}>
-          <span>Close</span>
+          Close
         </button>
       </div>
       {!idle && <p class="note">Stop to open, add or delete a song.</p>}

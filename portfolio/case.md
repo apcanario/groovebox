@@ -64,7 +64,7 @@ Phase 2 was written from that list the same night. It opened on a picker of vibe
 
 ### One screen, four passes
 
-The look I approved on 23 Nov has one loud idea: **the music is visible**. Every instrument shows the bar it is playing. On 7 Dec it was reskinned, one to one, to my signature look: an ink ground with paper rules between flat tiles, Anton and Newsreader, a hatch for what starts on the next bar, and a hue for each instrument. The mockups below are the look before it.
+The look I approved on 23 Nov has one loud idea: **the music is visible**. Every instrument shows the bar it is playing.
 
 ![First mockup of the Layer tab](shots/m-first.jpg "1. First mockup | The first night. Enough to say yes.")
 ![Simple mode mockup](shots/m-simple.jpg "2. Simple mode, mockup | Fewer, bigger controls. Still rounded.")
