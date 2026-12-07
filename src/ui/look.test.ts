@@ -7,9 +7,11 @@ import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
 import indexHtml from "../../index.html?raw";
 import styleCss from "../style.css?raw";
+import { Fragment, h, type VNode } from "preact";
+import { DialFace, SendFace } from "./components.tsx";
 import { ICON_PATHS } from "./icon-paths.ts";
 import { ICON_FOR } from "./icons.tsx";
-import { flashLevel, laneRects, playhead } from "./logic.ts";
+import { ELLIPSIS_PX, flashLevel, laneRects, playhead, textPx } from "./logic.ts";
 
 /** Every source file of the app (tests aside), as text. */
 const SOURCES: Record<string, string> = {
@@ -84,10 +86,11 @@ const REMOVED = ["bg", "card", "line", "grid", "text", "dim", "mute", "coral", "
 /** Every source file but this test, the stylesheet included. */
 const FILES = Object.keys(SOURCES).filter((p) => !p.endsWith("look.test.ts"));
 /**
- * The one colour literal outside the stylesheet: index.html's theme-color, the old ground. index.html is outside
- * what bundle 15 may touch in slice a; docs/reviews/U1.md carries it. Nothing else is excepted.
+ * The one colour literal outside the stylesheet: index.html's theme-color, which must be the value of --ink (the
+ * browser reads it before the stylesheet). Nothing else is excepted.
  */
-const CARRIED_LITERAL = '<meta name="theme-color" content="#0a0a0c">';
+const INK = /--ink: (#[0-9a-fA-F]{6});/.exec(ROOT)?.[1] ?? "";
+const THEME_COLOR = `<meta name="theme-color" content="${INK}">`;
 
 describe("colours: the tokens of spec 8.12 and nothing else", () => {
   it("the root's colour properties are exactly --ink, --paper and the seven hues, at the spec's values", () => {
@@ -113,10 +116,15 @@ describe("colours: the tokens of spec 8.12 and nothing else", () => {
     for (const p of FILES) {
       let text = SOURCES[p];
       if (p === "../style.css") text = text.replace(ROOT, "");
-      if (p === "index.html") text = text.replace(CARRIED_LITERAL, "");
+      if (p === "index.html") text = text.replace(THEME_COLOR, "");
       expect(text, p).not.toMatch(literal);
     }
     expect(ROOT).toMatch(/--ink: #0b0b0b;/);
+  });
+
+  it("index.html's theme-color is the value of --ink", () => {
+    expect(INK).toBe("#0b0b0b");
+    expect(read("index.html")).toContain(THEME_COLOR);
   });
 });
 
@@ -124,8 +132,7 @@ describe("two faces (spec 8.12)", () => {
   it("no third face anywhere: no DM Sans, no Space Mono, no monospace, no font from the network", () => {
     for (const p of FILES) {
       expect(SOURCES[p], p).not.toMatch(/Space Mono|monospace|ui-monospace|--mono|fonts\.googleapis|fonts\.gstatic|dm-sans/);
-      // logic.ts keeps its DM Sans width table until U1 b fits text with both faces (docs/reviews/U1.md).
-      if (p !== "./logic.ts") expect(SOURCES[p], p).not.toMatch(/DM Sans/);
+      expect(SOURCES[p], p).not.toMatch(/DM Sans/);
     }
   });
 
@@ -180,7 +187,7 @@ describe("shapes (spec 8.12)", () => {
     ".drop.pending::before",
     ".hstop.pending",
   ];
-  const DOTS: string[] = [];
+  const DOTS = [".xy"];
 
   it("every gradient is the hatch (hard stops, one hue and ink) or the dot grid (paper dots on ink)", () => {
     const hue = `var\\(--(?:${HUES.join("|")}|c|hc)\\)`;
@@ -290,5 +297,96 @@ describe("a label brightens on each note it plays", () => {
   });
   it("a note held over from the bar before does not flash", () => {
     expect(flashLevel([{ step: 0, shift: 0, held: true }], 0)).toBe(0);
+  });
+});
+
+/**
+ * Draw a vnode tree to markup, calling function components (the faces below have no hooks). Enough for the shared
+ * parts: elements, their class, style and data, text.
+ */
+function markup(v: unknown): string {
+  if (v === null || v === undefined || v === false || v === true) return "";
+  if (typeof v === "string" || typeof v === "number") return String(v);
+  if (Array.isArray(v)) return v.map(markup).join("");
+  const n = v as VNode<Record<string, unknown>>;
+  if (n.type === Fragment) return markup(n.props.children);
+  if (typeof n.type === "function") return markup((n.type as (p: unknown) => unknown)(n.props));
+  const attrs = Object.entries(n.props)
+    .filter(([k]) => k !== "children")
+    .map(([k, x]) => ` ${k}="${typeof x === "object" ? JSON.stringify(x).replace(/"/g, "'") : String(x)}"`)
+    .join("");
+  return `<${n.type}${attrs}>${markup(n.props.children)}</${n.type}>`;
+}
+/** A throwaway DOM-free parse of `markup`'s output: every element's tag and class, in order. */
+const elements = (m: string): { tag: string; cls: string }[] =>
+  [...m.matchAll(/<([a-z0-9]+)([^>]*)>/g)].map((x) => ({ tag: x[1], cls: /\bclass="([^"]*)"/.exec(x[2])?.[1] ?? "" }));
+
+describe("the dial (spec 8.12, U1 b)", () => {
+  const draw = (value: number, bipolar = false): string =>
+    markup(h(DialFace, { value, min: 0, max: 1, color: "var(--violet)", bipolar, text: String(Math.round(value * 100)), label: "Cutoff" }));
+
+  it("has no tick and no pointer element, at any value", () => {
+    for (const v of [0, 0.37, 0.5, 1]) {
+      for (const bip of [false, true]) {
+        const m = draw(v, bip);
+        expect(m).not.toMatch(/tick|pointer|needle/i);
+        const paths = elements(m).filter((e) => e.tag === "path");
+        // The track, and the value's arc when it has a length: nothing else is drawn in the ring.
+        expect(paths.every((e) => e.cls === "track" || e.cls === "arc"), m).toBe(true);
+        expect(paths.filter((e) => e.cls === "track")).toHaveLength(1);
+        expect(paths.filter((e) => e.cls === "arc").length).toBeLessThanOrEqual(1);
+        expect(elements(m).filter((e) => e.tag === "line" || e.tag === "circle" || e.tag === "polyline")).toHaveLength(0);
+      }
+    }
+  });
+
+  it("a dial with a ghost has one line: one ghost element, and the stylesheet draws it as one 2 px paper line", () => {
+    const m = draw(0.6);
+    expect(elements(m).filter((e) => /\bghost\b/.test(e.cls))).toHaveLength(1);
+    const rules = blocks(CSS).filter((b) => /\.dial \.ghost/.test(b.sel));
+    const ghost = rules.find((b) => b.sel === ".dial .ghost")!;
+    expect(ghost.body).toMatch(/height: 2px;/);
+    expect(ghost.body).not.toMatch(/border|background/);
+    const line = rules.find((b) => b.sel === ".dial .ghost::before")!;
+    expect(line.body).toMatch(/background: var\(--paper\);/);
+    expect(rules.filter((b) => /::after/.test(b.sel))).toHaveLength(0);
+  });
+
+  it("the track is 2 px in paper and the value's arc 11 px, square cut; no tick or pointer rule is left", () => {
+    const track = blocks(CSS).find((b) => b.sel === ".dial .track")!.body;
+    expect(track).toMatch(/stroke: var\(--paper\);/);
+    expect(track).toMatch(/stroke-width: 2;/);
+    expect(blocks(CSS).find((b) => b.sel === ".dial .arc")!.body).toMatch(/stroke-width: 11;/);
+    expect(blocks(CSS).find((b) => b.sel === ".dial .knob path")!.body).toMatch(/stroke-linecap: butt;/);
+    expect(CSS).not.toMatch(/\.dial \.(ticks|pointer)/);
+  });
+});
+
+describe("the send bar (spec 8.12, C47)", () => {
+  it("the fill and the ink name sit in a track; the value is outside it, on the ground", () => {
+    for (const v of [0, 0.5, 1]) {
+      const m = markup(h(SendFace, { label: "Reverb", value: v, color: "var(--mint)" }));
+      const track = m.indexOf('class="strack"');
+      const value = m.indexOf("<b");
+      expect(track).toBeGreaterThan(0);
+      // The value follows the track's close: the fill, both names, then </div>, then the value.
+      expect(m.slice(track, value)).toMatch(/class="fill".*class="sname".*<\/div>$|class="sname".*class="fill".*class="sname on".*<\/span><\/div>$/);
+      expect(m.slice(value)).toBe(`<b>${Math.round(v * 100)}</b></div>`);
+      expect(m).toContain(`inset(0 ${100 - v * 100}% 0 0)`);
+    }
+  });
+});
+
+describe("text fit with both faces (spec 8.12)", () => {
+  it("the glyph table is an upper bound for Anton in capitals and for Newsreader 500 (tools/glyph_widths.py)", () => {
+    // A few widths read from that tool's run (Chrome, the app's files, 10 px): the table holds at least each face's.
+    const anton: Record<string, number> = { W: 7.33, M: 7.67, "%": 10.78, "0": 5.16, m: 7.67 };
+    const newsreader: Record<string, number> = { W: 10.95, M: 10.81, "%": 8.66, "0": 6.41, m: 9.62 };
+    for (const ch of Object.keys(anton)) {
+      expect(textPx(ch)).toBeGreaterThanOrEqual(anton[ch]);
+      expect(textPx(ch)).toBeGreaterThanOrEqual(newsreader[ch]);
+      expect(textPx(ch)).toBeLessThanOrEqual(Math.max(anton[ch], newsreader[ch]) + 0.25);
+    }
+    expect(ELLIPSIS_PX).toBeGreaterThanOrEqual(7.5);
   });
 });

@@ -532,13 +532,15 @@ button:disabled {
   gap: 10px;
 }
 /* A group heading over a chip row (small labels): one line, sentence case. */
+/* Spec 8.12: a group heading is a 20 px row of its own, its icon and its name; not a control. */
 .glabel {
   flex: none;
+  height: 20px;
   font-size: 11px;
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
-  line-height: 14px;
+  line-height: 20px;
   letter-spacing: 0.02em;
   color: var(--paper);
   white-space: nowrap;
@@ -610,21 +612,29 @@ button:disabled {
   background: var(--ink);
   overflow: hidden;
 }
+/* Spec 8.12: a dashed 1 px paper line on every beat. The spec's 35% is not an opacity the look allows (0.55, 0, 1):
+   the line is at 0.55 (docs/reviews/U1.md, carried). */
 .lane .bl {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1px;
-  background: var(--paper);
+  width: 0;
+  border-left: 1px dashed var(--paper);
+  opacity: 0.55;
 }
 .lane .n {
   position: absolute;
   background: var(--c);
   min-width: 2px;
-  /* A note brightens while the playhead is over it. */
 }
-.still .lane .n {
-  opacity: 1;
+/* Spec 8.12: a note is drawn in paper while the playhead is on it (--s <= --p16 < --e): a paper layer shown by a
+   transform, 1 on the note and 0 off it, with no render per frame. */
+.lane .n::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  transform: scaleX(calc(clamp(0, (var(--p16) - var(--s)) * 1000 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 1000, 1)));
 }
 .lane.off .n {
   background: var(--paper);
@@ -865,20 +875,15 @@ button:disabled {
 }
 
 /* ---- chips ---- */
+/* Spec 8.12: options and items (a style, a patch, a beat, a wave, a feel, a page chip) in Newsreader 400, sentence case. */
 .chip {
   --c: var(--chip, var(--paper));
   min-height: var(--hit);
   min-width: 0;
-  font-size: 14px;
-  font-family: var(--display);
+  font-size: 15px;
+  font-family: var(--serif);
   font-weight: 400;
-  text-transform: uppercase;
   color: var(--paper);
-}
-.chip.on {
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
 }
 .chordtab {
   --chip: var(--paper);
@@ -1164,37 +1169,39 @@ button:disabled {
   fill: none;
   stroke-linecap: butt;
 }
-/* T3 (spec 9.5): the ghost pointer of a dial moved by a punch pad or the filter LFO (--mv its place, --mo shown). */
+/* Spec 8.12 and 9.5: a dial moved by something other than a finger (a punch pad, the filter LFO, Morph) shows where
+   that puts it as one short 2 px paper line across the track (--mv its place, --mo shown). The element is a radius
+   of the ring turned to the place; its line is the outer part, from 24 to 36 of the drawing's 78 (the ring at 30). */
 .dial .ghost {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46%;
-  height: 3px;
-  margin-top: -1.5px;
-  box-sizing: border-box;
-  border-right: 9px solid var(--paper);
+  width: 46.15%;
+  height: 2px;
+  margin-top: -1px;
   transform-origin: 0 50%;
   transform: rotate(calc(135deg + 270deg * var(--mv, 0))) scaleX(clamp(0, var(--mo, 0) * 1000, 1));
   pointer-events: none;
 }
+.dial .ghost::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 66.67%;
+  right: 0;
+  background: var(--paper);
+}
 .still .dial .ghost {
   display: none;
 }
-.dial .track,
-.dial .arc {
-  stroke-width: 8;
-}
+/* Spec 8.12: a 2 px paper track and the value as an 11 px square-cut arc; no ticks, no pointer. */
 .dial .track {
-  stroke: var(--paper);
-}
-.dial .ticks {
   stroke: var(--paper);
   stroke-width: 2;
 }
-.dial .pointer {
-  stroke: var(--paper);
-  stroke-width: 2.5;
+.dial .arc {
+  stroke-width: 11;
 }
 /* The value sits inside the ring: its box is the ring's inner square, and text is fitted to it. */
 .dial .val {
@@ -1230,25 +1237,18 @@ button:disabled {
   pointer-events: none;
 }
 
-/* ---- XY pad (spec 8.12): dot grid, hairline crosshairs, readout in the corner ---- */
+/* ---- XY pad (spec 8.12): the dot grid (paper dots on ink), two 2 px lines, a square handle, readout in the corner ---- */
 .xy {
   --hd: 48px;
   position: relative;
   flex: 1 1 0;
   min-height: 120px;
-  background: var(--ink);
+  background: radial-gradient(var(--paper) 1.5px, var(--ink) 1.5px) 0 0 / 20px 20px;
   overflow: hidden;
   touch-action: none;
 }
 .xy > * {
   pointer-events: none;
-}
-.xy .dots {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: var(--paper);
 }
 .xy .hx,
 .xy .hy {
@@ -1259,13 +1259,15 @@ button:disabled {
   left: 0;
   right: 0;
   top: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fy, 0.4));
-  height: 1px;
+  height: 2px;
+  margin-top: -1px;
 }
 .xy .hy {
   top: 0;
   bottom: 0;
   left: calc(var(--hd) / 2 + (100% - var(--hd)) * var(--fx, 0.6));
-  width: 1px;
+  width: 2px;
+  margin-left: -1px;
 }
 /* The dot travels inside the pad by its radius, so it is whole at every value (P2 review M5). Its diameter is --hd,
    48 px; a small pad sets less (bundle 10 S1: at most half its short side). */
@@ -1322,14 +1324,16 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--rule);
 }
+/* Spec 8.12 (C47): the fill in the owner's hue from the left, in a track that stops where the value starts; the name
+   in ink on the fill and in paper on the ground; the value on the ground at the right, 10 px before the edge. */
 .send {
   background: var(--ink);
   height: var(--hit);
   position: relative;
   overflow: hidden;
   display: flex;
-  align-items: center;
-  padding: 0 12px;
+  align-items: stretch;
+  padding: 0;
   font-size: 12px;
   font-family: var(--display);
   font-weight: 400;
@@ -1337,20 +1341,41 @@ button:disabled {
   letter-spacing: 0.02em;
   touch-action: none;
 }
+.send .strack {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 .send .fill {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  pointer-events: none;
+  background: var(--c);
 }
-.send span,
-.send b {
-  position: relative;
-  pointer-events: none;
+.send .sname {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  white-space: nowrap;
+  color: var(--paper);
+}
+.send .sname.on {
+  color: var(--ink);
 }
 .send b {
-  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 2.6em;
+  padding-left: 6px;
+  margin-right: 10px;
+  pointer-events: none;
   font-size: 14px;
   font-family: var(--display);
   font-weight: 400;
@@ -1398,8 +1423,13 @@ button:disabled {
 .roomy .pager {
   margin-top: 8px;
 }
-.pager button {
-  font-size: 14px;
+/* Spec 8.12: a page chip is an item, Newsreader 400 in sentence case; the open page is paper. */
+.pager button,
+.pager button.on {
+  font-size: 15px;
+  font-family: var(--serif);
+  font-weight: 400;
+  text-transform: none;
 }
 .pager button {
   gap: 4px;
@@ -2147,6 +2177,7 @@ button:disabled {
   gap: 1px;
   padding: 0 2px;
   font-size: 11.5px;
+  font-weight: 500;
 }
 .pager.many button .ic {
   width: 15px;
@@ -2162,6 +2193,7 @@ button:disabled {
   flex-direction: column;
   gap: 1px;
   font-size: 12px;
+  font-weight: 500;
 }
 .pager.six button .ic {
   width: 15px;
@@ -3009,18 +3041,18 @@ button:disabled {
 .fader .ffill {
   position: absolute;
   left: 0;
-  right: 10px;
+  right: 0;
   bottom: 0;
   pointer-events: none;
 }
-/* The live meter: a thin bar on the track's right edge, scaled from the bottom (a transform only, spec 8.12). */
+/* The live meter (spec 8.12): a 4 px ink bar on the fill's right edge, scaled from the bottom (a transform only). */
 .fader .fmeter {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 7px;
-  background: var(--paper);
+  width: 4px;
+  background: var(--ink);
   transform-origin: bottom;
   /* Empty until the motion loop draws it (src/ui/motion.ts). */
   transform: scaleY(0);

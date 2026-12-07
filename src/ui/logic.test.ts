@@ -38,6 +38,7 @@ import {
   replaceChord,
   stripState,
   stripWord,
+  ELLIPSIS_PX,
   STRIP_WORD_PX,
   textPx,
   plays,
@@ -183,19 +184,19 @@ describe("strip word (P1 fix E1)", () => {
     for (const n of ["Breakdown 2", "W".repeat(12), "M".repeat(12), "mmmmmmmmmmmm", "@@@@@@@@@@@@", "ドラムブレイクです"]) {
       const w = stripWord(n);
       expect(w.endsWith("…")).toBe(true);
-      expect(textPx(w.slice(0, -1)) + 6).toBeLessThanOrEqual(STRIP_WORD_PX);
+      expect(textPx(w.slice(0, -1)) + ELLIPSIS_PX).toBeLessThanOrEqual(STRIP_WORD_PX);
       expect(n.startsWith(w.slice(0, -1))).toBe(true);
     }
-    expect(stripWord("Breakdown 2")).toBe("Breakdo…");
-    expect(stripWord("WWWWWWWWWWWW")).toBe("WWWW…");
+    expect(stripWord("Breakdown 2")).toBe("Breakd…");
+    expect(stripWord("WWWWWWWWWWWW")).toBe("WWW…");
   });
   it("keeps at least one letter and drops a trailing space before the ellipsis", () => {
     expect(stripWord("WWWWW", 5)).toBe("W…");
-    expect(stripWord("Big drop zone")).toBe("Big drop…");
+    expect(stripWord("Big top zone")).toBe("Big top…");
   });
   it("the strip shows the cut word", () => {
     const base = { chosen: null, playing: 1, running: true, queued: null };
-    expect(stripState(0, { ...base, name: "W".repeat(12) }).sub).toBe("WWWW…");
+    expect(stripState(0, { ...base, name: "W".repeat(12) }).sub).toBe("WWW…");
   });
 });
 

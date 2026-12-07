@@ -134,6 +134,41 @@ CHECK = r"""() => {
   return bad;
 }"""
 
+# U1 slice b (spec 8.12, C47): a send bar's fill never runs under its value. At 412 x 915 and 1280 x 800, every send bar
+# shown is drawn at 0, 50 and 100 (its fill and its ink name's clip set as the component sets them, then put back), and
+# on the computed boxes the fill must end at or before the value's box, the value's text must sit inside that box, and
+# the box must end 10 px or more before the bar's right edge. Returns [failures, bars measured].
+SEND_CLEAR = r"""() => {
+  const bad = [];
+  let n = 0;
+  for (const s of document.querySelectorAll('.send')) {
+    if (!s.getClientRects().length) continue;
+    const fill = s.querySelector('.fill'), ink = s.querySelector('.sname.on'), b = s.querySelector('b');
+    if (!fill || !ink || !b) { bad.push(`send ${s.dataset.send}: no fill, ink name or value`); continue; }
+    n++;
+    // The value's own text node is changed in place, so the component's node stays the one on screen.
+    const tx = b.firstChild;
+    const keep = [fill.style.width, ink.style.clipPath, tx.data];
+    for (const v of [0, 50, 100]) {
+      fill.style.width = `${v}%`;
+      ink.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+      tx.data = String(v);
+      const f = fill.getBoundingClientRect(), q = b.getBoundingClientRect(), r = s.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(b);
+      const t = range.getBoundingClientRect();
+      if (v > 0 && f.right > q.left + 0.5) bad.push(`send ${s.dataset.send} at ${v}: the fill runs under the value (${f.right.toFixed(1)} > ${q.left.toFixed(1)})`);
+      if (t.left < q.left - 0.5 || t.right > q.right + 0.5) bad.push(`send ${s.dataset.send} at ${v}: the value passes its box`);
+      if (f.right > t.left + 0.5) bad.push(`send ${s.dataset.send} at ${v}: the fill reaches the value's text`);
+      if (r.right - t.right < 9.5) bad.push(`send ${s.dataset.send} at ${v}: ${(r.right - t.right).toFixed(1)} px after the value, under 10`);
+    }
+    [fill.style.width, ink.style.clipPath, tx.data] = keep;
+  }
+  return [bad, n];
+}"""
+# Send bars measured by SEND_CLEAR, by size: the run fails if a size of the Done-when line measured none.
+SEND_SIZES = {(412, 915): 0, (1280, 800): 0}
+
 # T2 slice c: an XY pad's axis names stay clear of its value readout (the narrow Drums pad on the desk once drew
 # "Resonance" under it). Any overlap of a shown name's box with the readout's box fails.
 XY_CLEAR = r"""() => {
@@ -537,6 +572,11 @@ class Walk:
             self.failures.append(f"{where}: control under 48 px: {b}")
         for b in self.page.evaluate(XY_CLEAR):
             self.failures.append(f"{where}: {b}")
+        if size in SEND_SIZES:
+            bad, n = self.page.evaluate(SEND_CLEAR)
+            SEND_SIZES[size] += n
+            for b in bad:
+                self.failures.append(f"{where}: {b}")
         if label.startswith("simple"):
             for b in simple_words(self.page):
                 self.failures.append(f"{where}: {b}")
@@ -2170,6 +2210,9 @@ def main() -> int:
     for where, m in HARMONY_SIZES:
         print(f"harmony pad {where}: {m['wide']} wide lanes, shortest {m['min'] if m['min'] is None else round(m['min'], 1)} px")
     failures += harmony_failures(HARMONY_SIZES)
+    if not lab_only:
+        print("send bars measured at 0, 50 and 100: " + ", ".join(f"{w}x{h} {k}" for (w, h), k in SEND_SIZES.items()))
+        failures += [f"{w}x{h}: no send bar measured (C47)" for (w, h), k in SEND_SIZES.items() if not k]
     if failures:
         print("SHOTS FAILED")
         for f in failures:
