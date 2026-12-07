@@ -20,9 +20,9 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 11f | V1 (Done) | A Fable chat, built nothing: settled what bundle 11e left (`docs/reviews/V1.md`), revised `docs/MELODY-SPEC.md`, wrote bundle 11g |
 | 11g | W1 (Done), W2 (Done), V2 (Done), W3 (Done), W4 (Done), W5 (Done) | Melody, settled: an audit that tells the truth, a motif that leaves the chord (links), statements and endings that hold, ten profiles retuned. Only `#lab` plays it. W2's stop rule fired (2 of 10) and V2 settled it (`docs/reviews/V2.md`): no number stops the bundle again; what stays false is listed as open (C60) and Pedro's ear is next (H9), on the lab's short round W5 builds (30 pairs at most) |
 | 12 | F5 (Done), F6 (Done), F7 (Done) | Phase 4: the harmony pad, Perform on the Y700, Signature. The bundle's player pass (F5, F6 and F7) remains |
+| 15 | U1, U2, U3 | **Runs first, before bundle 13** (Pedro, 7 Dec 2026). The signature look, built: tokens, the two faces and the shared parts; the phone screens; tablet, `#lab`, a player pass and a new APK |
 | 13 | G7, M9 | Retouch from notes; new jams on lead version 4, vibe by vibe, from the lab tally |
 | 14 | V4 (Done) | A Fable chat, built nothing: the signature look written into the spec (8.12 replaced, `docs/reviews/V4.md`), the `v4` reference set, bundle 15 written |
-| 15 | U1, U2, U3 | The signature look, built: tokens, the two faces and the shared parts; the phone screens; tablet, `#lab`, a player pass and a new APK. Runs after bundle 13 |
 
 ## Carried
 
@@ -196,35 +196,9 @@ Rules for every row of this bundle:
 
 **F5 is Done (2 Dec 2026), F6 and F7 are Done (6 Dec 2026).** The bundle's player pass (`docs/RUN.md` 4b) is done (6 Dec 2026, `docs/reviews/bundle-12.md`: pass, 1 should-fix fixed, 3 nits carried in C64). Bundle 12 is closed. Bundle 11g is Done (D12, melody before the pad). Read spec 10.2, 10.4 and 10.6, with 9.2 and 9.6, in full before any row of this bundle. A `Notes:` line may carry H5's four numbers and H6's three tracks.
 
-## Bundle 13: retouch
-
-### G7. Retouch
-
-Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
-
-Waiting for this row whether or not a note names them: H8, the listen list, and any pick under "Decisions for Pedro" he vetoes (D6 is the Advanced lead lane at 360 x 640).
-
-**Done when:** every note in the `Notes:` line is either fixed or answered in the reply with the reason it was not; `check` and `smoke` pass.
-
-### M9. New jams on lead version 4, vibe by vibe
-
-Runs only when the starter's `Notes:` line carries the lab's Copy results text with short-round picks or round 2 verdicts (H9). Read `docs/MELODY-SPEC.md` sections 3.1, 8 and 10. One slice.
-
-- Read the pasted store with `parseStore`. **The short round decides** (MELODY-SPEC 8.5, V2): a vibe moves to version 4 when version 4 is picked on two of its pairs; two answers of Neither put the vibe in C60 as boring on both planners, for V3, and it stays on 3. Where a vibe has no short-round pick but has round 2 verdicts, the old rule holds for it: it moves when, over its seeds with a Best, version 4 is Best more often than version 3 and is killed no more often. Every other top vibe stays on 3. Where Pedro's note says otherwise for a vibe, his note wins.
-- A per-vibe default: `styleSong` stores `leadVersion` 4 for the vibes that moved, 3 for the rest; the default song of `library.ts` stays 3. Jams already saved keep the version they stored.
-- Read C60 beside the tally. A vibe with an open line moves on the tally like any other (his ear decides); `docs/reviews/M9.md` and README name the open line beside it. A vibe he marked "plainer" or "freer" in `Notes:` gets its `tension` moved one step of 0.5 (down for plainer, up for freer, inside 0.5 .. 3), `npm run knobs` and `npm run table` are run again, and the reply's "Listen for" names it.
-- The tally and the list of vibes moved go into `docs/reviews/M9.md`. README's "What it does today" and Status say which vibes play which planner; spec 10.3 gains one line pointing to `docs/MELODY-SPEC.md`.
-- This changes what new jams play: smoke part vibes, and the drop group of every vibe that moved (2-step is in drop-3), at most two parts in the slice; the close's full smoke covers the rest.
-
-**Done when:** `docs/reviews/M9.md` holds the tally as parsed and, per vibe, the count behind its move or its stay (shown); a new jam of each moved vibe stores `leadVersion` 4 and of each other top vibe 3 (tested); a jam saved with 1, 2 or 3 loads and replays its M4 fixture note for note (tested); the ten other vibes' songs are as before (`otherVibes.test.ts` unedited); the lab's round 1 still plays versions 1 and 3 (tested); if 2-step moved, its drop still measures wider by `WIDER` with no threshold changed (drop-3); README and spec 10.3 are updated; `check` and `smoke` pass. A vibe whose drop group fails only on version 4 goes back to 3 in the same row and is carried with the numbers. Whether the moved vibes sound better in a jam than they did is Pedro's ear.
-
-## Bundle 14: the signature look, designed
-
-V4 is Done (6 Dec 2026; see Done, and `docs/reviews/V4.md`). Its row as written is in `docs/archive/backlog-v4-row.md`.
-
 ## Bundle 15: the signature look, built
 
-Written by V4 (6 Dec 2026). Runs after bundle 13, from the usual starter. Read spec 8.12 in full, `docs/design/SIGNATURE-UI.md`, `docs/reviews/V4.md` and the `v4` set in `docs/design/look/`.
+Written by V4 (6 Dec 2026). **Runs before bundle 13** (Pedro, 7 Dec 2026: the UI update is the priority), from the usual starter; it is the next open bundle, and it sits above bundle 13 in this file for that reason. G7's notes wait until it lands, so no retouch is spent on the old look. Read spec 8.12 in full, `docs/design/SIGNATURE-UI.md`, `docs/reviews/V4.md` and the `v4` set in `docs/design/look/`.
 
 **Rules for the three rows.**
 - A reskin, one to one (spec 8.12). No control moves, changes size or changes behaviour, except where 8.12 says so (no margin, no group gap, sheets fill the screen). DROP and Morph keep their place: the `PLAY_PLACE` check stays as it is. Every control stays 48 px or more.
@@ -292,6 +266,32 @@ Three slices: (a) the desk and the dock, punch pads, the rail, every rail panel;
 - README says what the app looks like now; spec 8.12's "Not built yet" line is replaced by the date it was built.
 - The bundle's player pass is written to `docs/reviews/bundle-15.md`, every finding fixed or carried.
 - `check` and `smoke` pass. Whether it looks right in the hand is Pedro's eye (a new H row in By hand: open the app on the phone and the Y700 and send what looks wrong; G7 works it).
+
+## Bundle 13: retouch
+
+### G7. Retouch
+
+Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
+
+Waiting for this row whether or not a note names them: H8, the listen list, and any pick under "Decisions for Pedro" he vetoes (D6 is the Advanced lead lane at 360 x 640).
+
+**Done when:** every note in the `Notes:` line is either fixed or answered in the reply with the reason it was not; `check` and `smoke` pass.
+
+### M9. New jams on lead version 4, vibe by vibe
+
+Runs only when the starter's `Notes:` line carries the lab's Copy results text with short-round picks or round 2 verdicts (H9). Read `docs/MELODY-SPEC.md` sections 3.1, 8 and 10. One slice.
+
+- Read the pasted store with `parseStore`. **The short round decides** (MELODY-SPEC 8.5, V2): a vibe moves to version 4 when version 4 is picked on two of its pairs; two answers of Neither put the vibe in C60 as boring on both planners, for V3, and it stays on 3. Where a vibe has no short-round pick but has round 2 verdicts, the old rule holds for it: it moves when, over its seeds with a Best, version 4 is Best more often than version 3 and is killed no more often. Every other top vibe stays on 3. Where Pedro's note says otherwise for a vibe, his note wins.
+- A per-vibe default: `styleSong` stores `leadVersion` 4 for the vibes that moved, 3 for the rest; the default song of `library.ts` stays 3. Jams already saved keep the version they stored.
+- Read C60 beside the tally. A vibe with an open line moves on the tally like any other (his ear decides); `docs/reviews/M9.md` and README name the open line beside it. A vibe he marked "plainer" or "freer" in `Notes:` gets its `tension` moved one step of 0.5 (down for plainer, up for freer, inside 0.5 .. 3), `npm run knobs` and `npm run table` are run again, and the reply's "Listen for" names it.
+- The tally and the list of vibes moved go into `docs/reviews/M9.md`. README's "What it does today" and Status say which vibes play which planner; spec 10.3 gains one line pointing to `docs/MELODY-SPEC.md`.
+- This changes what new jams play: smoke part vibes, and the drop group of every vibe that moved (2-step is in drop-3), at most two parts in the slice; the close's full smoke covers the rest.
+
+**Done when:** `docs/reviews/M9.md` holds the tally as parsed and, per vibe, the count behind its move or its stay (shown); a new jam of each moved vibe stores `leadVersion` 4 and of each other top vibe 3 (tested); a jam saved with 1, 2 or 3 loads and replays its M4 fixture note for note (tested); the ten other vibes' songs are as before (`otherVibes.test.ts` unedited); the lab's round 1 still plays versions 1 and 3 (tested); if 2-step moved, its drop still measures wider by `WIDER` with no threshold changed (drop-3); README and spec 10.3 are updated; `check` and `smoke` pass. A vibe whose drop group fails only on version 4 goes back to 3 in the same row and is carried with the numbers. Whether the moved vibes sound better in a jam than they did is Pedro's ear.
+
+## Bundle 14: the signature look, designed
+
+V4 is Done (6 Dec 2026; see Done, and `docs/reviews/V4.md`). Its row as written is in `docs/archive/backlog-v4-row.md`.
 
 ## Later
 
