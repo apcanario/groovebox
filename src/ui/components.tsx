@@ -305,7 +305,10 @@ export interface SendBarProps {
 export function SendBar({ label, value, color, onChange, id }: SendBarProps) {
   const active = useRef<number | null>(null);
   const set = (e: PE): void => {
-    const r = e.currentTarget.getBoundingClientRect();
+    // Measured on the track, where the fill is drawn, so the fill's end follows the finger; a touch on the value
+    // box (right of the track) sets 100.
+    const el = e.currentTarget as HTMLElement;
+    const r = (el.querySelector(".strack") ?? el).getBoundingClientRect();
     onChange(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100) / 100);
   };
   return <SendFace label={label} value={value} color={color} id={id} handlers={{
@@ -586,6 +589,11 @@ export function Meter() {
       </div>
       <span>Master</span>
       <b>–</b>
+      {/* Spec 8.12: "Master" in ink on the paper fill. An ink copy, clipped to the fill by --mf (U1 review S2). */}
+      <div class="mink" aria-hidden="true">
+        <span>Master</span>
+        <b>–</b>
+      </div>
     </div>
   );
 }

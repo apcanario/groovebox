@@ -23,7 +23,7 @@
  * - `--m-<instrument>`: 0..1, the pulse of the pads of the playing section, from the instrument's own level meter, read
  *   with the fader meters (about 15 times a second); 0 when stopped or still.
  * - Dials moved by something other than a finger get a ghost pointer (`.ghost`, `--mv` its place 0..1 on the dial,
- *   `--mo` its opacity): the Mix's Filter dial while the Filter punch pad sweeps the master down, and an instrument's
+ *   `--mo` 0 or 1, whether it shows: its line's `scaleX`): the Mix's Filter dial while the Filter punch pad sweeps the master down, and an instrument's
  *   LFO dial as the synced filter LFO pulls the filter (`lfoPull`). Macros and Morph move the values themselves, so
  *   their dials' arcs follow on render. Still or stopped, no ghost.
  * - The playing step of the step rows and the drum grid is the `.now` cell, set on render with each step from the
@@ -97,7 +97,7 @@ export const MOVERS = ".nowlist, .grid, .secs, .tog, .rec, .lane:not(.nowlist .l
 /** The dials that something other than a finger moves (spec 9.5): the Mix's Filter dial and each LFO dial. */
 export const GHOSTS = '.dial[data-dial="sweep"], .dial[data-dial$=":lfoDepth"]';
 
-/** One frame of the ghost pointers: a dial's ghost is set only when its place or opacity changes. */
+/** One frame of the ghost pointers: a dial's ghost is set only when its place or whether it shows changes. */
 function moveGhosts(engine: Engine, dials: HTMLElement[], key: WeakMap<HTMLElement, string>, live: boolean, beats: number): void {
   const beatSec = 60 / engine.bpm;
   let filter: number | null = null;
@@ -132,14 +132,18 @@ function drawMaster(m: HTMLElement, rms: number, peak: number, key: WeakMap<HTML
   key.set(m, k);
   const fill = m.querySelector<HTMLElement>(".fill");
   const pk = m.querySelector<HTMLElement>(".pk");
-  const b = m.querySelector("b");
   if (fill && fill.style.transform !== look.fill) fill.style.transform = look.fill;
+  // The ink copy of the words is clipped to the fill (U1 review S2): the same fraction as the fill's scale.
+  m.style.setProperty("--mf", look.fill.slice(7, -1));
   if (pk && pk.style.transform !== look.pk) pk.style.transform = look.pk;
-  // The text node Preact made is kept (its data changed), so a render of the same "–" never undoes the reading.
-  const node = b?.firstChild;
-  if (node && node.nodeType === 3) {
-    if (node.nodeValue !== look.text) node.nodeValue = look.text;
-  } else if (b && b.textContent !== look.text) b.textContent = look.text;
+  // The text node Preact made is kept (its data changed), so a render of the same "–" never undoes the reading. The
+  // reading and its ink copy (U1 review S2) are both written.
+  for (const b of m.querySelectorAll("b")) {
+    const node = b.firstChild;
+    if (node && node.nodeType === 3) {
+      if (node.nodeValue !== look.text) node.nodeValue = look.text;
+    } else if (b.textContent !== look.text) b.textContent = look.text;
+  }
   m.setAttribute("aria-label", `Master level ${look.text}`);
 }
 

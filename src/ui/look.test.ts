@@ -104,6 +104,10 @@ describe("colours: the tokens of spec 8.12 and nothing else", () => {
     for (const m of CSS.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) if (/#|rgb|hsl/.test(m[2])) got[m[1]] = m[2].trim().toLowerCase();
     expect(got).toEqual(want);
     for (const k of Object.keys(want)) expect(ROOT).toContain(`--${k}: `);
+    // U1 review M5: no alias of a colour at the root either (`--accent: var(--red)` would be a tenth colour property).
+    const colours = new Set(Object.keys(want));
+    const aliases = [...ROOT.matchAll(/--([a-z0-9-]+):\s*var\(--([a-z0-9-]+)\)\s*;/g)].filter((m) => colours.has(m[2])).map((m) => m[1]);
+    expect(aliases).toEqual([]);
   });
 
   it("no removed token is defined or used in any source file", () => {

@@ -762,12 +762,15 @@ FONTS = r"""() => {
   const loaded = [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, ''));
   const faces = [...document.fonts].map(f => f.family.replace(/"/g, ''));
   const files = performance.getEntriesByType('resource').map(r => r.name).filter(n => /\.(woff2?|ttf|otf)(\?|$)|fonts\./.test(n));
-  const other = new Set();
+  const other = new Set(), caps = new Set();
   for (const el of document.querySelectorAll('body *')) {
-    const f = getComputedStyle(el).fontFamily.replace(/"/g, '');
+    const cs = getComputedStyle(el), f = cs.fontFamily.replace(/"/g, '');
     if (!f.startsWith('Anton') && !f.startsWith('Newsreader')) other.add(f);
+    // Capitals only in Anton, as drawn (U1 review M6): a Newsreader element that inherits uppercase fails.
+    if (f.startsWith('Newsreader') && cs.textTransform === 'uppercase' && [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()))
+      caps.add(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`);
   }
-  return {loaded, faces, files, other: [...other]};
+  return {loaded, faces, files, other: [...other], caps: [...caps]};
 }"""
 
 
@@ -785,6 +788,8 @@ def check_fonts(page, failures: list) -> None:
             failures.append(f"fonts: the app's {want} file was not fetched")
     if r["other"]:
         failures.append(f"fonts: elements drawn in another face: {r['other']}")
+    if r["caps"]:
+        failures.append(f"fonts: Newsreader drawn in capitals (capitals are Anton's only): {r['caps'][:8]}")
     print(f"fonts: {sorted(set(r['loaded']))} from {[f.rsplit('/', 1)[-1] for f in r['files']]}")
 
 
@@ -846,7 +851,8 @@ PROBE = """(sel) => {
   const probe = (v) => { const i = document.createElement('i'); i.style.color = v; el.appendChild(i);
     const c = getComputedStyle(i).color; i.remove(); return c.match(/[\\d.]+/g).slice(0, 3).map(Number); };
   const b = getComputedStyle(el, '::before');
-  return {c: probe('var(--c)'), card: probe('var(--ink)'), cls: el.className,
+  const bg = getComputedStyle(el).backgroundColor.match(/[\\d.]+/g).slice(0, 3).map(Number);
+  return {c: probe('var(--c)'), card: probe('var(--ink)'), bg, cls: el.className,
           before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition};
 }"""
 
@@ -856,8 +862,8 @@ HIDE_TEXT = "[data-probe], [data-probe] * { color: transparent !important; text-
 
 def read_tile(page, sel: str) -> dict | None:
     """What a tile shows, from its pixels: `fill`, the share of its centre in its colour; `frame`, the share
-    of its top edge in its colour; `turns`, how often that edge changes between colour and dark (hatching);
-    `edge`, whether its left 3 px are in its colour. Plus the hatch layer's computed style."""
+    of its top edge in its colour; `turns`, how often that edge changes between colour and dark (hatching).
+    Plus its class, its computed fill (`bg`) and the hatch layer's computed style."""
     import io
     from PIL import Image
 
@@ -881,21 +887,30 @@ def read_tile(page, sel: str) -> dict | None:
     inner = [mine(x, y) for x in range(9, w - 9) for y in range(9, h - 9)]
     top = [mine(x, 2) for x in range(9, w - 9)]
     turns = sum(1 for a, b in zip(top, top[1:]) if a != b)
-    st.update(fill=sum(inner) / max(len(inner), 1), frame=sum(top) / max(len(top), 1), turns=turns,
-              edge=all(mine(1, y) for y in range(9, h - 9)))
+    st.update(fill=sum(inner) / max(len(inner), 1), frame=sum(top) / max(len(top), 1), turns=turns)
     return st
 
 
+def off_class(cls: str) -> bool:
+    """The class says off (spec 8.12): a tile, cell or switch carries `off` and neither `on` nor `pending`; a
+    section tile is neither playing, editing nor queued."""
+    k = set(cls.split())
+    if "sec" in k:
+        return not k & {"playing", "edit", "pending"}
+    return "off" in k and not k & {"on", "pending"}
+
+
 def tile_state(t: dict) -> str:
-    """on, off or next, as a person reads it: filled; dark with an edge of its colour (a section not playing:
-    dark); a hatched frame round a dark centre."""
+    """on, off or next, as a person reads it: filled; the ground tile of spec 8.12 (no fill, no frame, its
+    computed fill the ground, its class off); a hatched frame round a dark centre."""
     if t["fill"] > 0.8:
         return "on"
     if t["fill"] < 0.2 and 0.2 < t["frame"] < 0.8 and t["turns"] >= 4:
         return "next"
-    if t["fill"] < 0.2 and t["frame"] < 0.2:
-        return "off" if t["edge"] else "dark"
-    return f"unreadable (fill {t['fill']:.2f}, frame {t['frame']:.2f}, {t['turns']} turns, edge {t['edge']})"
+    if t["fill"] < 0.2 and t["frame"] < 0.2 and t["bg"] == t["card"] and off_class(t["cls"]):
+        return "off"
+    return (f"unreadable (fill {t['fill']:.2f}, frame {t['frame']:.2f}, {t['turns']} turns, "
+            f"computed fill {t['bg']}, ground {t['card']}, class {t['cls']!r})")
 
 
 def check_tile(page, sel: str, want: str, failures: list, where: str) -> dict | None:
@@ -1005,7 +1020,7 @@ def walk_look(page, failures: list) -> None:
     queued_tile(page, f'[data-now="{going_off}"]', "on", toggle_back(going_off), failures, "motion off, Now tile")
     queued_tile(page, f'[data-now="{going_on}"]', "off", toggle_back(going_on), failures, "motion off, Now tile")
     other = (sec + 1) % page.evaluate(f"{SONG}.sections.length")
-    queued_tile(page, f'[data-strip="{other}"]', "dark", lambda: page.evaluate(f"()=>window.__groovebox.switchSection({sec})"),
+    queued_tile(page, f'[data-strip="{other}"]', "off", lambda: page.evaluate(f"()=>window.__groovebox.switchSection({sec})"),
                 failures, "motion off, section tile")
     check_playhead(page, ".phcol .ph", failures, "Now view, motion off", still=True)
     # Advanced: a cell of the playing section going off and one going on.
