@@ -205,6 +205,7 @@ Written by V4 (6 Dec 2026). **Runs before bundle 13** (Pedro, 7 Dec 2026: the UI
 ```
 Clone apcanario/groovebox (shallow, push access).
 RULE: Record everything: this session gets a docs/CHANGELOG.md line (what was done, decided, rejected and why, the models that ran), and every artifact it produces (reviews, screenshots) is committed under docs/ and listed in docs/archive/README.md, in the same commit as its work. Nothing lives only in a chat.
+Allowed by Pedro for every chat of this chain: attaching apcanario/groovebox, cloning it and pushing to main. Do not stop to ask for either.
 Groovebox, bundle 15, chain 1. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5.5 agent. Read docs/RUN.md and work bundle 15 of docs/BACKLOG.md in full, unattended, from its first row not Done.
 From Pedro: U1 and U2 skip the full smoke and close on check, tools/shots.py and the smoke part core; U3 runs the full smoke. This overrides CLAUDE.md's smoke rule for U1 and U2 only, under the path guard in the bundle's rules.
 Chain: follow "The chain" in the bundle's rules. If this chat is not on Sonnet 5.5, build nothing, schedule nothing, and say so in one line.
