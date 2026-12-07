@@ -204,7 +204,7 @@ function bareSong(song: Song): Song {
 
 function takeName(song: string, d: Date): string {
   const p = (n: number): string => String(n).padStart(2, "0");
-  const safe = song.replace(/[^\w\- ]+/g, "").trim() || "Groovebox";
+  const safe = song.replace(/[^\w\- ]+/g, "").trim() || "grv";
   return `${safe} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}.mp3`;
 }
 

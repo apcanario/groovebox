@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for tools/make_icon.py (G6). Run: python3 tools/test_make_icon.py"""
+"""Unit tests for tools/make_icon.py (S1). Run: python3 tools/test_make_icon.py"""
 import math
 import os
 import sys
@@ -15,30 +15,38 @@ class Layout(unittest.TestCase):
         size = 432.0
         g = mi.layout(size)
         c, r = size / 2, mi.SAFE_DP / 2 * size / mi.ADAPTIVE_DP
-        shapes = g["lanes"] + [n for _c, n in g["notes"]] + [g["playhead"]]
+        shapes = [n for _c, n, _lit in g["notes"]] + [g["playhead"]]
         for x0, y0, x1, y1 in shapes:
             for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
                 self.assertLessEqual(math.hypot(x - c, y - c), r + 1e-6)
 
-    def test_notes_sit_inside_their_lane(self):
+    def test_notes_inside_the_art_square(self):
         g = mi.layout(108.0)
-        for colour, (x0, y0, x1, y1) in g["notes"]:
-            lane = g["lanes"][[c for c, _h in mi.LANES].index(colour)]
-            self.assertTrue(lane[0] <= x0 < x1 <= lane[2] and lane[1] <= y0 < y1 <= lane[3], colour)
+        ax0, ay0, ax1, ay1 = g["art"]
+        for colour, (x0, y0, x1, y1), _lit in g["notes"]:
+            self.assertTrue(ax0 - 1e-9 <= x0 < x1 <= ax1 + 1e-9 and ay0 - 1e-9 <= y0 < y1 <= ay1 + 1e-9, colour)
 
-    def test_lanes_two_dp_apart_and_colours_from_the_look(self):
-        g = mi.layout(108.0)
-        for a, b in zip(g["lanes"], g["lanes"][1:]):
-            self.assertAlmostEqual(b[1] - a[3], mi.GAP_DP)
-        self.assertEqual(mi.BG, "#0a0a0c")
-        self.assertEqual(mi.LANES[0][0], "#ff6b6b")
-
-    def test_playhead_hides_no_note(self):
+    def test_lit_behind_the_playhead_dim_ahead(self):
         g = mi.layout(432.0)
-        px0, _y0, px1, _y1 = g["playhead"]
-        for colour, (x0, _a, x1, _b) in g["notes"]:
-            if colour != mi.YELLOW:  # the pad is held under the playhead, as on the Play tab
-                self.assertTrue(x1 <= px0 or x0 >= px1, colour)
+        px = (g["playhead"][0] + g["playhead"][2]) / 2
+        lit = [n for n in g["notes"] if n[2]]
+        ahead = [n for n in g["notes"] if not n[2]]
+        self.assertTrue(lit and ahead)
+        for _c, (x0, _a, x1, _b), _l in lit:
+            self.assertLessEqual(x1, px + 1e-9)
+        for _c, (x0, _a, x1, _b), _l in ahead:
+            self.assertGreaterEqual(x0, px - 1e-9)
+
+    def test_every_layer_colour_and_the_look(self):
+        self.assertEqual({c for c, *_ in mi.NOTES}, {mi.CORAL, mi.TEAL, mi.BLUE, mi.PURPLE, mi.YELLOW})
+        self.assertEqual(mi.BG, "#0a0a0c")
+        self.assertEqual(mi.CORAL, "#ff6b6b")
+
+    def test_lead_on_top_pad_at_the_bottom(self):
+        top = min(y for _c, _x, y, _w in mi.NOTES)
+        bottom = max(y for _c, _x, y, _w in mi.NOTES)
+        self.assertIn(mi.PURPLE, [c for c, _x, y, _w in mi.NOTES if y == top])
+        self.assertEqual([c for c, _x, y, _w in mi.NOTES if y == bottom], [mi.YELLOW])
 
     def test_same_every_run(self):
         self.assertEqual(mi.layout(324.0), mi.layout(324.0))
@@ -65,6 +73,15 @@ class Write(unittest.TestCase):
         self.assertIn("@mipmap/ic_launcher_foreground", xml)
         with open(os.path.join(res, "values", "ic_launcher_background.xml")) as fh:
             self.assertIn("#0A0A0C", fh.read())
+
+    def test_store_icon_512_no_alpha(self):
+        try:
+            from PIL import Image  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        im = mi.store_icon(512)
+        self.assertEqual((im.size, im.mode), ((512, 512), "RGB"))
+        self.assertEqual(im.getpixel((2, 2)), (10, 10, 12))
 
 
 if __name__ == "__main__":

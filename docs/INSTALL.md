@@ -1,4 +1,4 @@
-# Installing Groovebox on Android
+# Installing grv on Android
 
 ## Download
 

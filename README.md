@@ -1,6 +1,6 @@
-# Groovebox
+# grv
 
-A groovebox that runs in a phone browser or as an Android APK (`docs/INSTALL.md`): pick a groove, shape the synths, switch sections, bring layers in and out, and turn knobs while it plays. It is built for jamming deep house, chill techno, simple drum and bass and their neighbours, on headphones, with one thumb.
+grv (working name Groovebox) is a groovebox that runs in a phone browser or as an Android APK (`docs/INSTALL.md`): pick a groove, shape the synths, switch sections, bring layers in and out, and turn knobs while it plays. It is built for jamming deep house, chill techno, simple drum and bass and their neighbours, on headphones, with one thumb.
 
 Every sound is synthesized in the app. There are no samples, no accounts and no server.
 
@@ -68,7 +68,7 @@ Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3
 - **An XY pad on every instrument** for filter cutoff and resonance, and delay and reverb sends into one shared delay and one shared reverb.
 - **Mix tab:** a one-knob filter sweep over the whole mix, sidechain pump on the kick, saturation, a level per instrument, reverb tail, air and the lo-fi switch, and a master meter; in Advanced also a Drop page and a Morph page, and in Simple the Morph speed dial.
 - **The screen stays awake while playing.**
-- **Android APK:** the same app in a Capacitor shell, built by GitHub Actions on each push to `main` and put on the prerelease `latest` (`docs/INSTALL.md`). Portrait only on phones, free rotation on tablets (600 px or more on the short side), works offline, no service and no background audio: the jam stops when the app goes to the background. Save and Share of a take use a native hand-off in the APK. It is a debug APK (about 4.4 MB); the workflow has built it on `main` and no device has run it yet.
+- **Android APK:** grv, with the Roll icon (S1, from the next build), the same app in a Capacitor shell, built by GitHub Actions on each push to `main` and put on the prerelease `latest` (`docs/INSTALL.md`). Portrait only on phones, free rotation on tablets (600 px or more on the short side), works offline, no service and no background audio: the jam stops when the app goes to the background. Save and Share of a take use a native hand-off in the APK. It is a debug APK (about 4.4 MB); the workflow has built it on `main` and no device has run it yet.
 - **Songs:** jams are saved on the phone automatically; the jam from last time is first in Songs, and a launch opens on a top vibe (Straight in, above). A Songs sheet, opened from the header, opens, renames, creates and deletes them.
 - **Record:** the record button arms with Play or starts a take at once, shows the elapsed time, and logs every knob move, mute and section switch with the song.
 - **MP3 export:** a take is encoded while you play (160 kbps) and saved or shared from the phone. A ten-minute take was measured with memory flat.
@@ -125,6 +125,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | U1, U2, U3 | Bundle 15, the signature look built as a one-to-one reskin | Built 7 Dec 2026 and reverted the same day (R2); not in the app |
 | V5 | A Fable chat that relaxed the signature look for use and wrote bundle 16, with mockups | Done 7 Dec 2026, built nothing; withdrawn the same day, bundle 16 never run |
 | R2 | The revert: every app file back to `7d421be`, spec 8.12 restored, the attempt archived as a UI study | Done (7 Dec 2026) |
+| S1 | The name grv and the Play Store package: the Roll launcher icon (every density, themed, legacy), the app named grv on the phone and in the browser tab, `store/` with the 512 icon, feature graphic, phone and tablet screenshots and the listing text (`tools/make_store.py`) | Done (7 Dec 2026); in the next APK build, not yet on a device |
 | W3 | Melody, settled: V2's lines (Ambient on version 3, Deep techno's Tension exempt), statements and the step back, Drift's held tone, endings in a small window, a developed slot always differs, B keeps A's first half | Done (1 Dec 2026); eight lines still false are listed as open (C60); heard only in `#lab` |
 | W4 | Melody, settled: ten profiles retuned (`tension` at about half the links), every `bands4` band set once from the 64-seed table, the final table pinned | Done (2 Dec 2026); 28 lines still false listed as open (C60), owner V3; heard only in `#lab` |
 | W5 | The lab's short round (versions 3 and 4, 30 pairs at most, one tap a pair) and a Bright lead switch | Done (2 Dec 2026); only `#lab`; H9 is next, Pedro's ears |

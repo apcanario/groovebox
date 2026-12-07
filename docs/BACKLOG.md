@@ -26,6 +26,7 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 14 | V4 (Done) | A Fable chat, built nothing: the signature look written into the spec (8.12 replaced, `docs/reviews/V4.md`), the `v4` reference set, bundle 15 written |
 | 17 | V5 (Done) | A Fable chat, built nothing: the look relaxed for use from Pedro's five screens (8.12 "Relaxed for use", `docs/reviews/V5.md`), bundle 16 written |
 | 18 | R2 (Done) | The revert: the app is the build of `7d421be` again (the look approved 23 Nov 2026), spec 8.12 restored, the signature work archived as a UI study |
+| 19 | S1 (Done) | The name grv and the Play Store package: the Roll launcher icon, the app named grv, `store/` (icon, feature graphic, screenshots, listing). Pushed with `[skip ci]`: the next push to `main` or a manual `apk.yml` run builds the APK with it |
 
 ## Carried
 
