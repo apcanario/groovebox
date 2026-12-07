@@ -782,20 +782,6 @@ export function playhead(step: number, sinceMs: number, stepMs: number, still: b
 }
 
 /**
- * How bright an instrument's label flashes (0..1) at playhead `p` (in steps): full on a note's start,
- * fading over 1.5 steps. Only notes that start in this bar count (not those held over).
- */
-export function flashLevel(notes: readonly { step: number; shift: number; held?: boolean }[], p: number): number {
-  let best = Infinity;
-  for (const n of notes) {
-    if (n.held) continue;
-    const since = p - (n.step + n.shift);
-    if (since >= 0 && since < best) best = since;
-  }
-  return best === Infinity ? 0 : Math.max(0, 1 - best / 1.5);
-}
-
-/**
  * A paged chip row (P3 review M8): with more than `perRow` options, each page holds `perRow - 1` of them and a
  * last chip, More, turns to the next page (wrapping). `page`: the page asked for, or null to open on the page
  * holding `value` (the first if none). Returns the page count, the page shown, its options and the empty

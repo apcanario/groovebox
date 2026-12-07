@@ -1,15 +1,17 @@
 /**
  * Motion (spec 8.12): one requestAnimationFrame loop drives every clock-tied movement by setting a few
  * custom properties on the containers that use them (MOVERS), not on the root, so a frame restyles those
- * subtrees and not the whole page (P1b review M7); the CSS turns them into transforms, opacity and
- * background position only. Display only: nothing here schedules sound, and under load the loop simply
+ * subtrees and not the whole page (P1b review M7); the CSS turns them into transforms and background
+ * position only, never opacity (U1 c). Display only: nothing here schedules sound, and under load the loop simply
  * drops frames. The root's own values (style.css) are the stopped ones.
  *
  * Properties set every frame:
  * - `--p16`: the playhead in sixteenths of the bar (0..16), -1 when stopped
- * - `--p`: the same as a fraction of the bar (0..1): the playhead, the moving band and the marching hatch
- * - `--beat`: the fraction of the current beat (0..1): the pulsing ring and the record dot
- * - `--f-<instrument>`: 0..1, how bright the instrument's label flashes for the note it just played
+ * - `--p`: the same as a fraction of the bar (0..1): the playhead and DROP's fill
+ * - `--beat`: the fraction of the current beat (0..1): the hatch of anything queued for the next bar marches on it,
+ *   one stripe a beat (spec 8.12, Motion); 0 when stopped or still
+ * U1 c (spec 8.12: an instrument's label does nothing, and nothing pulses): the label flash and its properties, and
+ * the beat ring are gone.
  *
  * With the system's reduce-motion setting, or the switch on the Mix tab, the root gets the class `still`:
  * the playhead jumps from step to step and nothing else moves.
@@ -43,8 +45,8 @@
  * filter falls exponentially in Hz toward FILTER_FLOOR (280 Hz, not the Filter dial's lowest point); a pad pressed again
  * keeps its first start, so its ghost jumps back to where that start puts it.
  */
-import { FILTER_SWEEP_BEATS, INSTRUMENTS, type Engine, type InstrumentId, type LaneBar } from "../engine/index.ts";
-import { flashLevel, lfoPull, masterMeterLook, meterScale, METER_MS, MOTION_MS, playhead, pulseLevel, punchSweep, sweepGhost } from "./logic.ts";
+import { FILTER_SWEEP_BEATS, INSTRUMENTS, type Engine, type InstrumentId } from "../engine/index.ts";
+import { lfoPull, masterMeterLook, meterScale, METER_MS, MOTION_MS, playhead, pulseLevel, punchSweep, sweepGhost } from "./logic.ts";
 
 const KEY = "groovebox.motion";
 
@@ -84,18 +86,13 @@ export function onMotionPref(fn: () => void): () => void {
   return () => prefListeners.delete(fn);
 }
 
-/** The lanes the screen shows now; the loop reads them for the label flashes. */
-let lanes: LaneBar | null = null;
-export function showLanes(l: LaneBar): void {
-  lanes = l;
-}
-
 /**
  * Every element that reads the motion properties, by its outermost container: the Now view (tiles, lanes,
- * playhead, flashes), the Song grid's cells, the section strip, the switches on the instrument and layer
- * tabs, a lane outside the Now view, the record button's dot, the DROP button (P10) and Morph (a .tog, P11).
+ * playhead), the Song grid's cells, the section strip, the switches on the instrument and layer
+ * tabs, a lane outside the Now view, the record button's dot, the DROP button (P10), Morph (a .tog, P11) and the
+ * harmony pad's Colour stops (a stop queued for the bar line marches its hatch on --beat, U1 c).
  */
-export const MOVERS = ".nowlist, .grid, .secs, .tog, .rec, .lane:not(.nowlist .lane), .drop";
+export const MOVERS = ".nowlist, .grid, .secs, .tog, .rec, .lane:not(.nowlist .lane), .drop, .hcolour";
 
 /** The dials that something other than a finger moves (spec 9.5): the Mix's Filter dial and each LFO dial. */
 export const GHOSTS = '.dial[data-dial="sweep"], .dial[data-dial$=":lfoDepth"]';
@@ -195,16 +192,9 @@ export function startMotion(engine: Engine, root: HTMLElement = document.documen
     }
     const stepMs = 60000 / engine.bpm / 4;
     const p16 = playing ? playhead(last.step, now - last.at, stepMs, still) : -1;
-    const shown = lanes && lanes.bar === last.bar ? lanes : null;
     if (ghosts.length) moveGhosts(engine, ghosts, ghostKey, playing && !still, last.bar * 4 + Math.max(0, p16) / 4);
     if (still) stillDone = true;
     const parts = [p16.toFixed(3), ...pulses.map((m) => m.toFixed(2))];
-    const flashes: number[] = [];
-    for (const id of INSTRUMENTS) {
-      const f = playing && !still && shown && shown.on[id] ? flashLevel(shown.notes[id], p16) : 0;
-      flashes.push(f);
-      parts.push(f.toFixed(2));
-    }
     const key = parts.join(",");
     // Nothing changed: the containers are looked up again only now and then, for one that appeared since.
     if (key === prev && now - moversAt < METER_MS) return;
@@ -224,8 +214,8 @@ export function startMotion(engine: Engine, root: HTMLElement = document.documen
     const p = p16.toFixed(3);
     const bar = playing ? (p16 / 16).toFixed(4) : "0";
     const beat = playing && !still ? ((p16 % 4) / 4).toFixed(3) : "0";
-    const names = ["--p16", "--p", "--beat", ...INSTRUMENTS.map((id) => `--f-${id}`), ...INSTRUMENTS.map((id) => `--m-${id}`)];
-    const values = [p, bar, beat, ...flashes.map((f) => f.toFixed(2)), ...pulses.map((m) => m.toFixed(2))];
+    const names = ["--p16", "--p", "--beat", ...INSTRUMENTS.map((id) => `--m-${id}`)];
+    const values = [p, bar, beat, ...pulses.map((m) => m.toFixed(2))];
     for (let i = 0; i < names.length; i++) {
       if (written[i] === values[i]) continue;
       written[i] = values[i];

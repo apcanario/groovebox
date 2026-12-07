@@ -27,13 +27,12 @@ function NowTile({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
   return (
     <button
       class={`tile now-tile${on ? " on" : " off"}${queued ? " pending" : ""}`}
-      style={{ "--c": INST_COLOR[id], "--f": `var(--f-${id})` }}
+      style={{ "--c": INST_COLOR[id] }}
       data-now={id}
       aria-pressed={on}
       aria-label={`${INST_NAME[id]}: ${on ? "on" : "off"}${queued ? ", switching on the next bar" : ""}. Tap to switch at the next bar, hold to open`}
       {...press}
     >
-      <i class="flash" aria-hidden="true" />
       <b>
         <InstName id={id} />
       </b>

@@ -125,8 +125,8 @@ button:disabled {
 /* ---- the states, shared by every tile that has them -------------------------------- */
 
 /*
- * On: filled with the colour. The fill arrives with a quick wipe from the left (background position),
- * and anything sounding carries a lighter band of its colour that travels across once per bar.
+ * On: filled with the hue, text in ink. A change of state is a cut (spec 8.12, Motion): anything sounding is a
+ * solid fill and does not move; the playhead and the beat marks carry the time.
  */
 .tile.on,
 .cell.on,
@@ -145,15 +145,6 @@ button:disabled {
 .mode {
   background: var(--ink);
 }
-.still .tile,
-.still .cell,
-.still .tog,
-.still .sec,
-.still .chip,
-.still .mode,
-.still .tabs .marker {
-  transition: none;
-}
 .sec.playing,
 .tile.on,
 .cell.on.live,
@@ -162,29 +153,7 @@ button:disabled {
   overflow: hidden;
   isolation: isolate;
 }
-.running .sec.playing::before,
-.running .tile.on:not(.pending)::before,
-.running .cell.on.live:not(.pending)::before,
-.running .tog.on:not(.pending)::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: -1;
-  display: none;
-  pointer-events: none;
-}
-/* Motion off: no band. Only the band: a queued tile's ::before is its hatched frame, which stays (P1b review E1). */
-.still .sec.playing:not(.pending)::before,
-.still .tile.on:not(.pending)::before,
-.still .cell.on:not(.pending)::before,
-.still .tog.on:not(.pending)::before {
-  display: none;
-}
-
-/* Off: dark, with a 4 px edge of its colour. */
+/* Off: a ground tile, text in paper; no coloured edge. */
 .tile.off:not(.pending),
 .cell.off:not(.pending),
 .tog.off:not(.pending) {
@@ -192,8 +161,8 @@ button:disabled {
 }
 
 /*
- * Next bar: a hatched frame in the colour (::before, masked to a 5 px frame) around a dark centre, and a
- * ring that pulses on each beat (::after). The hatching marches with the bar.
+ * Next bar (spec 8.12): a 7 px hatched frame in the hue (::before) around a ground centre that carries the words
+ * (::after). The hatch marches one stripe a beat on --beat (U1 c); the bar line cuts the tile to its fill.
  */
 .sec.pending,
 .sec.playing.pending,
@@ -217,7 +186,7 @@ button:disabled {
   z-index: -1;
   background: repeating-linear-gradient(135deg, var(--c) 0 5px, var(--ink) 5px 11px);
   background-size: 15.556px 15.556px;
-  background-position: calc(var(--p) * 4 * 15.556px) 0;
+  background-position: calc(var(--beat) * 15.556px) 0;
   pointer-events: none;
 }
 .sec.pending::after,
@@ -257,9 +226,6 @@ button:disabled {
   gap: 6px;
   padding: 0 8px;
   min-width: 0;
-}
-#new-jam .ic {
-  color: var(--red);
 }
 .modesw {
   display: grid;
@@ -322,7 +288,7 @@ button:disabled {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2.5px solid var(--red);
+  border: var(--outline) solid var(--red);
 }
 .pill {
   height: 52px;
@@ -336,7 +302,7 @@ button:disabled {
   text-align: left;
   flex: none;
 }
-/* Large numbers: weight 800, tight; tabular, in a fixed box so they never shift. */
+/* Numbers: Anton; each digit in a fixed box (.dg) so the number never shifts while it counts (spec 8.12, Type). */
 .pill b {
   font-size: 22px;
   font-family: var(--display);
@@ -358,6 +324,12 @@ button:disabled {
 .pill.drag {
   touch-action: none;
 }
+.dg {
+  display: inline-block;
+  width: 0.5em;
+  text-align: center;
+  font-style: normal;
+}
 .pill.bar {
   flex: 1 1 0;
   max-width: 96px;
@@ -366,7 +338,8 @@ button:disabled {
 .pill.bar b {
   min-width: 3.6ch;
 }
-/* Four square beat lights; they step on each beat, the first brighter. */
+/* Beat marks (spec 8.12): four 11 px squares that fill in turn and empty on the bar line, so a full row is beat four;
+   paper when filled, a 1.5 px paper outline when not. */
 .beats {
   flex: 1 1 0;
   min-width: 48px;
@@ -380,12 +353,10 @@ button:disabled {
 .beats i {
   width: 11px;
   height: 11px;
-  background: var(--paper);
+  border: 1.5px solid var(--paper);
+  background: var(--ink);
 }
 .beats i.on {
-  background: var(--paper);
-}
-.beats i.on.one {
   background: var(--paper);
 }
 
@@ -397,7 +368,11 @@ button:disabled {
   padding: 10px 12px 0;
 }
 .seclabel {
-  align-self: center;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  background: var(--ink);
   font-size: 11px;
   font-family: var(--display);
   font-weight: 400;
@@ -431,20 +406,17 @@ button:disabled {
 .shell.atplay .sec b {
   font-size: 28px;
 }
+/* The word under the letter ("Playing", "Next bar", "Editing" or what the section is): Newsreader 500. */
 .sec span {
   font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-family: var(--serif);
+  font-weight: 500;
   color: var(--paper);
   padding: 0 4px;
 }
 .sec.playing,
 .sec.playing span {
   color: var(--ink);
-}
-.sec.playing span {
 }
 .sec.edit:not(.pending) {
   background: var(--paper);
@@ -453,11 +425,48 @@ button:disabled {
 .sec.edit:not(.pending) span {
   color: var(--ink);
 }
+.sec.pending,
 .sec.pending span {
-  color: var(--pistachio);
+  color: var(--paper);
 }
 .sec.pending b {
   color: var(--paper);
+}
+
+/*
+ * U1 c (spec 8.12): the phone's frame runs edge to edge. The header, the strip and the transport have no side margin;
+ * their tiles sit on paper, so the 2 px gap between two tiles is the paper rule, and a 2 px paper rule closes the header
+ * and opens the transport. The header's top margin and the gap under it go to the tab's content (the part that
+ * stretches). The 10 px over the strip and the 8 px under the transport stay ink for now: giving them back moves DROP's
+ * row (it sits on the strip) and the tab bar, so they wait for U2 (a) with DROP (docs/reviews/U1.md). The tablet's
+ * frame is U3's.
+ */
+.shell:not(.tablet) > .hdr {
+  padding: 0 0 var(--rule);
+  background: var(--paper);
+}
+.shell:not(.tablet) > .hdr .modesw {
+  margin-left: 0;
+}
+.shell:not(.tablet) > .body {
+  padding-top: 0;
+}
+/* On the Play tab the strip is the grid's column labels (and DROP's row sits on it), so the tab's content runs edge to
+   edge with it, in both modes: the 12 px a side go to the lanes, the grid and DROP. Every other tab keeps its 12 px
+   until U2 (b) draws its screen. */
+.shell.atplay:not(.tablet) > .body {
+  padding-left: 0;
+  padding-right: 0;
+}
+.shell:not(.tablet) > .secs {
+  padding: 10px 0 0;
+  background: var(--paper);
+  background-clip: content-box;
+}
+.shell:not(.tablet) > .top {
+  padding: var(--rule) 0 0;
+  margin-bottom: 8px;
+  background: var(--paper);
 }
 
 /* ---- tab body ---- */
@@ -766,19 +775,6 @@ button:disabled {
 }
 .tile.pending b {
   color: var(--paper);
-}
-/* The label brightens briefly on each note it plays (--f from the motion loop). */
-.tile .flash {
-  position: absolute;
-  inset: 0;
-  display: none;
-  pointer-events: none;
-  z-index: -1;
-}
-.tile.off .flash,
-.tile.pending .flash,
-.still .tile .flash {
-  display: none;
 }
 /* P10d (C23 M1): the grid fills the tab above DROP's row, so no empty band is left above it; rows never under 48. */
 .grid {
@@ -1461,32 +1457,14 @@ button:disabled {
   height: 16px;
 }
 
-/* ---- Tab bar: icon over word; the marker slides to the chosen tab ---- */
+/* ---- Tab bar (spec 8.12): icon over word; the tab in use is filled paper, a cut; no marker ---- */
 .tabs {
-  --ti: 0;
   flex: none;
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
   background: var(--ink);
   padding-bottom: env(safe-area-inset-bottom);
-}
-.tabs .marker {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 12.5%;
-  height: 3px;
-  display: flex;
-  justify-content: center;
-  transform: translateX(calc(var(--ti) * 100%));
-  transition: transform 0.2s ease-out;
-  pointer-events: none;
-}
-.tabs .marker::before {
-  content: "";
-  width: 36%;
-  background: var(--tc);
 }
 .tab {
   min-height: 64px;
@@ -1500,7 +1478,7 @@ button:disabled {
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0;
+  letter-spacing: 0.03em;
   color: var(--paper);
   white-space: nowrap;
 }
@@ -1509,13 +1487,8 @@ button:disabled {
   height: 26px;
 }
 .tab.on {
-  color: var(--paper);
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-}
-.tab.on .ic {
-  color: var(--c);
+  background: var(--paper);
+  color: var(--ink);
 }
 /* Under 384 px eight 48 px tabs do not fit in a row: two rows of four, all visible. */
 @media (max-width: 383px) {
@@ -1529,12 +1502,6 @@ button:disabled {
   .tab .ic {
     width: 22px;
     height: 22px;
-  }
-  /* Two rows: the marker underlines the chosen tab, so it never reads as the tab above. */
-  .tabs .marker {
-    width: 25%;
-    top: 49px;
-    transform: translate(calc(var(--ti4x) * 100%), calc(var(--ti4y) * 52px));
   }
 }
 
@@ -1691,7 +1658,8 @@ button:disabled {
   gap: 6px;
   background: var(--red);
 }
-/* Recording: the dot pulses with the beat. */
+/* Recording (spec 8.12): a red tile with an ink dot, cut out and back on each beat (.cut, the beat's first step: a
+   whole-step change, nothing fades). With motion off the dot stays. */
 .rec.recording i,
 .rec.finishing i {
   width: 12px;
@@ -1699,9 +1667,11 @@ button:disabled {
   border: 0;
   background: var(--ink);
 }
-.rec.finishing i,
-.still .rec.recording i {
-  opacity: 1;
+.rec.recording.cut i {
+  visibility: hidden;
+}
+.still .rec.recording.cut i {
+  visibility: visible;
 }
 .rec.finishing i {
   opacity: 0.55;
@@ -2248,8 +2218,8 @@ button:disabled {
 /*
  * A full-width yellow tile with its icon and four bar segments. Build: a dark tile filling from the left with marching
  * stripes, segments and number counting down. On: lit, with a slow wide band (once over four bars). Wind-down: the
- * fill drains. Queued for the next bar (armed, cancel, wind-down called): the hatched frame and the beat ring. Only
- * transforms, opacity and background position move.
+ * fill drains. Queued for the next bar (armed, cancel, wind-down called): the hatched frame, marching on --beat. Only
+ * transforms and background position move (U1 c: the beat ring is gone).
  */
 .droprow {
   flex: none;
@@ -2325,13 +2295,6 @@ button:disabled {
   pointer-events: none;
   transform: translateX(-100%);
 }
-.drop .dring {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--hc);
-  opacity: 0;
-  pointer-events: none;
-}
 .drop.build,
 .drop.wind,
 .drop.off.pending {
@@ -2341,7 +2304,7 @@ button:disabled {
 .drop.build .dfill {
   background: repeating-linear-gradient(135deg, var(--mustard) 0 5px, var(--ink) 5px 11px);
   background-size: 15.556px 15.556px;
-  background-position: calc(var(--p) * 4 * 15.556px) 0;
+  background-position: calc(var(--beat) * 15.556px) 0;
   transform: translateX(calc(((var(--di) + var(--p)) / var(--dl) - 1) * 100%));
 }
 .drop.wind .dfill {
@@ -2355,7 +2318,7 @@ button:disabled {
   z-index: -1;
   background: repeating-linear-gradient(135deg, var(--hc) 0 5px, var(--ink) 5px 11px);
   background-size: 15.556px 15.556px;
-  background-position: calc(var(--p) * 4 * 15.556px) 0;
+  background-position: calc(var(--beat) * 15.556px) 0;
   pointer-events: none;
 }
 .drop.pending::after {
@@ -2369,9 +2332,6 @@ button:disabled {
 .still .drop.build .dfill,
 .still .drop.pending::before {
   background-position: 0 0;
-}
-.still .drop .dring {
-  opacity: 0;
 }
 
 /* ---- P11: the Morph switch beside DROP (spec 8.11, 8.12): its word and icon over On or Off; on, the icon turns slowly ---- */
@@ -2636,16 +2596,6 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--paper);
-}
-.rowhead.deskrow .flash {
-  position: absolute;
-  inset: 0;
-  display: none;
-  pointer-events: none;
-  z-index: -1;
-}
-.still .rowhead.deskrow .flash {
-  display: none;
 }
 .deskgrid .cell {
   position: relative;
@@ -3727,6 +3677,11 @@ button:disabled {
 }
 .hstop.pending {
   background-image: repeating-linear-gradient(135deg, var(--pistachio) 0 5px, var(--ink) 5px 11px);
+  background-size: 15.556px 15.556px;
+  background-position: calc(var(--beat) * 15.556px) 0;
+}
+.still .hstop.pending {
+  background-position: 0 0;
 }
 .hstop.none {
   background: var(--ink);

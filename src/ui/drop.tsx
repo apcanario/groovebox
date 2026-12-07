@@ -29,7 +29,6 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
       {...tap}
     >
       <i class="dfill" aria-hidden="true" />
-      <i class="dring" aria-hidden="true" />
       <Icon thing="DROP" />
       <b>DROP</b>
       {counting && (

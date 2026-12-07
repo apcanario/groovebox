@@ -1,7 +1,8 @@
 /**
  * The look (spec 8.12, the signature look; U1 a): the tokens and nothing else, the two faces, capitals only in Anton,
  * no radius but the record dot, no shadow or blur, gradients only the hatch and the dot grid, opacity only 0.55, 0
- * and 1, the icon table in Sharp 400. Lane geometry, the playhead and the label flash as before.
+ * and 1, the icon table in Sharp 400. Lane geometry and the playhead as before. U1 c: the frame's motion (no label
+ * flash, no beat ring, the hatch on --beat, beat marks, record, the tab bar without a marker).
  */
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
@@ -11,7 +12,8 @@ import { Fragment, h, type VNode } from "preact";
 import { DialFace, SendFace } from "./components.tsx";
 import { ICON_PATHS } from "./icon-paths.ts";
 import { ICON_FOR } from "./icons.tsx";
-import { ELLIPSIS_PX, flashLevel, laneRects, playhead, textPx } from "./logic.ts";
+import * as logic from "./logic.ts";
+import { beatLights, ELLIPSIS_PX, laneRects, playhead, textPx } from "./logic.ts";
 
 /** Every source file of the app (tests aside), as text. */
 const SOURCES: Record<string, string> = {
@@ -283,22 +285,63 @@ describe("the playhead keeps time", () => {
   });
 });
 
-describe("a label brightens on each note it plays", () => {
-  const notes = [
-    { step: 0, shift: 0 },
-    { step: 4, shift: 0 },
-    { step: 0, shift: 0, held: true },
-  ];
-  it("full on the note, fading over a step and a half", () => {
-    expect(flashLevel(notes, 4)).toBe(1);
-    expect(flashLevel(notes, 4.75)).toBeCloseTo(0.5);
-    expect(flashLevel(notes, 6)).toBe(0);
-    expect(flashLevel(notes, 0.5)).toBeCloseTo(2 / 3);
+describe("the frame's motion (spec 8.12, U1 c)", () => {
+  const src = (name: string): string => SOURCES[Object.keys(SOURCES).find((k) => k.endsWith(`/ui/${name}`) || k === `./${name}`)!];
+  const motion = src("motion.ts");
+  const tsx = FILES.filter((p) => p.endsWith(".tsx")).map((p) => SOURCES[p]).join("\n");
+  it("an instrument's label does nothing: no label flash in the motion loop, the markup or the stylesheet", () => {
+    expect(motion).toBeTruthy();
+    expect(motion).not.toMatch(/--f-|flashLevel/);
+    expect("flashLevel" in logic).toBe(false);
+    for (const p of FILES) expect(SOURCES[p], p).not.toMatch(/--f-\$\{|var\(--f-|class="flash"|\.flash\b/);
   });
-  it("a note held over from the bar before does not flash", () => {
-    expect(flashLevel([{ step: 0, shift: 0, held: true }], 0)).toBe(0);
+  it("no beat ring and no tab marker: no element or rule for either", () => {
+    expect(tsx).not.toMatch(/class="(dring|marker)"/);
+    expect(CSS).not.toMatch(/\.dring|\.marker/);
+  });
+  it("the hatch marches on --beat, one stripe a beat: every hatched rule's position reads --beat and nothing else", () => {
+    const hatched = blocks(CSS).filter((b) => /repeating-linear-gradient/.test(b.body));
+    expect(hatched.length).toBeGreaterThanOrEqual(3);
+    for (const b of hatched) expect(b.body, b.sel).toMatch(/background-position:\s*calc\(var\(--beat\) \* 15\.556px\) 0;/);
+    expect(CSS).not.toMatch(/background-position:[^;]*var\(--p\b/);
+    // 15.556 px is one tile of the pattern across: 11 px of stripe and gap at 135 degrees (11 x the square root of 2).
+    expect(Math.abs(11 * Math.SQRT2 - 15.556)).toBeLessThan(0.001);
+  });
+  it("nothing animates opacity and nothing has a transition but none", () => {
+    for (const b of blocks(CSS)) {
+      const t = /(?:^|[;\s])transition:\s*([^;]+);/.exec(b.body);
+      if (t) expect(t[1].trim(), b.sel).toBe("none");
+      expect(b.body, b.sel).not.toMatch(/animation[^;]*opacity/);
+    }
+  });
+  it("beat marks fill in turn and empty on the bar line: a full row is beat four", () => {
+    expect(beatLights(false, 0)).toEqual([false, false, false, false]);
+    expect(beatLights(true, 0)).toEqual([true, false, false, false]);
+    expect(beatLights(true, 5)).toEqual([true, true, false, false]);
+    expect(beatLights(true, 15)).toEqual([true, true, true, true]);
+    expect(beatLights(true, 16)).toEqual([true, false, false, false]);
+    const mark = blocks(CSS).find((b) => b.sel === ".beats i")!.body;
+    expect(mark).toMatch(/width: 11px;/);
+    expect(mark).toMatch(/border: 1\.5px solid var\(--paper\);/);
+    expect(mark).toMatch(/background: var\(--ink\);/);
+    expect(blocks(CSS).find((b) => b.sel === ".beats i.on")!.body).toMatch(/background: var\(--paper\);/);
+  });
+  it("record: a red ring on the ground; recording, a red tile whose ink dot is cut out on each beat, by a whole step", () => {
+    const find = (sel: string) => blocks(CSS).find((b) => b.sel === sel)?.body ?? "";
+    expect(find(".rec i")).toMatch(/border-radius: 50%;[\s\S]*border: var\(--outline\) solid var\(--red\);/);
+    expect(find(".rec.recording,\n.rec.finishing")).toMatch(/background: var\(--red\);/);
+    expect(find(".rec.recording.cut i")).toMatch(/visibility: hidden;/);
+    expect(find(".still .rec.recording.cut i")).toMatch(/visibility: visible;/);
+    expect(src("App.tsx")).toMatch(/rec\.state === "recording" && pos\.playing && pos\.step % 4 === 0 \? " cut"/);
+  });
+  it("the tab in use is filled paper with ink, and the strip's words are Newsreader 500", () => {
+    const find = (sel: string) => blocks(CSS).find((b) => b.sel === sel)?.body ?? "";
+    expect(find(".tab.on")).toMatch(/background: var\(--paper\);[\s\S]*color: var\(--ink\);/);
+    expect(find(".sec span")).toMatch(/font-family: var\(--serif\);[\s\S]*font-weight: 500;/);
+    expect(find(".sec span")).not.toMatch(/text-transform/);
   });
 });
+
 
 /**
  * Draw a vnode tree to markup, calling function components (the faces below have no hooks). Enough for the shared
