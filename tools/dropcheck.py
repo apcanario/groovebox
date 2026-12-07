@@ -93,12 +93,31 @@ def drop_dom(page) -> dict:
       const r = b.getBoundingClientRect();
       return { phase: b.dataset.drop, intent: b.dataset.intent, cls: b.className, lit: b.querySelectorAll('.segs i.lit').length,
         fill: m.m41 / Math.max(1, b.clientWidth), left: (b.querySelector('.dleft') || {}).textContent ?? null,
-        band: getComputedStyle(b, '::before').content !== 'none' && getComputedStyle(b, '::before').display !== 'none',
         paper: (() => { const p = document.createElement('i'); p.style.color = 'var(--paper)'; document.body.appendChild(p);
           const c = getComputedStyle(p).color; p.remove(); return getComputedStyle(b).backgroundColor === c; })(),
         w: r.width, h: r.height, top: r.top, bottom: r.bottom, vw: document.documentElement.clientWidth,
         over: b.scrollWidth > b.clientWidth + 1, icon: !!b.querySelector('svg[data-icon="keyboard_double_arrow_down"]') }; }"""
     )
+
+
+def hatch_reads(page, n: int = 4) -> list:
+    """C67, U2 review M4 (SPEC.md 8.12 Motion: the hatch marches on --beat, "Still" holds it): `.dhatch`'s computed
+    background-position read `n` times evenly across one beat, the first and last a beat apart, with whether the hatch
+    is drawn (its background-image is the gradient). --beat is the fraction of the beat, so the middle reads are what
+    show the march; the first and last land on the same fraction."""
+    beat = bar_s(page) / 4
+    out = []
+    for i in range(n):
+        if i:
+            time.sleep(beat / (n - 1))
+        out.append(page.evaluate(
+            """() => { const h = document.querySelector('#drop .dhatch'); if (!h) return null; const s = getComputedStyle(h);
+          return { pos: s.backgroundPosition, drawn: s.backgroundImage.includes('gradient') }; }"""))
+    return out
+
+
+def hatch_moves(reads: list) -> bool:
+    return len({r["pos"] for r in reads if r}) > 1
 
 
 def doc(page) -> str:
@@ -151,8 +170,12 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
     b = page.evaluate(f"{E}.position().bar")
     time.sleep(0.1)
     d1 = drop_dom(page)
-    time.sleep(bs * 0.5)
+    # C67 (U2 review M4): with motion on the build's hatch marches; this is what the motion-off check below must not see.
+    h_on = hatch_reads(page)
+    time.sleep(max(0.0, bs * 0.5 - bs / 4))
     d2 = drop_dom(page)
+    if not all(r and r["drawn"] for r in h_on) or not hatch_moves(h_on):
+        failures.append(f"P10: during the build with motion on the DROP hatch is not drawn or does not march: {h_on}")
     if d1["phase"] != "build" or d1["left"] != "2" or d1["lit"] != 4:
         failures.append(f"P10: the build did not start on the bar line with its countdown: {d1}")
     if d2["over"] or d1["over"]:
@@ -216,19 +239,17 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
         print(f"P10 drop: every level halved during the drop: master down {fell:.2f} dB, follower's gain moved {moved:+.2f} dB")
     if shown(page)["phase"] != "on":
         failures.append("P10: the drop did not stay on through the knob checks")
-    # Still: the band stops; the state reads by fill alone.
+    # Still (SPEC.md 8.12 Motion): the hatch holds; the state reads by fill and segments alone. Motion stays off through
+    # the second press and the wind-down, so the hatch is drawn while it is read (C67, U2 review M4: the old check read
+    # a ::before band that no longer exists, so it could not fail).
     page.click('[data-tab="mix"]')
     page.click('[data-page="mix:audio"]')
     page.click('[data-motion="off"]')
     page.click('[data-tab="play"]')
     time.sleep(0.2)
     ds = drop_dom(page)
-    if ds["band"] or ds["lit"] != 4:
-        failures.append(f"P10: with motion off the drop still moves, or its state is unreadable: {ds}")
-    page.click('[data-tab="mix"]')
-    page.click('[data-page="mix:audio"]')
-    page.click('[data-motion="on"]')
-    page.click('[data-tab="play"]')
+    if ds["lit"] != 4 or not ds["paper"]:
+        failures.append(f"P10: with motion off the drop's state is unreadable: {ds}")
     # Second press: the wind-down from the next bar line, draining, then off on a bar line in the same section.
     page.click("#drop")
     d = drop_dom(page)
@@ -238,8 +259,13 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
     w0 = page.evaluate(f"{E}.position().bar")
     time.sleep(bs * 0.15)
     dw1 = drop_dom(page)
-    time.sleep(bar_s(page) * 0.5)
+    h_off = hatch_reads(page)
+    time.sleep(max(0.0, bar_s(page) * 0.5 - bar_s(page) / 4))
     dw2 = drop_dom(page)
+    if not all(r and r["drawn"] for r in h_off) or hatch_moves(h_off):
+        failures.append(f"P10: with motion off the DROP hatch is not drawn in the wind-down, or it still marches: {h_off}")
+    else:
+        print(f"P10 drop: motion off, the wind-down's hatch held at {h_off[0]['pos']} over a beat (motion on it read {[r['pos'] for r in h_on]})")
     # U2 a (SPEC.md 8.12 Motion, "DROP": "the paper fill shrinks back a bar at a time over the hatch"): full and still
     # through the first bar of two, half in the second.
     wait_for(page, f"{E}.dropShown().barsLeft === 1", bs + 1.5)
@@ -263,6 +289,10 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
         failures.append("P10: the song document changed between the first press and the end of the wind-down")
     else:
         print(f"P10 drop: wound down 2 bars, back in section {sec} on bar {w0 + 2}; the song document identical")
+    page.click('[data-tab="mix"]')
+    page.click('[data-page="mix:audio"]')
+    page.click('[data-motion="on"]')
+    page.click('[data-tab="play"]')
 
     filter_kept(page, failures, vibe_song)
     next_bar(page)
