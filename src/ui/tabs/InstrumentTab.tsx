@@ -409,11 +409,11 @@ function SoundButton({ ctx }: { ctx: Ctx }) {
         <b>{now ? patchName(now) : "Edited"}</b>
       </button>
       {open && (
-        <Sheet onClose={() => setOpen(false)}>
+        <Sheet onClose={() => setOpen(false)} band={INST_COLOR.drums}>
           <h2>Drum sound</h2>
           <SoundPicker ctx={ctx} inst="drums" />
           <button class="btn wide" id="sound-close" onClick={() => setOpen(false)}>
-            Close
+            <span>Close</span>
           </button>
         </Sheet>
       )}

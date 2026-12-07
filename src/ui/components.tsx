@@ -430,13 +430,16 @@ export function Toggle({
   );
 }
 
-/** A bottom sheet over the screen; tapping the shade closes it. */
-export function Sheet({ children, onClose }: { children: ComponentChildren; onClose: () => void }) {
+/**
+ * A sheet (spec 8.12, Sheets): it fills the screen, with nothing dimmed behind it and no shade element. Its title
+ * (the first child, an <h2>) is a band across the top in its owner's hue (`band`, a token), in paper where it has no
+ * owner; its rows stay at the bottom of the screen, where they were, and the ground between is the sheet. Tapping
+ * that ground closes it, as tapping the shade did.
+ */
+export function Sheet({ children, onClose, band }: { children: ComponentChildren; onClose: () => void; band?: string }) {
   return (
-    <div class="shade" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet" role="dialog">
-        {children}
-      </div>
+    <div class="sheet" role="dialog" style={band ? { "--band": band } : undefined} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      {children}
     </div>
   );
 }

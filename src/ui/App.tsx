@@ -240,13 +240,13 @@ function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) 
       </p>
       <div class="menu">
         <button class="btn" id="take-save" disabled={busy} onClick={save}>
-          Save MP3
+          <span>Save MP3</span>
         </button>
         <button class="btn" id="take-share" disabled={!canShare || busy} onClick={() => void share()}>
-          Share
+          <span>Share</span>
         </button>
         <button class="btn" id="take-close" onClick={onClose}>
-          Close
+          <span>Close</span>
         </button>
       </div>
       {msg && <p class="note">{msg}</p>}

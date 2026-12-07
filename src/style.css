@@ -103,12 +103,16 @@ button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-/* U2 b (spec 8.12, States): disabled is its content at 55%, the tile unchanged, on every tab's body. The sheets and the
-   picker keep the whole tile at 55% until slice (c) draws them. */
-.shell > .body button:disabled {
+/* U2 b and c (spec 8.12, States): disabled is its content at 55%, the tile unchanged, on every tab's body, in every
+   sheet and in both pickers. A button there that can be disabled carries its words in an element. */
+.shell > .body button:disabled,
+.sheet button:disabled,
+.vibes button:disabled {
   opacity: 1;
 }
-.shell > .body button:disabled > * {
+.shell > .body button:disabled > *,
+.sheet button:disabled > *,
+.vibes button:disabled > * {
   opacity: 0.55;
 }
 
@@ -594,14 +598,24 @@ button:disabled {
   gap: var(--rule);
   min-width: 0;
 }
+/* Toasts and notes (spec 8.12, Screen by screen): a paper tile with ink Newsreader text, where it shows today. The
+   12 px each side is the tab margin slice (b) gave back, so a note wraps where it did. A line kept empty to hold its
+   place (.blank) shows nothing. */
 .note {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 12px;
+}
+.note.blank {
+  background: none;
 }
 .err {
-  color: var(--red);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 12px;
   font-size: 13px;
   margin-bottom: 10px;
 }
@@ -821,29 +835,31 @@ button:disabled {
 .cell.live:not(.on):not(.pending) {
 }
 
-/* ---- sheet (section options, songs, take) ---- */
-.shade {
+/* ---- sheets (spec 8.12, Sheets): the section's, Songs, the take, the effect and drum sound pickers, the vibe
+   picker. A sheet fills the screen; there is no shade and nothing shows behind it. Its title is a band across the
+   top in its owner's hue (--band: the effect picker its instrument's, the vibe picker red, a playing section's
+   pistachio), in paper where there is no owner, its name in ink Anton. The rows stay at the bottom, where they were
+   (the same 24 px under them); the ground between is the sheet's own. Tiles run edge to edge: no side margin; on a
+   screen wider than 480 px the rows keep the 480 px column they had, centred, and the band runs across. */
+.sheet {
+  --side: max(0px, calc((100vw - 480px) / 2));
   position: fixed;
   inset: 0;
-  background: var(--ink);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   z-index: 10;
-}
-.sheet {
-  width: 100%;
-  max-width: 480px;
-  max-height: 100%;
   background: var(--ink);
-  border-top: 1px solid var(--paper);
-  padding: 18px 14px 24px;
+  padding: 0 var(--side) 24px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overflow: hidden;
 }
-.sheet h2 {
-  font-size: 20px;
+.sheet > h2 {
+  flex: none;
+  margin: 0 calc(-1 * var(--side)) auto;
+  padding: 9px 14px;
+  background: var(--band, var(--paper));
+  color: var(--ink);
+  font-size: 22px;
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
@@ -858,6 +874,8 @@ button:disabled {
   gap: var(--rule);
 }
 .rename input {
+  font-family: var(--serif);
+  font-weight: 400;
   flex: 1;
   min-width: 0;
   min-height: var(--hit);
@@ -1730,15 +1748,20 @@ button:disabled {
   gap: 10px;
   text-align: left;
 }
+/* Songs (spec 8.12): the song's name in Newsreader, its date as a sub-label (Newsreader 500); the open song paper. */
 .btn.song span {
   min-width: 0;
+  font-size: 16px;
+  font-family: var(--serif);
+  font-weight: 400;
+  text-transform: none;
 }
 .btn.song small {
   font-size: 12px;
   font-family: var(--serif);
-  font-weight: 400;
+  font-weight: 500;
   text-transform: none;
-  color: var(--paper);
+  color: inherit;
   flex: none;
 }
 .btn.song.on {
@@ -1848,13 +1871,12 @@ button:disabled {
  * and "This jam's vibe" in one grid of 13 rows (13 x 48 + 12 = 636 px).
  */
 .vibes {
+  --side: max(0px, calc((100vw - 480px) / 2));
   position: fixed;
   inset: 0;
   z-index: 20;
-  max-width: 480px;
-  margin: 0 auto;
   background: var(--ink);
-  padding: 0 12px;
+  padding: 0 var(--side);
   display: flex;
   flex-direction: column;
   gap: var(--rule);
@@ -1868,22 +1890,27 @@ button:disabled {
 }
 @media (min-height: 720px) {
   .vibes {
-    padding: 8px 12px 10px;
+    padding: 8px var(--side) 10px;
     gap: 10px;
   }
 }
+/* "This jam's vibe" (spec 8.12, The picker: a ground button, in Continue's place); paper while it is the one shown. */
 .btn.vcont {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 17px;
 }
-.btn.vcont small {
+.btn.vcont.on {
+  background: var(--paper);
   color: var(--ink);
+}
+.btn.vcont small {
+  color: inherit;
   font-size: 13px;
   font-family: var(--display);
   font-weight: 400;
@@ -1914,7 +1941,7 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--rule);
 }
-/* Spec 8.12: names at 800, tight; off is a dark tile with a 4 px edge of its colour, on is filled. */
+/* Spec 8.12 (The picker): a ground tile, the vibe's name in Anton, no coloured edge; the vibe loaded now is paper. */
 .vibe {
   --c: var(--paper);
   min-height: var(--hit);
@@ -1952,19 +1979,37 @@ button:disabled {
  * F1 (spec 10.1): the vibe picker as a sheet. The sizes are picker.ts's (PICK_*): 12 px padding top and bottom, a 48 px
  * title row, 48 px tile rows with 2 px gaps, 10 px between parts, a 28 px line (48 px when it carries "More").
  */
+/* U2 c (spec 8.12, Sheets): the sheet fills the screen; the title row is the red band at the top, its 13 px over the
+   row taking the 12 px padding and 1 px edge the sheet had, so PICK_PAD's 25 px still add up (13 + 12). The rows keep
+   their place at the bottom; tiles run edge to edge. */
 .sheet.vpick {
-  padding: 12px 12px;
+  padding: 0 var(--side) 12px;
   gap: 10px;
 }
 .vphead {
   flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  min-height: var(--hit);
+  min-height: calc(var(--hit) + 13px);
+  margin: 0 calc(-1 * var(--side)) auto;
+  padding: 13px 0 0 14px;
+  background: var(--band);
+}
+.vphead h2 {
+  align-self: center;
+  color: var(--ink);
+  font-size: 22px;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  min-width: 0;
 }
 .btn.vsurprise {
+  color: var(--paper);
   flex: none;
   display: flex;
   align-items: center;
@@ -1999,6 +2044,10 @@ button:disabled {
 }
 .vline.swap {
   min-height: var(--hit);
+}
+/* U2 c: the heading's word off the screen's edge, as a tile's name is (the row runs edge to edge). */
+.vpick .vline {
+  padding-left: 14px;
 }
 .vline i {
   flex: 1 1 0;
@@ -2138,11 +2187,21 @@ button:disabled {
   font-weight: 400;
   text-transform: uppercase;
 }
-/* The effect picker sheet: twelve tiles, three across. */
+/* The effect picker sheet: twelve tiles, three across, on paper so the 2 px gaps are the rules (spec 8.12, Shapes). */
 .fxgrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--rule);
+  background: var(--paper);
+}
+/* U2 c (spec 8.12, Shapes: between two tiles a 2 px rule in paper, the gap showing): the picker's groups, the borrowing
+   grid and the saved songs sit on paper. Only where every cell holds a tile: the top group always fills its place; a
+   swapped-in group (a set height, "More") may not, so it keeps the ground. */
+.vpick .vibegrid[data-group="top"],
+.vpick .vibegrid:not([style]),
+.vibes .vibegrid,
+.songlist {
+  background: var(--paper);
 }
 .fxgrid .chip {
   display: flex;

@@ -206,7 +206,7 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
             <Buffers ctx={ctx} armed={armed} choose={choose} />
             <p class="note">{AUDIO_NOTE}</p>
             {/* What a tap does now, on a line of its own that is always there, so the panel keeps its height. */}
-            <p class="note" data-audio-state>{pos.playing ? STOP_NOTE : armed ? AGAIN_NOTE : "\u00a0"}</p>
+            <p class={`note${pos.playing || armed ? "" : " blank"}`} data-audio-state>{pos.playing ? STOP_NOTE : armed ? AGAIN_NOTE : "\u00a0"}</p>
           </div>
           <div class="grp" data-grp="motion">
             <MotionSwitch brief />

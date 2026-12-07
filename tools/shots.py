@@ -598,6 +598,106 @@ def tab_hues(page, label: str) -> list[str]:
     return page.evaluate(TAB_HUES, [parts[1], parts[1] == "mix" and parts[-1] == "levels"])
 
 
+# U2 c (spec 8.12, "Sheets", "The picker", "Songs", "Effect slots", "States"; U2 Done-when): a sheet or picker that is
+# open covers the viewport, on the ground, with nothing behind it showing (a grid of points all land in it) and no
+# ancestor dimming it; in it no element sits at an opacity but 0, 1, and 0.55 for the content of a disabled button,
+# which itself stays at 1 with its words in an element. Colours: a sheet's title band is its owner's hue (the vibe
+# picker red, the effect and drum sound pickers their instrument's, a section's sheet pistachio while that section is
+# the playing one, else paper), its name in ink; inside it no hue but the effect picker's instrument hue on the chosen
+# effect. What is chosen (the vibe loaded now, the open song, "This jam's vibe" while shown) is paper with ink.
+SHEET_LOOK = r"""([kind]) => {
+  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
+  const tok = {};
+  for (const n of NAMES) {
+    const d = document.createElement('i');
+    d.style.color = `var(--${n})`;
+    document.body.appendChild(d);
+    tok[getComputedStyle(d).color] = n;
+    d.remove();
+  }
+  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
+  const bad = [];
+  const sheets = [...document.querySelectorAll('.sheet, .vibes')].filter((e) => e.getClientRects().length);
+  if (sheets.length !== 1) return [`${sheets.length} sheets open, expected one`];
+  const sh = sheets[0];
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const r = sh.getBoundingClientRect();
+  if (Math.abs(r.left) > 0.5 || Math.abs(r.top) > 0.5 || Math.abs(r.right - vw) > 0.5 || Math.abs(r.bottom - vh) > 0.5)
+    bad.push(`the sheet does not cover the viewport: ${r.left.toFixed(0)},${r.top.toFixed(0)}..${r.right.toFixed(0)},${r.bottom.toFixed(0)} of ${vw}x${vh}`);
+  if (name(getComputedStyle(sh).backgroundColor) !== 'ink') bad.push(`the sheet's ground is ${name(getComputedStyle(sh).backgroundColor)}, not ink`);
+  if (document.querySelector('.shade')) bad.push('a shade element is in the page (spec 8.12: a sheet fills the screen)');
+  for (let i = 0; i < 6; i++)
+    for (let j = 0; j < 6; j++) {
+      const x = 1 + ((vw - 2) * i) / 5, y = 1 + ((vh - 2) * j) / 5;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || !sh.contains(hit)) bad.push(`at ${x.toFixed(0)},${y.toFixed(0)} the screen shows ${hit ? hit.tagName.toLowerCase() + '.' + [...hit.classList].join('.') : 'nothing'}, not the sheet`);
+    }
+  for (let a = sh.parentElement; a; a = a.parentElement) if (getComputedStyle(a).opacity !== '1') bad.push(`an ancestor of the sheet sits at opacity ${getComputedStyle(a).opacity}`);
+  const band = sh.querySelector(':scope > h2, .vphead');
+  const wantBand = { vibes: 'red', fx: 'salmon', drumsound: 'salmon', songs: 'paper', take: 'paper', borrow: null,
+    section: (() => { const t = document.querySelector('[data-strip="0"]'); return t && t.classList.contains('playing') ? 'pistachio' : 'paper'; })() }[kind];
+  if (wantBand) {
+    if (!band) bad.push('no title band');
+    else {
+      const bb = band.getBoundingClientRect();
+      if (Math.abs(bb.top) > 0.5 || Math.abs(bb.left) > 0.5 || Math.abs(bb.right - vw) > 0.5) bad.push(`the title band is not across the top: ${bb.left.toFixed(0)},${bb.top.toFixed(0)}..${bb.right.toFixed(0)}`);
+      const got = name(getComputedStyle(band).backgroundColor);
+      if (got !== wantBand) bad.push(`the title band is ${got}, expected ${wantBand}`);
+      const h = band.matches('h2') ? band : band.querySelector('h2');
+      if (h && name(getComputedStyle(h).color) !== 'ink') bad.push(`the sheet's name is ${name(getComputedStyle(h).color)}, not ink`);
+    }
+  }
+  const hue = kind === 'fx' ? ['salmon'] : [];
+  for (const el of [sh, ...sh.querySelectorAll('*')]) {
+    if (!el.getClientRects().length) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
+    const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+    const inBand = band && band.contains(el);
+    const got = [['text', cs.color], ['fill', cs.backgroundColor]];
+    for (const sd of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${sd}Width`]) > 0) got.push(['edge', cs[`border${sd}Color`]]);
+    if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
+    if (el instanceof SVGElement && !['svg', 'g'].includes(el.tagName)) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
+    for (const p of ['::before', '::after']) {
+      const ps = getComputedStyle(el, p);
+      if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
+    }
+    for (const [k, c] of got) {
+      const n = name(c);
+      if (!n || n === 'ink' || n === 'paper') continue;
+      if (inBand && el === band && k === 'fill' && n === wantBand) continue;
+      if (!inBand && hue.includes(n) && el.closest('.chip.on')) continue;
+      bad.push(`${id} has ${n} as its ${k} (allowed: ${inBand ? `the band's ${wantBand} fill` : hue.length ? `${hue[0]} on the chosen effect` : 'no hue'})`);
+    }
+    const dimmed = el.parentElement && el.parentElement.matches('button:disabled');
+    if (!['0', '1'].includes(cs.opacity) && !(cs.opacity === '0.55' && dimmed)) bad.push(`${id} sits at opacity ${cs.opacity} (spec 8.12: 0.55 only for disabled content)`);
+    if (el.matches('button:disabled')) {
+      if (cs.opacity !== '1') bad.push(`${id}: disabled, the whole tile at ${cs.opacity} (spec 8.12: its content at 55%, the tile unchanged)`);
+      if ([...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) bad.push(`${id}: disabled, with words outside an element that can be dimmed`);
+      for (const ch of el.children) if (getComputedStyle(ch).opacity !== '0.55') bad.push(`${id}: disabled, its content at ${getComputedStyle(ch).opacity}, not 0.55`);
+    }
+  }
+  for (const c of sh.querySelectorAll('.vibe.on, .btn.song.on, .btn.vcont.on'))
+    if (c.getClientRects().length && (name(getComputedStyle(c).backgroundColor) !== 'paper' || name(getComputedStyle(c).color) !== 'ink'))
+      bad.push(`the chosen ${c.dataset.vibe || c.dataset.borrow || c.dataset.song || c.id} is not paper with ink`);
+  for (const c of sh.querySelectorAll('.vibe:not(.on), .btn.song:not(.on), .btn.vcont:not(.on)'))
+    if (c.getClientRects().length && name(getComputedStyle(c).backgroundColor) !== 'ink')
+      bad.push(`${c.dataset.vibe || c.dataset.borrow || c.dataset.song || c.id}, not chosen, is not a ground tile`);
+  if (kind === 'fx')
+    for (const c of sh.querySelectorAll('[data-fxeffect].on')) if (name(getComputedStyle(c).backgroundColor) !== 'salmon') bad.push(`the chosen effect ${c.dataset.fxeffect} is not filled with the hue`);
+  return bad;
+}"""
+SHEET_SEEN: set = set()
+SHEET_WANT = {"vibes", "fx", "section", "songs", "borrow"}
+
+
+def sheet_look(page, kind: str, where: str, failures: list) -> None:
+    """U2 c: SHEET_LOOK on the one sheet or picker open now."""
+    for b in page.evaluate(SHEET_LOOK, [kind]):
+        failures.append(f"{where}: {b}")
+    SHEET_SEEN.add(kind)
+
+
 # U2 a: the DROP states the walks met on the Play tab (PLAY_HUES checked each); the run fails if one was never met.
 PLAY_DROP_SEEN: set = set()
 PLAY_DROP_WANT = {"off", "off-pending", "build", "on", "on-pending", "wind"}
@@ -869,6 +969,11 @@ class Walk:
             for b in tab_hues(self.page, label):
                 self.failures.append(f"{where}: {b}")
             TAB_HUES_SEEN.add(f"{parts[0]}-{parts[1]}")
+        # U2 c: the sheets and pickers (spec 8.12, Sheets).
+        kind = {"advanced-fx-picker": "fx", "simple-chords-borrow": "borrow"}.get(label) or next(
+            (k for suf, k in (("-section-sheet", "section"), ("-songs-sheet", "songs"), ("-vibe-picker", "vibes")) if label.endswith(suf)), None)
+        if kind:
+            sheet_look(self.page, kind, where, self.failures)
         if label.startswith("simple"):
             for b in simple_words(self.page):
                 self.failures.append(f"{where}: {b}")
@@ -1033,8 +1138,16 @@ PICKER_READ = r"""() => {
   oneLine(v.querySelector('.vphead h2'), 'the title');
   const line = v.querySelector('.vline');
   const gap = parseFloat(getComputedStyle(v).rowGap) || 0;
+  // U2 c (spec 8.12, Sheets: "A sheet fills the screen ... Its rows stay at the bottom of the screen, where they are
+  // today"): the sheet is the whole screen now, so its height as the plan sizes it is what it holds: its padding, the
+  // title row, the gap, and the rows from the first under the title to its foot. Where it is full, as at 360 x 640,
+  // this is the sheet's own height, as before.
+  const cs = getComputedStyle(v);
+  const head = v.querySelector('.vphead');
+  const kids = [...v.children].filter((k) => k !== head && k.getClientRects().length);
+  const held = head && kids.length ? parseFloat(cs.paddingTop) + head.getBoundingClientRect().height + gap + (sr.bottom - kids[0].getBoundingClientRect().top) : sr.height;
   return { bad, groups, more: !!v.querySelector('#vibe-more'), surprise: !!v.querySelector('#vibe-surprise'),
-           sheet: sr.height, line: line ? line.getBoundingClientRect().height : 0, gap, vh };
+           sheet: held, line: line ? line.getBoundingClientRect().height : 0, gap, vh };
 }"""
 
 
@@ -1105,6 +1218,7 @@ def walk_picker(page, failures: list, out_dir: str | None = None) -> int:
                     failures.append(f"{where}{label}: the {g['name']} group in {g['cols']} columns, expected two")
             if not q["surprise"]:
                 failures.append(f"{where}{label}: no Surprise me")
+        sheet_look(page, "vibes", where, failures)
         if out_dir:
             page.screenshot(path=os.path.join(out_dir, f"{size[0]}x{size[1]}-simple-vibe-picker.png"))
         n += len(views)
@@ -2511,6 +2625,7 @@ def main() -> int:
     if not lab_only:
         print("DROP states checked on the Play tab: " + ", ".join(sorted(PLAY_DROP_SEEN)))
         failures += [f"U2 a: DROP was never checked {st!r} on the Play tab (PLAY_HUES)" for st in sorted(PLAY_DROP_WANT - PLAY_DROP_SEEN)]
+        failures += [f"U2 c: no {k} sheet was ever checked by SHEET_LOOK" for k in sorted(SHEET_WANT - SHEET_SEEN)]
         failures += [f"U2 b: the {t} tab was never checked by TAB_HUES" for t in sorted({f"{m}-{t}" for m in ("simple", "advanced") for t in TABS if t != "play"} - TAB_HUES_SEEN)]
     if failures:
         print("SHOTS FAILED")

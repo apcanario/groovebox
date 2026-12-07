@@ -117,7 +117,7 @@ function useViewHeight(): number {
  * The vibe picker (F1, spec 10.1), a sheet from the bottom: "Surprise me" beside the title, the top vibes in two
  * columns, a line, the other vibes. Where both groups do not fit at 48 px a tile (picker.ts), the line carries a
  * "More" switch that swaps the top group for the others and back. A tile loads its vibe and plays; on the next bar
- * line while playing. Tapping outside the sheet, or Escape, closes it. F7: Signature's tile comes first, full width.
+ * line while playing. Tapping the sheet's ground above its rows, or Escape, closes it (spec 8.12: a sheet fills the screen). F7: Signature's tile comes first, full width.
  */
 export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
   const { engine, song } = ctx;
@@ -153,39 +153,37 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   );
   const showOthers = !plan.both && more;
   return (
-    <div class="shade" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet vpick" role="dialog" aria-label="Pick a vibe">
-        <div class="vphead">
-          <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
-          <button
-            class="btn vsurprise"
-            id="vibe-surprise"
-            aria-label="Surprise me: a vibe from the bag, load it and play"
-            disabled={recording}
-            onClick={() => void run(() => loadDrawn(ctx, true))}
-          >
-            <Icon thing="New idea" />
-            <span>Surprise me</span>
-          </button>
-        </div>
-        {showOthers ? group(others, "other") : group(top, "top")}
-        <div class={`vline${plan.both ? "" : " swap"}`}>
-          <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
-          <i aria-hidden="true" />
-          {!plan.both && (
-            <button
-              class={`btn vmore${more ? " on" : ""}`}
-              id="vibe-more"
-              aria-pressed={more}
-              aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
-              onClick={() => setMore(!more)}
-            >
-              {more ? "Back" : "More"}
-            </button>
-          )}
-        </div>
-        {plan.both && group(others, "other")}
+    <div class="sheet vpick" role="dialog" aria-label="Pick a vibe" style={{ "--band": "var(--red)" }} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="vphead">
+        <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
+        <button
+          class="btn vsurprise"
+          id="vibe-surprise"
+          aria-label="Surprise me: a vibe from the bag, load it and play"
+          disabled={recording}
+          onClick={() => void run(() => loadDrawn(ctx, true))}
+        >
+          <Icon thing="New idea" />
+          <span>Surprise me</span>
+        </button>
       </div>
+      {showOthers ? group(others, "other") : group(top, "top")}
+      <div class={`vline${plan.both ? "" : " swap"}`}>
+        <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
+        <i aria-hidden="true" />
+        {!plan.both && (
+          <button
+            class={`btn vmore${more ? " on" : ""}`}
+            id="vibe-more"
+            aria-pressed={more}
+            aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
+            onClick={() => setMore(!more)}
+          >
+            <span>{more ? "Back" : "More"}</span>
+          </button>
+        )}
+      </div>
+      {plan.both && group(others, "other")}
     </div>
   );
 }
@@ -207,7 +205,7 @@ export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () =
   return (
     <div class="vibes" role="dialog" aria-label="Borrow a vibe's chords">
       <div class="vibegrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(48px, 64px))` }}>
-        <button class="btn vcont" id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
+        <button class={`btn vcont${borrow.current ? "" : " on"}`} id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
           <span>This jam's vibe</span>
           <small>{vibeName(own) ?? "Every vibe"}</small>
         </button>
