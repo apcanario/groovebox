@@ -48,3 +48,13 @@ Neither check failed twice in a row. Because `--part` records nothing in the led
 ## Ledger at the end (seconds, when recorded)
 
 core 1096 (10:33Z), additions 113, effects 532, drop-1 480, drop-2 222, drop-3 198, drop-4 254, drop-6 460, kick 314, morph 759, cost 202 (12:29Z).
+
+## Rerun after fix
+
+7 Dec 2026. `tools/smoke.py` (borrow check, about line 2666) now reads the button's DOM text with `text_content` instead of `inner_text`, with a comment citing SPEC.md 8.12 (Anton capitals by CSS text-transform). Same strictness: it still fails if the button does not carry the borrowed vibe's name exactly as written. No threshold, style or source file changed. The other `inner_text` reads in `tools/smoke.py` and `tools/dropcheck.py` either lower-case before comparing or did not fail; none was changed.
+
+- `npm run build`, then `python3 tools/smoke.py dist --part vibes`: **passed** first run ("borrowed Signature's chords without loading it, then went back"; borrow picker lowest tile 48.3 px).
+- `python3 tools/smoke.py dist --part drop-5`: **passed** first run, no rerun needed (loudness within 0.03 dB (edm), a single bar within 0.74 dB (edm), at least 2.21x wider (trance), highest peak -1.0 dBFS (trance)).
+- `npm run check`: exit 0.
+
+`--part` records nothing in the ledger, so `vibes` and `drop-5` go green there only in the next `npm run smoke`.

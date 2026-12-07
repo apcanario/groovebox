@@ -2663,8 +2663,11 @@ def walk_p4(page, failures: list) -> None:
         page.click(f'[data-borrow="{other["id"]}"]')
         if page.evaluate(f"{E}.pendingLoad()") or page.evaluate(f"{E}.getSong().style") != style:
             failures.append("borrowing a vibe's chords loaded the vibe")
-        if other["name"] not in page.inner_text("#chord-vibe"):
-            failures.append(f"the vibe button does not name the borrowed vibe: {page.inner_text('#chord-vibe')!r}")
+        # SPEC.md 8.12 sets this button in Anton capitals by CSS text-transform, and inner_text applies the
+        # transform ("SIGNATURE"); the DOM text (text_content) still carries the vibe's name as written.
+        vibe_text = page.text_content("#chord-vibe") or ""
+        if other["name"] not in vibe_text:
+            failures.append(f"the vibe button does not name the borrowed vibe: {vibe_text!r}")
         page.click("#chord-vibe")
         page.click("#borrow-own")
         print(f"borrowed {other['name']}'s chords without loading it, then went back")
