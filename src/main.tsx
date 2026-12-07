@@ -6,7 +6,7 @@ import { App } from "./ui/App.tsx";
 import { startSizeWatch, type SizeClass } from "./ui/size.ts";
 import { openIdb } from "./store/idb.ts";
 import { Keeper } from "./store/keeper.ts";
-import { drawLaunch, fixedSong, localBagStorage } from "./store/vibeBag.ts";
+import { launchTake, localBagStorage } from "./store/vibeBag.ts";
 import { Library, MemoryKv, type Kv } from "./store/library.ts";
 import { LabPage } from "./lab/LabPage.tsx";
 
@@ -45,7 +45,7 @@ async function boot(): Promise<void> {
   // bpm, chords and layer seeds) from the same draw, seeded from the clock; under the scripts' switch (FIXED_KEY) its
   // fixed song with key and bpm rolled. Nothing sounds until Play. The jam from last time stays first in Songs; the
   // launch jam joins Songs only once it is played or edited. A first launch's empty "Song 1" is not kept beside it.
-  const launch = drawLaunch(Date.now(), localBagStorage(), undefined, true, fixedSong());
+  const launch = launchTake(Date.now(), localBagStorage());
   if (launch) {
     if (opened.fresh) await lib.remove(id).catch(() => undefined);
     keeper.openLaunch(launch.song, vibeStart(launch.id));

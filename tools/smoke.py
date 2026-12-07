@@ -4396,6 +4396,61 @@ def part_vibes(browser, page, failures: list, shot) -> None:
     # P3's vibes (25 since F7) from the picker and P4's Simple Chords.
     walk_p3(page, failures)
     walk_p4(page, failures)
+    # S2 review S3: one drawn take, the switch off, through the real engine.
+    walk_drawn_take(page, failures)
+
+
+# S2 review S3: what a song draws (key, bpm, each section's chords, every layer seed), read in the page.
+DRAWN_PARTS = """(s) => {
+  const seeds = [];
+  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object')
+    for (const [k, v] of Object.entries(o)) { if (k === 'seed' && typeof v === 'number') seeds.push(v); else walk(v); } };
+  walk(s.sections);
+  return { key: s.key, bpm: s.bpm, chords: JSON.stringify(s.sections.map((x) => x.chords)), seeds: JSON.stringify(seeds) };
+}"""
+
+
+def walk_drawn_take(page, failures: list, vid: str = "deepHouse") -> None:
+    """S2 review S3: the scripts' switch off for one tile tap, so a drawn take (drawVibe: library chords, new layer
+    seeds) plays through the real engine: it lands, differs from the vibe's fixed song, and every instrument sounds
+    with a tone in its first two bars. The switch is set back after it (the page's init script sets it on a reload)."""
+    E = "window.__groovebox"
+    page.click('[data-appmode="simple"]')
+    page.click('[data-tab="play"]')
+    if not page.evaluate(f"{E}.playing"):
+        page.click("#play")
+        wait_for(page, f"{E}.playing", 3.0)
+    v = next(x for x in page.evaluate("window.__vibes") if x["id"] == vid)
+    page.evaluate("localStorage.removeItem('groovebox.fixedSong')")
+    try:
+        page.click("#new-jam")
+        wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
+        page.click(f'[data-vibe="{vid}"]')
+        if not wait_for(page, f"{E}.getSong().style === {vid!r} && !{E}.pendingLoad()", 10.0):
+            failures.append(f"drawn take of {vid}: did not land")
+            return
+    finally:
+        page.evaluate("localStorage.setItem('groovebox.fixedSong', '1')")
+    time.sleep(0.4)  # the scheduler's look-ahead
+    got = page.evaluate(f"({DRAWN_PARTS})({E}.getSong())")
+    fixed = page.evaluate(f"({DRAWN_PARTS})(window.__vibeSong({vid!r}))")
+    differ = [k for k in ("key", "bpm", "chords", "seeds") if got[k] != fixed[k]]
+    if not differ:
+        failures.append(f"drawn take of {vid}: the fixed song loaded with the switch off ({got['key']}, {got['bpm']} bpm)")
+    lo, hi = v["range"]
+    if not lo <= got["bpm"] <= hi:
+        failures.append(f"drawn take of {vid}: {got['bpm']} bpm outside its range {v['range']}")
+    bar_s = 4 * 60 / got["bpm"]
+    tones = tone_check(page, bar_s)
+    quiet = [f"{i} {tones[i]['top']:.1f} dB" for i in LAYERS if tones[i]["top"] < -60]
+    frozen = [f"{i} {tones[i]['tonal']} of {tones[i]['sounding']}" for i in LAYERS
+              if tones[i]["top"] >= -60 and tones[i]["tonal"] < TONAL_SHARE * tones[i]["sounding"]]
+    if quiet:
+        failures.append(f"drawn take of {vid}: silent: {', '.join(quiet)}")
+    if frozen:
+        failures.append(f"drawn take of {vid}: sound without a tone: {', '.join(frozen)}")
+    print(f"drawn take of {v['name']}: {got['key']} at {got['bpm']} bpm, differs from the fixed song in {', '.join(differ) or 'nothing'}; "
+          + ("every instrument audible with a tone" if not quiet and not frozen else "SILENT or NO TONE"))
 
 
 def part_additions(browser, page, failures: list, shot) -> None:

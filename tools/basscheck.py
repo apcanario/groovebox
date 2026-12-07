@@ -33,6 +33,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dropcheck import LOUD_DB, judge, judge_wind, one_drop  # noqa: E402
+from shots import BAG_SEED  # noqa: E402  (S2 review S1: the scripts' switch, the seeded launch)
 
 PORT = 4183
 E = "window.__groovebox"
@@ -88,6 +89,7 @@ class App:
         self.browser = self.pw.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
         page = self.browser.new_page(viewport={"width": 390, "height": 844})
         page.on("pageerror", lambda e: (self.errors.append(str(e)), print(f"PAGE ERROR: {e}")))
+        page.add_init_script(BAG_SEED)
         page.goto(f"http://localhost:{PORT}/index.html")
         wait_for(page, f"!!{E}", 5.0)
         wait_for(page, "!!document.querySelector('.vibes')", 3.0)

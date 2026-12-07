@@ -8,7 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import { SIGNATURE_IDS, STYLES, STYLE_IDS, TOP_IDS, stepVibe, vibeStart, vibeTiles, type VibeTile } from "../music/styles.ts";
 import type { StyleFamily } from "../music/data.ts";
 import type { Song } from "../engine/song.ts";
-import { drawLaunch, fixedSong, localBagStorage, vibeTake } from "../store/vibeBag.ts";
+import { drawLaunch, fixedSong, localBagStorage, tapSeed, vibeTake } from "../store/vibeBag.ts";
 import type { Ctx } from "./App.tsx";
 import { Icon } from "./icons.tsx";
 import { pickerPlan } from "./picker.ts";
@@ -30,10 +30,10 @@ export function vibeName(id: string | undefined): string | null {
 /**
  * Load a vibe as a new song (spec 8.2): saved as a new song in Songs, on the next bar line while playing.
  * `play`: start the transport too (a picker tile; the arrows do not). S2: a fresh take of the vibe, drawn from `seed`
- * (the clock's at the tap; the generator is the seeded one), or the file's song under the scripts' switch.
+ * (the clock's at the tap, never one already given this session: tapSeed; the generator is the seeded one), or the file's song under the scripts' switch.
  * Returns whether it was taken.
  */
-export async function loadVibe(ctx: Ctx, id: string, play: boolean, seed: number = Date.now()): Promise<boolean> {
+export async function loadVibe(ctx: Ctx, id: string, play: boolean, seed: number = tapSeed()): Promise<boolean> {
   const doc = vibeTake(id, seed, fixedSong());
   if (!doc) return false;
   return loadWith(ctx, () => ({ doc, section: vibeStart(id) }), play);
@@ -44,7 +44,7 @@ export async function loadVibe(ctx: Ctx, id: string, play: boolean, seed: number
  * out when the keeper gets to this tap, from what is queued then, not from this render (P3 review S1): two quick taps
  * step twice and start one song each, the first replaced unheard.
  */
-export function stepTo(ctx: Ctx, dir: 1 | -1, seed: number = Date.now()): Promise<boolean> {
+export function stepTo(ctx: Ctx, dir: 1 | -1, seed: number = tapSeed()): Promise<boolean> {
   const { engine } = ctx;
   return ctx.keeper.startVibeWith(() => {
     const id = stepVibe(engine.pendingLoad()?.style ?? engine.getSong().style, dir);
@@ -55,15 +55,15 @@ export function stepTo(ctx: Ctx, dir: 1 | -1, seed: number = Date.now()): Promis
 
 /**
  * The next vibe from the launch bag (F1, spec 10.1) and a fresh take of it from the same draw (S2): the dice and
- * "Surprise me". The seed is the clock's at the tap; the generator is the seeded one. Null when there are no top vibes.
+ * "Surprise me". The seed is the clock's at the tap (tapSeed); the generator is the seeded one. Null when there are no top vibes.
  */
-export function drawNext(seed: number = Date.now()): { doc: Song; section: number } | null {
+export function drawNext(seed: number = tapSeed()): { doc: Song; section: number } | null {
   const got = drawLaunch(seed, localBagStorage(), undefined, false, fixedSong());
   return got ? { doc: got.song, section: vibeStart(got.id) } : null;
 }
 
 /** Load the next vibe from the bag as a new song (the dice, "Surprise me"), drawn when the keeper gets to it. */
-export function loadDrawn(ctx: Ctx, play: boolean, seed: number = Date.now()): Promise<boolean> {
+export function loadDrawn(ctx: Ctx, play: boolean, seed: number = tapSeed()): Promise<boolean> {
   return loadWith(ctx, () => drawNext(seed), play);
 }
 

@@ -28,6 +28,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
+from shots import BAG_SEED  # noqa: E402  (S2 review S1: the scripts' switch, the seeded launch)
 
 PORT = 4181
 LIMIT_MB = 30.0
@@ -107,6 +108,7 @@ def main() -> int:
                 m = {x["name"]: x["value"] for x in cdp.send("Performance.getMetrics")["metrics"]}
                 return m["JSHeapUsedSize"] / 2**20
 
+            page.add_init_script(BAG_SEED)
             page.goto(f"http://localhost:{PORT}/index.html")
             page.wait_for_function("!!window.__groovebox && !!document.querySelector('.vibes')")
             page.keyboard.press("Escape")  # the vibe picker opens the app (P3)

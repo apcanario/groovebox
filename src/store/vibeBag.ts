@@ -145,3 +145,22 @@ export function drawLaunch(
   const song = fixed ? rollVibe(got.id, createRng(got.roll)) : drawVibe(got.id, got.roll);
   return song ? { id: got.id, song } : null;
 }
+
+/**
+ * S2 review E3: the launch (spec 10.1), as main.tsx runs it: a top vibe from the bag in `store` and its take, a fresh
+ * one (drawVibe) or, under the scripts' switch read from the same `store`, the vibe's song with key and bpm rolled.
+ */
+export function launchTake(now: number, store: BagStorage | null): { id: string; song: Song } | null {
+  return drawLaunch(now, store, undefined, true, fixedSong(store));
+}
+
+let lastTap = 0;
+
+/**
+ * S2 review M2: the seed of a tap (a tile, the arrows, the dice, "Surprise me"): the clock's, but never one already
+ * given this session, so two taps in the same millisecond still draw two takes.
+ */
+export function tapSeed(now: number = Date.now()): number {
+  lastTap = now > lastTap ? now : lastTap + 1;
+  return lastTap;
+}

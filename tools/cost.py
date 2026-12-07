@@ -37,6 +37,9 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from smoke import FIRST_SONG, PORT, SONG, measure_cost, trace_audio, wait_for  # noqa: E402
+# S2 review E1: the scripts' switch and the seeded launch bag on every page, so a tile opens the vibe's fixed song and
+# the launch is the seeded Dub techno, as in the smoke: runs stay comparable with each other and with figures before S2.
+from shots import BAG_SEED  # noqa: E402
 
 
 def load_of(renders: list) -> tuple:
@@ -61,6 +64,7 @@ def play_vibe(browser, page, v: dict) -> tuple:
 
 def fresh_page(browser):
     page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.add_init_script(BAG_SEED)
     page.goto(f"http://localhost:{PORT}/index.html")
     wait_for(page, "!!window.__groovebox && !!document.querySelector('.vibes')", 5.0)
     return page
@@ -169,6 +173,7 @@ def drop_heavy(root: str, runs: int) -> int:
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
             for _ in range(runs):
                 page = browser.new_page(viewport={"width": 390, "height": 844})
+                page.add_init_script(BAG_SEED)
                 page.goto(f"http://localhost:{PORT}/index.html")
                 wait_for(page, "!!window.__groovebox && !!document.querySelector('.vibes')", 5.0)
                 page.keyboard.press("Escape")
@@ -226,6 +231,7 @@ def main() -> int:
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
             for _ in range(runs):
                 page = browser.new_page(viewport={"width": 390, "height": 844})
+                page.add_init_script(BAG_SEED)
                 page.goto(f"http://localhost:{PORT}/index.html")
                 wait_for(page, "!!window.__groovebox && !!document.querySelector('.vibes')", 5.0)
                 page.keyboard.press("Escape")
