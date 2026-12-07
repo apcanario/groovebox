@@ -2207,6 +2207,85 @@ def walk_fingers(page, failures: list) -> None:
     print("fingers walk: two dials, XY pad with a pad, three pads; pulse and ghost with motion on and off")
 
 
+# U2 c (spec 8.12, Motion: "With ... the app's own switch on the Mix tab, movement stops: the hatch stands still, the
+# playhead jumps from step to step"; U2 Done-when): with motion off and the transport playing, the computed style of
+# every element of the screen (and its ::before and ::after) is read on two frames a beat apart inside one bar; nothing
+# may differ but the playhead (.ph), the beat marks (#beats) and a lane's notes (.lane .n: a note is drawn in paper
+# while the playhead is on it, the playhead's step). Words are not read (the bar's number is text).
+STILL_SNAP = r"""async () => {
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const P = ['background-color', 'background-image', 'background-position', 'color', 'opacity', 'transform', 'translate', 'rotate', 'scale',
+    'visibility', 'display', 'border-top-color', 'border-left-color', 'outline-color', 'fill', 'stroke', 'width', 'height', 'left', 'top', 'clip-path'];
+  const out = [];
+  for (const el of document.querySelectorAll('#app *')) {
+    if (el.closest('.ph, #beats, .lane .n')) continue;
+    const cs = getComputedStyle(el);
+    let v = P.map((p) => cs.getPropertyValue(p)).join('|');
+    for (const ps of ['::before', '::after']) {
+      const q = getComputedStyle(el, ps);
+      if (q.content !== 'none') v += `|${ps}:` + ['background-color', 'background-position', 'transform', 'width', 'opacity'].map((p) => q.getPropertyValue(p)).join('|');
+    }
+    out.push([el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.dataset.lane ? `[${el.dataset.lane}]` : ''}`, v]);
+  }
+  return out;
+}"""
+
+
+def walk_still(page, failures: list) -> None:
+    """U2 c: STILL_SNAP with motion off, playing, on Simple and Advanced Play and Simple Layer 1 at 390 x 844 (the
+    walks' phone). Leaves motion on, Simple, the Play tab."""
+    if not page.evaluate(f"{E}.playing"):
+        failures.append("still walk: the transport is not playing")
+        return
+    def motion(v: str) -> bool:
+        # The switch is on the Mix tab (walk_fingers reaches it in Advanced); on a phone it may sit behind a page chip.
+        page.click('[data-appmode="advanced"]')
+        page.click('[data-tab="mix"]')
+        sw = page.locator(f'[data-motion="{v}"]:visible')
+        if not sw.count():
+            for chip in page.locator('[data-page^="mix:"]').all():
+                chip.click()
+                if sw.count():
+                    break
+        if not sw.count():
+            return False
+        sw.first.click()
+        return True
+
+    if not motion("off"):
+        failures.append("still walk: no motion switch found on the Mix tab")
+        return
+    checked = 0
+    for mode, tab in (("simple", "play"), ("advanced", "play"), ("simple", "layer1")):
+        page.click(f'[data-appmode="{mode}"]')
+        page.click(f'[data-tab="{tab}"]')
+        _settle(page)
+        # Inside one bar: start on beat one or two, read again four steps later.
+        if not _wait(page, f"[1, 5].includes({E}.position().step % 16)", 6.0):
+            failures.append(f"still walk {mode}-{tab}: never on a beat's second step")
+            continue
+        s0 = page.evaluate(f"{E}.position().step")
+        a = page.evaluate(STILL_SNAP)
+        if not _wait(page, f"{E}.position().step % 16 === {(s0 + 4) % 16}", 4.0):
+            failures.append(f"still walk {mode}-{tab}: the step did not move a beat on")
+            continue
+        b = page.evaluate(STILL_SNAP)
+        if len(a) != len(b):
+            failures.append(f"still walk {mode}-{tab}, motion off: the screen's elements changed a beat apart ({len(a)} -> {len(b)})")
+            continue
+        diff = [f"{x[0]}: {x[1]} -> {y[1]}" for x, y in zip(a, b) if x != y]
+        for d in diff[:6]:
+            failures.append(f"still walk {mode}-{tab}, motion off: a style changed a beat apart: {d}")
+        checked += 1
+    if not motion("on"):
+        failures.append("still walk: motion could not be turned back on")
+    page.click('[data-appmode="simple"]')
+    page.click('[data-tab="play"]')
+    if checked < 3:
+        failures.append(f"still walk: {checked} of 3 screens compared")
+    print(f"still walk: {checked} screens compared a beat apart with motion off")
+
+
 def tablet_layout(page, orient: str) -> list:
     """The layout checks of the tablet layout shown: the desk (landscape) or the dock (portrait), and T3's punch pads
     in the band over its pads."""
@@ -2602,6 +2681,8 @@ def main() -> int:
             walk_punch(page, failures, True)
             # T3 slice c: many fingers, and the movement on and off.
             walk_fingers(page, failures)
+            # U2 c: with motion off, nothing moves a beat apart but the playhead and the beat marks.
+            walk_still(page, failures)
             # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad.
             walk_harmony_fingers(page, failures)
             page.click("#play")
