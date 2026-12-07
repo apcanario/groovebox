@@ -18,5 +18,11 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | Carried items closed by K1, full text | `backlog-carried-k1.md` | 29 Nov 2026 |
 | Signature UI style spec v1 (the single source for every app) | `../design/SIGNATURE-UI.md` | 6 Dec 2026 |
 | Signature look mockups: Simple Play and Simple Layer 1, with source | `../design/signature/` | 6 Dec 2026 |
+| Spec 8.12 as it stood before V4 (the look approved 23 Nov 2026), word for word | `spec-8.12-v3.md` | 6 Dec 2026 |
+| Row V4 as written, before it ran | `backlog-v4-row.md` | 6 Dec 2026 |
+| The signature look, reference set (`v4`): three phone screens (390 x 844), the desk (1280 x 800), tablet portrait (800 x 1280) | `../design/look/groovebox-v4-*.jpg` | 6 Dec 2026 |
+| `v4` source (needs Playwright, Anton, and Newsreader and Material Symbols from npm, outside the repo) | `../design/look/gen_v4.py` | 6 Dec 2026 |
+| V4's Newsreader test: Advanced Layer at 360 x 640 and the desk at 1280 x 800, small Newsreader at weight 400 and 500 | `../design/look/type-test/` | 6 Dec 2026 |
+| V4's record: what was read, what each overridden sentence became, the type test, choices, requests | `../reviews/V4.md` | 6 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.

@@ -92,7 +92,7 @@ Every generative pattern comes from a stored seed, so a saved jam reloads note f
 
 ## 5. Screens
 
-Vertical, flat, one thumb. Colours and type come from `src/style.css` tokens. `docs/design/layer1-tab.jpg` is the reference for look and density.
+Vertical, flat, one thumb. Colours and type come from `src/style.css` tokens, and section 8.12 says what they are. `docs/design/layer1-tab.jpg` is phase 1's mockup, kept as a record; it is no longer the reference for the look.
 
 **Always visible**
 - **Transport bar:** play/stop, bpm, key and mood, bar counter, record.
@@ -103,7 +103,7 @@ Vertical, flat, one thumb. Colours and type come from `src/style.css` tokens. `d
 - A grid: rows are instruments, columns are sections.
 - Tap a column header: switch to that section on the next bar.
 - Tap a cell: turn that instrument on or off in that section. For the playing section it lands on the next bar.
-- A queued switch shows as pending (outlined, not filled) until the bar line, so it is clear what is about to change.
+- A queued switch shows as pending (hatched in its hue, section 8.12) until the bar line, so it is clear what is about to change.
 - Tap a row label: open that instrument's tab.
 - Long-press a column header: rename, copy, delete, add a section.
 
@@ -181,7 +181,7 @@ Each instrument tab in Simple shows one picker and four large dials, on one scre
 
 ### 8.4 Chords
 
-- **Simple:** no scales, no degrees. Pick a feel (Bright, Warm, Dreamy, Dark, Tense, Uplifting), then tap one of four progression cards. A "More chords" button shows the next four; nothing scrolls. Each card has a plain name and shows its chords as coloured blocks. A tapped card plays from the next bar line. The cards are those that suit the song's vibe; a button in the tab's title opens the vibe picker to borrow another vibe's chords. "Lower" and "Higher" transpose the song by a semitone, with no note names shown.
+- **Simple:** no scales, no degrees. Pick a feel (Bright, Warm, Dreamy, Dark, Tense, Uplifting), then tap one of four progression cards. A "More chords" button shows the next four; nothing scrolls. Each card has a plain name and shows its chords as blocks, each at its chord's height, in paper (section 8.12: a chord has no colour of its own). A tapped card plays from the next bar line. The cards are those that suit the song's vibe; a button in the tab's title opens the vibe picker to borrow another vibe's chords. "Lower" and "Higher" transpose the song by a semitone, with no note names shown.
 - **The library:** at least 120 progressions, each tagged with one or more feels and the vibes it suits, so that every vibe has at least four for every feel. Each is stored as degrees, mood and voicing, so it transposes and stays in key. Names are neutral. No artist, song or label names, and no claim that a progression comes from any track.
 - **Advanced:** the degree editor built in G2 (what section 3 calls easy mode), unchanged. Row L1 still adds 7ths, 9ths, borrowed chords and inversions later.
 - A Simple progression opens in the Advanced editor as ordinary chords.
@@ -222,7 +222,7 @@ The generative mode gets a style selector. Each style is its own pure, seeded ge
 
 ### 8.6 Screens
 
-The images in `docs/design/look/` are the reference for how screens look (section 8.12) and for the layout of Simple Play, Simple Layer, Advanced Layer and both tablet layouts. The older images in `docs/design/phase2/` are the reference only for the layout of Simple Chords (`groovebox-3`), the vibe picker (`groovebox-6`) and Advanced Play on a phone (`groovebox-4`); their rounded corners, dashed outlines, plain instrument buttons and second typeface are superseded. Names and values in all of them are placeholders.
+The `v4` images in `docs/design/look/` are the reference for how screens look (section 8.12) and, with the `v3` images beside them, for the layout of Simple Play, Simple Layer, Advanced Layer and both tablet layouts. The older images in `docs/design/phase2/` are the reference only for the layout of Simple Chords (`groovebox-3`), the vibe picker (`groovebox-6`) and Advanced Play on a phone (`groovebox-4`); their colours, rounded corners, dashed outlines, plain instrument buttons and typefaces are superseded. Names and values in all of them are placeholders.
 
 **Simple never scrolls and never swipes, in any direction.**
 - Every Simple screen shows everything it has at 360 x 640 CSS px and up. Where there is more than fits (progressions), a visible button pages to the next set.
@@ -233,7 +233,7 @@ The images in `docs/design/look/` are the reference for how screens look (sectio
 - A tab with more controls than fit uses pages, switched by large page chips at the top of the tab. Advanced is where the fine control lives.
 - The saved-jams list is the one thing that scrolls. It contains only tappable rows.
 
-**The vibe picker fits its tiles at 360 x 640** (P8, from the P3 review's C9; 25 tiles since F7). It has no title row and no Close: "Continue last jam" is the way back, and on a first launch a tile is the way in. Under 720 px of screen height it has no padding above or below and no note line; under 648 px its gaps go to 1 px (12 rows of 48 px, 11 gaps of 1 px, then 1 px and the 48 px Continue: 636 px), the one exception to the 2 px gap of section 8.12. Every tile stays at least 48 px tall. The same holds for the picker that borrows chords (section 8.4), with "This jam's vibe" in Continue's place. With Signature (F7, 25 vibes) "This jam's vibe" is the first cell of the grid, beside Signature: 13 rows of 48 px and 12 gaps of 1 px, 636 px.
+**The vibe picker fits its tiles at 360 x 640** (P8, from the P3 review's C9; 25 tiles since F7). It has no title row and no Close: "Continue last jam" is the way back, and on a first launch a tile is the way in. It has no padding above or below at any height (section 8.12: tiles run edge to edge); under 720 px of screen height it has no note line; under 648 px its rules go to 1 px (12 rows of 48 px, 11 rules of 1 px, then 1 px and the 48 px Continue: 636 px), the one exception to the 2 px rule of section 8.12. Every tile stays at least 48 px tall. The same holds for the picker that borrows chords (section 8.4), with "This jam's vibe" in Continue's place. With Signature (F7, 25 vibes) "This jam's vibe" is the first cell of the grid, beside Signature: 13 rows of 48 px and 12 rules of 1 px, 636 px.
 
 **Text always fits its tile.** On a tile, chip, button, dial or pill, at 360 px wide and up, text never wraps, is never cut off and never overflows the edge. Text that is too wide is drawn smaller until it fits, down to 10 px. A label that still does not fit at 10 px is shortened in the source. Help text goes under a control or in a sheet, never inside a tile.
 
@@ -242,7 +242,7 @@ The images in `docs/design/look/` are the reference for how screens look (sectio
 1. Header: New jam, Songs and the Simple / Advanced switch.
 2. The tab's own content. Within it, the control touched most (the XY pad, the instrument buttons, the grid) sits lowest.
 3. The section strip.
-4. The transport bar: play and stop, bpm, the bar counter, the four beat lights, record. The vibe is shown in the vibe control; key and mood are on the Chords tab.
+4. The transport bar: play and stop, bpm, the bar counter, the four beat marks, record. The vibe is shown in the vibe control; key and mood are on the Chords tab.
 5. The tab bar.
 
 The transport bar is in the same place on every tab, and so is the strip's bottom edge. On the Play tab the strip is the taller one in both modes, 64 px against 52 px on every other tab (under 700 px of screen height it is 52 px on the Play tab too), so at 700 px of height and up the strip's top edge moves 12 px when leaving the Play tab; DROP and Morph keep one place (below). On the Advanced Play tab the strip is indented to line up under the grid's four columns, so the strip is the grid's column labels. On a phone's Play tab (and its Harmony page) the strip starts with the Harmony switch (10.4) in both modes, a cell as wide as the grid's row heads (76 px), so in Simple too the section pads there are narrower than on the other tabs and sit to the right of it; leaving the Play tab they widen into its place. The strip's bottom edge and the place of DROP and Morph do not change with it.
@@ -251,12 +251,12 @@ The transport bar is in the same place on every tab, and so is the strip's botto
 - The section strip appears once on every screen, above the transport bar. On the Advanced Play tab the grid sits over it, with only DROP's row between them, and uses it as its column labels; there is no second row.
 - Tapping a section always means the same thing: play it from the next bar line. The edited section follows the playing one.
 - Editing a section that is not playing is Advanced only: hold a section and choose "Edit without playing". It then shows as Editing until it is played or released.
-- Three states, each with its own look and a word under the letter: Playing (filled, with the moving band), Next bar (hatched frame, marching and pulsing), Editing (a yellow inset line). Section 8.12 has the detail.
-- Four square beat lights sit in the transport bar, so it is visible when "next bar" arrives.
+- Three states, each with its own look and a word under the letter: Playing (filled pistachio, nothing moving on it), Next bar (a pistachio hatched frame, marching), Editing (filled paper). Section 8.12 has the detail.
+- Four square beat marks sit in the transport bar and fill in turn, so it is visible when "next bar" arrives.
 
 **Play tab.**
 - **Simple, "Now":** the vibe control at the top, then the five instrument lanes for the playing section (section 8.12), then the DROP button (section 8.9) with the Morph switch (section 8.11) beside it, directly above a taller section strip. Tap an instrument to turn it on or off at the next bar. Hold an instrument to open its tab.
-- P10: under 700 px of screen height the vibe control and DROP are 48 px tall and sit 2 px from the lanes, and the strip is not taller, so the five lanes keep 48 px at 360 x 640 (the one exception to the 10 px between groups of section 8.12; the body's top padding is 4 px).
+- P10: under 700 px of screen height the vibe control and DROP are 48 px tall and the strip is not taller, so the five lanes keep 48 px at 360 x 640. (Before the signature look this was the one exception to a 10 px gap between groups; section 8.12 has no such gap at any height, every tile sits one 2 px rule from the next, and the body has no padding.)
 - **The vibe control** sits at the top of the Simple Play tab: the current vibe as one large button with an arrow button on each side. An arrow loads the previous or next vibe from the next bar line; the middle button opens the vibe picker. The replaced jam is kept in Songs.
 - **Advanced, "Song":** the instruments-by-sections grid built in G2, filling the tab from the header down to the DROP button and the Morph switch, which sit directly above the strip as on Simple Play (P10d, from Pedro's note).
 - **DROP and Morph keep one place** (P10d, from Pedro's note: muscle memory). On every phone size their top edge is the same on Simple and Advanced Play and on every visit to the tab: their row sits directly on the strip, the strip on the Play tab is the taller one in both modes (64 px; under 700 px of height 52 px, not taller), and DROP is 48 px tall under 700 px of height in both modes. What the tab has above them (the lanes, the grid) takes the height that is left; no empty band sits above or below DROP's row.
@@ -339,7 +339,7 @@ One large button, DROP, that turns whatever section is playing into its biggest 
 
 **Rules**
 - **The extra layers are an overlay.** They sit on top of the song while the drop is on and change nothing in the song document. After the wind-down, every knob is where it was. Knobs still work during a drop.
-- **The button shows where it is:** a countdown of bars during the build and the wind-down, lit steadily while the drop is on.
+- **The button shows where it is:** a countdown of bars during the build and the wind-down, and filled paper while the drop is on (section 8.12, Motion).
 - **Each vibe has its own recipe,** as data in its style file: build length and parts, the cliffhanger, the impact, which extra layers and how wide, the wind-down length. Deep techno's is restrained (hats out, filter down, kick back in, wider chords). Ambient's and Drone's are a slow bloom with no impact. Lo-fi's is a filter-down and the beat falling back in. EDM's and Trance's are the full thing.
 - **Where it is:** on the Play tab between the instruments and the section strip, full width (from P11 sharing its row with the Morph switch beside it, spec 8.6). Advanced shows the same button in the same place, between the grid and the strip, at the same screen position as on Simple (P10d, spec 8.6 "DROP and Morph keep one place"), and adds a Drop page on the Mix tab: build length, cliffhanger, wind-down length and one Width knob.
 - **Recorded as events** (on, off), so a saved jam replays it identically.
@@ -377,54 +377,92 @@ A switch that lets the jam change by itself, slowly, so it can be left playing.
 
 ### 8.12 The look
 
-Approved by Pedro on 23 Nov 2026 from the five images in `docs/design/look/` (the `v3` set: icons, one typeface, motion shown as single frames). They are the reference for how every screen looks; the older images in `docs/design/phase2/` remain the reference only for the layout of the screens not redrawn (Simple Chords, the vibe picker, Advanced Play on a phone).
+**The signature look, in dark mode.** Set by row V4 on 6 Dec 2026 from Pedro's request of that day: the look built for ram becomes his signature UI on every app, grv in dark mode, as a one-to-one conversion of what the app has.
 
-A hardware faceplate, flat, in the existing colours. One loud idea, everything else quiet.
+- **Not built yet.** Bundle 15 (U1 to U3) builds this section. Until it does, the app shows the look approved on 23 Nov 2026 (the `v3` set), whose text is kept word for word in `docs/archive/spec-8.12-v3.md`. A row before bundle 15 changes nothing about the look.
+- **The source** is `docs/design/SIGNATURE-UI.md`, the same file in every app; it is never edited in this repo. This section is that file applied to grv. Where the two differ, this section says so and why (`docs/reviews/V4.md` lists each).
+- **The reference** is the `v4` set in `docs/design/look/` (three phone screens at 390 x 844, the desk at 1280 x 800, tablet portrait at 800 x 1280, source `gen_v4.py`). The two mockups in `docs/design/signature/` are what Pedro saw first; where they differ from `v4` (a tab bar in two rows at 390 px, dials in four hues, Layer 1's rows merged, two other icons), `v4` and this section win. The `v3` set stays as the record of the look before. The older images in `docs/design/phase2/` remain the reference only for the layout of the screens not redrawn (section 8.6).
+- **A reskin, one to one.** Every control keeps its place, its size, its behaviour and its 48 px floor (the source says 44; grv keeps 48). DROP and Morph keep their one place (8.6). The only layout change is the one the look forces: there is no side margin and no gap but the rule, so what was a 12 px margin or a 10 px gap between groups is given to the part of the screen that already stretches (the lanes, the grid, the dials, the XY pad), and a sheet fills the screen (below).
+
+Every screen is a poster built from flat rectangular tiles. Two neutrals, seven hues, one heavy display face, one serif. One loud idea, everything else quiet.
 
 **The loud idea: the music is visible.**
-- Every instrument shows the bar it is playing as a lane: drum hits, bass notes, chord stabs, the lead's melody, the pad's long tones, drawn in the instrument's colour on a 16-step grid with a faint line every beat.
-- One playhead line sweeps across all the lanes in time.
+- Every instrument shows the bar it is playing as a lane: drum hits, bass notes, chord stabs, the lead's melody, the pad's long tones, drawn as flat rectangles in the instrument's hue on a 16-step grid, with a dashed line every beat (1 px, paper at 35%).
+- One playhead line (2 px, paper) sweeps across all the lanes in time.
 - On the Simple Play tab the five instruments are five lanes: a label block on the left (name and what it plays; tap to switch on or off at the next bar, hold to open its tab) and the lane to its right. This replaces the plain instrument buttons of section 8.6.
 - On every instrument tab the instrument's own lane sits above its controls.
-- On the tablet pad grid the pads of the playing section show their notes inside the pad, with the playhead through that column.
-- An instrument that is off still shows its lane, greyed.
+- On the tablet pad grid the pads of the playing section show their notes inside the pad, in ink on the hue, with the playhead in ink through that column.
+- An instrument that is off still shows its lane, its notes in paper at 55%.
 - The engine gives the screen each instrument's current bar as a list of notes (step, length, pitch or drum voice). Drawing them must never delay the audio.
 
+**Colours**
+
+The only colours in the app, as tokens at the top of `src/style.css`:
+
+| Token | Value | What it is |
+|---|---|---|
+| `--ink` | `#0b0b0b` | The ground: every tile that is off or neutral. Text on any hue and on paper. |
+| `--paper` | `#F1E9DA` | Text and icons on the ground, the rules between tiles, and the selected fill. |
+| `--salmon` | `#FF8F80` | Drums |
+| `--mint` | `#3FD0AC` | Bass |
+| `--sky` | `#5AA7F2` | Synth |
+| `--violet` | `#A98BF0` | Layer 1 |
+| `--mustard` | `#FFC233` | Layer 2, and DROP |
+| `--red` | `#F2503F` | The vibe's name, stop and play, record |
+| `--pistachio` | `#B6DB3F` | What is playing now: the playing section, the progression card and the chord that are sounding, the chord strip's "Now" |
+
+- Also `--rule: 2px`, `--outline: 2px` (1.5 px allowed on a thing under 28 px tall), `--hit: 48px`, `--rowhead: 76px`, the two faces, and the motion properties of `src/ui/motion.ts`. Nothing else: `--bg`, `--card`, `--line`, `--grid`, `--text`, `--dim`, `--mute`, `--coral`, `--orange`, `--teal`, `--blue`, `--purple`, `--yellow`, `--body`, `--pad`, `--r`, `--gap` and `--group` go.
+- **A hue has one meaning and is never decoration.** Every control on an instrument's tab or panel that shows a colour shows that instrument's hue: its dials, its XY pad, its send bars, its step cells, its chosen mode, style, patch, beat and rhythm, its effect slots. The six colours a tab's dials had are gone, and so are the vibe families' colours in the picker, the punch pads' six colours and the tab bar's marker colours.
+- **Chords, Mix, Harmony, Songs, the picker, the punch pads, Morph and `#lab` own no hue.** They are drawn in the two neutrals; the Mix tab's Levels page shows each instrument's dial or fader in that instrument's hue.
+- A hue is used at 100% or not at all. Text on a hue is ink. Text in a hue on the ground is allowed for one thing: a live value tied to a hue control (the XY pad's readout).
+- No grey and no third neutral. Lower emphasis is the same neutral at 55% opacity, used only for something disabled and for the lane of an instrument that is off.
+
 **Shapes**
-- Tiles, buttons, chips and pads have a 3 px corner radius. Only things that are round in the physical world are round: dials and the XY dot.
-- Tiles sit 2 px apart, so a screen reads as one panel. Groups are separated by 10 px.
-- No shadows, no glow, and no gradients except the moving band described under Motion.
+- No corner radius anywhere. The only round things are round by meaning: a dial's arc, the record dot.
+- No gradient, shadow, glow, blur, tint or transparency layer. The stylesheet holds two patterns and no other gradient: the hatch (hard stops, one hue and ink) and the XY pad's dot grid (paper dots on ink).
+- Tiles run edge to edge. There is no side margin and no gap between groups; between two tiles is a 2 px rule in paper, which is the gap showing, not a border. Where 8.6 names an exception (the pickers under 648 px of height) the rule is 1 px.
+- A group heading (Sound, Wave, Notes, Feel, Slot 1, Beat, Rhythm) is a 20 px row of its own: its icon and its name. It is not a control.
 
 **States**
-- On: the tile is filled with the instrument's colour, text in black.
-- Off: a dark tile with a 4 px edge of its colour.
-- Starts on the next bar: a diagonally hatched frame in the colour around a dark centre, with the words "Next bar". This replaces the dashed outline everywhere.
-- Playing section: filled teal. Editing without playing: a yellow inset line and the word "Editing".
+
+| State | How it looks |
+|---|---|
+| On (an instrument, an effect slot, anything that owns a hue) | Filled with its hue, text and icon in ink. |
+| Off | A ground tile, text and icon in paper. No coloured edge. |
+| Chosen, among options that belong to an instrument (Lead, Hook, a patch, a beat, a drum voice) | Filled with the instrument's hue. |
+| Chosen, anywhere else (Simple or Advanced, the tab bar and the rail, page chips, a feel, a vibe, a song, a Colour stop, a follow chip, Latch, Harmony's switch, Morph, a held punch pad) | Filled with paper, text and icon in ink. No tick, outline, underline or marker. |
+| Starts on the next bar | The hatch in its hue (stripes of 5 px, 6 px apart, at 135 degrees). A tile that carries words keeps them on a ground centre inside a 7 px hatched frame, with the words "Next bar"; a tile with no words (a pad of the grid) is hatched whole. In grv the hatch means only this. |
+| Playing section | Filled pistachio, the word "Playing". |
+| Editing without playing | Filled with paper, the word "Editing". |
+| Disabled, or not available now | Its content at 55%, the tile unchanged. |
+| Empty, to add to | A ground tile with a 2 px dashed outline in paper and "+ ...". |
 
 **Dials**
-- A square-cut arc (no rounded ends) on a dark track, three tick marks at minimum, middle and maximum, a short white pointer at the value, the value in the centre in weight 800, the name under it in sentence case.
+- A 270 degree arc: a 2 px track in paper, the value as an 11 px square-cut arc in the instrument's hue (in paper on the Mix tab's own dials), the value in Anton in the centre, the name in Anton under it. No ticks and no pointer.
+- A dial being moved by something other than a finger (9.5) shows where that puts it as a short 2 px paper line across the track.
 
 **Type**
-- One typeface for everything: DM Sans. No second face.
-- Hierarchy comes from weight, size and letter spacing:
+- Two faces and no third: **Anton** (400, capitals, line height 0.92) and **Newsreader** (400, and 500 for every size under 14 px; sentence case). Both ship with the app. DM Sans goes.
+- Anton names things; Newsreader says what they are set to.
 
-| Use | Weight | Size | Spacing |
-|---|---|---|---|
-| Large numbers (bpm, bar), section letters | 800 | 22 to 28 px | tight (-0.03em) |
-| Names (instruments, vibes, screen titles) | 800 | 16 to 22 px | tight (-0.02em) |
-| Buttons and chips | 600, 700 when on | 12.5 to 15 px | normal |
-| Small labels and dial names | 600 | 11 to 12 px | slightly open (+0.02em) |
-| The word DROP | 900 | 22 to 30 px | wide (+0.24em) |
+| Use | Face | Size at 360 px wide |
+|---|---|---|
+| The vibe's name, DROP | Anton | 30 to 40 px; DROP spaced +0.16em, the only wide spacing on a screen |
+| Instrument names, section letters, a sheet's name | Anton | 22 to 30 px |
+| Numbers: bpm, bar, a dial's value, a send's value | Anton | 20 to 30 px (a dial's value shrinks with its dial) |
+| New jam, Songs, Simple, Advanced, Lead, Arp, Pad, Drone, On, Off, Morph, a vibe in the picker, a chord's numeral | Anton | 15 to 19 px |
+| Tab and rail labels, dial names, group headings, XY axis names, send names, punch pads, Harmony | Anton | 10.5 to 15 px, spaced +0.03 to +0.05em |
+| Options and items: a lead style, a patch, a beat, a rhythm, a wave, an effect, a feel, a progression's name, a song, a page chip, Back, New idea | Newsreader 400 | 13 to 16 px |
+| Sub-labels, units and words: what an instrument plays, bpm, bar, "Playing", "Next bar", "All 25 vibes", a hint | Newsreader 500 | 11 to 13.5 px |
 
-- DM Sans has no width axis, so narrow and wide cuts are not available; spacing does that job.
-- Numbers that change while playing must not shift: tabular figures, or a fixed-width box where the font lacks them.
-- Sentence case. No all-capital labels except DROP.
-- The font ships with the app.
+- Capitals are set by the stylesheet only where the face is Anton. Nothing in Newsreader is set in capitals.
+- Numbers that change while playing must not shift: each digit sits in a fixed-width box (Anton's figures are not all one width).
+- The text-fit rule of 8.6 holds: one line, never cut, drawn smaller until it fits, down to 10 px.
 
 **Icons**
-- Material Symbols, outlined, weight 300, shipped with the app as SVG.
-- An icon always sits beside its word, never in place of it. The exceptions are the vibe arrows, play and stop, and record.
-- Where they go: the tab bar, instrument names (dial names included), mode switches (Lead, Arp, Pad, Drone), page chips (Notes, Feel, Sound, FX, and every other page chip), effect buttons, punch pads, New jam, Back, New idea, Morph, DROP, and group headings.
+- Material Symbols, Sharp, weight 400, in the text colour of their tile, 15 to 26 px, shipped with the app as SVG.
+- An icon always sits beside its word, never in place of it. The exceptions are the vibe arrows and dice, play and stop, and record.
+- Where they go: the tab bar, instrument names, mode switches (Lead, Arp, Pad, Drone), page chips (Notes, Feel, Sound, FX, and every other page chip), effect buttons, punch pads, New jam, Back, New idea, Morph, DROP, and group headings. A dial's name carries no icon.
 
 | Thing | Icon |
 |---|---|
@@ -443,34 +481,58 @@ A hardware faceplate, flat, in the existing colours. One loud idea, everything e
 | Gate, Ring, Vowel, Shifter | fence, notifications, record_voice_over, moving |
 | Drop, Build, Cliffhanger, Wind-down | keyboard_double_arrow_down, trending_up, content_cut, undo |
 
-- The set has no drum icon; `adjust` (a pad seen from above) stands in. The row that builds each remaining effect and feature picks its icon from the same set and adds it to this table.
-- An icon may be drawn by hand only where the set has nothing usable, at the same line weight.
+- The names in the table do not change with the look; only the cut does (Sharp 400 for Outlined 300). The set has no drum icon; `adjust` (a pad seen from above) stands in. A row that builds a new effect or feature picks its icon from the same set and adds it to this table.
+- An icon may be drawn by hand only where the set has nothing usable, in the same cut.
 
 **Motion**
 
-Movement shows where things are and what is about to happen. Every animation is tied to the clock or to a touch.
+Movement shows where things are and what is about to happen. Every movement is tied to the clock or to a touch, and every change of state is a cut. Nothing fades, glows or travels across a tile.
 
 | What | How it moves |
 |---|---|
-| Anything sounding (the playing section, an instrument that is on, the tablet pads of the playing column) | A lighter band of its own colour travels across the tile once per bar. This is the only gradient in the app. |
-| Anything queued for the next bar | The hatching marches, and a ring in its colour pulses on each beat. On the bar line the tile fills with a quick wipe. |
-| Lanes | The playhead sweeps; a note brightens as the playhead crosses it. |
-| An instrument's label | Brightens briefly on each note it plays. |
-| Dials | The arc follows the value; a dial being moved by a macro, Morph, the wobble or a punch pad shows that movement. |
-| Beat lights | Step on each beat; the first is brighter. |
-| DROP | During the build the tile fills from the left with marching stripes and the segments count down. While on, a slow wide band. On wind-down it drains. |
-| Morph, when on | Its icon turns slowly. |
-| Record, when recording | The dot pulses. |
-| Tab bar | The active marker slides to the chosen tab. |
+| Anything sounding (the playing section, an instrument that is on, the tablet pads of the playing column) | It does not move: a solid fill. The playhead and the beat marks carry the time. |
+| Anything queued for the next bar | The hatch marches, one stripe a beat. On the bar line the tile cuts to its fill. |
+| Lanes | The playhead sweeps. A note is drawn in paper while the playhead is on it. |
+| An instrument's label | Nothing. |
+| Dials | The arc follows the value; a dial moved by a macro, Morph, the wobble or a punch pad shows that movement (the paper line, above). |
+| Beat marks | Four squares that fill in turn and empty on the bar line, so a full row is beat four. |
+| DROP | Idle: mustard. Build: the mustard hatch marching, a paper fill growing from the left a bar at a time, the segments counting down. On: paper, its word in ink. Wind-down: the paper fill shrinks back a bar at a time over the hatch, then the tile cuts to mustard. |
+| Morph, when on | Filled paper; its icon turns slowly. |
+| Record, when recording | The tile is red with an ink dot; the dot is cut out and back on each beat. |
+| Tab bar | A cut. There is no marker. |
+| A pad whose instrument sounds (9.5) | A 4 px ink bar on the pad's right edge, as tall as the instrument's level. |
 
-- Only transforms, opacity and background position are animated, in one loop, so it stays cheap.
-- With the system's reduce-motion setting, or the app's own switch on the Mix tab, movement stops and the states stay readable by fill and hatching alone.
+- Only transforms, the hatch's background position and whole-step changes are animated, in one loop, so it stays cheap. Opacity is never animated.
+- With the system's reduce-motion setting, or the app's own switch on the Mix tab, movement stops: the hatch stands still, the playhead jumps from step to step, and every state stays readable by fill and hatch alone.
 - Audio comes first: under load the animation drops frames.
 
+**Screen by screen**
+
+What the `v4` images do not show. Each keeps the layout it has today.
+
+- **Header.** Four ground tiles; the mode in use is filled paper. On a tablet the vibe control sits in it.
+- **Vibe control.** The dice and the arrows are ground tiles. The name is a red tile, in Anton, with "All 25 vibes" in Newsreader where it fits. A vibe waiting for the bar line shows the red hatched frame.
+- **Advanced Play (the grid).** Row heads are ground tiles with the icon and the name in Anton, shrunk to fit 76 px. A cell is the instrument's hue when on, ground when off, hatched whole when queued. The strip under the grid names its columns.
+- **Chords, Simple.** Feel chips: ground, the chosen one paper. A progression card: its name in Newsreader, its chords as paper blocks at their heights (no colour per chord). The card that is playing is pistachio, its blocks in ink, with the word "Playing"; a card waiting for the bar line shows the pistachio hatched frame. Lower, More chords, Higher and Every vibe are ground buttons.
+- **Chords, Advanced.** Page chips: the open page paper. A chord tile: the numeral in Anton, the chord's name in Newsreader under it. In the progression row the chord sounding now is pistachio and the chord picked for editing is paper. Left, Right, Length and Remove are ground buttons, at 55% when they cannot act; Remove is not red.
+- **Drums, Bass, Synth, Layer 2.** As Layer 1 in the `v4` images, in salmon, mint, sky and mustard. The kick quadrant and every XY pad: the dot grid, two 2 px lines and a square handle in the instrument's hue, the axis names in Anton, the readout in the hue.
+- **Step grids** (the drum sequencer, an arp's pattern, Pulse). A step that is on is filled with the instrument's hue; off is ground; the number is in Anton. The step playing now carries a 4 px paper bar along its top edge. Range chips (8 steps, 1 to 8, 9 to 16): the chosen one in the hue.
+- **Send bars and faders.** The bar fills with the instrument's hue from the left (a fader from the bottom), the name in Anton in ink on the fill, the value in Anton on the ground at the right with 10 px of space before the edge. The fill never runs under the value. A fader's meter is a 4 px ink bar on its fill.
+- **Effect slots.** A slot that is on is filled with the instrument's hue; off is ground. In the effect picker the chosen effect is filled with the hue.
+- **Mix.** No hue of its own. The master meter is a paper fill on the ground with "Master" in ink on it, the reading in Anton, the peak a 2 px paper line. Master, Space and Audio dials have paper arcs. Levels shows each instrument in its own hue. Switches (motion, Root, Sections) are paper when on. The Drop and Morph pages are neutral, the chosen option paper.
+- **The picker.** A sheet. Tiles are ground with the vibe's name in Anton and no coloured edge; the vibe loaded now is paper. Signature is the first tile, full width, the same tile at a larger size (22 px against 17): its place and its width set it apart, not a colour. The line under the top vibes is a heading row, "More vibes", which carries the More switch as a 48 px tile where both groups do not fit. Surprise me and Continue last jam are ground buttons.
+- **Songs.** A sheet. Rows: the song's name in Newsreader with its date as a sub-label; the open song is paper. The name field is a ground tile with a 2 px paper outline. Rename, New song, Delete song and Close are ground buttons; Delete is not red.
+- **Sheets** (the picker, Songs, a section's sheet, the effect picker). A sheet fills the screen; nothing dimmed shows behind it. A sheet that has a title row today gets a band across the top with its name in Anton: in the owner's hue (the effect picker in its instrument's, the picker in red, a playing section's in pistachio), in paper where there is no owner. Its rows stay at the bottom of the screen, where they are today, in thumb reach; the tile between the band and the rows is ground.
+- **Toasts and notes.** A paper tile with ink Newsreader text, where it shows today, cut in and cut out.
+- **The harmony pad.** Lanes are ground tiles separated by rules, wide and thin as built; a wide lane's note is in Anton and its role in Newsreader ("F" and "root"). The lane under a finger, or latched, is paper. Left to right shows nothing: no shading. The chord strip: "Now" and its chord on a pistachio tile, "Next" on a ground tile. Colour: five ground tiles, the mood in use paper; a stop the vibe has no mood for is a tile with a dash at 55%. Follow chips and Latch: paper when on, ground when off, Bass at 55%. Harmony's switch in the strip is paper while the pad is open.
+- **Punch pads.** Ground tiles, the icon over the name in Anton; paper while held, and for the bar a tapped Echo or Wash runs.
+- **The desk and tablet portrait.** As the two `v4` tablet images. The rail is the tab bar's tiles. The tile above the punch column is ground and empty. Panels not drawn follow their phone tab's line above.
+- **`#lab`.** A plain page in the same tokens: ground, Newsreader text, headings and numbers in Anton, buttons as ground tiles on rules. The version playing is pistachio; a keep, kill or pick that is set is paper. The fallback box is a ground tile with a 2 px paper outline.
+
 **Other**
-- The XY pad has a dot grid, hairline crosshairs and a readout of the value in the corner.
-- The beat indicator is four square lights.
-- DROP is a full-width yellow tile (from P11 sharing its row with the Morph switch beside it, spec 8.6) with its icon and four bar segments that count down.
+- The beat indicator is four squares, 11 px, paper when filled, a 1.5 px paper outline when not.
+- DROP is a full-width mustard tile (from P11 sharing its row with the Morph switch beside it, spec 8.6) with its icon and four bar segments in ink that count down.
+- Stop is an ink square on a red tile and play an ink triangle on the same tile. Record is a red ring on a ground tile until it records.
 
 ## 9. Phase 3: tablet
 
@@ -533,7 +595,7 @@ Six momentary performance effects, all synthesized, all landing in time.
 
 ### 9.5 It moves with the music
 
-- A pad pulses when its instrument sounds, from a level meter per instrument.
+- A pad shows when its instrument sounds: a 4 px ink bar on its right edge, as tall as the instrument's level, from a level meter per instrument (section 8.12; the pad itself does not pulse or change colour).
 - Step rows and the drum grid show the playing step.
 - A dial moved by a macro, the filter wobble or a punch pad shows that movement.
 - One animation loop drives all of it. Audio comes first: under load the animation drops frames or switches off, and it can be switched off in the Mix tab.
