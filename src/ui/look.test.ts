@@ -1,4 +1,8 @@
-/** P1b, the look: icons by the spec's table, DM Sans only, lane geometry, the playhead and the label flash. */
+/**
+ * The look (spec 8.12, the signature look; U1 a): the tokens and nothing else, the two faces, capitals only in Anton,
+ * no radius but the record dot, no shadow or blur, gradients only the hatch and the dot grid, opacity only 0.55, 0
+ * and 1, the icon table in Sharp 400. Lane geometry, the playhead and the label flash as before.
+ */
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
 import indexHtml from "../../index.html?raw";
@@ -12,6 +16,8 @@ const SOURCES: Record<string, string> = {
   ...(import.meta.glob(["../**/*.{ts,tsx,css}", "!../**/*.test.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>),
   "index.html": indexHtml,
 };
+/** The app's own font files. */
+const ASSETS = import.meta.glob("../assets/*.{woff,woff2,ttf,otf}", { query: "?url", import: "default", eager: true });
 const read = (p: string): string => (p === "docs/SPEC.md" ? specText : p === "src/style.css" ? styleCss : SOURCES[p]);
 
 describe("icons (spec 8.12)", () => {
@@ -44,32 +50,162 @@ describe("icons (spec 8.12)", () => {
       expect(d, icon).toMatch(/^[Mm][-\d.]+/);
     }
   });
+  it("the paths are Material Symbols Sharp, weight 400: three of them, byte for byte (@material-symbols/svg-400 0.50.0, sharp/)", () => {
+    expect(ICON_PATHS.horizontal_rule).toBe("M160-450v-60h640v60H160Z");
+    expect(ICON_PATHS.add).toBe("M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z");
+    expect(ICON_PATHS.undo).toBe(
+      "M259-200v-60h310q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l114 114-42 42-186-186 186-186 42 42-114 114h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H259Z",
+    );
+  });
 });
 
-describe("one typeface (spec 8.12)", () => {
-  it("no second face anywhere: no Space Mono, no monospace, no font from the network", () => {
-    const files = Object.keys(SOURCES);
-    expect(files.length).toBeGreaterThan(20);
-    expect(files).toContain("index.html");
-    for (const p of files) {
-      if (p.endsWith("look.test.ts")) continue;
-      const text = SOURCES[p];
-      expect(text, p).not.toMatch(/Space Mono|monospace|ui-monospace|--mono|fonts\.googleapis|fonts\.gstatic/);
+/** The stylesheet as rule blocks: the selector (or at-rule) and its declarations, at-rules' nesting flattened. */
+function blocks(css: string): { sel: string; body: string; inKeyframes: boolean }[] {
+  const out: { sel: string; body: string; inKeyframes: boolean }[] = [];
+  const stack: string[] = [];
+  let buf = "";
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
+    if (ch === "{") {
+      stack.push(buf.trim());
+      buf = "";
+    } else if (ch === "}") {
+      const sel = stack.pop() ?? "";
+      if (buf.trim()) out.push({ sel, body: buf, inKeyframes: stack.some((s) => s.startsWith("@keyframes")) || sel.startsWith("@keyframes") });
+      buf = "";
+    } else buf += ch;
+  }
+  return out;
+}
+
+const CSS = read("src/style.css");
+const ROOT = CSS.slice(CSS.indexOf(":root {"), CSS.indexOf("}", CSS.indexOf(":root {")) + 1);
+const HUES = ["salmon", "mint", "sky", "violet", "mustard", "red", "pistachio"];
+const REMOVED = ["bg", "card", "line", "grid", "text", "dim", "mute", "coral", "orange", "teal", "blue", "purple", "yellow", "body", "pad", "r", "gap", "group"];
+/** Every source file but this test, the stylesheet included. */
+const FILES = Object.keys(SOURCES).filter((p) => !p.endsWith("look.test.ts"));
+/**
+ * The one colour literal outside the stylesheet: index.html's theme-color, the old ground. index.html is outside
+ * what bundle 15 may touch in slice a; docs/reviews/U1.md carries it. Nothing else is excepted.
+ */
+const CARRIED_LITERAL = '<meta name="theme-color" content="#0a0a0c">';
+
+describe("colours: the tokens of spec 8.12 and nothing else", () => {
+  it("the root's colour properties are exactly --ink, --paper and the seven hues, at the spec's values", () => {
+    const spec = read("docs/SPEC.md");
+    const want: Record<string, string> = {};
+    for (const m of spec.matchAll(/^\| `--([a-z]+)` \| `(#[0-9A-Fa-f]{6})` \|/gm)) want[m[1]] = m[2].toLowerCase();
+    expect(Object.keys(want).sort()).toEqual(["ink", "paper", ...HUES].sort());
+    const got: Record<string, string> = {};
+    for (const m of CSS.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) if (/#|rgb|hsl/.test(m[2])) got[m[1]] = m[2].trim().toLowerCase();
+    expect(got).toEqual(want);
+    for (const k of Object.keys(want)) expect(ROOT).toContain(`--${k}: `);
+  });
+
+  it("no removed token is defined or used in any source file", () => {
+    expect(FILES.length).toBeGreaterThan(20);
+    expect(FILES).toContain("index.html");
+    const re = new RegExp(`--(${REMOVED.join("|")})(?![\\w-])`);
+    for (const p of FILES) expect(SOURCES[p], p).not.toMatch(re);
+  });
+
+  it("no colour value outside the token block: no hex, rgb( or hsl(, no color-mix", () => {
+    const literal = /#[0-9a-fA-F]{3,8}(?![\w-])|rgba?\(|hsla?\(|color-mix\(/;
+    for (const p of FILES) {
+      let text = SOURCES[p];
+      if (p === "../style.css") text = text.replace(ROOT, "");
+      if (p === "index.html") text = text.replace(CARRIED_LITERAL, "");
+      expect(text, p).not.toMatch(literal);
+    }
+    expect(ROOT).toMatch(/--ink: #0b0b0b;/);
+  });
+});
+
+describe("two faces (spec 8.12)", () => {
+  it("no third face anywhere: no DM Sans, no Space Mono, no monospace, no font from the network", () => {
+    for (const p of FILES) {
+      expect(SOURCES[p], p).not.toMatch(/Space Mono|monospace|ui-monospace|--mono|fonts\.googleapis|fonts\.gstatic|dm-sans/);
+      // logic.ts keeps its DM Sans width table until U1 b fits text with both faces (docs/reviews/U1.md).
+      if (p !== "./logic.ts") expect(SOURCES[p], p).not.toMatch(/DM Sans/);
     }
   });
 
-  it("every font-family in the stylesheet is DM Sans", () => {
-    const css = read("src/style.css");
-    const families = [...css.matchAll(/font-family:\s*([^;]+);/g)].map((m) => m[1].trim());
-    expect(families.length).toBeGreaterThan(0);
-    for (const f of families) expect(f === "var(--body)" || f.startsWith('"DM Sans"'), f).toBe(true);
-    expect(css).toMatch(/--body:\s*"DM Sans", sans-serif;/);
-    // The face is the app's own file.
-    expect(css).toMatch(/@font-face\s*{[^}]*font-family:\s*"DM Sans";[^}]*url\("\.\/assets\/dm-sans-latin-wght\.woff2"\)/);
+  it("every font-family is Anton or Newsreader, through two variables", () => {
+    const families = blocks(CSS)
+      .filter((b) => b.sel !== "@font-face")
+      .flatMap((b) => [...b.body.matchAll(/font-family:\s*([^;]+);/g)].map((m) => m[1].trim()));
+    expect(families.length).toBeGreaterThan(10);
+    for (const f of families) expect(["var(--display)", "var(--serif)"], f).toContain(f);
+    expect(ROOT).toMatch(/--display: "Anton", sans-serif;/);
+    expect(ROOT).toMatch(/--serif: "Newsreader", serif;/);
+    for (const p of FILES) if (!p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/fontFamily|font-family/);
   });
 
-  it("sentence case: nothing is set in capitals by the stylesheet", () => {
-    expect(read("src/style.css")).not.toMatch(/text-transform:\s*uppercase/);
+  it("both faces are the app's own files, and only they", () => {
+    const faces = blocks(CSS).filter((b) => b.sel === "@font-face");
+    expect(faces).toHaveLength(2);
+    expect(faces[0].body).toMatch(/font-family: "Anton";[\s\S]*font-weight: 400;[\s\S]*url\("\.\/assets\/anton-latin-400\.woff2"\)/);
+    expect(faces[1].body).toMatch(/font-family: "Newsreader";[\s\S]*font-weight: 400 500;[\s\S]*url\("\.\/assets\/newsreader-latin-opsz-wght\.woff2"\)/);
+    expect(Object.keys(ASSETS).sort()).toEqual(["../assets/anton-latin-400.woff2", "../assets/newsreader-latin-opsz-wght.woff2"]);
+    // The Newsreader file has an optical-size axis (opsz 6 to 72): optical sizing is on.
+    expect(blocks(CSS).find((b) => b.sel.split(",").map((s) => s.trim()).includes("body"))?.body).toMatch(/font-optical-sizing: auto;/);
+  });
+
+  it("capitals are set only where the face is Anton", () => {
+    const upper = blocks(CSS).filter((b) => /text-transform:\s*uppercase/.test(b.body));
+    expect(upper.length).toBeGreaterThan(0);
+    for (const b of upper) expect(b.body, b.sel).toMatch(/font-family: var\(--display\);/);
+    for (const p of FILES) if (!p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/textTransform|text-transform/);
+  });
+});
+
+describe("shapes (spec 8.12)", () => {
+  it("no corner radius but 50% on the record dot", () => {
+    const round = blocks(CSS).filter((b) => /border-radius/.test(b.body));
+    expect(round.map((b) => b.sel)).toEqual([".rec i"]);
+    expect(round[0].body).toMatch(/border-radius: 50%;/);
+    for (const p of FILES) if (!p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/borderRadius|border-radius/);
+  });
+
+  it("no shadow, glow, filter or blur", () => {
+    for (const p of FILES) {
+      if (p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/box-shadow|text-shadow|backdrop-filter|blur\(|(^|[\s;{])filter\s*:/);
+      else expect(SOURCES[p], p).not.toMatch(/boxShadow|textShadow|backdropFilter|box-shadow|text-shadow|blur\(/);
+    }
+  });
+
+  /** The rules allowed a gradient: the hatch (next bar, DROP's build, a Colour stop waiting) and the XY pad's dot grid. */
+  const HATCHED = [
+    ".sec.pending::before, .tile.pending::before, .cell.pending::before, .tog.pending::before",
+    ".drop.build .dfill",
+    ".drop.pending::before",
+    ".hstop.pending",
+  ];
+  const DOTS: string[] = [];
+
+  it("every gradient is the hatch (hard stops, one hue and ink) or the dot grid (paper dots on ink)", () => {
+    const hue = `var\\(--(?:${HUES.join("|")}|c|hc)\\)`;
+    const hatch = new RegExp(`^repeating-linear-gradient\\(135deg, ${hue} 0 5px, var\\(--ink\\) 5px 11px\\)$`);
+    const dots = /^radial-gradient\(var\(--paper\) [\d.]+px, var\(--ink\) [\d.]+px\)$/;
+    const found = blocks(CSS).filter((b) => /gradient\(/.test(b.body));
+    expect(found.map((b) => b.sel.replace(/\s+/g, " ")).sort()).toEqual([...HATCHED, ...DOTS].sort());
+    for (const b of found) {
+      const gs = [...b.body.matchAll(/[a-z-]*gradient\((?:[^()]|\([^()]*\))*\)/g)].map((m) => m[0]);
+      expect(gs.length, b.sel).toBe(1);
+      expect(DOTS.includes(b.sel) ? dots.test(gs[0]) : hatch.test(gs[0]), `${b.sel}: ${gs[0]}`).toBe(true);
+    }
+    for (const p of FILES) if (!p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/gradient\(/);
+  });
+
+  it("opacity only 0.55, 0 and 1, never in a transition or @keyframes", () => {
+    const all = blocks(CSS);
+    const values = all.flatMap((b) => [...b.body.matchAll(/(?:^|[;\s])opacity:\s*([^;]+);/g)].map((m) => m[1].trim()));
+    expect(values.length).toBeGreaterThan(5);
+    for (const v of values) expect(["0.55", "0", "1"], v).toContain(v);
+    for (const b of all) {
+      expect(b.body, b.sel).not.toMatch(/transition[^;]*opacity/);
+      if (b.inKeyframes) expect(b.body, b.sel).not.toMatch(/opacity/);
+    }
+    for (const p of FILES) if (!p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/\bopacity\s*:|style\.opacity/);
   });
 });
 

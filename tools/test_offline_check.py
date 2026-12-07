@@ -8,7 +8,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from offline_check import problems  # noqa: E402
 
-GOOD_CSS = '@font-face{font-family:"DM Sans";src:url(./dm.woff2) format("woff2")}body{font-family:"DM Sans"}'
+GOOD_CSS = ('@font-face{font-family:"Anton";src:url(./an.woff2) format("woff2")}'
+            '@font-face{font-family:"Newsreader";src:url(./nr.woff2) format("woff2")}body{font-family:"Newsreader"}')
 GOOD_HTML = ('<!DOCTYPE html><html><head><link rel="stylesheet" href="./assets/i.css">'
              '<script type="module" src="./assets/i.js"></script></head></html>')
 GOOD_JS = ('const ns="http://www.w3.org/2000/svg";/* https://github.com/Tonejs/Tone.js */'
@@ -26,7 +27,7 @@ def build(files: dict) -> str:
 
 
 def good(**over) -> dict:
-    files = {"index.html": GOOD_HTML, "assets/i.css": GOOD_CSS, "assets/dm.woff2": b"wOF2", "assets/i.js": GOOD_JS}
+    files = {"index.html": GOOD_HTML, "assets/i.css": GOOD_CSS, "assets/an.woff2": b"wOF2", "assets/nr.woff2": b"wOF2", "assets/i.js": GOOD_JS}
     files.update(over)
     return files
 
@@ -42,7 +43,7 @@ class OfflineCheck(unittest.TestCase):
         self.assertTrue(any("loads https://fonts" in p for p in found))
 
     def test_network_font_face_fails(self):
-        css = GOOD_CSS.replace("./dm.woff2", "https://example.com/dm.woff2")
+        css = GOOD_CSS.replace("./nr.woff2", "https://example.com/nr.woff2")
         self.assertTrue(any("from the network" in p for p in problems(build(good(**{"assets/i.css": css})))))
 
     def test_protocol_relative_and_import_fail(self):
@@ -52,8 +53,16 @@ class OfflineCheck(unittest.TestCase):
 
     def test_missing_font_file_fails(self):
         files = good()
-        del files["assets/dm.woff2"]
+        del files["assets/an.woff2"]
         self.assertTrue(any("missing" in p for p in problems(build(files))))
+
+    def test_third_face_fails(self):
+        css = '@font-face{font-family:"DM Sans";src:url(./an.woff2) format("woff2")}' + GOOD_CSS
+        self.assertTrue(any("faces" in p for p in problems(build(good(**{"assets/i.css": css})))))
+
+    def test_one_face_missing_fails(self):
+        css = '@font-face{font-family:"Anton";src:url(./an.woff2) format("woff2")}body{font-family:"Anton"}'
+        self.assertTrue(any("faces" in p for p in problems(build(good(**{"assets/i.css": css})))))
 
     def test_no_font_face_fails(self):
         self.assertTrue(problems(build(good(**{"assets/i.css": "body{color:red}"}))))

@@ -6,7 +6,7 @@ every G4 layer control (three modes, lead row, new seed, pattern and sound dials
 and walked frame by frame, the event log, songs surviving a reload, new and delete) and the P1 frame (header,
 one section strip whose tap always plays from the next bar, Simple's Now tiles, the frame walk of tools/shots.py
 at 360 x 640 and 412 x 915: nothing scrolls, no control cut off, no text that wraps, clips or overflows) and the
-P1b look (DM Sans only, the spec's icons where its table says, lanes that match the engine's notes, a playhead
+P1b look (Anton and Newsreader only (U1), the spec's icons where its table says, lanes that match the engine's notes, a playhead
 in time, sentence case, the motion switch and the states without motion) with no page error, no control under
 48 px and no more than six dials on one screen. P3: the vibe picker opens the app, every vibe loads mid-jam on the bar line
 as a new song and plays every instrument audibly in its groove section, and the vibe arrows step on the bar.
@@ -765,22 +765,24 @@ FONTS = r"""() => {
   const other = new Set();
   for (const el of document.querySelectorAll('body *')) {
     const f = getComputedStyle(el).fontFamily.replace(/"/g, '');
-    if (!f.startsWith('DM Sans')) other.add(f);
+    if (!f.startsWith('Anton') && !f.startsWith('Newsreader')) other.add(f);
   }
   return {loaded, faces, files, other: [...other]};
 }"""
 
 
 def check_fonts(page, failures: list) -> None:
-    """No font but DM Sans is loaded, and it is the app's own file (spec 8.12)."""
+    """Exactly two faces are loaded, Anton and Newsreader, each from the app's own file (spec 8.12)."""
     r = page.evaluate(FONTS)
-    if set(r["faces"]) != {"DM Sans"} or "DM Sans" not in r["loaded"]:
-        failures.append(f"fonts: faces {r['faces']}, loaded {r['loaded']}; only DM Sans may be loaded")
+    if set(r["faces"]) != {"Anton", "Newsreader"} or set(r["loaded"]) != {"Anton", "Newsreader"}:
+        failures.append(f"fonts: faces {r['faces']}, loaded {r['loaded']}; exactly Anton and Newsreader must be loaded")
     for f in r["files"]:
-        if "localhost" not in f or "dm-sans" not in f:
-            failures.append(f"fonts: a font file other than the app's DM Sans was fetched: {f}")
-    if not r["files"]:
-        failures.append("fonts: the DM Sans file was not fetched")
+        name = f.rsplit("/", 1)[-1]
+        if "localhost" not in f or not (name.startswith("anton-latin-400") or name.startswith("newsreader-latin-opsz-wght")):
+            failures.append(f"fonts: a font file other than the app's Anton and Newsreader was fetched: {f}")
+    for want in ("anton-latin-400", "newsreader-latin-opsz-wght"):
+        if not any(f.rsplit("/", 1)[-1].startswith(want) for f in r["files"]):
+            failures.append(f"fonts: the app's {want} file was not fetched")
     if r["other"]:
         failures.append(f"fonts: elements drawn in another face: {r['other']}")
     print(f"fonts: {sorted(set(r['loaded']))} from {[f.rsplit('/', 1)[-1] for f in r['files']]}")
@@ -838,13 +840,13 @@ def check_icons(page, places: list, failures: list, where: str) -> None:
 
 
 PROBE = """(sel) => {
-  // The colours a tile draws, resolved (--c and --card may be var() chains), and its hatch layer.
+  // The colours a tile draws, resolved (--c may be a var() chain; the ground is --ink), and its hatch layer.
   const el = document.querySelector(sel);
   if (!el) return null;
   const probe = (v) => { const i = document.createElement('i'); i.style.color = v; el.appendChild(i);
     const c = getComputedStyle(i).color; i.remove(); return c.match(/[\\d.]+/g).slice(0, 3).map(Number); };
   const b = getComputedStyle(el, '::before');
-  return {c: probe('var(--c)'), card: probe('var(--card)'), cls: el.className,
+  return {c: probe('var(--c)'), card: probe('var(--ink)'), cls: el.className,
           before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition};
 }"""
 
@@ -942,7 +944,7 @@ def queued_tile(page, sel: str, want_now: str, undo, failures: list, where: str)
 
 
 def walk_look(page, failures: list) -> None:
-    """P1b, Simple, while playing: DM Sans only; the icons of the spec's table where it says; the five lanes
+    """P1b, Simple, while playing: Anton and Newsreader only; the icons of the spec's table where it says; the five lanes
     match the engine's notes, one playhead keeps time; sentence case; the motion switch on the Mix tab, and
     with motion off every state still told apart by fill and hatching."""
     check_fonts(page, failures)
@@ -1033,7 +1035,7 @@ def walk_look(page, failures: list) -> None:
     time.sleep(0.2)
     if page.evaluate("document.documentElement.classList.contains('still')"):
         failures.append("motion on again: the root stays still")
-    print(f"look: DM Sans only, {len(ICON_PLACES) + len(LAYER_ICONS)} icons placed, 5 lanes match the engine, playhead in time, motion switch")
+    print(f"look: Anton and Newsreader only, {len(ICON_PLACES) + len(LAYER_ICONS)} icons placed, 5 lanes match the engine, playhead in time, motion switch")
 
 
 def walk_c4(page, failures: list) -> None:
