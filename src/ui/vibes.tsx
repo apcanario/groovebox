@@ -146,7 +146,7 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
     }
   };
   const group = (list: VibeTile[], name: "top" | "other") => (
-    <div class={`vibegrid v${name}`} data-group={name} style={plan.both ? undefined : { height: `${plan.place}px` }}>
+    <div class={`vibegrid v${name}${plan.both ? "" : " swapped"}`} data-group={name} style={plan.both ? undefined : { height: `${plan.place}px` }}>
       {list.map((t) => (
         <Tile key={t.id} tile={t} on={t.id === current} off={recording} onPick={() => void run(() => loadVibe(ctx, t.id, true))} />
       ))}

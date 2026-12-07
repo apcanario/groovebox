@@ -43,6 +43,12 @@ class Layout(unittest.TestCase):
         self.assertEqual(mi.BG, mi.INK)
         self.assertEqual([c for c, _h in mi.LANES], [mi.SALMON, mi.MINT, mi.SKY, mi.MUSTARD])
 
+    def test_webview_background_is_ink(self):
+        # U3 fixer (review S1): the WebView's colour before the page paints (capacitor.config.ts) is the icon's ink.
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "capacitor.config.ts")) as fh:
+            cfg = fh.read()
+        self.assertIn(f'backgroundColor: "{mi.INK}"'.lower(), cfg.lower())
+
     def test_no_corner_radius(self):
         import inspect
         self.assertNotIn("rounded_rectangle", inspect.getsource(mi))

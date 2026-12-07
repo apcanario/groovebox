@@ -2571,6 +2571,153 @@ def beside(page, failures: list, where: str, pad_for) -> None:
         failures.append(f"{where}: the pads left the screen while the panel was used")
 
 
+# U3 fixer (review E1; U3 Done-when, spec 8.12 "The desk"): at 1280 x 800, on the computed colours, every hue on the
+# desk's right half (the rail and the open panel) is the open instrument's (Chords and the harmony pad pistachio, Mix's
+# level dials their instrument's), and on the left half each pad and row head is its row's hue; the strip pistachio,
+# DROP mustard, the transport red, the punch pads none. Returns the faults, then "SEEN:" lines so the walk can fail a
+# check that met nothing.
+DESK_HUES = r"""([panel]) => {
+  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
+  const tok = {};
+  for (const n of NAMES) {
+    const d = document.createElement('i');
+    d.style.color = `var(--${n})`;
+    document.body.appendChild(d);
+    tok[getComputedStyle(d).color] = n;
+    d.remove();
+  }
+  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
+  const hueOf = (el) => {
+    const v = getComputedStyle(el).getPropertyValue('--c').trim();
+    if (!v) return null;
+    const d = document.createElement('i');
+    d.style.color = v;
+    document.body.appendChild(d);
+    const c = getComputedStyle(d).color;
+    d.remove();
+    return tok[c] || null;
+  };
+  const INST = { drums: 'salmon', bass: 'mint', synth: 'sky', layer1: 'violet', layer2: 'mustard' };
+  const ROWS = Object.values(INST);
+  const left = document.querySelector('.desk > .pads'), right = document.querySelector('.desk > .inst');
+  if (!left || !right) return ['the desk has no left or right half'];
+  const bad = [], seen = new Set();
+  const own = INST[panel];
+  const whereLeft = (el) => {
+    if (el.closest('.top, .vibectl')) return ['the transport', ['red']];
+    if (el.closest('#drop')) return ['DROP', ['mustard']];
+    if (el.closest('.secs')) return ['the strip', ['pistachio']];
+    if (el.closest('.punchpads')) return ['the punch pads', []];
+    const row = el.closest('[data-cell], [data-row], .deskrow');
+    const h = row ? hueOf(row) : null;
+    return [`the grid row ${row ? row.dataset.cell || row.dataset.row || '' : ''}`, h && ROWS.includes(h) ? [h] : [], h];
+  };
+  const whereRight = (el) => {
+    if (own) return [`the ${panel} panel`, [own]];
+    if (panel === 'chords') return ['the Chords panel', ['pistachio']];
+    if (panel === 'harmony') return ['the harmony pad', el.closest('.hnow') ? ['pistachio'] : []];
+    const d = el.closest('[data-dial^="level:"], [data-fader^="level:"]');
+    const id = d ? (d.dataset.dial || d.dataset.fader).slice(6) : null;
+    return ['the Mix panel', id && INST[id] ? [INST[id]] : []];
+  };
+  for (const [half, root, where] of [['left', left, whereLeft], ['right', right, whereRight]])
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (!el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden') continue;
+      const got = [['text', cs.color], ['fill', cs.backgroundColor]];
+      for (const sd of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${sd}Width`]) > 0) got.push(['edge', cs[`border${sd}Color`]]);
+      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
+      if (el instanceof SVGElement && !['svg', 'g'].includes(el.tagName)) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
+      for (const p of ['::before', '::after']) {
+        const ps = getComputedStyle(el, p);
+        if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
+      }
+      const [what, ok] = where(el);
+      for (const [k, c] of got) {
+        const n = name(c);
+        if (!n || n === 'ink' || n === 'paper') continue;
+        if (ok.includes(n)) {
+          seen.add(`${half}:${n}`);
+          continue;
+        }
+        const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+        bad.push(`desk ${half} half, ${what}: ${id} has ${n} as its ${k} (allowed: ${ok.join(', ') || 'no hue'})`);
+      }
+    }
+  // Review E2: no paper area wider than the rule in the deck outside a tile (a point on the deck's own paper whose four
+  // neighbours 2.5 px away are also the deck's paper is a band, not a rule).
+  const deck = left.querySelector('.deck');
+  if (deck) {
+    const box = deck.getBoundingClientRect(), cs0 = getComputedStyle(deck);
+    const x0 = box.left + parseFloat(cs0.paddingLeft), x1 = box.right - parseFloat(cs0.paddingRight);
+    const y0 = box.top + parseFloat(cs0.paddingTop), y1 = box.bottom - parseFloat(cs0.paddingBottom);
+    const bare = (x, y) => { const h = document.elementFromPoint(x, y);
+      return !!h && (h === deck || h.matches('.deck .top, .deck .droprow')) && name(getComputedStyle(h).backgroundColor) === 'paper'; };
+    let band = null;
+    for (let y = y0 + 3; y < y1 - 3 && !band; y += 4)
+      for (let x = x0 + 3; x < x1 - 3; x += 4)
+        if (bare(x, y) && bare(x - 2.5, y) && bare(x + 2.5, y) && bare(x, y - 2.5) && bare(x, y + 2.5)) { band = [x, y]; break; }
+    seen.add('deck-read');
+    if (band) bad.push(`desk left half: a paper band in the deck outside a tile at ${band[0].toFixed(0)},${band[1].toFixed(0)}`);
+  }
+  // Review E3 (spec 8.12, "The loud idea"): the playhead through the playing column's pads is ink on a pad that is on,
+  // paper on one that is off.
+  for (const i of left.querySelectorAll('.cell .padnotes .ph i')) {
+    const cell = i.closest('.cell');
+    if (cell.classList.contains('pending')) continue;
+    const want = cell.classList.contains('off') ? 'paper' : 'ink', got = name(getComputedStyle(i).backgroundColor);
+    seen.add(`playhead:${want}`);
+    if (got !== want) bad.push(`desk left half: the playhead through pad ${cell.dataset.cell} is ${got}, not ${want}`);
+  }
+  return [...bad, ...[...seen].map((s) => `SEEN:${s}`)];
+}"""
+
+
+DESK_HUE_SIZE = (1280, 800)
+DESK_INST = {"drums": "salmon", "bass": "mint", "synth": "sky", "layer1": "violet", "layer2": "mustard"}
+
+
+def desk_hues(page, panel: str, where: str, failures: list) -> set:
+    """U3 fixer (review E1): DESK_HUES on the desk with `panel` open; returns the hues met as "<half>:<hue>"."""
+    _settle(page)
+    got = page.evaluate(DESK_HUES, [panel])
+    failures.extend(f"{where}: {g}" for g in got if not g.startswith("SEEN:"))
+    return {g[5:] for g in got if g.startswith("SEEN:")}
+
+
+# U3 fixer (review M4; C67 "the sheets at the tablet sizes"): Songs, a section's sheet and the take sheet on the desk
+# and the dock, Simple, each saved and checked by SHEET_LOOK.
+TABLET_SHEET_SIZES = [(1280, 800), (800, 1280)]
+TABLET_SHEETS = ["section-sheet", "songs-sheet", "take-sheet"]
+
+
+def tablet_sheets(page, w, size: tuple, orient: str, failures: list) -> None:
+    where = f"{size[0]}x{size[1]}"
+    box = page.locator('[data-strip="0"]').bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    _wait(page, "!!document.querySelector('#section-close')", 3.0)
+    page.mouse.up()
+    if page.locator("#section-close").count():
+        w.screen(size, f"simple-{orient}-section-sheet")
+        page.click("#section-close")
+    else:
+        failures.append(f"{where}: holding a section did not open its sheet")
+    page.click("#songs-open")
+    w.screen(size, f"simple-{orient}-songs-sheet")
+    page.click("#songs-close")
+    page.click("#rec")
+    time.sleep(2.0)
+    page.click("#rec")
+    if _wait(page, "!!document.querySelector('#take-close')", 15.0):
+        sheet_look(page, "take", f"{where} the take sheet", failures)
+        w.screen(size, f"simple-{orient}-take-sheet")
+        page.click("#take-close")
+    else:
+        failures.append(f"{where}: the take sheet did not open after a take")
+
+
 def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     """T1: the tablet sizes (1280 x 800, 1024 x 768 and 880 x 620 landscape, the desk; 800 x 1280, 768 x 1024 and 600 x 960
     portrait, the dock), in both modes, with every panel of the rail (each layer in each mode) and every page, a pad (or,
@@ -2582,6 +2729,7 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     (the panel and the layout held), the transport running and the level up throughout.
     The smoke's core part runs it without screenshots. Leaves the phone at 390 x 844 in Simple, on the Play tab."""
     w = Walk(page, failures, out_dir)
+    desk_seen: set = set()
     sec = page.evaluate(f"{E}.position().section")
     modes = {lid: page.evaluate(f"{E}.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}
     bar_s = 240.0 / page.evaluate(f"{E}.bpm")
@@ -2661,6 +2809,13 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
                     w.pages(size, label)
                 # The panel as it opens, with the layout's own checks.
                 layout(size, orient, label)
+                if size == DESK_HUE_SIZE:
+                    met = desk_hues(page, t, f"{size[0]}x{size[1]} {label}", failures)
+                    desk_seen.update(met)
+                    if t in DESK_INST and f"right:{DESK_INST[t]}" not in met:
+                        failures.append(f"{size[0]}x{size[1]} {label}: the open panel shows none of its hue {DESK_INST[t]} (the desk hue check met nothing)")
+            if mode == "simple" and size in TABLET_SHEET_SIZES:
+                tablet_sheets(page, w, size, orient, failures)
             # A pad of the playing section waiting for the next bar (its hatched frame), then put back.
             sec = page.evaluate(f"{E}.schedulerSection()")
             sel = pad_sel(orient, mode, sec, "synth")
@@ -2703,11 +2858,21 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
             page.click('.rail [data-tab="drums"]')
             beside(page, failures, f"{size[0]}x{size[1]} {mode} {orient}", lambda s, o=orient, m=mode: pad_sel(o, m, s, "bass"))
             settle_toggles()
+    # U3 fixer (review E1): the left half's pads met every row's hue at 1280 x 800.
+    for hue in [*DESK_INST.values(), "playhead:ink"]:
+        if f"left:{hue}" not in desk_seen and hue not in desk_seen:
+            failures.append(f"1280x800: the desk hue check met no {hue} on the left half")
     page.click('[data-appmode="simple"]')
     page.set_viewport_size({"width": 390, "height": 844})
     _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0)
     page.click('[data-tab="play"]')
     if out_dir:
+        for size in TABLET_SHEET_SIZES:
+            orient = dict(TABLET_SIZES)[size]
+            for sheet in TABLET_SHEETS:
+                f = f"{size[0]}x{size[1]}-simple-{orient}-{sheet}.png"
+                if not os.path.exists(os.path.join(out_dir, f)):
+                    failures.append(f"tablet walk: no screenshot {f}")
         for size, orient in TABLET_SIZES:
             for label in TABLET_SCREENS[orient]:
                 f = f"{size[0]}x{size[1]}-{label}.png"

@@ -2808,6 +2808,17 @@ button:disabled > * {
 .cell.pending .padnotes .n {
   background: var(--c);
 }
+/* U3 fixer (review E3; spec 8.12, "The loud idea"): the playhead through the playing column's pads is ink on the hue,
+   paper on a pad that is off, as its notes. */
+.padnotes .ph i {
+  background: var(--ink);
+}
+.cell.off .padnotes .ph i {
+  background: var(--paper);
+}
+.cell.pending .padnotes .ph i {
+  background: var(--c);
+}
 .still .padnotes .n {
   opacity: 1;
 }
@@ -4205,6 +4216,11 @@ button:disabled > * {
   .tablet.landscape:not(.adv) .deck .top {
     flex: 1 1 0;
   }
+  /* U3 fixer (review E2): the bar's tiles fill DROP's taller row, so no paper band shows under them (the deck is paper
+     for its rules). Play and Rec grow from 52 px to the row's height; their centres move down, towards the corner. */
+  .tablet.landscape:not(.adv) .deck .top > * {
+    height: auto;
+  }
   /* F6 review S2: the follow chips and Latch under the right thumb, 420 px from the right edge's padding: Lead's centre
      399 px from the corner (it was 481 in Simple, 609 in Advanced). */
   .tablet.landscape .hchips {
@@ -4337,11 +4353,11 @@ button:disabled > * {
   text-transform: none;
   letter-spacing: 0;
 }
-/* C67 at the tablet sizes: Advanced Chords' degree and progression rows paint the 2 px around each tile paper (an
-   empty cell of the degree row stays ground), and the desk's drum grid sits on paper, so its gaps are rules (1 px
-   between a voice's two rows, as built: a 2 px gap there would shrink every cell). */
-.shell.tablet .degree,
-.shell.tablet .step {
+/* C67 at every size (U3 fixer, review E4: the phone too): Advanced Chords' degree and progression rows paint the 2 px
+   around each tile paper (an empty cell of the degree row stays ground), and the desk's drum grid sits on paper, so its
+   gaps are rules (1 px between a voice's two rows, as built: a 2 px gap there would shrink every cell). */
+.degree,
+.step {
   outline: var(--rule) solid var(--paper);
 }
 .drumwhole .dgrid {
@@ -4351,17 +4367,85 @@ button:disabled > * {
    ("More") paint the 2 px around each tile paper, so their gaps are rules and an empty cell of an odd count stays
    ground; no button changes size. The same element at every size. */
 .sheet .menu > *,
-.vpick .vibegrid[style] > * {
+/* U3 fixer (review M2): the swapped-in group by its class, not by an inline style being present. */
+.vpick .vibegrid.swapped > * {
   outline: var(--rule) solid var(--paper);
 }
-/* C67 at the tablet sizes: the groups that carry no heading (the mode row, the send bars, the XY pad, the page chips,
-   Simple's seed row) paint the 2 px around their tiles paper, so the gap between them and the next group is a rule;
-   nothing moves or changes size. */
-.shell.tablet .modes > *,
-.shell.tablet .modes .modegroup > *,
-.shell.tablet .sends > *,
-.shell.tablet .xy,
-.shell.tablet .pager > *,
-.shell.tablet .seedrow > * {
+/* C67 at every size (U3 fixer, review E4: the phone's instrument tabs too): the groups that carry no heading (the mode
+   row, the send bars, the XY pad, the page chips, Simple's seed row) paint the 2 px around their tiles paper, so the
+   gap between them and the next group is a rule; nothing moves or changes size. */
+.modes > *,
+.modes .modegroup > *,
+.sends > *,
+.xy,
+.pager > *,
+.seedrow > * {
   outline: var(--rule) solid var(--paper);
+}
+/* U3 fixer (review E5; spec 8.12 Shapes, "no side margin"; the v4 portrait image): the dock runs edge to edge. The
+   12 px side margins of the panel, the lanes or grid, DROP's row, the strip and the transport go to what stretches;
+   10.6's millimetre rules are the desk's (1280 x 800 landscape) and do not place the dock. */
+.tablet.portrait .body,
+.tablet.portrait .secs,
+.tablet.portrait .top {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tablet.portrait .deck {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* The seven-chip page row reached 6 px into the 12 px the body had; with none to take, it sits in place, as on the
+   phone (U2 b). */
+.tablet.portrait .pager.many {
+  margin-left: 0;
+  margin-right: 0;
+}
+/* U3 fixer (review E4; C67, spec 8.12 Advanced Play): the phone's Advanced Play grid sits on paper as the desk's, so
+   the 2 px between its pads and row heads (ground tiles) are rules. Nothing moves or changes size. */
+.playtab .grid {
+  background: var(--paper);
+}
+/* U3 fixer (review S4; spec 8.12 Type, the v4 desk image): an effect's name in its slot and the slot chips ("Slot 1 ·
+   Echo") are items, Newsreader 400 in sentence case, as the page chips; the slot's "Effect" label stays Anton. */
+.btn.fxpick b,
+.fxslots button,
+.fxslots button.on {
+  font-family: var(--serif);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* U3 fixer (review S2): the desk's rail meets the halves' rule and runs to the right edge; it is not a performing
+   control, so 10.6's reach does not place it. */
+.tablet.landscape .rail {
+  margin: 0;
+}
+/* U3 fixer (review S3; spec 8.12 Shapes, rules only between tiles): a group with a heading whose tiles carry an
+   outline clips the outer edge, so it does not read as a box; the heading's rule above it stays. */
+.shell.tablet .dials,
+.shell.tablet .feels,
+.shell.tablet .cards,
+.shell.tablet .cardtools,
+.degrees,
+.seq,
+.sheet .menu {
+  clip-path: inset(0);
+}
+/* U3 fixer (review S5; spec 8.12 Step grids): the step playing now on the desk's drum grid keeps its own fill (the hue
+   on, ground off) with a 4 px paper bar along its top edge, not a whole paper cell. */
+.drumwhole .drow .cell.now {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 4px solid var(--paper);
+}
+.drumwhole .drow .cell.now.on {
+  background: var(--c);
+  color: var(--ink);
+}
+/* U3 fixer (review M1): Surprise me fills the red band's height, flush with its top and bottom (the band's 13 px top
+   padding taken back); the band keeps its height. */
+.vphead .btn.vsurprise {
+  align-self: stretch;
+  margin-top: -13px;
 }
