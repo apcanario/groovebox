@@ -4150,3 +4150,101 @@ button:disabled > * {
   margin-left: 0;
   margin-right: 0;
 }
+
+/*
+ * U3 a (spec 8.12 Shapes, "The desk and tablet portrait"; the v4 tablet images): the desk and the dock on rules. As on
+ * the phone (U1 c, U2), a group's tiles sit on paper, so the 2 px gap between two tiles is the paper rule; no tile
+ * moves or changes size. The header runs edge to edge on paper and its top margin goes to what stretches below it. The
+ * halves of the desk meet on a 2 px paper rule where they had a 10 px ink gap (the instrument half takes the 8 px).
+ * The rail is the tab bar's tiles on rules; the punch pads, the grid, the strip and the deck sit on rules. The desk's
+ * 12 px edge and 8 px foot stay: the millimetre rules of 10.6 place the performing controls from them (size.ts
+ * DESK_EDGE_PX, DESK_FOOT_PX; docs/reviews/U3.md "Carried").
+ */
+.shell.tablet > .hdr {
+  padding: 0 0 var(--rule);
+  background: var(--paper);
+}
+.shell.tablet > .hdr .modesw,
+.tablet .hdr .vibectl {
+  margin-left: 0;
+}
+.tablet .desk {
+  background: var(--paper);
+}
+.tablet .pads,
+.tablet .inst {
+  background: var(--ink);
+}
+.tablet.landscape .desk {
+  gap: var(--rule);
+}
+.tablet.portrait .desk {
+  gap: var(--rule);
+}
+.tablet.portrait .pads {
+  border-top: 0;
+}
+.tablet .rail {
+  background: var(--paper);
+}
+.tablet.landscape .rail {
+  padding-bottom: var(--rule);
+}
+.tablet.landscape .inst {
+  padding-top: 0;
+}
+.tablet .rail .tab:not(.on) {
+  background: var(--ink);
+}
+.tablet .punchslot,
+.tablet .deskgrid {
+  background: var(--paper);
+}
+.tablet .secs,
+.tablet .deck {
+  background: var(--paper);
+  background-clip: content-box;
+}
+.tablet .deck .top {
+  background: var(--paper);
+}
+/* The panels at the tablet sizes: the phone's group rules (U2 fixer E6), drawn in the gap, nothing resized. */
+.shell.tablet .glabel {
+  position: relative;
+}
+.shell.tablet .glabel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--rule));
+  height: var(--rule);
+  background: var(--paper);
+}
+.shell.tablet .dials > *,
+.shell.tablet .feels > *,
+.shell.tablet .cards > *,
+.shell.tablet .cardtools > * {
+  outline: var(--rule) solid var(--paper);
+}
+/* The dock's DROP row and transport on rules, as the deck's. */
+.tablet .droprow,
+.tablet .top {
+  background: var(--paper);
+}
+/* A row head of the desk's grid (spec 8.12, Advanced Play; the v4 desk image): a ground tile, its icon and name in
+   paper, what it plays under them in Newsreader 500, sentence case. The name is drawn at the image's size and shrinks
+   to fit (8.6). */
+.rowhead.deskrow b {
+  font-size: 22px;
+}
+.rowhead.deskrow b .ic {
+  color: var(--paper);
+}
+.rowhead.deskrow > span {
+  font-size: 12.5px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
