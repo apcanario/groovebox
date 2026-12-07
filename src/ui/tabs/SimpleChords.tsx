@@ -57,7 +57,7 @@ function Card({ id, state, locked, onTap }: { id: string; state: "playing" | "pe
       <b>{p.name}</b>
       <span class="blocks" aria-hidden="true">
         {p.chords.map(([d, bars], i) => (
-          <i key={i} style={{ flexGrow: bars, background: CHORD_COLOR[d], height: blockHeight(d) }} />
+          <i key={i} style={{ flexGrow: bars, background: state === "playing" ? "var(--ink)" : CHORD_COLOR[d], height: blockHeight(d) }} />
         ))}
       </span>
       {word && <small>{word}</small>}

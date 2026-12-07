@@ -504,6 +504,100 @@ PLAY_HUES = r"""() => {
   }
   return { bad, drop };
 }"""
+# U2 b (spec 8.12, "Colours", "States" and "Screen by screen"; U2 Done-when): on the phone's other tabs, in both modes and
+# on every page, every visible element of the tab's body carries no hue but its own: an instrument's tab (Drums, Bass,
+# Synth, Layer 1, Layer 2) only that instrument's hue (dials, XY, sends, steps, chosen chips, slots, its lane); Chords only
+# pistachio (what is playing); Mix none, but on its Levels page each instrument's fader or dial its own instrument's hue
+# (the element's --c). Header, strip and transport as on Play. Then the states: a chosen page chip is paper with ink; a
+# disabled button is its content at 55% on an unchanged tile (the tile at 1); nothing in the body sits at an opacity but
+# 0, 0.55 and 1. Run by Walk.screen on every phone tab screen but Play's and the sheets (slice c).
+TAB_INST = {"drums": "salmon", "bass": "mint", "synth": "sky", "layer1": "violet", "layer2": "mustard"}
+TAB_HUES = r"""([tabName, levels]) => {
+  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
+  const tok = {};
+  for (const n of NAMES) {
+    const d = document.createElement('i');
+    d.style.color = `var(--${n})`;
+    document.body.appendChild(d);
+    tok[getComputedStyle(d).color] = n;
+    d.remove();
+  }
+  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
+  const hueOf = (el) => {
+    const v = getComputedStyle(el).getPropertyValue('--c').trim();
+    if (!v) return null;
+    const d = document.createElement('i');
+    d.style.color = v;
+    document.body.appendChild(d);
+    const c = getComputedStyle(d).color;
+    d.remove();
+    return tok[c] || null;
+  };
+  const INST = { drums: 'salmon', bass: 'mint', synth: 'sky', layer1: 'violet', layer2: 'mustard' };
+  const bad = [];
+  const body = document.querySelector('.shell > .body');
+  if (!body) return ['no tab body'];
+  const own = INST[tabName];
+  const where = (el) => {
+    if (el.closest('.vibectl')) return { what: 'the vibe control', ok: ['red'] };
+    if (el.closest('.top')) return { what: 'the transport', ok: ['red'] };
+    if (el.closest('.secs')) return { what: 'the strip', ok: ['pistachio'] };
+    if (el.closest('.hdr')) return { what: 'the header', ok: [] };
+    if (own) return { what: `the ${tabName} tab`, ok: [own] };
+    if (tabName === 'chords') return { what: 'the Chords tab', ok: ['pistachio'] };
+    if (levels) {
+      const d = el.closest('[data-dial^="level:"]');
+      return { what: 'the Levels page', ok: d && INST[d.dataset.dial.slice(6)] ? [INST[d.dataset.dial.slice(6)]] : [] };
+    }
+    return { what: 'the Mix tab', ok: [] };
+  };
+  const roots = [document.querySelector('.hdr'), body, document.querySelector('.secs'), document.querySelector('.top')].filter(Boolean);
+  for (const r of roots)
+    for (const el of [r, ...r.querySelectorAll('*')]) {
+      if (!el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden') continue;
+      const w = where(el);
+      const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+      const got = [['text', cs.color], ['fill', cs.backgroundColor]];
+      for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${s}Width`]) > 0) got.push(['edge', cs[`border${s}Color`]]);
+      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
+      // An <svg> or <g> paints nothing of its own; every shape inside it is checked, with what it inherits.
+      if (el instanceof SVGElement && !['svg', 'g'].includes(el.tagName)) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
+      for (const p of ['::before', '::after']) {
+        const ps = getComputedStyle(el, p);
+        if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
+      }
+      for (const [k, c] of got) {
+        const n = name(c);
+        if (!n || n === 'ink' || n === 'paper') continue;
+        if (!w.ok.includes(n)) bad.push(`${w.what}: ${id} has ${n} as its ${k} (allowed: ${w.ok.join(', ') || 'no hue'})`);
+      }
+      if (r === body) {
+        if (!['0', '0.55', '1'].includes(cs.opacity)) bad.push(`${id} sits at opacity ${cs.opacity} (spec 8.12: 0.55 only for disabled content)`);
+        if (el.matches('button:disabled') && cs.opacity !== '1') bad.push(`${id}: disabled, the whole tile at ${cs.opacity} (spec 8.12: its content at 55%, the tile unchanged)`);
+        if (el.matches('button:disabled')) {
+          if ([...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) bad.push(`${id}: disabled, with words outside an element that can be dimmed`);
+          for (const ch of el.children) if (getComputedStyle(ch).opacity !== '0.55') bad.push(`${id}: disabled, its content at ${getComputedStyle(ch).opacity}, not 0.55`);
+        }
+      }
+    }
+  for (const c of body.querySelectorAll('[data-page].on'))
+    if (c.getClientRects().length && (name(getComputedStyle(c).backgroundColor) !== 'paper' || name(getComputedStyle(c).color) !== 'ink'))
+      bad.push(`the open page chip ${c.dataset.page} is not paper with ink`);
+  return bad;
+}"""
+
+
+TAB_HUES_SEEN: set = set()
+
+
+def tab_hues(page, label: str) -> list[str]:
+    """U2 b: TAB_HUES on a phone tab screen; label is "<mode>-<tab>[-...]-<page>"."""
+    parts = label.split("-")
+    return page.evaluate(TAB_HUES, [parts[1], parts[1] == "mix" and parts[-1] == "levels"])
+
+
 # U2 a: the DROP states the walks met on the Play tab (PLAY_HUES checked each); the run fails if one was never met.
 PLAY_DROP_SEEN: set = set()
 PLAY_DROP_WANT = {"off", "off-pending", "build", "on", "on-pending", "wind"}
@@ -769,6 +863,12 @@ class Walk:
                 self.failures.append(f"{where}: {b}")
         if size in SIZES and "-play" in label:
             play_hues(self.page, where, self.failures)
+        # U2 b: every other tab and its pages (the sheets and pickers over them are slice c's).
+        parts = label.split("-")
+        if size in SIZES and len(parts) > 1 and parts[1] in TABS and parts[1] != "play" and label != "simple-chords-borrow":
+            for b in tab_hues(self.page, label):
+                self.failures.append(f"{where}: {b}")
+            TAB_HUES_SEEN.add(f"{parts[0]}-{parts[1]}")
         if label.startswith("simple"):
             for b in simple_words(self.page):
                 self.failures.append(f"{where}: {b}")
@@ -2411,6 +2511,7 @@ def main() -> int:
     if not lab_only:
         print("DROP states checked on the Play tab: " + ", ".join(sorted(PLAY_DROP_SEEN)))
         failures += [f"U2 a: DROP was never checked {st!r} on the Play tab (PLAY_HUES)" for st in sorted(PLAY_DROP_WANT - PLAY_DROP_SEEN)]
+        failures += [f"U2 b: the {t} tab was never checked by TAB_HUES" for t in sorted({f"{m}-{t}" for m in ("simple", "advanced") for t in TABS if t != "play"} - TAB_HUES_SEEN)]
     if failures:
         print("SHOTS FAILED")
         for f in failures:

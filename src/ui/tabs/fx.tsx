@@ -23,7 +23,7 @@ function FxButton({ ctx, inst, slot, onOff = false }: { ctx: Ctx; inst: Instrume
   const name = fxName(s.effect);
   return (
     <button
-      class={`tog fxbtn${s.on ? " on" : " off"}`}
+      class={`tog fxbtn${s.on ? " on" : " off"}${onOff ? " onoff" : ""}`}
       style={{ "--c": INST_COLOR[inst] }}
       role="switch"
       aria-checked={s.on}

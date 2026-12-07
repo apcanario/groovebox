@@ -224,7 +224,7 @@ function DrumBeat({ ctx }: { ctx: Ctx }) {
           aria-label={edited ? `Back to the ${presetName("beat", drums.preset)} preset` : "The beat is the preset"}
           onClick={() => engine.revertDrums(edit)}
         >
-          Reset
+          <span>Reset</span>
         </button>
       </div>
       <div class="drumseq">
@@ -491,7 +491,7 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
             aria-label={edited ? `Back to the ${presetName("beat", drums.preset)} preset` : "The beat is the preset"}
             onClick={() => engine.revertDrums(edit)}
           >
-            Reset
+            <span>Reset</span>
           </button>
         </div>
         <Knobs ctx={ctx} inst="drums" knobs={DRUM_EXTRAS.map(drumKnob)}>

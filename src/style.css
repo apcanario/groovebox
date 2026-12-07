@@ -103,6 +103,14 @@ button:disabled {
   opacity: 0.55;
   cursor: default;
 }
+/* U2 b (spec 8.12, States): disabled is its content at 55%, the tile unchanged, on every tab's body. The sheets and the
+   picker keep the whole tile at 55% until slice (c) draws them. */
+.shell > .body button:disabled {
+  opacity: 1;
+}
+.shell > .body button:disabled > * {
+  opacity: 0.55;
+}
 
 /* Icons: Material Symbols Sharp, weight 400, beside their word. */
 .ic {
@@ -454,7 +462,8 @@ button:disabled {
 /* On the Play tab the strip is the grid's column labels (and DROP's row sits on it), so the tab's content runs edge to
    edge with it, in both modes: the 12 px a side go to the lanes, the grid and DROP. Every other tab keeps its 12 px
    until U2 (b) draws its screen. */
-.shell.atplay:not(.tablet) > .body {
+.shell:not(.tablet) > .body {
+  /* U2 b (spec 8.12: no side margin): every phone tab runs edge to edge, as Play does since U2 a. */
   padding-left: 0;
   padding-right: 0;
 }
@@ -1048,11 +1057,12 @@ button:disabled {
   grid-area: name;
   display: block;
   min-width: 0;
+  /* U2 b (spec 8.12, Type): a progression's name is an option, Newsreader 400. */
   font-size: 16px;
-  font-family: var(--display);
+  font-family: var(--serif);
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
+  text-transform: none;
+  letter-spacing: 0;
   line-height: 1.15;
 }
 .card .blocks {
@@ -1071,12 +1081,11 @@ button:disabled {
 }
 .card small {
   grid-area: word;
-  font-size: 11px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--c);
+  /* "Playing", "Next bar": Newsreader 500 (spec 8.12, Type). */
+  font-size: 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  color: var(--paper);
 }
 @media (min-height: 760px) {
   .cards {
@@ -1095,6 +1104,11 @@ button:disabled {
   }
 }
 .card.playing:not(.pending) {
+  background: var(--pistachio);
+  color: var(--ink);
+}
+.card.playing:not(.pending) small {
+  color: var(--ink);
 }
 .row3 {
   display: grid;
@@ -1273,7 +1287,8 @@ button:disabled {
 .xy .hx,
 .xy .hy {
   position: absolute;
-  background: var(--paper);
+  /* U2 b (spec 8.12, Screen by screen): every XY pad's lines and handle are in the instrument's hue. */
+  background: var(--c, var(--paper));
 }
 .xy .hx {
   left: 0;
@@ -1298,7 +1313,7 @@ button:disabled {
   width: var(--hd);
   height: var(--hd);
   margin: calc(var(--hd) / -2) 0 0 calc(var(--hd) / -2);
-  background: var(--paper);
+  background: var(--c, var(--paper));
 }
 /* The axis names, like the readout, sit on a dark backing above the dot, so the dot never hides them (bundle 10 S1). */
 .xy .lx,
@@ -1329,6 +1344,8 @@ button:disabled {
   top: 6px;
   padding: 2px 4px;
   background: var(--ink);
+  /* The readout in the hue on the ground: the one hue text 8.12 allows (a live value tied to a hue control). */
+  color: var(--c, var(--paper));
   font-size: 13px;
   font-family: var(--display);
   font-weight: 400;
@@ -1776,9 +1793,6 @@ button:disabled {
   padding: 0 10px;
   min-width: 0;
 }
-.btn.seedbtn:disabled {
-  opacity: 0.55;
-}
 .lanerow .btn.seedbtn {
   flex: none;
   padding: 0 10px;
@@ -2003,8 +2017,6 @@ button:disabled {
 }
 .chip.more {
   color: var(--paper);
-  outline: var(--outline) solid var(--paper);
-  outline-offset: calc(-1 * var(--outline));
 }
 
 /* ---- Lead screens (P6, spec 8.5 and 8.6) ---- */
@@ -4002,4 +4014,25 @@ button:disabled {
     padding: 0 2px;
     font-size: 12px;
   }
+}
+
+/* U2 b (spec 8.12, Type): Back, New idea and an effect's name are options and items, Newsreader 400 in sentence case
+   (the v4 phone images); under 14 px Newsreader is 500. A slot's On and Off stay Anton. Sizes as they were. */
+.btn.seedbtn,
+.tog.fxbtn:not(.onoff),
+.tog.fxbtn.off:not(.onoff) {
+  font-family: var(--serif);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.layertab.adv .lanerow .btn.seedbtn,
+.seedrow.withfx .btn.seedbtn,
+.seedrow.withfx .tog.fxbtn:not(.onoff) {
+  font-weight: 500;
+}
+/* U2 b (spec 8.12: no side margin): on a phone the tab has no margin to take, so the seven-chip row sits in place. */
+.shell:not(.tablet) .pager.many {
+  margin-left: 0;
+  margin-right: 0;
 }

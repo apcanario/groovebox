@@ -158,7 +158,7 @@ function Buffers({ ctx, armed, choose }: { ctx: Ctx; armed: LatencyHint | null; 
           disabled={pos.playing && hint !== h}
           onClick={() => choose(h)}
         >
-          {armed === h && !pos.playing ? "Tap again" : name}
+          <span>{armed === h && !pos.playing ? "Tap again" : name}</span>
         </button>
       ))}
     </div>
@@ -309,7 +309,6 @@ function PagedMix({ ctx, sref, chosenPage, setPage }: { ctx: Ctx; sref: { curren
               key={id}
               id={`level:${id}`}
               label={INST_NAME[id]}
-              name={<InstName id={id} />}
               value={ctx.song.patches[id].level}
               min={0}
               max={1}

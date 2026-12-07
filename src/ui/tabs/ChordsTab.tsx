@@ -166,7 +166,7 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
                 setSel(sel - 1);
               }}
             >
-              Left
+              <span>Left</span>
             </button>
             <button
               class="btn"
@@ -179,10 +179,10 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
                 setSel(sel + 1);
               }}
             >
-              Right
+              <span>Right</span>
             </button>
             <button class="btn" id="chord-length" disabled={sel === null} onClick={() => sel !== null && commit(cycleLength(seq, sel))}>
-              {sel !== null ? lengthLabel(seq[sel].bars) : "Length"}
+              <span>{sel !== null ? lengthLabel(seq[sel].bars) : "Length"}</span>
             </button>
             <button
               class="btn danger"
@@ -195,7 +195,7 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
                 setSel(null);
               }}
             >
-              Remove
+              <span>Remove</span>
             </button>
           </div>
         </div>
