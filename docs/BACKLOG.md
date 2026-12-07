@@ -22,6 +22,7 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 12 | F5 (Done), F6 (Done), F7 (Done) | Phase 4: the harmony pad, Perform on the Y700, Signature. The bundle's player pass (F5, F6 and F7) remains |
 | 15 | U1, U2, U3, player pass (Done, then **reverted by R2**) | The signature look, built on 7 Dec 2026 and reverted the same day. Nothing of it is in the app |
 | 16 | Q1, Q2 (withdrawn, never run) | The signature look made usable. Withdrawn by Pedro, 7 Dec 2026 |
+| 20 | S2 | A new track every time: a vibe picked, rolled or drawn at launch plays a fresh take on that vibe (key, bpm, chords, lead and arp seeds), never the same fixed song |
 | 13 | G7, M9 | Retouch from notes; new jams on lead version 4, vibe by vibe, from the lab tally |
 | 14 | V4 (Done) | A Fable chat, built nothing: the signature look written into the spec (8.12 replaced, `docs/reviews/V4.md`), the `v4` reference set, bundle 15 written |
 | 17 | V5 (Done) | A Fable chat, built nothing: the look relaxed for use from Pedro's five screens (8.12 "Relaxed for use", `docs/reviews/V5.md`), bundle 16 written |
@@ -217,6 +218,31 @@ Q1 and Q2 were written by V5 and never run. **Withdrawn by Pedro on 7 Dec 2026**
 ## Bundle 18: the revert
 
 R2 is Done (7 Dec 2026; see Done). It had no row before it ran: Pedro asked for it in the V5 chat.
+
+## Bundle 19: the name and the store
+
+S1 is Done (7 Dec 2026; see Done in the changelog). It had no row before it ran: Pedro asked for it directly.
+
+## Bundle 20: a new track every time
+
+Asked by Pedro on 7 Dec 2026: "every time I open the app and I select a different style, or I go into a specific style by randomness because it selects a new one at random, the track that it plays is also random within the style, instead of it being a fixed track to start every style, because that is getting very boring very fast." Runs from the plain starter; needs no `Notes:` line. Read spec 8.2 and 10.1 in full first.
+
+### S2. A new track every time
+
+Today a vibe opens the same song every time: `styleSong` seeds every layer from `styleSeed(id)` (the vibe's id), and every section plays the chords written in the style file. A tap in the picker or on the vibe arrows (`loadVibe` → `vibeSong`) also keeps the file's key and bpm; only the launch draw, the dice and "Surprise me" (`rollVibe`) roll the key and bpm.
+
+- **Every way into a vibe draws a fresh take:** the launch, the dice, "Surprise me", a tile in the picker and the vibe arrows. One seed per draw, from the clock, through the seeded generator (never `Math.random()`); the draw rolls, in this order:
+  - **Key**, from the twelve (as `rollVibe` does now).
+  - **Bpm**, a whole number inside the vibe's `bpmRange` (default the file's bpm plus or minus 2).
+  - **Chords:** the style's mood stays (it is the vibe's colour). Each section's chords are drawn from the progressions of that mood that suit the vibe (`src/data/progressions/`, `vibes` includes the vibe), with the style file's own chords in the draw as one more choice. Sections that share chords in the style file share the drawn ones, so the song's shape (intro, groove, break, outro) holds. A vibe with no progression of its mood keeps its own chords; the reply lists which vibes those are.
+  - **Lead, arp and generative seeds:** a song seed from the draw replaces `styleSeed(id)` as the base of every layer seed, so leads, arps and Drift lines differ every time and stay in key and in the vibe's lead profile (both planners).
+- **What stays the style's,** because it is what makes the vibe that vibe: beats, bass and synth rhythms, patches, effects, mix, the drop and Morph recipes, the lead style and profile, Colour's limits. For Pedro's veto: drawing beats or bass rhythms too.
+- **The fixed song stays for scripts.** `styleSong` and `vibeSong` keep returning the file's song exactly, seeded from the id: `#lab`, the audits, `npm run knobs`, `npm run table`, `otherVibes.test.ts` and the M4 fixtures use them unchanged. The draw is a new function beside them. The smoke and `tools/shots.py` get the fixed song through one switch the app reads (a URL flag or a storage key, the builder's choice, named in the README's Run it), so every smoke fingerprint and every drop measurement is unchanged by this row.
+- **Saved jams** store what was drawn and replay it note for note; nothing about a saved song changes. "This jam's vibe" in the borrowing picker borrows from the jam as it is, not from a new draw.
+- **Spec:** 8.2 ("A style is a complete starting point") and 10.1 gain one line each: a vibe opens a fresh take every time, what is drawn and what stays; 10.2's "the other ten keep their sound" now reads: their sound as written in the file is kept for the fixed song the scripts play; a new jam of any vibe is a fresh take (Pedro, 7 Dec 2026).
+- **Slices:** a, the draw (`src/music/`) and its tests; b, the UI paths and the scripts' switch; c, the Done-when tests and README. Smoke part `vibes` in slice b, once; the close's full smoke covers the rest.
+
+**Done when:** for each of the 25 vibes, 20 draws with different seeds give at least 15 different songs (key, bpm, chords and layer seeds compared), and the same seed gives the same song (tested); every drawn song validates, keeps the style's mood, beats, bass and synth rhythms, patches and lead style, and has its bpm inside the range and every chord a degree of its key (tested); a vibe with progressions of its mood draws chords other than the file's on some seeds (tested, per vibe, the vibes without listed); the picker tile, the arrows, the dice, "Surprise me" and the launch all go through the draw (tested on the UI path); `styleSong`, `vibeSong` and `rollVibe`'s callers outside the UI are unchanged and `otherVibes.test.ts` is unedited; the scripts' switch gives the fixed song and the full smoke passes with no threshold changed; a saved drawn jam reloads identical (tested); spec 8.2, 10.1 and 10.2 and README's "What it does today" and Status are updated; `check` and `smoke` pass.
 
 ## Bundle 13: retouch
 
