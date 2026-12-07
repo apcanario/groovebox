@@ -23,6 +23,7 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | The signature look, reference set (`v4`): three phone screens (390 x 844), the desk (1280 x 800), tablet portrait (800 x 1280) | `../design/look/groovebox-v4-*.jpg` | 6 Dec 2026 |
 | `v4` source (needs Playwright, Anton, and Newsreader and Material Symbols from npm, outside the repo) | `../design/look/gen_v4.py` | 6 Dec 2026 |
 | V4's Newsreader test: Advanced Layer at 360 x 640 and the desk at 1280 x 800, small Newsreader at weight 400 and 500 | `../design/look/type-test/` | 6 Dec 2026 |
+| The APK of the build before the signature look: `main` at `7d421be` (app source as at `60328a3`), from the `apk.yml` run of 7 Dec 2026, debug-signed with the repo's key; sha256 `5d551519…a056238`. Kept so the old look can be installed again | `apk/groovebox-debug-2026-12-07-7d421be-before-signature-look.apk` | 7 Dec 2026 |
 | V4's record: what was read, what each overridden sentence became, the type test, choices, requests | `../reviews/V4.md` | 6 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.
