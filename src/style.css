@@ -12,6 +12,11 @@
   font-weight: 400;
   font-display: block;
   src: url("./assets/anton-latin-400.woff2") format("woff2");
+  /* Anton's own box is 1.5 em tall (ascent 1.18, descent 0.33) for capitals 0.86 em tall. Anton is set only in
+     capitals here, so its box is drawn to them: 1 em, the capitals centred, as Newsreader's box is 1 em. */
+  ascent-override: 92%;
+  descent-override: 8%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: "Newsreader";
@@ -2598,11 +2603,17 @@ button:disabled {
   outline: 2px solid var(--pistachio);
   outline-offset: -2px;
 }
-/* T3 (spec 9.5): a pad of the playing section pulses with its instrument's level meter (--m, from the motion loop). */
+/* Spec 8.12 (9.5): a pad whose instrument sounds carries a 4 px ink bar on its right edge, as tall as the
+   instrument's level (--m, from the motion loop), moved by a transform only. */
 .deskgrid .cell .pulse {
   position: absolute;
-  inset: 0;
-  display: none;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 4px;
+  background: var(--ink);
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--m, 0));
   pointer-events: none;
 }
 .still .deskgrid .cell .pulse {

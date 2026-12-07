@@ -1508,7 +1508,8 @@ def _mid(page, sel: str):
 
 PULSE = """() => [...document.querySelectorAll('.deskgrid .cell.live.on .pulse')].map((p) => {
   const s = getComputedStyle(p);
-  return s.display === 'none' ? -1 : Number(s.opacity);
+  // U1 (spec 8.12): the level is a 4 px ink bar scaled by the level, not an opacity.
+  return s.display === 'none' ? -1 : new DOMMatrix(s.transform === 'none' ? undefined : s.transform).d;
 })"""
 
 
