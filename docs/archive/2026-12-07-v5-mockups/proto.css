@@ -1,0 +1,32 @@
+:root{--ink-2:#211f1c;--ink-3:#35322d;--line:#5c574e;--salmon-dim:#683d37;--mint-dim:#1f5648;--sky-dim:#294663;--violet-dim:#473c62;--mustard-dim:#68511a;}
+/* 1. raised: what can be pressed */
+.btn:not(.on):not(:disabled):not(.idea),.tile.off,.cell.off,.tog.off,.sec:not(.playing):not(.pending),.chip.off:not(.locked),.rowhead,.hstop:not(.on):not(.none),.degree,.pill.drag,.rec.off,.tab:not(.on),.seg button:not(.on),.hlane,.dial,.mode:not(.on),.modes button:not(.on){background:var(--ink-2);}
+.btn:disabled:not(.idea),.chip.locked{background:var(--ink);}
+.step:not(.playing):not(.sel):not(.on){background:var(--ink-3);}
+.hlane.wide{background:var(--ink-3);}
+.hlane.hit{background:var(--paper);}
+/* 2. inner rules in --line, groups closed in paper */
+.hdr,.modesw,.vibectl,.nowlist,.grid,.playtab .grid,.droprow,.secs,.top,.hcolour,.hchips,.dials,.modes,.seedrow,.fxrow,.seg.pager,.tabs{background:var(--line);}
+.hlane + .hlane::after{background:var(--line);}
+.hdr,.secs,.top{box-shadow:inset 0 2px 0 var(--paper), inset 0 -2px 0 var(--paper);}
+.tabs{box-shadow:inset 0 2px 0 var(--paper);gap:2px;}
+.lane .bl{border-left-color:var(--line);opacity:1;}
+/* 4. instrument icons in their hue */
+.tab[data-tab="drums"]:not(.on) svg{color:var(--salmon)}.tab[data-tab="bass"]:not(.on) svg{color:var(--mint)}.tab[data-tab="synth"]:not(.on) svg{color:var(--sky)}.tab[data-tab="layer1"]:not(.on) svg{color:var(--violet)}.tab[data-tab="layer2"]:not(.on) svg{color:var(--mustard)}
+.rowhead svg{color:var(--c)}
+/* 5. the playing column */
+.playtab .grid .cell.off.live{background:var(--ink-3);}
+.playtab .grid .cell.on:not(.live):not(.pending)[data-cell$=":drums"]{background:var(--salmon-dim)}
+.playtab .grid .cell.on:not(.live):not(.pending)[data-cell$=":bass"]{background:var(--mint-dim)}
+.playtab .grid .cell.on:not(.live):not(.pending)[data-cell$=":synth"]{background:var(--sky-dim)}
+.playtab .grid .cell.on:not(.live):not(.pending)[data-cell$=":layer1"]{background:var(--violet-dim)}
+.playtab .grid .cell.on:not(.live):not(.pending)[data-cell$=":layer2"]{background:var(--mustard-dim)}
+.playtab .grid .cell{position:relative;overflow:hidden;}
+.playtab .grid .cell[data-cell$=":drums"]:not(.pending)::before{position:absolute;top:0;left:0;right:0;height:16px;background:var(--line);color:var(--paper);font:400 11px/16px var(--display);text-align:center;z-index:1}
+.cell[data-cell="0:drums"]::before{content:"A"}.cell[data-cell="1:drums"]::before{content:"B"}.cell[data-cell="2:drums"]::before{content:"C"}.cell[data-cell="3:drums"]::before{content:"D"}
+.playtab .grid .cell.live[data-cell$=":drums"]:not(.pending)::before{background:var(--pistachio);color:var(--ink)}
+.playtab .grid .cell.live[data-cell$=":layer2"]:not(.pending)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--pistachio)}
+/* 6. lanes: only a note of four steps or less turns paper */
+.lane .n::after{transform:scaleX(calc(clamp(0, (var(--p16) - var(--s)) * 1000 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 1000, 1) * clamp(0, (4.01 - (var(--e) - var(--s))) * 1000, 1)));}
+.hbody,.hpad{background:var(--paper);}
+.playtab .grid{box-shadow:0 2px 0 var(--paper);}
