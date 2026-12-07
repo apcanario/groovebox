@@ -36,7 +36,7 @@ function ColourStrip({ ctx }: { ctx: Ctx }) {
             disabled={!mood}
             onClick={() => engine.setColour(stop)}
           >
-            {mood && <span>{MOOD_TABLE[mood].simple}</span>}
+            {mood ? <span>{MOOD_TABLE[mood].simple}</span> : <span class="hdash">–</span>}
           </button>
         );
       })}
@@ -144,7 +144,7 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
             data-lane={l.midi}
             data-wide={l.wide ? "1" : "0"}
           >
-            {l.wide && <span>{l.label}</span>}
+            {l.wide && <LaneLabel label={l.label} />}
           </div>
         ))}
         {dot && <i class="hdot" style={{ left: `${dot.expression * 100}%`, bottom: `${dot.height * 100}%` }} aria-hidden="true" />}
@@ -167,7 +167,7 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
           </button>
         ))}
         <button class="chip tog off locked" disabled aria-label="Bass never follows the pad" data-follow="bass">
-          Bass
+          <span>Bass</span>
         </button>
         <button
           class={`chip tog latch ${state.latch ? "on" : "off"}`}
@@ -186,5 +186,16 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/** A wide lane's label (spec 8.12): the note in Anton, its role in Newsreader ("F" and "root"). */
+function LaneLabel({ label }: { label: string }) {
+  const [note, role] = label.split(" · ");
+  return (
+    <span>
+      <b>{note}</b>
+      {role && <small>{role}</small>}
+    </span>
   );
 }

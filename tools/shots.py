@@ -326,6 +326,196 @@ PLAY_PLACE = r"""() => {
 }"""
 
 
+# U2 a (spec 8.12, "Colours", "States", "Motion" and "Screen by screen"; U2 Done-when): on the phone's Play tab, in both
+# modes and with the harmony pad, every element's computed colours (text, fill, edges, outline, SVG fill and stroke, and
+# the fills of ::before and ::after) are the two neutrals or a hue the element may carry, and no other value: an
+# instrument's lane, tile, row or cell only its own hue (its --c); the vibe control and the transport only red; DROP
+# only mustard; the strip only pistachio (the playing section); the harmony pad only pistachio, on "Now"; the header,
+# Morph and the Harmony switch none. Then the state tables, by class and computed fill: DROP (rest, armed or waiting,
+# build, on, wind-down), the four section states, the three instrument states, the vibe control, Morph and Harmony.
+PLAY_HUES = r"""() => {
+  const NAMES = ['ink', 'paper', 'salmon', 'mint', 'sky', 'violet', 'mustard', 'red', 'pistachio'];
+  const tok = {};
+  for (const n of NAMES) {
+    const d = document.createElement('i');
+    d.style.color = `var(--${n})`;
+    document.body.appendChild(d);
+    tok[getComputedStyle(d).color] = n;
+    d.remove();
+  }
+  const name = (c) => (!c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c) ? null : tok[c] || `a colour outside the tokens (${c})`);
+  const hueOf = (el) => {
+    const v = getComputedStyle(el).getPropertyValue('--c').trim();
+    if (!v) return null;
+    const d = document.createElement('i');
+    d.style.color = v;
+    document.body.appendChild(d);
+    const c = getComputedStyle(d).color;
+    d.remove();
+    return tok[c] || null;
+  };
+  const INST = ['salmon', 'mint', 'sky', 'violet', 'mustard'];
+  const bad = [];
+  const tab = document.querySelector('.playtab');
+  if (!tab) return { bad: ['no Play tab'], drop: null };
+  const where = (el) => {
+    if (el.closest('.hpad')) return { what: 'the harmony pad', ok: el.closest('.hnow') ? ['pistachio'] : [] };
+    if (el.closest('.vibectl')) return { what: 'the vibe control', ok: ['red'] };
+    if (el.closest('.top')) return { what: 'the transport', ok: ['red'] };
+    if (el.closest('#drop')) return { what: 'DROP', ok: ['mustard'] };
+    if (el.closest('#morph')) return { what: 'Morph', ok: [] };
+    if (el.closest('#harmony')) return { what: 'the Harmony switch', ok: [] };
+    if (el.closest('.secs')) return { what: 'the strip', ok: ['pistachio'] };
+    if (el.closest('.hdr')) return { what: 'the header', ok: [] };
+    const own = el.closest('[data-now], [data-row], [data-cell], .lane, [data-lane]');
+    const h = own ? hueOf(own) : null;
+    return { what: 'an instrument', ok: h && INST.includes(h) ? [h] : [] };
+  };
+  const roots = [document.querySelector('.hdr'), tab, document.querySelector('.secs'), document.querySelector('.top')].filter(Boolean);
+  const seen = new Set();
+  for (const r of roots)
+    for (const el of [r, ...r.querySelectorAll('*')]) {
+      if (seen.has(el) || !el.getClientRects().length) continue;
+      seen.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden') continue;
+      const w = where(el);
+      const got = [['text', cs.color], ['fill', cs.backgroundColor]];
+      for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${s}Width`]) > 0) got.push([`edge`, cs[`border${s}Color`]]);
+      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) got.push(['outline', cs.outlineColor]);
+      if (el instanceof SVGElement) got.push(['svg fill', cs.fill.startsWith('rgb') ? cs.fill : null], ['svg stroke', cs.stroke.startsWith('rgb') ? cs.stroke : null]);
+      for (const p of ['::before', '::after']) {
+        const ps = getComputedStyle(el, p);
+        if (ps.content !== 'none' && ps.display !== 'none') got.push([`${p} fill`, ps.backgroundColor]);
+      }
+      for (const [k, c] of got) {
+        const n = name(c);
+        if (!n || n === 'ink' || n === 'paper') continue;
+        if (!w.ok.includes(n)) {
+          const id = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+          bad.push(`${w.what}: ${id} has ${n} as its ${k} (allowed: ${w.ok.join(', ') || 'no hue'})`);
+        }
+      }
+    }
+  const fill = (el, p) => name(getComputedStyle(el, p).backgroundColor);
+  const txt = (el) => name(getComputedStyle(el).color);
+  const hatched = (el) => {
+    const b = getComputedStyle(el, '::before'), a = getComputedStyle(el, '::after');
+    return b.content !== 'none' && b.backgroundImage.includes('repeating-linear-gradient') && a.content !== 'none' && fill(el, '::after') === 'ink';
+  };
+  const show = (el) => (el.id ? `#${el.id}` : `${el.className}`);
+  // DROP (8.12 Motion): rest mustard with ink; armed or waiting, the hatched frame with its words in paper; build and
+  // wind-down the mustard hatch under a paper fill, the words in ink; on, paper with ink. Four ink segments at rest
+  // and armed; as many as the bars left during the build and wind-down; none at 55%.
+  const d = document.querySelector('#drop');
+  let drop = null;
+  if (d) {
+    const phase = d.dataset.drop, pending = d.classList.contains('pending');
+    drop = pending ? `${phase}-pending` : phase;
+    const hatch = d.querySelector('.dhatch'), f = d.querySelector('.dfill');
+    const segs = [...d.querySelectorAll('.segs i')].map((i) => getComputedStyle(i).opacity);
+    const lit = d.querySelectorAll('.segs i.lit').length;
+    if (segs.some((o) => o !== '0' && o !== '1')) bad.push(`DROP: a segment at opacity ${segs.join(', ')} (spec 8.12: in ink, counting down)`);
+    const shown = segs.filter((o) => o === '1').length;
+    if (pending) {
+      if (!hatched(d) || txt(d) !== 'paper' || hueOf(d) !== 'mustard') bad.push(`DROP ${drop}: not the mustard hatched frame with its words in paper`);
+    } else if (phase === 'off') {
+      if (fill(d) !== 'mustard' || txt(d) !== 'ink') bad.push(`DROP at rest: fill ${fill(d)}, text ${txt(d)}, not mustard with ink`);
+    } else if (phase === 'on') {
+      if (fill(d) !== 'paper' || txt(d) !== 'ink') bad.push(`DROP on: fill ${fill(d)}, text ${txt(d)}, not paper with ink`);
+    } else if (phase === 'build' || phase === 'wind') {
+      const img = getComputedStyle(hatch).backgroundImage;
+      if (!/repeating-linear-gradient/.test(img) || fill(f) !== 'paper' || txt(d) !== 'ink')
+        bad.push(`DROP ${phase}: not the mustard hatch (${img.slice(0, 40)}) under a paper fill (${fill(f)}), words in ink (${txt(d)})`);
+    }
+    const want = phase === 'off' ? 4 : lit;
+    if (shown !== want) bad.push(`DROP ${drop}: ${shown} segments shown, ${want} expected`);
+  }
+  // The section strip (8.12 States): playing pistachio, next bar the pistachio hatched frame, editing paper, off ground.
+  for (const s of document.querySelectorAll('.secs .sec')) {
+    const c = s.classList, f = fill(s);
+    if (c.contains('pending')) {
+      if (!hatched(s) || hueOf(s) !== 'pistachio' || txt(s) !== 'paper') bad.push(`strip: ${show(s)} waiting is not the pistachio hatched frame with paper words`);
+    } else if (c.contains('playing')) {
+      if (f !== 'pistachio' || txt(s) !== 'ink') bad.push(`strip: the playing section ${show(s)} is ${f} with ${txt(s)}, not pistachio with ink`);
+    } else if (c.contains('edit')) {
+      if (f !== 'paper' || txt(s) !== 'ink') bad.push(`strip: the edited section ${show(s)} is ${f}, not paper with ink`);
+    } else if (f !== 'ink' || txt(s) !== 'paper') bad.push(`strip: an off section ${show(s)} is ${f} with ${txt(s)}, not ground with paper`);
+  }
+  // Instruments (8.12 States): on their hue with ink, off ground with paper, next bar the hue's hatched frame (a tile
+  // with words) or hatched whole (a pad of the grid), its words in paper.
+  for (const t of document.querySelectorAll('[data-now], [data-cell]')) {
+    const c = t.classList, f = fill(t), h = hueOf(t);
+    if (!INST.includes(h)) bad.push(`${show(t)}: --c is ${h}, not an instrument's hue`);
+    if (c.contains('pending')) {
+      const b = getComputedStyle(t, '::before');
+      if (!b.backgroundImage.includes('repeating-linear-gradient')) bad.push(`${t.dataset.now || t.dataset.cell}: waiting, not hatched`);
+      if (t.dataset.now && (!hatched(t) || txt(t) !== 'paper')) bad.push(`${t.dataset.now}: waiting, not the hatched frame with paper words`);
+    } else if (c.contains('on')) {
+      if (f !== h || txt(t) !== 'ink') bad.push(`${t.dataset.now || t.dataset.cell}: on is ${f} with ${txt(t)}, not ${h} with ink`);
+    } else if (f !== 'ink' || txt(t) !== 'paper') bad.push(`${t.dataset.now || t.dataset.cell}: off is ${f} with ${txt(t)}, not ground with paper`);
+  }
+  for (const r of document.querySelectorAll('[data-row]'))
+    if (fill(r) !== 'ink' || txt(r) !== 'paper') bad.push(`row head ${r.dataset.row}: ${fill(r)} with ${txt(r)}, not ground with paper`);
+  // The vibe control (8.12): ground arrows and dice; the name a red tile, or the red hatched frame while it waits.
+  const v = document.querySelector('#vibe-open');
+  if (v) {
+    if (v.classList.contains('pending')) {
+      if (!hatched(v) || hueOf(v) !== 'red' || txt(v) !== 'paper') bad.push('vibe control: waiting, not the red hatched frame with paper words');
+    } else if (v.classList.contains('on') ? fill(v) !== 'red' || txt(v) !== 'ink' : fill(v) !== 'ink' || txt(v) !== 'paper')
+      bad.push(`vibe control: the name (${v.classList.contains('on') ? 'a vibe' : 'no vibe'}) is ${fill(v)} with ${txt(v)}`);
+    for (const a of document.querySelectorAll('.vibectl .varrow')) if (fill(a) !== 'ink') bad.push(`vibe control: ${a.id} is ${fill(a)}, not ground`);
+  }
+  const m = document.querySelector('#morph');
+  if (m) {
+    const on = m.dataset.morph === 'on';
+    if (fill(m) !== (on ? 'paper' : 'ink')) bad.push(`Morph ${m.dataset.morph}: ${fill(m)}`);
+  }
+  const hs = document.querySelector('#harmony');
+  if (hs && fill(hs) !== (hs.dataset.harmony === 'on' ? 'paper' : 'ink')) bad.push(`Harmony switch ${hs.dataset.harmony}: ${fill(hs)}`);
+  // The harmony pad (8.12): Now on pistachio, Next on the ground; lanes ground, paper under a finger; Colour stops
+  // ground, the one in use paper, a stop with no mood a ground tile with a dash at 55%; chips paper when on, Bass at 55%.
+  const pad = document.querySelector('.hpad');
+  if (pad) {
+    const now = pad.querySelector('.hnow'), next = pad.querySelector('.hnext');
+    if (!now || fill(now) !== 'pistachio' || txt(now) !== 'ink') bad.push('harmony pad: "Now" is not on a pistachio tile in ink');
+    if (next && fill(next) !== 'ink') bad.push(`harmony pad: "Next" is on ${fill(next)}, not the ground`);
+    for (const l of pad.querySelectorAll('.hlane')) {
+      const want = l.classList.contains('hit') ? 'paper' : 'ink';
+      if (fill(l) !== want) bad.push(`harmony pad: lane ${l.dataset.lane} is ${fill(l)}, not ${want}`);
+    }
+    for (const st of pad.querySelectorAll('.hstop')) {
+      const c = st.classList;
+      if (c.contains('none')) {
+        const dash = st.querySelector('.hdash');
+        if (fill(st) !== 'ink' || !dash || dash.textContent !== '–' || getComputedStyle(dash).opacity !== '0.55' || getComputedStyle(st).opacity !== '1')
+          bad.push(`harmony pad: the stop ${st.dataset.colour} with no mood is not a ground tile with a dash at 55%`);
+      } else if (c.contains('pending')) {
+        if (fill(st, '::after') !== 'ink' || txt(st) !== 'paper') bad.push(`harmony pad: the waiting stop ${st.dataset.colour} has no ground centre with paper words`);
+      } else if (fill(st) !== (c.contains('on') ? 'paper' : 'ink')) bad.push(`harmony pad: the stop ${st.dataset.colour} is ${fill(st)}`);
+    }
+    for (const ch of pad.querySelectorAll('.hchips .chip')) {
+      const lock = ch.classList.contains('locked');
+      const want = !lock && ch.classList.contains('on') ? 'paper' : 'ink';
+      if (fill(ch) !== want) bad.push(`harmony pad: chip ${ch.dataset.follow || 'latch'} is ${fill(ch)}, not ${want}`);
+      if (lock && (getComputedStyle(ch).opacity !== '1' || getComputedStyle(ch.firstElementChild).opacity !== '0.55'))
+        bad.push('harmony pad: Bass is not its content at 55% on an unchanged tile');
+    }
+  }
+  return { bad, drop };
+}"""
+# U2 a: the DROP states the walks met on the Play tab (PLAY_HUES checked each); the run fails if one was never met.
+PLAY_DROP_SEEN: set = set()
+PLAY_DROP_WANT = {"off", "off-pending", "build", "on", "on-pending", "wind"}
+
+
+def play_hues(page, where: str, failures: list) -> None:
+    got = page.evaluate(PLAY_HUES)
+    for b in got["bad"]:
+        failures.append(f"{where}: {b}")
+    if got["drop"]:
+        PLAY_DROP_SEEN.add(got["drop"])
+
 # F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height, measured by the
 # walks (HARMONY_SIZES). Slice c: a wide lane under 48 px fails the run at every size but a phone under Pedro's floor
 # (HARMONY_FLOOR, a Samsung S25+ class screen, 384 x 832 CSS px): 360 x 640 is printed, not held to it.
@@ -577,6 +767,8 @@ class Walk:
             SEND_SIZES[size] += n
             for b in bad:
                 self.failures.append(f"{where}: {b}")
+        if size in SIZES and "-play" in label:
+            play_hues(self.page, where, self.failures)
         if label.startswith("simple"):
             for b in simple_words(self.page):
                 self.failures.append(f"{where}: {b}")
@@ -1198,6 +1390,9 @@ def walk_live(page, failures: list, out_dir: str | None) -> int:
     for state, press in (("build", True), ("on", False), ("wind", True)):
         if press:
             page.click("#drop")
+            # U2 a: DROP waiting for the bar line (armed, or the wind-down called), checked by PLAY_HUES at once.
+            _settle(page)
+            play_hues(page, f"live walk: DROP pressed toward {state}", failures)
         if not _wait(page, f"{E}.dropShown().phase === {state!r}", bar_s * 6 + 2):
             failures.append(f"live walk: DROP never reached {state!r} (it shows {page.evaluate(f'{E}.dropShown().phase')!r})")
             continue
@@ -2213,6 +2408,9 @@ def main() -> int:
     if not lab_only:
         print("send bars measured at 0, 50 and 100: " + ", ".join(f"{w}x{h} {k}" for (w, h), k in SEND_SIZES.items()))
         failures += [f"{w}x{h}: no send bar measured (C47)" for (w, h), k in SEND_SIZES.items() if not k]
+    if not lab_only:
+        print("DROP states checked on the Play tab: " + ", ".join(sorted(PLAY_DROP_SEEN)))
+        failures += [f"U2 a: DROP was never checked {st!r} on the Play tab (PLAY_HUES)" for st in sorted(PLAY_DROP_WANT - PLAY_DROP_SEEN)]
     if failures:
         print("SHOTS FAILED")
         for f in failures:

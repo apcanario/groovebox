@@ -189,7 +189,7 @@ describe("shapes (spec 8.12)", () => {
   /** The rules allowed a gradient: the hatch (next bar, DROP's build, a Colour stop waiting) and the XY pad's dot grid. */
   const HATCHED = [
     ".sec.pending::before, .tile.pending::before, .cell.pending::before, .tog.pending::before",
-    ".drop.build .dfill",
+    ".drop.build .dhatch, .drop.wind .dhatch",
     ".drop.pending::before",
     ".hstop.pending",
   ];
@@ -435,5 +435,57 @@ describe("text fit with both faces (spec 8.12)", () => {
       expect(textPx(ch)).toBeLessThanOrEqual(Math.max(anton[ch], newsreader[ch]) + 0.25);
     }
     expect(ELLIPSIS_PX).toBeGreaterThanOrEqual(7.5);
+  });
+});
+
+/**
+ * U2 a (spec 8.12, "Screen by screen" and "Motion"): Play, the vibe control, DROP and Morph, the harmony pad, read from
+ * the stylesheet's rules. The computed colours of every element on those screens, in every DROP state, are checked in
+ * the browser by tools/shots.py's PLAY_HUES.
+ */
+describe("Play, DROP and the harmony pad (spec 8.12, U2 a)", () => {
+  const body = (sel: string): string => {
+    const b = blocks(CSS).filter((x) => x.sel.replace(/\s+/g, " ") === sel);
+    expect(b.length, sel).toBeGreaterThan(0);
+    return b.map((x) => x.body).join(";");
+  };
+  it("a queued tile, cell or switch keeps its words in paper, never in its hue (a hue on the ground is a live value only)", () => {
+    for (const b of blocks(CSS).filter((x) => /\.(tile|cell|tog|sec|hstop)[^,]*\.pending/.test(x.sel)))
+      expect(b.body, b.sel).not.toMatch(/(^|[;\s])color:\s*var\(--c\)/);
+    expect(body(".tile.pending > span")).toMatch(/color: var\(--paper\)/);
+  });
+  it("row heads are ground tiles with paper words", () => {
+    const r = body(".rowhead");
+    expect(r).toMatch(/background: var\(--ink\)/);
+    expect(r).toMatch(/(^|[;\s])color: var\(--paper\)/);
+  });
+  it("DROP: four ink segments that count down (none at 55%), paper when on, the hatch under a paper fill a bar at a time", () => {
+    expect(body(".drop .segs i")).toMatch(/opacity: 0;/);
+    expect(body(".drop .segs i.lit, .drop.off .segs i")).toMatch(/opacity: 1;/);
+    expect(body(".drop.on")).toMatch(/background: var\(--paper\)[\s\S]*color: var\(--ink\)/);
+    expect(body(".drop.build .dfill, .drop.wind .dfill")).toMatch(/background: var\(--paper\)/);
+    // A bar at a time: the fill reads the bar index only, never the place in the bar (--p).
+    for (const sel of [".drop.build .dfill", ".drop.wind .dfill"]) {
+      expect(body(sel)).toMatch(/--di/);
+      expect(body(sel)).not.toMatch(/--p\b/);
+    }
+  });
+  it("the transport's units sit beside their numbers, in Newsreader 500", () => {
+    expect(body(".pill")).toMatch(/flex-direction: row/);
+    expect(body(".pill span")).toMatch(/font-family: var\(--serif\)[\s\S]*font-weight: 500/);
+  });
+  it("the vibe control's tiles sit on paper rules", () => {
+    expect(body(".vibectl")).toMatch(/background: var\(--paper\)/);
+  });
+  it("the harmony pad: Now on pistachio, Next on the ground; lanes on rules; a stop with no mood a dash at 55%; Bass's content at 55%", () => {
+    expect(body(".hstrip .hnow")).toMatch(/background: var\(--pistachio\)[\s\S]*color: var\(--ink\)/);
+    expect(body(".hstrip .hnext")).toMatch(/background: var\(--ink\)/);
+    expect(body(".hlane + .hlane::after")).toMatch(/background: var\(--paper\)/);
+    expect(body(".hstop.none .hdash")).toMatch(/opacity: 0.55/);
+    expect(body(".hstop.none, .hstop.none:disabled")).toMatch(/opacity: 1/);
+    expect(body(".hchips .chip.locked > span")).toMatch(/opacity: 0.55/);
+    expect(body(".hchips .chip.locked:disabled")).toMatch(/opacity: 1/);
+    const harmony = Object.entries(SOURCES).find(([p]) => p.endsWith("/harmony.tsx"))?.[1] ?? "";
+    expect(harmony).toMatch(/class="hdash">–</);
   });
 });

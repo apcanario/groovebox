@@ -174,7 +174,7 @@ button:disabled {
 .tog.on.pending {
   position: relative;
   isolation: isolate;
-  color: var(--c);
+  color: var(--paper);
 }
 .sec.pending::before,
 .tile.pending::before,
@@ -290,15 +290,17 @@ button:disabled {
   border-radius: 50%;
   border: var(--outline) solid var(--red);
 }
+/* U2 a (C66 S4, spec 8.12 Type and the v4 phone images): the unit sits beside its number, not under it. */
 .pill {
   height: 52px;
   min-width: 56px;
   background: var(--ink);
   padding: 0 10px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 5px;
   text-align: left;
   flex: none;
 }
@@ -757,18 +759,19 @@ button:disabled {
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
+/* U2 a (spec 8.12, Type): a tile's sub-label (what an instrument plays, "All 25 vibes", "Next bar") is Newsreader 500,
+   sentence case. */
 .tile > span {
-  font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-size: 12.5px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
 }
 .tile.on {
   color: var(--ink);
 }
 .tile.pending > span {
-  color: var(--c);
+  color: var(--paper);
 }
 .tile.pending b {
   color: var(--paper);
@@ -781,11 +784,13 @@ button:disabled {
   gap: var(--rule);
   grid-template-rows: repeat(5, minmax(48px, 1fr));
 }
+/* U2 a (spec 8.12, Advanced Play): row heads are ground tiles, the icon and the name in paper (a hue on the ground is
+   only for a live value). */
 .rowhead {
   min-height: var(--hit);
   min-width: 0;
   background: var(--ink);
-  color: var(--c);
+  color: var(--paper);
   font-size: 13px;
   font-family: var(--display);
   font-weight: 400;
@@ -1785,12 +1790,11 @@ button:disabled {
   flex: none;
   display: grid;
   /* F1 (spec 10.1): the dice, then the arrows either side of the vibe's name; the dice stands a little apart. */
-  grid-template-columns: calc(var(--hit) + 6px) var(--hit) minmax(0, 1fr) var(--hit);
+  /* U2 a (spec 8.12): ground tiles on paper rules; the 6 px that set the dice apart is given to the name, which stretches. */
+  grid-template-columns: var(--hit) var(--hit) minmax(0, 1fr) var(--hit);
   gap: var(--rule);
   margin-bottom: 10px;
-}
-.vibectl .vdice {
-  margin-right: 6px;
+  background: var(--paper);
 }
 /* F1: with the dice beside the arrows, a phone under 400 px wide drops "All 25 vibes", so the vibe's name keeps its size. */
 @media (max-width: 399.98px) {
@@ -2225,9 +2229,9 @@ button:disabled {
 
 /* ---- P10: the DROP button (spec 8.9, 8.12) ---- */
 /*
- * A full-width yellow tile with its icon and four bar segments. Build: a dark tile filling from the left with marching
- * stripes, segments and number counting down. On: lit, with a slow wide band (once over four bars). Wind-down: the
- * fill drains. Queued for the next bar (armed, cancel, wind-down called): the hatched frame, marching on --beat. Only
+ * A full-width mustard tile with its icon and four bar segments in ink (U2 a, spec 8.12 Motion). Build: the mustard
+ * hatch marching, a paper fill growing from the left a bar at a time, segments and number counting down. On: paper,
+ * the word in ink. Wind-down: the paper fill shrinks back a bar at a time over the hatch. Queued for the next bar (armed, cancel, wind-down called): the hatched frame, marching on --beat. Only
  * transforms and background position move (U1 c: the beat ring is gone).
  */
 .droprow {
@@ -2292,9 +2296,11 @@ button:disabled {
 .drop .segs i {
   width: 9px;
   background: currentColor;
-  opacity: 0.55;
+  opacity: 0;
 }
-.drop .segs i.lit {
+/* U2 a (spec 8.12, C66 M8): four segments in ink that count down; at rest and armed all four show; a bar gone is gone. */
+.drop .segs i.lit,
+.drop.off .segs i {
   opacity: 1;
 }
 .drop .dfill {
@@ -2304,21 +2310,47 @@ button:disabled {
   pointer-events: none;
   transform: translateX(-100%);
 }
-.drop.build,
-.drop.wind,
 .drop.off.pending {
   background: var(--ink);
   color: var(--paper);
 }
-.drop.build .dfill {
+/* On (spec 8.12, Motion): paper, its word in ink. */
+.drop.on {
+  background: var(--paper);
+  color: var(--ink);
+}
+/* Build and wind-down (spec 8.12, Motion): the tile is the mustard hatch, marching; a paper fill (.dfill) grows over it
+   from the left a bar at a time (build) or shrinks back a bar at a time (wind-down); the word and segments in ink. */
+.drop.build .dhatch,
+.drop.wind .dhatch {
   background: repeating-linear-gradient(135deg, var(--mustard) 0 5px, var(--ink) 5px 11px);
   background-size: 15.556px 15.556px;
   background-position: calc(var(--beat) * 15.556px) 0;
-  transform: translateX(calc(((var(--di) + var(--p)) / var(--dl) - 1) * 100%));
 }
+.drop .dhatch {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.drop.build,
+.drop.wind {
+  background: var(--ink);
+  color: var(--ink);
+}
+.drop.build .dfill,
 .drop.wind .dfill {
   background: var(--paper);
-  transform: translateX(calc(-1 * (var(--di) + var(--p)) / var(--dl) * 100%));
+}
+.drop.build .dfill {
+  transform: translateX(calc((var(--di) + 1) / var(--dl) * 100% - 100%));
+}
+.drop.wind .dfill {
+  transform: translateX(calc(-1 * var(--di) / var(--dl) * 100%));
+}
+/* Waiting for the bar line: the words on the ground centre of the hatched frame are paper. */
+.drop.pending {
+  color: var(--paper);
 }
 .drop.pending::before {
   content: "";
@@ -2338,7 +2370,8 @@ button:disabled {
   background: var(--ink);
   pointer-events: none;
 }
-.still .drop.build .dfill,
+.still .drop.build .dhatch,
+.still .drop.wind .dhatch,
 .still .drop.pending::before {
   background-position: 0 0;
 }
@@ -2371,11 +2404,10 @@ button:disabled {
   height: 18px;
 }
 .tog.morph small {
-  font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-size: 12.5px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
   color: var(--paper);
 }
 .tog.morph.on small {
@@ -3612,31 +3644,44 @@ button:disabled {
 .inst .body > .hpad {
   height: 100%;
 }
+/* U2 a (spec 8.12, the harmony pad): the chord strip is two tiles: "Now" and its chord on pistachio, "Next" on the
+   ground, a paper rule between them; the words in Newsreader 500, the chords in Anton. */
 .hstrip {
   flex: none;
   height: 32px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 10px;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
   background: var(--ink);
   white-space: nowrap;
   overflow: hidden;
 }
-.hstrip span {
+.hstrip > span {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   min-width: 0;
+  padding: 0 10px;
+}
+.hstrip .hnow {
+  flex: none;
+  background: var(--pistachio);
+  color: var(--ink);
+}
+.hstrip .hnext {
+  flex: 1 1 auto;
+  background: var(--ink);
+  color: var(--paper);
+  border-left: var(--rule) solid var(--paper);
 }
 .hstrip small {
-  font-size: 11.5px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--paper);
+  font-size: 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
+  color: inherit;
 }
 .hstrip b {
   font-size: 16px;
@@ -3660,7 +3705,8 @@ button:disabled {
   width: 56px;
   display: flex;
   flex-direction: column-reverse;
-  gap: 2px;
+  gap: var(--rule);
+  background: var(--paper);
 }
 .hstop {
   --c: var(--paper);
@@ -3685,15 +3731,33 @@ button:disabled {
   text-transform: uppercase;
 }
 .hstop.pending {
+  position: relative;
+  isolation: isolate;
+  color: var(--paper);
   background-image: repeating-linear-gradient(135deg, var(--pistachio) 0 5px, var(--ink) 5px 11px);
   background-size: 15.556px 15.556px;
   background-position: calc(var(--beat) * 15.556px) 0;
 }
+/* A stop waiting for the bar line carries words: they keep a ground centre inside the 7 px hatched frame (spec 8.12). */
+.hstop.pending::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  background: var(--ink);
+  pointer-events: none;
+}
 .still .hstop.pending {
   background-position: 0 0;
 }
-.hstop.none {
+/* C61 b, C64 a (spec 8.12): a stop the vibe has no mood for is a ground tile with a dash at 55%. */
+.hstop.none,
+.hstop.none:disabled {
   background: var(--ink);
+  opacity: 1;
+}
+.hstop.none .hdash {
+  opacity: 0.55;
 }
 /* F5 second fix (spec 7: 48 px): where the lanes are shorter than five 48 px stops (360 x 640), the stops take two
    columns in three rows: darkest at the bottom left, home across both in the middle, brightest at the top right. */
@@ -3738,6 +3802,7 @@ button:disabled {
   background: var(--ink);
 }
 .hlane {
+  position: relative;
   flex-basis: 0;
   min-height: 0;
   display: flex;
@@ -3752,13 +3817,37 @@ button:disabled {
   background: var(--paper);
   color: var(--ink);
 }
+/* U2 a (spec 8.12): lanes are ground tiles separated by rules. The rule is drawn inside the upper lane's bottom edge, so
+   no lane moves or changes size. */
+.hlane + .hlane::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--rule);
+  background: var(--paper);
+  pointer-events: none;
+}
 .hlane span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* A wide lane's note in Anton, its role in Newsreader ("F" and "root"). */
+.hlane span b {
   font-size: 13px;
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
+}
+.hlane span small {
+  font-size: 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
 }
 .hdot {
   position: absolute;
@@ -3773,6 +3862,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--rule);
+  background: var(--paper);
 }
 .hchips .chip {
   --c: var(--paper);
@@ -3790,7 +3880,11 @@ button:disabled {
   font-weight: 400;
   text-transform: uppercase;
 }
-.hchips .chip.locked {
+/* Bass never follows: its content at 55%, the tile unchanged (spec 8.12, States). */
+.hchips .chip.locked:disabled {
+  opacity: 1;
+}
+.hchips .chip.locked > span {
   opacity: 0.55;
 }
 .hchips .chip.latch {

@@ -94,6 +94,8 @@ def drop_dom(page) -> dict:
       return { phase: b.dataset.drop, intent: b.dataset.intent, cls: b.className, lit: b.querySelectorAll('.segs i.lit').length,
         fill: m.m41 / Math.max(1, b.clientWidth), left: (b.querySelector('.dleft') || {}).textContent ?? null,
         band: getComputedStyle(b, '::before').content !== 'none' && getComputedStyle(b, '::before').display !== 'none',
+        paper: (() => { const p = document.createElement('i'); p.style.color = 'var(--paper)'; document.body.appendChild(p);
+          const c = getComputedStyle(p).color; p.remove(); return getComputedStyle(b).backgroundColor === c; })(),
         w: r.width, h: r.height, top: r.top, bottom: r.bottom, vw: document.documentElement.clientWidth,
         over: b.scrollWidth > b.clientWidth + 1, icon: !!b.querySelector('svg[data-icon="keyboard_double_arrow_down"]') }; }"""
     )
@@ -155,8 +157,10 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
         failures.append(f"P10: the build did not start on the bar line with its countdown: {d1}")
     if d2["over"] or d1["over"]:
         failures.append("P10: the DROP button's contents overflow it during the build at 360 x 640")
-    if not (d2["phase"] == "build" and d2["fill"] > d1["fill"] + 0.05 and -1.0 < d2["fill"] < 0):
-        failures.append(f"P10: the build's fill does not grow from the left ({d1['fill']:.2f} then {d2['fill']:.2f})")
+    # U2 a (SPEC.md 8.12 Motion, "DROP": "a paper fill growing from the left a bar at a time"): in the build's first
+    # bar of two the fill covers half the tile and does not move inside the bar; the second bar grows it (d3, below).
+    if not (d2["phase"] == "build" and abs(d2["fill"] - d1["fill"]) < 0.01 and abs(d1["fill"] + 0.5) < 0.02):
+        failures.append(f"P10: the build's fill does not grow from the left a bar at a time ({d1['fill']:.2f} then {d2['fill']:.2f}, -0.50 wanted)")
     wait_for(page, f"{E}.dropShown().barsLeft === 1", bs + 1.5)
     time.sleep(0.1)
     d3 = drop_dom(page)
@@ -169,8 +173,9 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
     impact = [m for m in marks if m["impact"]]
     if not impact or impact[0]["bar"] != b + 2 or [m["phase"] for m in marks[:2]] != ["build", "build"]:
         failures.append(f"P10: no impact on the bar line after the two-bar build: {marks}")
-    if d4["phase"] != "on" or d4["lit"] != 4 or d4["left"] is not None or not d4["band"] or "pending" in d4["cls"]:
-        failures.append(f"P10: the drop is not lit with its band while on: {d4}")
+    # U2 a (SPEC.md 8.12 Motion, "DROP": "On: paper, its word in ink"; the moving band is gone since U1 a).
+    if d4["phase"] != "on" or d4["lit"] != 4 or d4["left"] is not None or not d4["paper"] or "pending" in d4["cls"]:
+        failures.append(f"P10: the drop is not paper while on: {d4}")
     # It stays on: six more bars, no press.
     next_bar(page, 6)
     if shown(page)["phase"] != "on":
@@ -235,8 +240,13 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
     dw1 = drop_dom(page)
     time.sleep(bar_s(page) * 0.5)
     dw2 = drop_dom(page)
-    if dw1["phase"] != "wind" or dw1["left"] != "2" or not (dw2["fill"] < dw1["fill"] - 0.05):
-        failures.append(f"P10: the wind-down does not count and drain ({dw1['fill']:.2f} then {dw2['fill']:.2f}): {dw1}")
+    # U2 a (SPEC.md 8.12 Motion, "DROP": "the paper fill shrinks back a bar at a time over the hatch"): full and still
+    # through the first bar of two, half in the second.
+    wait_for(page, f"{E}.dropShown().barsLeft === 1", bs + 1.5)
+    time.sleep(0.1)
+    dw3 = drop_dom(page)
+    if dw1["phase"] != "wind" or dw1["left"] != "2" or abs(dw1["fill"]) > 0.01 or abs(dw2["fill"] - dw1["fill"]) > 0.01 or not (dw3["phase"] == "wind" and dw3["fill"] < dw1["fill"] - 0.4):
+        failures.append(f"P10: the wind-down does not count and shrink a bar at a time ({dw1['fill']:.2f}, {dw2['fill']:.2f}, then {dw3['fill']:.2f}): {dw1}")
     next_bar(page, 2)
     time.sleep(0.3)
     end = [m for m in page.evaluate(f"{E}.dropMarks.slice({marks0})") if m["end"]]
