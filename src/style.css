@@ -4248,3 +4248,31 @@ button:disabled > * {
   text-transform: none;
   letter-spacing: 0;
 }
+/* C67 at the tablet sizes: Advanced Chords' degree and progression rows paint the 2 px around each tile paper (an
+   empty cell of the degree row stays ground), and the desk's drum grid sits on paper, so its gaps are rules (1 px
+   between a voice's two rows, as built: a 2 px gap there would shrink every cell). */
+.shell.tablet .degree,
+.shell.tablet .step {
+  outline: var(--rule) solid var(--paper);
+}
+.drumwhole .dgrid {
+  background: var(--paper);
+}
+/* C67: a sheet's button grid (.menu: Songs, the section sheet, the take sheet's rows) and a swapped-in picker group
+   ("More") paint the 2 px around each tile paper, so their gaps are rules and an empty cell of an odd count stays
+   ground; no button changes size. The same element at every size. */
+.sheet .menu > *,
+.vpick .vibegrid[style] > * {
+  outline: var(--rule) solid var(--paper);
+}
+/* C67 at the tablet sizes: the groups that carry no heading (the mode row, the send bars, the XY pad, the page chips,
+   Simple's seed row) paint the 2 px around their tiles paper, so the gap between them and the next group is a rule;
+   nothing moves or changes size. */
+.shell.tablet .modes > *,
+.shell.tablet .modes .modegroup > *,
+.shell.tablet .sends > *,
+.shell.tablet .xy,
+.shell.tablet .pager > *,
+.shell.tablet .seedrow > * {
+  outline: var(--rule) solid var(--paper);
+}
