@@ -30,5 +30,6 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | U1's review (fresh reviewer): check and shots.py results, the path guard, Done-when line by line, findings (1 error, 6 should-fix, 8 minor), the phone screens against `v4`, verdict fix | `../reviews/U1-review.md` | 7 Dec 2026 |
 | U2's record: slices (a) to (c) (Play, the vibe control, DROP, Morph and the harmony pad; the instrument tabs, Chords and Mix; the picker, Songs and the sheets), Done-when state, carried cases, and the fixer's section on the review | `../reviews/U2.md` | 7 Dec 2026 |
 | U2's review (fresh reviewer): check and the smoke part drop-1 results, the path guard, Done-when line by line, the phone screens against `v4`, the tools edits, findings (6 errors, 7 should-fix, 7 minor), verdict fix | `../reviews/U2-review.md` | 7 Dec 2026 |
+| U3's record: slice (a) (the desk and the dock on paper rules, punch pads, the rail, the rail panels, C67's tablet side), choices and carried cases | `../reviews/U3.md` | 7 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.

@@ -489,3 +489,34 @@ describe("Play, DROP and the harmony pad (spec 8.12, U2 a)", () => {
     expect(harmony).toMatch(/class="hdash">–</);
   });
 });
+
+describe("the desk and the dock (spec 8.12, U3 a)", () => {
+  const CSS = read("src/style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const all = (sel: string): string =>
+    [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter((m) => m[1].split(",").map((s) => s.trim().replace(/\s+/g, " ")).includes(sel))
+      .map((m) => m[2])
+      .join(";");
+  it("a pad's level is a 4 px ink bar moved by a transform from --m (var(--m-<instrument>)), never a colour", () => {
+    const pulse = all(".deskgrid .cell .pulse");
+    expect(pulse).toMatch(/width: 4px/);
+    expect(pulse).toMatch(/background: var\(--ink\)/);
+    expect(pulse).toMatch(/transform: scaleY\(var\(--m, 0\)\)/);
+    for (const m of CSS.matchAll(/([a-z-]+):[^;]*var\(--m[,)-]/g)) expect(m[1]).toBe("transform");
+    const pads = Object.entries(SOURCES).find(([p]) => p.endsWith("/DeskPads.tsx"))?.[1] ?? "";
+    expect(pads).toMatch(/"--m": `var\(--m-\$\{id\}\)`/);
+  });
+  it("the header, the halves, the rail, the punch pads, the grid, the strip and the deck sit on paper rules", () => {
+    expect(all(".shell.tablet > .hdr")).toMatch(/background: var\(--paper\)/);
+    expect(all(".tablet .desk")).toMatch(/background: var\(--paper\)/);
+    expect(all(".tablet.landscape .desk")).toMatch(/gap: var\(--rule\)/);
+    for (const sel of [".tablet .rail", ".tablet .punchslot", ".tablet .deskgrid", ".tablet .secs", ".tablet .deck"])
+      expect(all(sel), sel).toMatch(/background: var\(--paper\)/);
+    expect(all(".tablet .rail .tab:not(.on)")).toMatch(/background: var\(--ink\)/);
+  });
+  it("row heads of the desk: icon in paper, what the row plays in Newsreader 500, sentence case", () => {
+    expect(all(".rowhead.deskrow b .ic")).toMatch(/color: var\(--paper\)/);
+    const sub = all(".rowhead.deskrow > span");
+    expect(sub).toMatch(/font-family: var\(--serif\)[\s\S]*font-weight: 500[\s\S]*text-transform: none/);
+  });
+});
