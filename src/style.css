@@ -3578,67 +3578,125 @@ button:disabled > * {
   opacity: 0.55;
 }
 
-/* F3 (spec 10.3, 10.6): the lab at #lab, a plain page; it scrolls on its own over the app's fixed body. */
+/* F3 (spec 10.3, 10.6): the lab at #lab, a plain page; it scrolls on its own over the app's fixed body.
+ * U3 b (spec 8.12, "Screen by screen", #lab): a plain page in the same tokens. Ground, Newsreader text, headings and
+ * the seed numbers in Anton; the buttons are ground tiles on rules: a group of them sits on paper, so the 2 px gap
+ * between two tiles is the paper rule, and the groups run edge to edge (no side margin; only running text keeps a
+ * 12 px inset). The version playing is pistachio; a keep, kill, pick, round or switch that is set is paper. The
+ * fallback box is a ground tile with a 2 px paper outline. No radius, no shadow, no opacity. */
 .lab {
   position: fixed;
   inset: 0;
   overflow-y: auto;
-  padding: 12px;
+  padding: 0 0 12px;
   background: var(--ink);
   color: var(--paper);
+  font-family: var(--serif);
+  font-weight: 400;
   touch-action: pan-y;
 }
 .lab h1,
 .lab h2 {
-  margin: 16px 0 6px;
+  margin: 0;
+  padding: 16px 12px 8px;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+.lab h1 {
+  font-size: 30px;
+}
+.lab h2 {
+  font-size: 22px;
 }
 .lab p {
-  margin: 6px 0;
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 15px;
   line-height: 1.4;
 }
 .lab-note,
 .lab-vp {
   color: var(--paper);
 }
-.lab-tally {
-  padding: 8px;
-  border: 1px solid var(--paper);
+.lab .lab-note,
+.lab .lab-vp {
+  font-size: 13px;
+  font-weight: 500;
 }
-.lab-warn {
-  color: var(--red);
+/* A tally is a readout on the ground between two rules. */
+.lab .lab-tally {
+  padding: 8px 12px;
+  border-top: var(--rule) solid var(--paper);
+  font-size: 13px;
+  font-weight: 500;
 }
-.lab-vibe {
-  border-top: 1px solid var(--paper);
-  padding-top: 4px;
+/* A warning says so in words, in paper (8.12: red is the vibe's name, stop and play, record; no hue text on the
+   ground but the XY readout). */
+.lab .lab-warn {
+  color: var(--paper);
+  font-weight: 500;
 }
+.lab-vibe,
+.lab-short,
+.lab-reach {
+  border-top: var(--rule) solid var(--paper);
+}
+/* A seed: its number, then its sides, on paper: every gap between them is a rule. A group draws the rule above it;
+   the rule under the last one is the next section's, so no two rules meet and no ink gap sits between groups. */
 .lab-seed {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0;
+  align-items: stretch;
+  gap: var(--rule);
+  margin: 0;
+  padding: var(--rule) 0 0;
+  background: var(--paper);
+}
+.lab-seed + .lab-seed {
+  padding-top: 0;
 }
 .lab-seed-n {
   width: 100%;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: var(--ink);
   color: var(--paper);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .lab-side {
   display: flex;
-  gap: 4px;
+  gap: var(--rule);
   flex: 1 1 160px;
+  background: var(--paper);
 }
 .lab-btn {
   flex: 1 1 0;
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid var(--paper);
-  background: transparent;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  background: var(--ink);
   color: var(--paper);
-  font: inherit;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 15px;
   white-space: nowrap;
 }
 .lab-btn.on {
   background: var(--paper);
+  color: var(--ink);
+}
+/* The version playing (its Play button reads "Stop A" while it plays): pistachio, the colour of what is playing now. */
+.lab-btn.on[data-lab-play] {
+  background: var(--pistachio);
   color: var(--ink);
 }
 /* M8 (MELODY-SPEC 8.2, 8.3): the round switch, Lead forward, Copy results and its fallback box. */
@@ -3646,29 +3704,44 @@ button:disabled > * {
 .lab-copy {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0;
+  gap: var(--rule);
+  margin: 0;
+  padding: var(--rule) 0;
+  background: var(--paper);
+}
+.lab-bar + .lab-bar {
+  padding-top: 0;
+}
+.lab-copy {
+  padding-bottom: 0;
+}
+.lab-copy > .lab-btn {
+  flex-basis: 100%;
 }
 .lab-best {
   flex-basis: 100%;
 }
-/* W5 (MELODY-SPEC 8.5): the short round's pairs, one block each: its place and vibe, Play A and B, then the one tap. */
+/* W5 (MELODY-SPEC 8.5): the short round's pairs, one block each: its place and vibe, Play A and B, then the one tap.
+   On paper, as a seed: the head a ground tile, every gap a rule. */
 .lab-pair {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 8px 0;
-  padding: 8px;
-  border: 1px solid var(--paper);
+  gap: var(--rule);
+  margin: 0;
+  padding: var(--rule) 0 0;
+  border: 0;
+  background: var(--paper);
+}
+.lab-pair + .lab-pair {
+  padding-top: 0;
 }
 .lab-pair .lab-side {
   flex: none;
 }
-.lab-pair.open {
-  border-color: var(--paper);
-}
-.lab-pair .lab-pair-head {
+.lab .lab-pair .lab-pair-head {
   margin: 0;
+  padding: 8px 12px;
+  background: var(--ink);
   color: var(--paper);
 }
 /* M8 M1: on a phone, round 2's sides each take their own row, so a Keep reads with its side. */
@@ -3680,23 +3753,32 @@ button:disabled > * {
 .lab-manual {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
 }
 .lab-manual-box {
   min-height: 96px;
   width: 100%;
   box-sizing: border-box;
-  background: transparent;
+  background: var(--ink);
   color: var(--paper);
-  border: 1px solid var(--paper);
-  font: inherit;
+  border: var(--outline) solid var(--paper);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 13px;
 }
 .lab-reach-box {
   position: relative;
   height: 60vh;
   min-height: 240px;
-  border: 1px solid var(--paper);
+  border: var(--outline) solid var(--paper);
+  border-left: 0;
+  border-right: 0;
   touch-action: none;
 }
 .lab-reach-box::before {
@@ -3704,8 +3786,8 @@ button:disabled > * {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(50% - 0.5px);
-  width: 1px;
+  left: calc(50% - var(--rule) / 2);
+  width: var(--rule);
   background: var(--paper);
   pointer-events: none;
 }
@@ -3716,6 +3798,13 @@ button:disabled > * {
   margin: -8px 0 0 -8px;
   background: var(--paper);
   pointer-events: none;
+}
+/* Reset reach: a full-width ground tile under a rule. */
+.lab-reach > .lab-btn {
+  display: block;
+  width: 100%;
+  border-top: var(--rule) solid var(--paper);
+  border-bottom: var(--rule) solid var(--paper);
 }
 
 /* ---- F5: the harmony pad (spec 10.4) ---- */
