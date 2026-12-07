@@ -58,3 +58,27 @@ core 1096 (10:33Z), additions 113, effects 532, drop-1 480, drop-2 222, drop-3 1
 - `npm run check`: exit 0.
 
 `--part` records nothing in the ledger, so `vibes` and `drop-5` go green there only in the next `npm run smoke`.
+
+## Final run on 7e299fe
+
+7 Dec 2026, 14:33Z to 16:00Z, by one agent whose whole job was the smoke. The ledger started empty (new fingerprints). One `npm run smoke`, run in the background and polled, never killed, only one smoke at a time. No source file, threshold or check changed.
+
+Result: **13 of 13 parts green. `npm run smoke` exits 0 (`SMOKE PASSED: all 13 parts green on their fingerprints`), 87.0 min.** No part failed, so no part was rerun alone; no flake fired.
+
+| Part | Result | Duration | Runs | Fingerprint |
+|---|---|---|---|---|
+| core | pass | 19.5 min | 1 | 93c05452da79 |
+| vibes | pass | 4.2 min | 1 | 6617ca140b1f |
+| additions | pass | 1.9 min | 1 | 0e0e656b4637 |
+| effects | pass | 8.8 min | 1 | f85ad6607f61 |
+| drop-1 | pass | 8.1 min | 1 | ed63e972cfef |
+| drop-2 | pass | 3.6 min | 1 | 74a9cd675be0 |
+| drop-3 | pass | 3.3 min | 1 | 0a7da3125264 |
+| drop-4 | pass | 4.2 min | 1 | dc4e4d41aa49 |
+| drop-5 | pass | 4.5 min | 1 | 4017f1851f7a |
+| drop-6 | pass | 7.7 min | 1 | 3285dff4cd0f |
+| kick | pass | 5.1 min | 1 | a4af794410e5 |
+| morph | pass | 12.6 min | 1 | 54896c391762 |
+| cost | pass | 3.4 min | 1 | 3172ac8d6a34 |
+
+Note: core printed the 390 x 844 frame walk's 320 overflow lines as not failed (C68 p), as designed.
