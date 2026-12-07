@@ -3,12 +3,14 @@
  * the launch), one seed per draw; the scripts' switch (FIXED_KEY) gives the fixed song instead; a drawn jam is stored
  * as drawn and comes back identical.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Sequencer } from "../engine/sequencer.ts";
 import { createRng } from "../music/random.ts";
 import { drawVibe, rollVibe, STYLE_IDS, stepVibe, TOP_IDS, vibeSong } from "../music/styles.ts";
 import { parseSong, validateSong, type Song } from "../engine/song.ts";
 import { Library, MemoryKv } from "../store/library.ts";
-import { drawFromBag, drawLaunch, FIXED_KEY, fixedSong, vibeTake, type BagStorage } from "../store/vibeBag.ts";
+import { drawFromBag, drawLaunch, FIXED_KEY, fixedSong, localBagStorage, vibeTake, type BagStorage } from "../store/vibeBag.ts";
 import type { Ctx } from "./App.tsx";
 import { loadDrawn, loadVibe, stepTo } from "./vibes.tsx";
 
@@ -130,6 +132,64 @@ describe("S2: saved jams keep what was drawn", () => {
       const back = await lib.load(key);
       expect(back).toEqual(doc);
       expect(parseSong(JSON.stringify(back))).toEqual(doc);
+    }
+  });
+});
+
+/** What a song plays: every step's events, applied switches, stops and retriggers, `bars` bars of each section. */
+function played(song: Song, bars = 8): string {
+  const out: string[] = [];
+  song.sections.forEach((_, i) => {
+    const seq = new Sequencer(JSON.parse(JSON.stringify(song)) as Song);
+    seq.switchSection(i);
+    seq.start();
+    for (let k = 0; k < bars * 16; k++) out.push(JSON.stringify(seq.next()));
+  });
+  return out.join("\n");
+}
+
+describe("S2 slice c: a saved drawn jam reloads identical", () => {
+  it("every vibe, three seeds: stored, loaded and parsed back the same song, and it plays note for note", async () => {
+    const lib = new Library(new MemoryKv());
+    for (const id of STYLE_IDS)
+      for (const seed of [314, 2718, 16180]) {
+        const doc = drawVibe(id, seed)!;
+        const key = await lib.create(doc);
+        const back = (await lib.load(key))!;
+        expect(back, id).toEqual(doc);
+        expect(parseSong(JSON.stringify(back)), id).toEqual(doc);
+        if (seed === 314) expect(played(back), id).toBe(played(doc));
+      }
+  });
+
+  it("a reloaded drawn jam is not redrawn: it differs from the fixed song and from another seed's take", async () => {
+    const lib = new Library(new MemoryKv());
+    const doc = drawVibe("deepHouse", 314)!;
+    const back = (await lib.load(await lib.create(doc)))!;
+    expect(same(back, vibeSong("deepHouse")!)).toBe(false);
+    expect(same(back, drawVibe("deepHouse", 315)!)).toBe(false);
+  });
+});
+
+describe("S2 slice c: the scripts set the switch", () => {
+  const read = (f: string) => readFileSync(new URL(`../../tools/${f}`, import.meta.url), "utf8");
+
+  it("FIXED_SONG in tools/shots.py writes the app's key with \"1\", and BAG_SEED carries it", () => {
+    const shots = read("shots.py");
+    expect(shots).toContain(`FIXED_SONG = "try { localStorage.setItem('${FIXED_KEY}', '1'); } catch (e) {}"`);
+    expect(shots).toMatch(/return \(FIXED_SONG \+ "\\n" \+ "try \{ if \(!localStorage\.getItem\('groovebox\.vibeBag'\)\)/);
+    // The string the scripts run turns the switch on as the app reads it.
+    const store = mapStore();
+    vi.stubGlobal("localStorage", store);
+    new Function(`localStorage.setItem('${FIXED_KEY}', '1');`)();
+    expect(fixedSong(localBagStorage())).toBe(true);
+  });
+
+  it("every app page the smoke, the shots and driftjump open sets it (FIXED_SONG, BAG_SEED or bag_seed)", () => {
+    for (const f of ["smoke.py", "shots.py", "driftjump.py"]) {
+      const calls = [...read(f).matchAll(/add_init_script\((.*?)\)\s*(?:#.*)?$/gm)].map((m) => m[1]);
+      expect(calls.length, f).toBeGreaterThan(0);
+      for (const c of calls) expect(c, f).toMatch(/^(FIXED_SONG|BAG_SEED|bag_seed\(launch\) if launch else BAG_SEED)$/);
     }
   });
 });

@@ -143,6 +143,8 @@ Settled on 23 Nov 2026 after Pedro played bundles 1 to 3. Where this section dif
 
 A style is a complete starting point: one tap gives a full groove.
 
+A vibe opens a fresh take every time (S2, 7 Dec 2026): the key, a bpm inside its range, each section's chords (from the progressions of its mood tagged with it, its own chords one more choice) and the seeds of its leads, arps and Drift lines are drawn; its mood, beats, bass and synth rhythms, patches, effects, mix, drop and Morph recipes, lead style and profile and Colour's limits stay its own.
+
 - **Launch set (24), in five families:**
 
 | Family | Styles |
@@ -553,13 +555,14 @@ Replaces the "Opening the app" line of 8.2.
 
 - **The app opens on the Play tab with a vibe already loaded.** No picker first. Nothing sounds until Play: one tap from a cold start to sound, the same on Pages and in the APK.
 - **The vibe is drawn from a shuffle bag of the top vibes (10.2):** each comes up once before any repeats, and never the one the last launch drew. The bag is kept in local storage; without storage the draw is plain seeded random. The same draw rolls the key and a bpm inside the vibe's range (`bpmRange` in the style file, default the vibe's bpm plus or minus 2), so one vibe does not open the same twice.
+- **Every way into a vibe opens a fresh take** (S2, 7 Dec 2026): the launch, the dice, "Surprise me", a tile in the picker and the vibe arrows each draw one seed from the clock, through the seeded generator, and roll from it the key, a bpm inside the range, each section's chords and every layer seed; what stays the style's is in 8.2. A saved jam keeps what was drawn and replays it note for note.
 - **The jam from last time is not lost:** it is first in Songs. A launch jam that was never played or edited is not saved.
 - **The vibe control in the header gains a dice.** Tapping the name opens the picker as a sheet; tapping the dice draws the next vibe from the bag. While playing, both land on the next bar line (8.2).
 - **The picker:** Signature first on a tile of its own, full width; then the fourteen top vibes in two columns; then a line; then the ten other vibes. Where both groups fit at 48 px a tile with no scrolling, both show. Where they do not, the line carries a "More" switch that swaps the top group for the others and back. A "Surprise me" button draws from the bag. The text-fit rule of 8.6 applies.
 
 ### 10.2 Top vibes and Signature
 
-- **Top vibes (14):** Deep techno, Melodic techno, Minimal techno, Dub techno, Deep house, Progressive, Drum and bass, 2-step, Breakbeat, Lo-fi, Ambient, Drone, Downtempo, Synthwave. A style file marks itself `top: true`. These get the work of 10.3 to 10.5. The other ten keep their sound: no row of this phase may change how they sound, and the smoke's fingerprints for them are the proof.
+- **Top vibes (14):** Deep techno, Melodic techno, Minimal techno, Dub techno, Deep house, Progressive, Drum and bass, 2-step, Breakbeat, Lo-fi, Ambient, Drone, Downtempo, Synthwave. A style file marks itself `top: true`. These get the work of 10.3 to 10.5. The other ten keep their sound as written in the file for the fixed song the scripts play: no row of this phase may change how that song sounds, and the smoke's fingerprints for them are the proof. A new jam of any vibe is a fresh take (10.1; Pedro, 7 Dec 2026).
 - **Signature** is a 25th style, Pedro's own, marked `top: true` and `signature: true`, first everywhere a vibe is listed. Brief: Natascha Polké, Jon Hopkins and Lane 8 reduced to what a synth-only groovebox does. Simple drums, whooshing pads, sharp melodies.
 
 | Part | Signature |

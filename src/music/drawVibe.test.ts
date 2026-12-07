@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { validateSong, type Song } from "../engine/song.ts";
 import { MOOD_TABLE, NOTE_NAMES, SCALES } from "./scales.ts";
-import { STYLES, STYLE_IDS, drawVibe, styleSong, vibeBpmRange, vibeProgressions, vibeSong } from "./styles.ts";
+import { createRng } from "./random.ts";
+import { STYLES, STYLE_IDS, drawVibe, rollVibe, styleSong, vibeBpmRange, vibeProgressions, vibeSong } from "./styles.ts";
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => 1000 + i * 7919);
 
@@ -107,9 +108,33 @@ describe("S2 draw", () => {
     for (const id of STYLE_IDS) expect(vibeSong(id)).toEqual(styleSong(id, STYLES[id]));
   });
 
-  it("lists the vibes with no progression of their mood", () => {
+  it("lists the vibes with no progression of their mood: none, so every vibe draws chords other than the file's", () => {
     const none = STYLE_IDS.filter((id) => !vibeProgressions(id, STYLES[id]).length);
     console.log(`S2: vibes with no progression of their mood: ${none.join(", ") || "none"}`);
-    expect(Array.isArray(none)).toBe(true);
+    expect(none).toEqual([]);
+  });
+
+  // S2 slice c: the scripts' functions keep what they returned before the row.
+  it("styleSong is the fixed song: two calls agree, and no draw of any seed is it", () => {
+    for (const id of STYLE_IDS) {
+      const fixed = styleSong(id, STYLES[id]);
+      expect(styleSong(id, STYLES[id])).toEqual(fixed);
+      for (const seed of SEEDS.slice(0, 5)) expect(draw(id, seed)).not.toEqual(fixed);
+    }
+  });
+
+  it("rollVibe still rolls key and bpm only, on the fixed song", () => {
+    for (const id of STYLE_IDS) {
+      const fixed = styleSong(id, STYLES[id]);
+      const [lo, hi] = vibeBpmRange(STYLES[id]);
+      for (const seed of SEEDS.slice(0, 5)) {
+        const s = rollVibe(id, createRng(seed))!;
+        expect(s).toEqual(rollVibe(id, createRng(seed)));
+        expect({ ...s, key: fixed.key, bpm: fixed.bpm }).toEqual(fixed);
+        expect(NOTE_NAMES).toContain(s.key);
+        expect(s.bpm).toBeGreaterThanOrEqual(lo);
+        expect(s.bpm).toBeLessThanOrEqual(hi);
+      }
+    }
   });
 });
