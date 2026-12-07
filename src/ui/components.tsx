@@ -445,13 +445,18 @@ export function Sheet({ children, onClose, band }: { children: ComponentChildren
 }
 
 /**
- * Whether a tap on a sheet is on its own ground above its first row: the place the shade held before U2 (U2 review
- * S2). A tap in the gaps between the rows, or under the last one, was a tap on the sheet before and still closes
+ * Whether a tap on a sheet is on its own ground above its first row, or on its title band off its buttons: the place
+ * the shade held before U2 (U2 review S2). A tap in the gaps between the rows, or under the last one, was a tap on the sheet before and still closes
  * nothing. The first row is the first child after the title band (an <h2>, or the picker's `.vphead`).
  */
 export function groundAbove(e: MouseEvent): boolean {
   const sheet = e.currentTarget as HTMLElement | null;
-  if (!sheet || e.target !== sheet) return false;
+  const t = e.target as HTMLElement | null;
+  if (!sheet || !t) return false;
+  // The band sits where the top of the shade was: a tap on it, off its buttons, closes the sheet as the shade did.
+  const band = [...sheet.children].find((c) => c.tagName === "H2" || c.classList.contains("vphead"));
+  if (band && band.contains(t)) return !t.closest("button");
+  if (t !== sheet) return false;
   const row = [...sheet.children].find((c) => c.tagName !== "H2" && !c.classList.contains("vphead"));
   return !row || e.clientY < row.getBoundingClientRect().top;
 }

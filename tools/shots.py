@@ -432,8 +432,11 @@ PLAY_HUES = r"""() => {
     if (shown !== want) bad.push(`DROP ${drop}: ${shown} segments shown, ${want} expected`);
   }
   // The section strip (8.12 States): playing pistachio, next bar the pistachio hatched frame, editing paper, off ground.
+  // U2 fixer (review E4): every state met is reported, and the run fails if one of the seven was never met on a phone.
+  const states = new Set();
   for (const s of document.querySelectorAll('.secs .sec')) {
     const c = s.classList, f = fill(s);
+    states.add(`section-${c.contains('pending') ? 'pending' : c.contains('playing') ? 'playing' : c.contains('edit') ? 'edit' : 'off'}`);
     if (c.contains('pending')) {
       if (!hatched(s) || hueOf(s) !== 'pistachio' || txt(s) !== 'paper') bad.push(`strip: ${show(s)} waiting is not the pistachio hatched frame with paper words`);
     } else if (c.contains('playing')) {
@@ -447,6 +450,7 @@ PLAY_HUES = r"""() => {
   for (const t of document.querySelectorAll('[data-now], [data-cell]')) {
     const c = t.classList, f = fill(t), h = hueOf(t);
     if (!INST.includes(h)) bad.push(`${show(t)}: --c is ${h}, not an instrument's hue`);
+    states.add(`${t.dataset.now ? 'tile' : 'cell'}-${c.contains('pending') ? 'pending' : c.contains('on') ? 'on' : 'off'}`);
     if (c.contains('pending')) {
       const b = getComputedStyle(t, '::before');
       if (!b.backgroundImage.includes('repeating-linear-gradient')) bad.push(`${t.dataset.now || t.dataset.cell}: waiting, not hatched`);
@@ -502,7 +506,7 @@ PLAY_HUES = r"""() => {
         bad.push('harmony pad: Bass is not its content at 55% on an unchanged tile');
     }
   }
-  return { bad, drop };
+  return { bad, drop, states: [...states] };
 }"""
 # U2 b (spec 8.12, "Colours", "States" and "Screen by screen"; U2 Done-when): on the phone's other tabs, in both modes and
 # on every page, every visible element of the tab's body carries no hue but its own: an instrument's tab (Drums, Bass,
@@ -585,17 +589,72 @@ TAB_HUES = r"""([tabName, levels]) => {
   for (const c of body.querySelectorAll('[data-page].on'))
     if (c.getClientRects().length && (name(getComputedStyle(c).backgroundColor) !== 'paper' || name(getComputedStyle(c).color) !== 'ink'))
       bad.push(`the open page chip ${c.dataset.page} is not paper with ink`);
-  return bad;
+  // U2 fixer (review E1, E2, S1; spec 8.12 Colours, Dials, Type). On an instrument's tab every dial's value arc is in
+  // the instrument's hue (paper only on the Mix tab's own dials and Morph's); its hue is text only in the XY readout,
+  // which is in the hue; the title is paper and the sub-label Newsreader 500 without capitals.
+  const seen = [];
+  if (own) {
+    for (const a of body.querySelectorAll('.dial .arc')) {
+      if (!a.getClientRects().length) continue;
+      seen.push('dial');
+      const n = name(getComputedStyle(a).stroke);
+      if (n !== own) bad.push(`the ${tabName} tab: a dial's arc (${a.closest('[data-dial]')?.dataset.dial}) is ${n}, not ${own} (spec 8.12 Dials)`);
+    }
+    for (const el of [body, ...body.querySelectorAll('*')]) {
+      if (!el.getClientRects().length || el.closest('.xy .rv')) continue;
+      if (name(getComputedStyle(el).color) === own && !(el instanceof SVGElement) && [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()))
+        bad.push(`the ${tabName} tab: ${el.tagName.toLowerCase()}.${[...el.classList].join('.')} has words in ${own} (spec 8.12: hue text only for the XY readout)`);
+    }
+    for (const rv of body.querySelectorAll('.xy .rv')) {
+      if (!rv.getClientRects().length) continue;
+      seen.push('readout');
+      if (name(getComputedStyle(rv).color) !== own) bad.push(`the ${tabName} tab: the XY readout is ${name(getComputedStyle(rv).color)}, not ${own}`);
+    }
+    for (const h of body.querySelectorAll('.head')) {
+      const em = h.querySelector('em'), sub = h.querySelector('.sub');
+      if (em && name(getComputedStyle(em).color) !== 'paper') bad.push(`the ${tabName} tab: the title is ${name(getComputedStyle(em).color)}, not paper`);
+      if (sub) {
+        const cs = getComputedStyle(sub);
+        if (!cs.fontFamily.includes('Newsreader') || cs.fontWeight !== '500' || cs.textTransform !== 'none')
+          bad.push(`the ${tabName} tab: the sub-label is ${cs.fontFamily} ${cs.fontWeight} ${cs.textTransform}, not Newsreader 500 in sentence case`);
+      }
+    }
+  }
+  // U2 fixer (review E3; spec 8.12 Chords, Advanced): the progression row's chord sounding now is pistachio, the one
+  // picked for editing paper (picked wins), the rest ground; a chord's name and length in Newsreader, no capitals.
+  if (tabName === 'chords') {
+    for (const st of body.querySelectorAll('.seq .step')) {
+      if (!st.getClientRects().length) continue;
+      const c = st.classList, f = name(getComputedStyle(st).backgroundColor), t = name(getComputedStyle(st).color);
+      const want = c.contains('on') ? ['paper', 'ink'] : c.contains('playing') ? ['pistachio', 'ink'] : ['ink', 'paper'];
+      seen.push(c.contains('on') ? 'step-picked' : c.contains('playing') ? 'step-sounding' : 'step-other');
+      if (f !== want[0] || t !== want[1]) bad.push(`Chords, Advanced: step ${st.dataset.seq} (${[...c].join('.')}) is ${f} with ${t}, not ${want[0]} with ${want[1]}`);
+    }
+    for (const sp of body.querySelectorAll('.degree span, .step span')) {
+      if (!sp.getClientRects().length) continue;
+      const cs = getComputedStyle(sp);
+      if (!cs.fontFamily.includes('Newsreader') || cs.textTransform !== 'none') bad.push(`Chords, Advanced: "${sp.textContent}" is ${cs.fontFamily} ${cs.textTransform}, not Newsreader`);
+    }
+  }
+  return bad.concat(seen.map((k) => `SEEN:${k}`));
 }"""
 
 
 TAB_HUES_SEEN: set = set()
 
 
+# U2 fixer: what TAB_HUES met (a dial on an instrument tab, an XY readout, each kind of progression step); the run fails
+# if one was never met, so the checks above cannot pass on screens that lack what they guard.
+TAB_PARTS_SEEN: set = set()
+TAB_PARTS_WANT = {"dial", "readout", "step-picked", "step-sounding", "step-other"}
+
+
 def tab_hues(page, label: str) -> list[str]:
     """U2 b: TAB_HUES on a phone tab screen; label is "<mode>-<tab>[-...]-<page>"."""
     parts = label.split("-")
-    return page.evaluate(TAB_HUES, [parts[1], parts[1] == "mix" and parts[-1] == "levels"])
+    got = page.evaluate(TAB_HUES, [parts[1], parts[1] == "mix" and parts[-1] == "levels"])
+    TAB_PARTS_SEEN.update(g[5:] for g in got if g.startswith("SEEN:"))
+    return [g for g in got if not g.startswith("SEEN:")]
 
 
 # U2 c (spec 8.12, "Sheets", "The picker", "Songs", "Effect slots", "States"; U2 Done-when): a sheet or picker that is
@@ -688,7 +747,7 @@ SHEET_LOOK = r"""([kind]) => {
   return bad;
 }"""
 SHEET_SEEN: set = set()
-SHEET_WANT = {"vibes", "fx", "section", "songs", "borrow"}
+SHEET_WANT = {"vibes", "fx", "section", "songs", "borrow", "take"}  # take: U2 fixer (review S6), walk_states
 
 
 def sheet_look(page, kind: str, where: str, failures: list) -> None:
@@ -703,12 +762,21 @@ PLAY_DROP_SEEN: set = set()
 PLAY_DROP_WANT = {"off", "off-pending", "build", "on", "on-pending", "wind"}
 
 
+# U2 fixer (review E4; spec 8.12 States): the four section states and the three instrument states (Simple tiles and
+# Advanced cells), each met by PLAY_HUES on a phone; the run fails if one was never met (walk_states queues and edits).
+PLAY_STATE_SEEN: set = set()
+PLAY_STATE_WANT = {"section-playing", "section-pending", "section-edit", "section-off",
+                   "tile-on", "tile-off", "tile-pending", "cell-on", "cell-off", "cell-pending"}
+
+
 def play_hues(page, where: str, failures: list) -> None:
     got = page.evaluate(PLAY_HUES)
     for b in got["bad"]:
         failures.append(f"{where}: {b}")
     if got["drop"]:
         PLAY_DROP_SEEN.add(got["drop"])
+    if page.viewport_size and page.viewport_size["width"] < 600:
+        PLAY_STATE_SEEN.update(got["states"])
 
 # F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height, measured by the
 # walks (HARMONY_SIZES). Slice c: a wide lane under 48 px fails the run at every size but a phone under Pedro's floor
@@ -2231,9 +2299,16 @@ STILL_SNAP = r"""async () => {
 }"""
 
 
-def walk_still(page, failures: list) -> None:
+HATCH_ON_SCREEN = r"""() => [...document.querySelectorAll('#app *')].some((el) => el.getClientRects().length &&
+  ['', '::before', '::after'].some((p) => getComputedStyle(el, p || null).backgroundImage.includes('repeating-linear-gradient')))"""
+
+
+def walk_still(page, failures: list, out_dir: str | None = None) -> None:
     """U2 c: STILL_SNAP with motion off, playing, on Simple and Advanced Play and Simple Layer 1 at 390 x 844 (the
-    walks' phone). Leaves motion on, Simple, the Play tab."""
+    walks' phone). U2 fixer (review E5): a fourth screen, Simple Play with DROP in its build and a tile waiting for the
+    bar line, so a hatch is on screen; the walk fails if no compared frame held one (8.12 Motion: "the hatch stands
+    still"). U2 fixer (review M2): Simple Play, Simple Layer 1 and Advanced Layer 1 saved at 390 x 844, the v4 size.
+    Leaves motion on, Simple, the Play tab."""
     if not page.evaluate(f"{E}.playing"):
         failures.append("still walk: the transport is not playing")
         return
@@ -2256,10 +2331,21 @@ def walk_still(page, failures: list) -> None:
         failures.append("still walk: no motion switch found on the Mix tab")
         return
     checked = 0
-    for mode, tab in (("simple", "play"), ("advanced", "play"), ("simple", "layer1")):
+    hatch_seen = False
+    bar_s = 4 * 60 / page.evaluate(f"{E}.getSong().bpm")
+    for mode, tab in (("simple", "play"), ("advanced", "play"), ("simple", "layer1"), ("simple", "play-hatch")):
         page.click(f'[data-appmode="{mode}"]')
-        page.click(f'[data-tab="{tab}"]')
+        page.click(f'[data-tab="{tab[:4] if tab == "play-hatch" else tab}"]')
         _settle(page)
+        queued = None
+        if tab == "play-hatch":
+            page.click("#drop")
+            if not _wait(page, f"{E}.dropShown().phase === 'build'", bar_s * 3 + 1):
+                failures.append(f"still walk: DROP never reached its build (it shows {page.evaluate(f'{E}.dropShown().phase')!r})")
+                continue
+            _wait(page, f"{E}.position().step % 16 <= 1", bar_s + 1)
+            queued = '[data-now="bass"]'
+            page.click(queued)
         # Inside one bar: start on beat one or two, read again four steps later.
         if not _wait(page, f"[1, 5].includes({E}.position().step % 16)", 6.0):
             failures.append(f"still walk {mode}-{tab}: never on a beat's second step")
@@ -2276,14 +2362,132 @@ def walk_still(page, failures: list) -> None:
         diff = [f"{x[0]}: {x[1]} -> {y[1]}" for x, y in zip(a, b) if x != y]
         for d in diff[:6]:
             failures.append(f"still walk {mode}-{tab}, motion off: a style changed a beat apart: {d}")
+        hatch_seen = hatch_seen or page.evaluate(HATCH_ON_SCREEN)
         checked += 1
+        if queued:
+            # Back as it was: the tile lands, is switched back, and the drop runs out (pressed toward its wind-down).
+            _wait(page, f"!document.querySelector('{queued}.pending')", bar_s + 1)
+            page.click(queued)
+            _wait(page, f"!document.querySelector('{queued}.pending')", bar_s + 1)
+            if _wait(page, f"{E}.dropShown().phase === 'on'", bar_s * 3 + 1):
+                page.click("#drop")
+            _wait(page, f"{E}.dropShown().phase === 'off'", bar_s * 12 + 2)
     if not motion("on"):
         failures.append("still walk: motion could not be turned back on")
+    if not hatch_seen:
+        failures.append("still walk: no compared frame held a hatch (spec 8.12 Motion: the hatch stands still)")
+    if out_dir:
+        for mode, tab in (("simple", "play"), ("simple", "layer1"), ("advanced", "layer1")):
+            page.click(f'[data-appmode="{mode}"]')
+            page.click(f'[data-tab="{tab}"]')
+            _settle(page)
+            page.screenshot(path=os.path.join(out_dir, f"390x844-{mode}-{tab}.png"))
     page.click('[data-appmode="simple"]')
     page.click('[data-tab="play"]')
-    if checked < 3:
-        failures.append(f"still walk: {checked} of 3 screens compared")
+    if checked < 4:
+        failures.append(f"still walk: {checked} of 4 screens compared")
     print(f"still walk: {checked} screens compared a beat apart with motion off")
+
+
+def walk_states(page, failures: list, out_dir: str | None = None) -> None:
+    """U2 fixer (review E4; spec 8.12 States): at 412 x 915 in both modes, playing, a Simple tile (or an Advanced cell)
+    and the next section are queued just after a bar line and PLAY_HUES runs before the next one; then, in Advanced, a
+    section is set to "Edit without playing" from its sheet and PLAY_HUES runs again, and on Chords, Advanced, a step is
+    picked for editing and TAB_HUES runs. Everything is put back. Leaves Simple, the Play tab, 390 x 844."""
+    page.set_viewport_size({"width": 412, "height": 915})
+    time.sleep(0.2)
+    bar_s = 4 * 60 / page.evaluate(f"{E}.getSong().bpm")
+    if not page.evaluate(f"{E}.playing"):
+        failures.append("states walk: the transport is not playing")
+        return
+    for mode in ("simple", "advanced"):
+        page.click(f'[data-appmode="{mode}"]')
+        page.click('[data-tab="play"]')
+        _settle(page)
+        sec = page.evaluate(f"{E}.position().section")
+        n = page.evaluate(f"{E}.getSong().sections.length")
+        nxt = (sec + 1) % n
+        tile = '[data-now="bass"]' if mode == "simple" else f'[data-cell="{sec}:bass"]'
+        _wait(page, f"{E}.position().step % 16 <= 1", bar_s + 1)
+        page.click(tile)
+        page.click(f'[data-strip="{nxt}"]')
+        if not _wait(page, f"!!document.querySelector('{tile}.pending') && !!document.querySelector('[data-strip=\"{nxt}\"].pending')", 0.5):
+            failures.append(f"states walk {mode}: the queued tile or section does not show Next bar")
+        play_hues(page, f"states walk 412x915 {mode}: queued", failures)
+        if out_dir:
+            page.screenshot(path=os.path.join(out_dir, f"412x915-{mode}-play-next-bar.png"))
+        # Back: the section lands, the strip goes back to the one before, the tile is switched back there.
+        _wait(page, f"{E}.position().section === {nxt}", bar_s * 2 + 1)
+        page.click(f'[data-strip="{sec}"]')
+        _wait(page, f"{E}.position().section === {sec}", bar_s * 2 + 1)
+        play_hues(page, f"states walk 412x915 {mode}: the tile switched", failures)
+        page.click(tile)
+        _wait(page, f"!document.querySelector('{tile}.pending')", bar_s * 2 + 1)
+    # Editing without playing (Advanced): hold a section that is not playing, pick "Edit without playing".
+    sec = page.evaluate(f"{E}.position().section")
+    other = (sec + 1) % page.evaluate(f"{E}.getSong().sections.length")
+    def hold(i: int) -> bool:
+        box = page.locator(f'[data-strip="{i}"]').bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        _wait(page, "!!document.querySelector('#section-edit')", 3.0)
+        page.mouse.up()
+        return page.locator("#section-edit").count() > 0
+    if hold(other):
+        page.click("#section-edit")
+        _settle(page)
+        if not page.locator(f'[data-strip="{other}"].edit').count():
+            failures.append("states walk: Edit without playing did not mark the section as editing")
+        play_hues(page, "states walk 412x915 advanced: editing", failures)
+        if out_dir:
+            page.screenshot(path=os.path.join(out_dir, "412x915-advanced-play-editing.png"))
+        if hold(other):
+            page.click("#section-edit")
+        else:
+            failures.append("states walk: the editing section's sheet did not open again")
+    else:
+        failures.append("states walk: holding a section did not open its sheet")
+    # Chords, Advanced: a step picked for editing (paper), checked by TAB_HUES, then put down.
+    page.click('[data-tab="chords"]')
+    pick = page.evaluate("(() => { const s = [...document.querySelectorAll('.seq .step')]; const i = s.findIndex((e) => !e.classList.contains('playing')); return i < 0 ? 0 : i; })()")
+    page.click(f'[data-seq="{pick}"]')
+    for b in tab_hues(page, "advanced-chords-chords"):
+        failures.append(f"states walk 412x915 advanced-chords, a step picked: {b}")
+    page.click(f'[data-seq="{pick}"]')
+    page.click('[data-appmode="simple"]')
+    page.click('[data-tab="play"]')
+    # U2 fixer (review S6): the take sheet, after a two-second take, checked by SHEET_LOOK.
+    page.click("#rec")
+    time.sleep(2.0)
+    page.click("#rec")
+    if _wait(page, "!!document.querySelector('#take-close')", 15.0):
+        sheet_look(page, "take", "states walk 412x915: the take sheet", failures)
+        if out_dir:
+            page.screenshot(path=os.path.join(out_dir, "412x915-take-sheet.png"))
+        page.click("#take-close")
+    else:
+        failures.append("states walk: the take sheet did not open after a take")
+    # U2 fixer (review S2): a sheet closes on its ground above its first row, never on a tap under or between its rows.
+    page.click("#songs-open")
+    _settle(page)
+    pts = page.evaluate("""() => { const s = document.querySelector('.sheet'); const kids = [...s.children];
+      const band = kids.find((c) => c.tagName === 'H2'), row = kids.find((c) => c.tagName !== 'H2');
+      const last = kids[kids.length - 1].getBoundingClientRect();
+      return { under: [innerWidth / 2, Math.min(innerHeight - 2, last.bottom + 4)],
+               above: [innerWidth / 2, (band.getBoundingClientRect().bottom + row.getBoundingClientRect().top) / 2],
+               ground: row.getBoundingClientRect().top - band.getBoundingClientRect().bottom }; }""")
+    page.mouse.click(*pts["under"])
+    _settle(page)
+    if not page.locator("#songs-close").count():
+        failures.append("states walk: a tap under the Songs sheet's last row closed it (U2 review S2: a behaviour change)")
+    elif pts["ground"] >= 4:
+        page.mouse.click(*pts["above"])
+        if not _wait(page, "!document.querySelector('#songs-close')", 1.0):
+            failures.append("states walk: a tap on the Songs sheet's ground above its rows did not close it")
+    if page.locator("#songs-close").count():
+        page.click("#songs-close")
+    page.set_viewport_size({"width": 390, "height": 844})
+    time.sleep(0.2)
 
 
 def tablet_layout(page, orient: str) -> list:
@@ -2682,7 +2886,9 @@ def main() -> int:
             # T3 slice c: many fingers, and the movement on and off.
             walk_fingers(page, failures)
             # U2 c: with motion off, nothing moves a beat apart but the playhead and the beat marks.
-            walk_still(page, failures)
+            walk_still(page, failures, out)
+            # U2 fixer (review E4): the section and instrument states, queued and editing, on a phone.
+            walk_states(page, failures, out)
             # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad.
             walk_harmony_fingers(page, failures)
             page.click("#play")
@@ -2708,6 +2914,9 @@ def main() -> int:
         failures += [f"U2 a: DROP was never checked {st!r} on the Play tab (PLAY_HUES)" for st in sorted(PLAY_DROP_WANT - PLAY_DROP_SEEN)]
         failures += [f"U2 c: no {k} sheet was ever checked by SHEET_LOOK" for k in sorted(SHEET_WANT - SHEET_SEEN)]
         failures += [f"U2 b: the {t} tab was never checked by TAB_HUES" for t in sorted({f"{m}-{t}" for m in ("simple", "advanced") for t in TABS if t != "play"} - TAB_HUES_SEEN)]
+        failures += [f"U2 fixer: TAB_HUES never met {k!r}" for k in sorted(TAB_PARTS_WANT - TAB_PARTS_SEEN)]
+        print("section and instrument states met on a phone: " + ", ".join(sorted(PLAY_STATE_SEEN)))
+        failures += [f"U2 fixer: PLAY_HUES never met the state {k!r} on a phone" for k in sorted(PLAY_STATE_WANT - PLAY_STATE_SEEN)]
     if failures:
         print("SHOTS FAILED")
         for f in failures:
