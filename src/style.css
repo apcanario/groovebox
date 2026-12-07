@@ -874,6 +874,27 @@ button:disabled {
   color: var(--ink);
 }
 
+/* ---- tile and rule (spec 8.12) ----
+   Tiles run edge to edge with a 2 px gap between them, and the gap shows paper: a row or grid whose tiles fill every
+   cell is paper behind its ground tiles, so the rule is the gap showing, not a border. A grid's empty filler cell is a
+   ground tile. Grids that may leave space below their tiles (.dials) and the gaps between groups wait for the frame
+   (U1 c, U2), where the margin and the group gap are given back. */
+.sends,
+.chips,
+.row5,
+.row2,
+.row6,
+.seg,
+.drumseq,
+.lanerow,
+.nowlist,
+.faders {
+  background: var(--paper);
+}
+.chips > i {
+  background: var(--ink);
+}
+
 /* ---- chips ---- */
 /* Spec 8.12: options and items (a style, a patch, a beat, a wave, a feel, a page chip) in Newsreader 400, sentence case. */
 .chip {
