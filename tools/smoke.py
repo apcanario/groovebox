@@ -272,7 +272,9 @@ def walk_shell(page, failures: list) -> None:
     drag(page, '[data-send="reverb"]', 30, 0)
     print(f"synth cutoff {cut:.2f} -> {p['cutoff']:.2f}, resonance {p['resonance']:.2f}")
     hold(page, '[data-strip="2"]')
-    if page.inner_text("#section-edit") != "Stop editing":
+    # The button's words as written (textContent): its face sets their case (spec 8.12, Type, SPEC.md 445 and 458), so the
+    # drawn text may be Anton capitals; the words must still be exactly "Stop editing".
+    if page.evaluate("document.querySelector('#section-edit')?.textContent.trim()") != "Stop editing":
         failures.append("the edited section's sheet does not offer Stop editing")
     page.click("#section-edit")  # back to following
     if "editing" in page.inner_text('[data-strip="2"]').lower():
@@ -808,16 +810,25 @@ LAYER_ICONS = [
     (".headrow .head", "layers"),
 ]
 
+# Capitals follow the face (spec 8.12, Type, SPEC.md 445 and 458): Anton is set in capitals, and capitals are set by the
+# stylesheet only where the face is Anton; Newsreader is sentence case, never set in capitals and never written in them.
+# So every visible text with a letter fails if it is Anton without `text-transform: uppercase`, if it is Newsreader with
+# it, or if it is Newsreader and a word of it is written in capitals (DROP, roman numerals and WWW excepted, as before).
 CAPS = r"""() => {
   const bad = [];
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-    if (!n.parentElement || !n.parentElement.getClientRects().length) continue;
-    for (const w of n.textContent.split(/[^A-Za-z]+/)) {
-      if (w.length > 1 && w === w.toUpperCase() && w !== 'DROP' && !/^[IV]+$/.test(w) && !/^W+$/.test(w)) bad.push(n.textContent.trim());
-    }
-    const tt = getComputedStyle(n.parentElement).textTransform;
-    if (tt === 'uppercase') bad.push(`uppercase: ${n.textContent.trim()}`);
+    if (!n.parentElement || !n.parentElement.getClientRects().length || !/[A-Za-z]/.test(n.textContent)) continue;
+    const cs = getComputedStyle(n.parentElement), f = cs.fontFamily.replace(/"/g, ''), t = n.textContent.trim();
+    const up = cs.textTransform === 'uppercase';
+    if (f.startsWith('Anton')) {
+      if (!up) bad.push(`Anton not in capitals: ${t}`);
+    } else if (f.startsWith('Newsreader')) {
+      if (up) bad.push(`Newsreader set in capitals: ${t}`);
+      for (const w of n.textContent.split(/[^A-Za-z]+/)) {
+        if (w.length > 1 && w === w.toUpperCase() && w !== 'DROP' && !/^[IV]+$/.test(w) && !/^W+$/.test(w)) bad.push(`Newsreader written in capitals: ${t}`);
+      }
+    } else bad.push(`neither Anton nor Newsreader (${f}): ${t}`);
   }
   return bad;
 }"""
@@ -853,7 +864,8 @@ PROBE = """(sel) => {
   const b = getComputedStyle(el, '::before');
   const bg = getComputedStyle(el).backgroundColor.match(/[\\d.]+/g).slice(0, 3).map(Number);
   return {c: probe('var(--c)'), card: probe('var(--ink)'), bg, cls: el.className,
-          before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition};
+          before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition,
+          after: (a => a.display !== 'none' && a.content !== 'none' && a.content !== 'normal')(getComputedStyle(el, '::after'))};
 }"""
 
 # Hide words and icons while a tile is photographed, so only its fill and frame are read.
@@ -902,10 +914,16 @@ def off_class(cls: str) -> bool:
 
 def tile_state(t: dict) -> str:
     """on, off or next, as a person reads it: filled; the ground tile of spec 8.12 (no fill, no frame, its
-    computed fill the ground, its class off); a hatched frame round a dark centre."""
+    computed fill the ground, its class off); a hatched frame round a dark centre, or a grid pad hatched whole."""
     if t["fill"] > 0.8:
         return "on"
     if t["fill"] < 0.2 and 0.2 < t["frame"] < 0.8 and t["turns"] >= 4:
+        return "next"
+    # Spec 8.12, States (SPEC.md 434): a tile with no words, a pad of the grid, is hatched whole. Read as next only when
+    # the class says it is a queued grid cell (`cell` and `pending`) with no ground centre drawn (`after` false), and its
+    # pixels are the hatch: neither filled nor empty in the centre and on the top edge, the edge turning at least 4 times.
+    if ({"cell", "pending"} <= set(t["cls"].split()) and not t.get("after")
+            and 0.2 < t["fill"] < 0.8 and 0.2 < t["frame"] < 0.8 and t["turns"] >= 4):
         return "next"
     if t["fill"] < 0.2 and t["frame"] < 0.2 and t["bg"] == t["card"] and off_class(t["cls"]):
         return "off"
@@ -970,14 +988,14 @@ def walk_look(page, failures: list) -> None:
         check_lane(page, f'[data-lane="{inst}"]', inst, failures, "Now view")
     check_playhead(page, ".phcol .ph", failures, "Now view")
     for b in page.evaluate(CAPS):
-        failures.append(f"all-capital text on the Play tab: {b!r}")
+        failures.append(f"capitals against the face on the Play tab: {b!r}")
     for tab in ["drums", "bass", "synth"]:
         page.click(f'[data-tab="{tab}"]')
         time.sleep(0.15)
         check_lane(page, f'[data-lane="{tab}"]', tab, failures, f"{tab} tab")
         check_icons(page, [(".headrow .head", {"drums": "adjust", "bass": "graphic_eq", "synth": "airwave"}[tab])], failures, f"{tab} tab")
         for b in page.evaluate(CAPS):
-            failures.append(f"all-capital text on the {tab} tab: {b!r}")
+            failures.append(f"capitals against the face on the {tab} tab: {b!r}")
         check_bare(page, failures, f"{tab} tab")
     page.click('[data-tab="layer1"]')
     sec = page.evaluate("window.__groovebox.position().section")
@@ -1000,8 +1018,17 @@ def walk_look(page, failures: list) -> None:
     time.sleep(0.2)
     if not page.evaluate("document.documentElement.classList.contains('still')"):
         failures.append("motion off: the root is not still")
-    band = page.evaluate("getComputedStyle(document.querySelector('.sec.playing'), '::before').display")
-    if band != "none":
+    # Spec 8.12, States (SPEC.md 435) and Motion: the playing section is filled pistachio and nothing moves on it, so no
+    # layer is drawn over it. A pseudo-element is drawn only if its content is not none and its display is not none
+    # (a flex item's ::before reads display block even when it has no content), so read both, on both layers, and the
+    # tile's own fill must be solid: no background image.
+    band = page.evaluate("""(() => { const e = document.querySelector('.sec.playing'); if (!e) return 'no playing tile';
+      const out = [];
+      for (const w of ['::before', '::after']) { const s = getComputedStyle(e, w);
+        if (s.content !== 'none' && s.content !== 'normal' && s.display !== 'none') out.push(`${w} ${s.content} ${s.backgroundImage}`); }
+      const bi = getComputedStyle(e).backgroundImage; if (bi !== 'none') out.push(`fill ${bi}`);
+      return out.join('; '); })()""")
+    if band:
         failures.append(f"motion off: the moving band still shows ({band})")
     sec = page.evaluate("window.__groovebox.schedulerSection()")
     on = page.evaluate(f"{SONG}.sections[{sec}].on")
@@ -2082,9 +2109,12 @@ PICKER = """() => {
   const r = v.getBoundingClientRect();
   const tiles = [...v.querySelectorAll('[data-vibe]')].map((t) => {
     const b = t.getBoundingClientRect();
-    return { id: t.dataset.vibe, name: t.innerText.trim(), x: b.left, y: b.top, bottom: b.bottom, hgt: b.height, w: b.width, c: getComputedStyle(t).getPropertyValue('--c').trim() };
+    return { id: t.dataset.vibe, name: t.innerText.trim(), x: b.left, y: b.top, bottom: b.bottom, hgt: b.height, w: b.width, c: getComputedStyle(t).getPropertyValue('--c').trim(),
+             bg: getComputedStyle(t).backgroundColor, fg: getComputedStyle(t).color, on: t.classList.contains('on') };
   });
-  return { tiles, scrolls: v.scrollHeight > v.clientHeight + 1, bottom: r.bottom, h: window.innerHeight,
+  const tone = (v) => { const i = document.createElement('i'); i.style.color = v; document.body.appendChild(i);
+    const c = getComputedStyle(i).color; i.remove(); return c; };
+  return { tiles, ink: tone('var(--ink)'), paper: tone('var(--paper)'), scrolls: v.scrollHeight > v.clientHeight + 1, bottom: r.bottom, h: window.innerHeight,
            groups: [...v.querySelectorAll('[data-group]')].map((g) => g.dataset.group), more: !!v.querySelector('#vibe-more'),
            surprise: !!v.querySelector('#vibe-surprise') };
 }"""
@@ -2092,7 +2122,7 @@ PICKER = """() => {
 
 def walk_picker_open(page, failures: list) -> None:
     """F1 (spec 10.1): the app opens on the Play tab with a top vibe loaded and no picker. The picker, a sheet from the
-    vibe control's name: Signature first on a full-width tile (F7), the top vibes in two columns, coloured by family, then the other vibes; where both do not
+    vibe control's name: Signature first on a full-width tile (F7), the top vibes in two columns, in the two neutrals (spec 8.12: the picker owns no hue), then the other vibes; where both do not
     fit at 48 px a tile, a More switch swaps them; "Surprise me"; no scroll and no tile under 48 px. Closed with Escape."""
     E = "window.__groovebox"
     if not wait_for(page, "!!document.querySelector('.shell')", 3.0) or page.locator(".vpick, .vibes").count():
@@ -2150,8 +2180,16 @@ def walk_picker_open(page, failures: list) -> None:
                 failures.append(f"{where}: tiles under 48 px tall: {low}")
             if not q["surprise"]:
                 failures.append(f"{where}: no Surprise me")
-        if len({t["c"] for q in sets for t in q["tiles"]}) < 4:
-            failures.append(f"{where}: tiles not coloured by family")
+        # Spec 8.12 (SPEC.md 415, 416 and 433): the picker owns no hue, the vibe families' colours are gone. Every tile is
+        # drawn in the two neutrals: the chosen vibe filled with paper, text in ink; every other tile the ground, text in
+        # paper. A hue, a grey or a third neutral on any tile fails.
+        for q in sets:
+            ink, paper = q["ink"], q["paper"]
+            for t in q["tiles"]:
+                want = (paper, ink) if t["on"] else (ink, paper)
+                if (t["bg"], t["fg"]) != want:
+                    failures.append(f"{where}: tile {t['id']} ({'chosen' if t['on'] else 'not chosen'}) is fill {t['bg']}, "
+                                    f"text {t['fg']}; spec 8.12 draws it fill {want[0]}, text {want[1]}")
         check_sizes(page, where, failures)
         for b in page.evaluate(OFF_SCREEN):
             failures.append(f"{where}: {b}")

@@ -284,7 +284,7 @@ button:disabled {
 .rec {
   background: var(--ink);
 }
-.rec i {
+.rec > i {
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -1654,7 +1654,7 @@ button:disabled {
 }
 
 /* ---- Record and songs (G5) ---- */
-.rec.armed i {
+.rec.armed > i {
   background: var(--red);
   opacity: 0.55;
 }
@@ -1667,21 +1667,22 @@ button:disabled {
   background: var(--red);
 }
 /* Recording (spec 8.12): a red tile with an ink dot, cut out and back on each beat (.cut, the beat's first step: a
-   whole-step change, nothing fades). With motion off the dot stays. */
-.rec.recording i,
-.rec.finishing i {
+   whole-step change, nothing fades). With motion off the dot stays. The dot is the button's own <i> (`>`), not the
+   timer's digit boxes (.dg), which are <i> too (U1 fixer 2: the timer read ':' only). */
+.rec.recording > i,
+.rec.finishing > i {
   width: 12px;
   height: 12px;
   border: 0;
   background: var(--ink);
 }
-.rec.recording.cut i {
+.rec.recording.cut > i {
   visibility: hidden;
 }
-.still .rec.recording.cut i {
+.still .rec.recording.cut > i {
   visibility: visible;
 }
-.rec.finishing i {
+.rec.finishing > i {
   opacity: 0.55;
 }
 .rec b {

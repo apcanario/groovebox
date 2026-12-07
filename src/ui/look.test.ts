@@ -174,7 +174,7 @@ describe("two faces (spec 8.12)", () => {
 describe("shapes (spec 8.12)", () => {
   it("no corner radius but 50% on the record dot", () => {
     const round = blocks(CSS).filter((b) => /border-radius/.test(b.body));
-    expect(round.map((b) => b.sel)).toEqual([".rec i"]);
+    expect(round.map((b) => b.sel)).toEqual([".rec > i"]);
     expect(round[0].body).toMatch(/border-radius: 50%;/);
     for (const p of FILES) if (!p.endsWith(".css")) expect(SOURCES[p], p).not.toMatch(/borderRadius|border-radius/);
   });
@@ -332,10 +332,10 @@ describe("the frame's motion (spec 8.12, U1 c)", () => {
   });
   it("record: a red ring on the ground; recording, a red tile whose ink dot is cut out on each beat, by a whole step", () => {
     const find = (sel: string) => blocks(CSS).find((b) => b.sel === sel)?.body ?? "";
-    expect(find(".rec i")).toMatch(/border-radius: 50%;[\s\S]*border: var\(--outline\) solid var\(--red\);/);
+    expect(find(".rec > i")).toMatch(/border-radius: 50%;[\s\S]*border: var\(--outline\) solid var\(--red\);/);
     expect(find(".rec.recording,\n.rec.finishing")).toMatch(/background: var\(--red\);/);
-    expect(find(".rec.recording.cut i")).toMatch(/visibility: hidden;/);
-    expect(find(".still .rec.recording.cut i")).toMatch(/visibility: visible;/);
+    expect(find(".rec.recording.cut > i")).toMatch(/visibility: hidden;/);
+    expect(find(".still .rec.recording.cut > i")).toMatch(/visibility: visible;/);
     expect(src("App.tsx")).toMatch(/rec\.state === "recording" && pos\.playing && pos\.step % 4 === 0 \? " cut"/);
   });
   it("the tab in use is filled paper with ink, and the strip's words are Newsreader 500", () => {
