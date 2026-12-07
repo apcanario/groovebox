@@ -36,7 +36,8 @@ import { checkDropRecipe } from "./drop.ts";
 import { checkMorphRecipe } from "./morph.ts";
 import { EFFECTS, MAX_ACTIVE_FX, fxSlot, type FxRack } from "./effects.ts";
 import { BASS_PRESETS, DRUM_PRESETS, SYNTH_PRESETS } from "./presets.ts";
-import { deriveSeed, type Rng } from "./random.ts";
+import { createRng, deriveSeed, type Rng } from "./random.ts";
+import { PROGRESSIONS, PROGRESSION_IDS, progressionChords } from "./progressions.ts";
 import { MOODS, NOTE_NAMES } from "./scales.ts";
 import { validClamp } from "./colour.ts";
 
@@ -95,7 +96,11 @@ function layerPattern(l: StyleLayer, lead: StyleLead | undefined, seed: number):
 
 /** The song a style starts: everything it sets (spec 8.2), its four sections, named after the style. */
 export function styleSong(id: string, def: StyleDef, patches: Readonly<Record<string, PatchDef>> = PATCHES): Song {
-  const base = styleSeed(id);
+  return seededSong(id, def, styleSeed(id), patches);
+}
+
+/** A style's song with `base` as the base of every layer seed (styleSong uses the id's; S2's draw uses a song seed). */
+function seededSong(id: string, def: StyleDef, base: number, patches: Readonly<Record<string, PatchDef>> = PATCHES): Song {
   const sections: Section[] = def.sections.map((s, i) => {
     const on = Object.fromEntries(INSTRUMENTS.map((inst) => [inst, s.on.includes(inst)])) as Record<InstrumentId, boolean>;
     const sec: Section = {
@@ -297,4 +302,39 @@ export function rollVibe(id: string, rng: Rng, byId: Readonly<Record<string, Sty
   const [lo, hi] = vibeBpmRange(def);
   const bpm = lo + rng.int(hi - lo + 1);
   return { ...styleSong(id, def), key, bpm };
+}
+
+// ---- S2 (spec 8.2, 10.1): a new track every time ------------------------------------------------------------------
+
+/** The library progressions a style's chords may be drawn from: its mood, tagged with the vibe, in library order. */
+export function vibeProgressions(id: string, def: StyleDef, ids: readonly string[] = PROGRESSION_IDS, byId = PROGRESSIONS): string[] {
+  return ids.filter((p) => byId[p].mood === def.mood && byId[p].vibes.includes(id));
+}
+
+/**
+ * A fresh take of a vibe (S2): from one seed, through the seeded generator, a key from the twelve, a whole bpm inside
+ * the vibe's range, each section's chords from the progressions of the style's mood that suit the vibe (the file's own
+ * chords one more choice; sections that share chords in the file share the drawn ones), and a song seed as the base of
+ * every layer seed. Everything else is the style's, as styleSong builds it. Null for an unknown id. `styleSong` and
+ * `vibeSong` still return the file's song.
+ */
+export function drawVibe(id: string, seed: number, byId: Readonly<Record<string, StyleDef>> = STYLES): Song | null {
+  const def = byId[id];
+  if (!def) return null;
+  const rng = createRng(seed);
+  const key = rng.pick(NOTE_NAMES);
+  const [lo, hi] = vibeBpmRange(def);
+  const bpm = lo + rng.int(hi - lo + 1);
+  const library = vibeProgressions(id, def);
+  const drawn = new Map<string, Section["chords"]>();
+  const chords = def.sections.map((s) => {
+    const own = JSON.stringify(s.chords);
+    if (!drawn.has(own)) {
+      const i = rng.int(library.length + 1);
+      drawn.set(own, i < library.length ? progressionChords(PROGRESSIONS[library[i]]) : s.chords.map(([degree, bars]) => ({ degree, bars })));
+    }
+    return drawn.get(own)!;
+  });
+  const song = seededSong(id, def, rng.int(0x7fffffff));
+  return { ...song, key, bpm, sections: song.sections.map((s, i) => ({ ...s, chords: chords[i].map((c) => ({ ...c })) })) };
 }
