@@ -5,7 +5,7 @@
  */
 import type { Song } from "../engine/song.ts";
 import { createRng, type Rng } from "../music/random.ts";
-import { rollVibe, TOP_IDS } from "../music/styles.ts";
+import { drawVibe, rollVibe, TOP_IDS, vibeSong } from "../music/styles.ts";
 
 /** The part of local storage the bag uses (a Map-backed one in the tests). */
 export interface BagStorage {
@@ -14,6 +14,30 @@ export interface BagStorage {
 }
 
 export const BAG_KEY = "groovebox.vibeBag";
+
+/**
+ * S2: the scripts' switch. With this key set to "1" in local storage, every way into a vibe opens the fixed song (the
+ * file's, as before S2: a tile and the arrows `vibeSong`, the launch, the dice and "Surprise me" `rollVibe`), so the
+ * smoke's fingerprints and drop measurements and tools/shots.py stay as they were. Without it, a fresh take (drawVibe).
+ */
+export const FIXED_KEY = "groovebox.fixedSong";
+
+/** Whether the scripts' switch is on in `store` (local storage by default); false without storage. */
+export function fixedSong(store: BagStorage | null = localBagStorage()): boolean {
+  try {
+    return store?.getItem(FIXED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The song a vibe opens from a tile or the arrows (S2, spec 8.2): a fresh take drawn from `seed`, or the file's song
+ * when `fixed` (the scripts' switch). Null for an unknown id.
+ */
+export function vibeTake(id: string, seed: number, fixed: boolean): Song | null {
+  return fixed ? vibeSong(id) : drawVibe(id, seed);
+}
 
 /**
  * What is kept between launches: the generator's next seed, the vibes left in the bag, the last one drawn (by a
@@ -105,17 +129,19 @@ export function drawFromBag(
 }
 
 /**
- * A top vibe from the bag, with its key and bpm rolled in the same draw: the launch jam (spec 10.1) when `launch`,
- * else the dice and "Surprise me".
+ * A top vibe from the bag and a fresh take of it from the same draw (S2: key, bpm, chords and layer seeds): the launch
+ * jam (spec 10.1) when `launch`, else the dice and "Surprise me". `fixed` (the scripts' switch): the vibe's song with
+ * only its key and bpm rolled, as before S2.
  */
 export function drawLaunch(
   seed: number,
   store: BagStorage | null,
   ids: readonly string[] = TOP_IDS,
   launch = false,
+  fixed = false,
 ): { id: string; song: Song } | null {
   const got = drawFromBag(seed, store, ids, launch);
   if (!got) return null;
-  const song = rollVibe(got.id, createRng(got.roll));
+  const song = fixed ? rollVibe(got.id, createRng(got.roll)) : drawVibe(got.id, got.roll);
   return song ? { id: got.id, song } : null;
 }

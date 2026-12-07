@@ -453,6 +453,7 @@ def walk_opening_panel(page, failures: list) -> None:
     base = page.url.split("#")[0]
     for (w, h), size, want in (((1280, 800), "landscape", "harmony"), ((800, 1280), "portrait", "chords")):
         fresh = page.context.browser.new_page()
+        fresh.add_init_script(FIXED_SONG)
         try:
             fresh.set_viewport_size({"width": w, "height": h})
             fresh.goto(base)
@@ -637,10 +638,17 @@ def close_picker(page) -> None:
         page.keyboard.press("Escape")
 
 
+# S2: the scripts' switch (README, Run it). With `groovebox.fixedSong` set to "1" the app opens every vibe's fixed song
+# (the file's, key and bpm rolled at a launch, the dice and "Surprise me", as before S2), not a fresh take, so every
+# smoke fingerprint, drop measurement and shot stays as it was. Every app page the scripts open sets it (BAG_SEED).
+FIXED_SONG = "try { localStorage.setItem('groovebox.fixedSong', '1'); } catch (e) {}"
+
+
 def bag_seed(first: str = "dubTechno") -> str:
     """F1: an init script that seeds the launch bag (once per browser context), so the launch jam is always `first`,
-    its key and bpm rolled from seed 1, whatever the clock. Shared with tools/smoke.py (BAG_SEED)."""
-    return ("try { if (!localStorage.getItem('groovebox.vibeBag'))\n"
+    its key and bpm rolled from seed 1, whatever the clock. Shared with tools/smoke.py (BAG_SEED). S2: it sets the
+    scripts' switch (FIXED_SONG) first, on every load."""
+    return (FIXED_SONG + "\n" + "try { if (!localStorage.getItem('groovebox.vibeBag'))\n"
             f"  localStorage.setItem('groovebox.vibeBag', JSON.stringify({{ seed: 1, bag: ['{first}'], last: null }})); }} catch (e) {{}}")
 
 

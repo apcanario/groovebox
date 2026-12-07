@@ -151,6 +151,8 @@ npm run record-test   # a ten-minute take: checks the MP3 and that memory stays 
 
 A push to `main` deploys to GitHub Pages. The smoke test needs Python with Playwright and Chrome.
 
+The scripts' switch: with `groovebox.fixedSong` set to `1` in local storage, every vibe opens its fixed song (the style file's, as `#lab` and the audits play it) instead of a fresh take. The smoke and `tools/shots.py` set it on every page they open (`FIXED_SONG` in `tools/shots.py`), so their measurements do not change from draw to draw.
+
 ## How it is made
 
 - **Stack:** TypeScript, Vite, Preact for the screens, Tone.js for audio.

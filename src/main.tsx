@@ -6,7 +6,7 @@ import { App } from "./ui/App.tsx";
 import { startSizeWatch, type SizeClass } from "./ui/size.ts";
 import { openIdb } from "./store/idb.ts";
 import { Keeper } from "./store/keeper.ts";
-import { drawLaunch, localBagStorage } from "./store/vibeBag.ts";
+import { drawLaunch, fixedSong, localBagStorage } from "./store/vibeBag.ts";
 import { Library, MemoryKv, type Kv } from "./store/library.ts";
 import { LabPage } from "./lab/LabPage.tsx";
 
@@ -41,10 +41,11 @@ async function boot(): Promise<void> {
   }
   const keeper = new Keeper(engine, lib, id, persistent);
   keeper.start();
-  // F1 (spec 10.1): a cold start opens the Play tab on a top vibe drawn from the launch bag, its key and bpm rolled in
-  // the same draw, seeded from the clock. Nothing sounds until Play. The jam from last time stays first in Songs; the
+  // F1 (spec 10.1): a cold start opens the Play tab on a top vibe drawn from the launch bag, a fresh take of it (S2: key,
+  // bpm, chords and layer seeds) from the same draw, seeded from the clock; under the scripts' switch (FIXED_KEY) its
+  // fixed song with key and bpm rolled. Nothing sounds until Play. The jam from last time stays first in Songs; the
   // launch jam joins Songs only once it is played or edited. A first launch's empty "Song 1" is not kept beside it.
-  const launch = drawLaunch(Date.now(), localBagStorage(), undefined, true);
+  const launch = drawLaunch(Date.now(), localBagStorage(), undefined, true, fixedSong());
   if (launch) {
     if (opened.fresh) await lib.remove(id).catch(() => undefined);
     keeper.openLaunch(launch.song, vibeStart(launch.id));

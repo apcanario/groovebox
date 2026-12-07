@@ -61,7 +61,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -4071,6 +4071,7 @@ def walk_cold_start(browser, failures: list) -> None:
     E = "window.__groovebox"
     ctx = browser.new_context(viewport={"width": 390, "height": 844})
     page = ctx.new_page()
+    page.add_init_script(FIXED_SONG)  # S2: the scripts' switch, the fixed song (no bag: the launch is still the clock's)
     errors: list = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     try:
