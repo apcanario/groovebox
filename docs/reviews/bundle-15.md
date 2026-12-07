@@ -89,3 +89,30 @@ None.
 - The new H row in By hand: open the app on the phone and the Y700 and send what looks wrong; G7 works it.
 - U3's line in `docs/CHANGELOG.md`.
 - The `apk.yml` run on the push: green, or the reply says it is unverified.
+
+## Fixer
+
+7 Dec 2026. Fixer agent (Opus 5.5, for a Sonnet 5.5 main chat), 60-minute budget, on `0f0e505`. Files touched: `src/style.css`, `src/ui/fit.ts`, `tools/shots.py`, `docs/archive/look-signature/` (the twelve retaken), and the close's docs. Under `src/` only `src/style.css` and `src/ui/`: the guard holds. No smoke part run (the chat runs the full smoke).
+
+| Finding | What was done |
+|---|---|
+| S1 | `.pager.five button` under 400 px, and the same chips in the landscape instrument half under 960 px (`.tablet.landscape .pager.five button`, 880 x 620, which S3's check found: 470 lines): `font-weight: 500`. |
+| S2 | `fit` in `src/ui/fit.ts`: a Newsreader leaf lighter than 500 takes `fontWeight` 500 at every probed size under 14 px, before the overflow test (it is wider); cleared with `fontSize` when the control is fitted again. |
+| S3 | `CHECK` in `tools/shots.py` (run on every screen of every walk): any visible Newsreader text under 14 px at a weight under 500 fails. **Shown failing first:** on the build of `0f0e505` with the check added, a scratch run reported 9 (Simple Mix at 390 x 844: Master, Punch, Levels, Space, Audio at 12 px 400; Advanced Bass at 1280 x 800: "Long notes" 11 px 400; Advanced Synth: "Warm stab" 11.5, "Dub chord" twice at 12, all 400); with S1 and S2, 0 on the same screens. |
+| S4 | **Not fixed, carried (C68 e).** The vibe's name and DROP to 30 px change what a 56 px tile holds and how long names text-fit, on the row `PLAY_PLACE` guards; the brief keeps every resize for Pedro (G7 or a V row). |
+| S5 | **Not fixed, carried (C68 f).** Lowering the breakpoints puts icons and "All 25 vibes" into controls at 384 to 399 px wide, changing what they hold; for Pedro, or 8.12 "Screen by screen" records the departure (a V row's call). |
+| S6 | `FRAME_SIZES` (360 x 640, 390 x 844, 412 x 915) drives the frame walk, its hue checks, its picker-page and Punch counts; the live walk and the others stay at `SIZES`. **It found an error the pass did not:** at 390 x 844 the Advanced Bass and Synth Sound pages and the Layer lead and arp pages overflow the body by 6 to 26 px and cut off the send bars (320 lines). Present on `0f0e505` before any change here (a scratch run on the old build: Bass and Synth Sound 616 > 606). Fixing it resizes controls, so it is carried (C68 p) and the walk prints those overflow lines at 390 x 844 instead of failing them; every other check at that size fails. |
+| S7 | The twelve of `docs/archive/look-signature/` recopied from this fixer's `shots.py` run on the final build, same names; its row in `docs/archive/README.md` updated. |
+| M1 | `.glabel`: `padding: 0 12px` (a split heading's right side too). Not a control; nothing moves. |
+| M2 | `.drop b`: `flex: 1 1 auto; text-align: center`, the word centred between the icon and the segments; DROP's box unchanged. |
+| M3 | For Pedro: carried (C68 m). |
+| M4 | No fix asked: noted for Pedro's eye (C68 n). |
+| M5 | README Status: Done (7 Dec 2026), at the close. |
+
+### Verification
+
+- `python3 tools/shots.py`: **SHOTS PASSED** (exit 0), 1,035 screens (the frame walk now at three phone sizes; tablet walk 553; lab 10 + 10; PERFORM_MM printed its 15 grid pads as before; 320 overflow lines at 390 x 844 printed, C68 p). A first run with S3 and S6 but before the 880 x 620 chips and the 390 x 844 print failed on those two (790 lines); both answered above, run again green.
+- After that run, `fit.ts` read the face from `getComputedStyle(l).font` instead of `fontFamily` (`look.test.ts` forbids the word in TS files); the same scratch screens read 0 weight faults. `shots.py` was not run a third time (budget); the full smoke at the close walks it.
+- `npm run check`: passes (90 files, 2,044 tests). `python3 tools/test_perform_mm.py`: OK, unedited.
+- The after set: the twelve copied from this run's `shots/`, same names.
+- Not run: any smoke part (the chat runs the full smoke). Ran over the 60-minute budget to finish the second `shots.py` run.

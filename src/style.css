@@ -563,6 +563,8 @@ button:disabled > * {
   letter-spacing: 0.02em;
   color: var(--paper);
   white-space: nowrap;
+  /* Bundle 15 player M1: inset 12 px from the edge, as v4 draws a heading; not a control, nothing moves. */
+  padding: 0 12px;
 }
 .roomy .glabel {
   margin-top: 4px;
@@ -2331,6 +2333,8 @@ button:disabled > * {
     flex-direction: column;
     gap: 1px;
     font-size: 12px;
+    /* Bundle 15 player S1 (8.12 Type): Newsreader under 14 px is set at 500. */
+    font-weight: 500;
   }
   .pager.five button .ic {
     width: 15px;
@@ -2386,7 +2390,11 @@ button:disabled > * {
   width: 26px;
   height: 26px;
 }
+/* Bundle 15 player M2: the word centred between the icon and the segments, as v4 draws it. */
 .drop b {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
   font-size: 26px;
   font-family: var(--display);
   font-weight: 400;
@@ -2981,6 +2989,8 @@ button:disabled > * {
     flex-direction: column;
     gap: 1px;
     font-size: 12px;
+    /* Bundle 15 player S1 (8.12 Type): Newsreader under 14 px is set at 500. */
+    font-weight: 500;
   }
   .tablet.landscape .pager.five button .ic {
     width: 15px;

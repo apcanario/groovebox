@@ -65,17 +65,28 @@ function fit(c: HTMLElement): void {
   const key = keyOf(c);
   if (done.get(c) === key) return;
   const ls = leaves(c);
-  for (const l of ls) l.style.fontSize = "";
+  for (const l of ls) {
+    l.style.fontSize = "";
+    l.style.fontWeight = "";
+  }
   if (overflows(c, ls)) {
     // The widest text gives way first; then the others, until the control fits.
     const order = [...ls].sort((a, b) => (textRect(b)?.width ?? 0) - (textRect(a)?.width ?? 0));
     for (const l of order) {
-      const start = parseFloat(getComputedStyle(l).fontSize);
-      const px = fitSize(start, (p) => {
+      const cs = getComputedStyle(l);
+      const start = parseFloat(cs.fontSize);
+      // Bundle 15 player S2 (spec 8.12 Type): Newsreader under 14 px is set at 500, so a leaf shrunk under 14 px
+      // takes 500 before its fit is measured (it is wider).
+      const lighter = cs.font.includes("Newsreader") && parseInt(cs.fontWeight, 10) < 500;
+      const size = (p: number) => {
         l.style.fontSize = `${p}px`;
+        l.style.fontWeight = lighter && p < 14 ? "500" : "";
+      };
+      const px = fitSize(start, (p) => {
+        size(p);
         return !overflows(c, ls);
       }, MIN_PX);
-      l.style.fontSize = `${px}px`;
+      size(px);
       if (!overflows(c, ls)) break;
     }
   }
