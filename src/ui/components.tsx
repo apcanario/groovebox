@@ -438,10 +438,22 @@ export function Toggle({
  */
 export function Sheet({ children, onClose, band }: { children: ComponentChildren; onClose: () => void; band?: string }) {
   return (
-    <div class="sheet" role="dialog" style={band ? { "--band": band } : undefined} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div class="sheet" role="dialog" style={band ? { "--band": band } : undefined} onClick={(e) => groundAbove(e) && onClose()}>
       {children}
     </div>
   );
+}
+
+/**
+ * Whether a tap on a sheet is on its own ground above its first row: the place the shade held before U2 (U2 review
+ * S2). A tap in the gaps between the rows, or under the last one, was a tap on the sheet before and still closes
+ * nothing. The first row is the first child after the title band (an <h2>, or the picker's `.vphead`).
+ */
+export function groundAbove(e: MouseEvent): boolean {
+  const sheet = e.currentTarget as HTMLElement | null;
+  if (!sheet || e.target !== sheet) return false;
+  const row = [...sheet.children].find((c) => c.tagName !== "H2" && !c.classList.contains("vphead"));
+  return !row || e.clientY < row.getBoundingClientRect().top;
 }
 
 // ---- Chips and pages (G3) -------------------------------------------------------------
@@ -591,11 +603,15 @@ export function Meter() {
         <div class="pk" />
       </div>
       <span>Master</span>
-      <b>–</b>
+      <b>
+        –<small class="unit" />
+      </b>
       {/* Spec 8.12: "Master" in ink on the paper fill. An ink copy, clipped to the fill by --mf (U1 review S2). */}
       <div class="mink" aria-hidden="true">
         <span>Master</span>
-        <b>–</b>
+        <b>
+          –<small class="unit" />
+        </b>
       </div>
     </div>
   );

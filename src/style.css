@@ -100,19 +100,15 @@ button,
   white-space: nowrap;
 }
 button:disabled {
-  opacity: 0.55;
   cursor: default;
 }
-/* U2 b and c (spec 8.12, States): disabled is its content at 55%, the tile unchanged, on every tab's body, in every
-   sheet and in both pickers. A button there that can be disabled carries its words in an element. */
-.shell > .body button:disabled,
-.sheet button:disabled,
-.vibes button:disabled {
+/* U2 b, c and the fixer (spec 8.12, States; U2 review S3): disabled is its content at 55%, the tile unchanged,
+   everywhere: every tab's body, the header, the vibe control, the strip, the transport, every sheet and both pickers.
+   A button that can be disabled carries its words in an element. */
+button:disabled {
   opacity: 1;
 }
-.shell > .body button:disabled > *,
-.sheet button:disabled > *,
-.vibes button:disabled > * {
+button:disabled > * {
   opacity: 0.55;
 }
 
@@ -525,11 +521,11 @@ button:disabled {
   min-width: 0;
 }
 .head .sub {
-  font-size: 12px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-size: 12.5px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--paper);
   min-width: 0;
   overflow: hidden;
@@ -775,7 +771,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 19px;
+  font-size: 22px;
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
@@ -982,11 +978,12 @@ button:disabled {
 }
 .degree span,
 .step span {
-  font-size: 11px;
-  font-family: var(--display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  /* 8.12 Chords, Advanced: the chord's name in Newsreader under the numeral ("Am", not "AM"). */
+  font-size: 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--paper);
 }
 .seq {
@@ -998,19 +995,24 @@ button:disabled {
   gap: var(--rule);
   margin-top: 8px;
 }
+/* 8.12 Chords, Advanced: in the progression row the chord sounding now is pistachio and the chord picked for editing
+   is paper (picked wins where both); the rest are ground tiles. */
 .step {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 .step span {
+  color: var(--paper);
+}
+.step.playing {
+  background: var(--pistachio);
   color: var(--ink);
 }
 .step.on {
-  background: var(--ink);
-  color: var(--ink);
   background: var(--paper);
   color: var(--ink);
 }
+.step.playing span,
 .step.on span {
   color: var(--ink);
 }
@@ -1050,6 +1052,12 @@ button:disabled {
 /* The feel and page over the cards (groovebox-3's "Dreamy · 1 of 2"). */
 .glabel.cardline {
   margin-top: var(--rule);
+  /* A hint (the feel and the page): Newsreader 500, sentence case (8.12 Type). */
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 /* On a phone of 640 to 759 px the four cards sit two by two; taller, one under another as in groovebox-3. */
 .cards {
@@ -1369,7 +1377,6 @@ button:disabled {
   font-weight: 400;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: var(--paper);
 }
 
 /* ---- Send bars ---- */
@@ -1642,6 +1649,13 @@ button:disabled {
   font-weight: 400;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+}
+/* A unit is Newsreader 500, never in capitals (8.12 Type). */
+.meter b .unit {
+  font-size: 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  text-transform: none;
 }
 
 /* ---- Layer tabs (G4) ---- */
@@ -1960,6 +1974,8 @@ button:disabled {
 /* F7 (spec 10.1): Signature's tile, first in the picker, a row of its own across both columns. */
 .vibe.vsig {
   grid-column: 1 / -1;
+  /* 8.12 The picker: Signature is the same tile at a larger size (22 px against 17). */
+  font-size: 22px;
 }
 .vibe.on {
   background: var(--c);
@@ -3758,11 +3774,12 @@ button:disabled {
   color: inherit;
 }
 .hstrip b {
+  /* A chord's name is Newsreader, as 8.12 sets it on Chords, Advanced ("Am" keeps its minor). */
   font-size: 16px;
-  font-family: var(--display);
+  font-family: var(--serif);
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .hbeats {
   font-variant-numeric: tabular-nums;

@@ -145,7 +145,7 @@ export function HeadName({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
   const queued = pending.toggles.some((t) => t.section === edit && t.instrument === inst);
   return (
       <h1 class="head">
-        <em style={{ color: INST_COLOR[inst] }}>
+        <em>
           <InstName id={inst} />
         </em>
         <span class="sub">

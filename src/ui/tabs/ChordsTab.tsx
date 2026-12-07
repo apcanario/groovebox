@@ -71,6 +71,9 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
     else commit(addChord(seq, d));
   };
   const full = seq.length >= MAX_CHORDS;
+  // 8.12 Chords, Advanced: the chord sounding now (the edited section is the playing one) is pistachio. Read from the
+  // position the screen already has, as the harmony pad reads it; 16 steps a bar, as the sequencer counts.
+  const sounding = ctx.pos.playing && edit === ctx.playing ? soundingIndex(seq, ctx.pos.sectionStep ?? 0) : null;
 
   const mood = MOOD_TABLE[song.mood];
   const pages: PageDef<ChordPage>[] = [
@@ -143,7 +146,7 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
               return (
                 <button
                   key={i}
-                  class={`step${sel === i ? " on" : ""}`}
+                  class={`step${sel === i ? " on" : ""}${sounding === i ? " playing" : ""}`}
                   data-seq={i}
                   aria-pressed={sel === i}
                   onClick={() => setSel(sel === i ? null : i)}
@@ -202,4 +205,17 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
       )}
     </section>
   );
+}
+
+/** Which chord of a progression sounds at a step of its section (16 steps a bar, wrapping as the sequencer does). */
+function soundingIndex(seq: readonly { bars: number }[], step: number): number | null {
+  const lens = seq.map((c) => Math.round(c.bars * 16));
+  const total = lens.reduce((a, b) => a + b, 0);
+  if (total <= 0) return null;
+  let at = ((step % total) + total) % total;
+  for (let i = 0; i < lens.length; i++) {
+    if (at < lens[i]) return i;
+    at -= lens[i];
+  }
+  return null;
 }

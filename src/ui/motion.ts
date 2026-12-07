@@ -138,11 +138,16 @@ function drawMaster(m: HTMLElement, rms: number, peak: number, key: WeakMap<HTML
   if (pk && pk.style.transform !== look.pk) pk.style.transform = look.pk;
   // The text node Preact made is kept (its data changed), so a render of the same "–" never undoes the reading. The
   // reading and its ink copy (U1 review S2) are both written.
+  // The unit is its own element (spec 8.12 Type: units are Newsreader 500), so the number is the text node before it.
+  const unit = look.text.endsWith(" dB") ? " dB" : "";
+  const num = unit ? look.text.slice(0, -unit.length) : look.text;
   for (const b of m.querySelectorAll("b")) {
     const node = b.firstChild;
     if (node && node.nodeType === 3) {
-      if (node.nodeValue !== look.text) node.nodeValue = look.text;
-    } else if (b.textContent !== look.text) b.textContent = look.text;
+      if (node.nodeValue !== num) node.nodeValue = num;
+    } else b.insertBefore(document.createTextNode(num), b.firstChild);
+    const u = b.querySelector("small");
+    if (u && u.textContent !== unit) u.textContent = unit;
   }
   m.setAttribute("aria-label", `Master level ${look.text}`);
 }

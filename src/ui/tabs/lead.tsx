@@ -7,6 +7,7 @@
 import { LEAD_STYLES, type LayerInstrument } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
 import { Chips, Dial } from "../components.tsx";
+import { INST_COLOR } from "../theme.tsx";
 import { LEAD_PAGES, LEAD_STYLE_LABEL, leadDialSet, leadDialText, leadDialValue } from "../logic.ts";
 import { leadKnobs } from "../../music/leadKit.ts";
 
@@ -49,7 +50,7 @@ export function LeadDials({ ctx, id, page }: { ctx: Ctx; id: LayerInstrument; pa
             max={d.max}
             step={d.step}
             display={leadDialText(d, v)}
-            color={d.color}
+            color={INST_COLOR[id]}
             onChange={(x) => engine.setGen(edit, id, leadDialSet(d, x))}
           />
         );

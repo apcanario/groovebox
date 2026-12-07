@@ -11,6 +11,7 @@ import type { Song } from "../engine/song.ts";
 import { drawLaunch, localBagStorage } from "../store/vibeBag.ts";
 import type { Ctx } from "./App.tsx";
 import { Icon } from "./icons.tsx";
+import { groundAbove } from "./components.tsx";
 import { pickerPlan } from "./picker.ts";
 
 /** Each family's colour (spec 8.2: tiles coloured by family; as in docs/design/phase2/groovebox-6). */
@@ -153,7 +154,7 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   );
   const showOthers = !plan.both && more;
   return (
-    <div class="sheet vpick" role="dialog" aria-label="Pick a vibe" style={{ "--band": "var(--red)" }} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div class="sheet vpick" role="dialog" aria-label="Pick a vibe" style={{ "--band": "var(--red)" }} onClick={(e) => groundAbove(e) && onClose()}>
       <div class="vphead">
         <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
         <button
