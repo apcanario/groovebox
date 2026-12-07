@@ -66,5 +66,5 @@ The look, as spec 8.12 wrote it (`spec-8.12-signature.md`): two neutrals (ink `#
 | Pedro's five screens from the phone | `../2026-12-07-v5-notes/` |
 | The relaxed mockups and their prototype CSS | `../2026-12-07-v5-mockups/` |
 | The APK of the signature build (4.5 MB, sha256 `3cd2622a04a09bae46b7eaf2cceb724c35fc1e891a06a0190ac72fcdc373a1c0`, from release `latest` after the green `apk.yml` run on `d794cf7`) | `../apk/groovebox-debug-2026-12-07-d794cf7-signature-look.apk` |
-| The source of the signature build | commit `d794cf7` (app files unchanged since `7e299fe`); tag `signature-look` if the push of the tag went through (changelog) |
+| The source of the signature build | commit `d794cf7` (app files unchanged since `7e299fe`); no tag was pushed |
 | The source reverted to | commit `7d421be` |
