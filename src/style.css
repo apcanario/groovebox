@@ -532,15 +532,16 @@ button:disabled {
   gap: 10px;
 }
 /* A group heading over a chip row (small labels): one line, sentence case. */
-/* Spec 8.12: a group heading is a 20 px row of its own, its icon and its name; not a control. */
+/* A group heading over a chip row: a row of its own, its icon and its name; not a control. Spec 8.12 makes it 20 px
+   tall; it stays 14 px until the frame gives the margin and the group gap back (U1 c, U2), since 6 px more per heading
+   moves controls and overflows the short phone and the tablet panels (docs/reviews/U1.md, carried). */
 .glabel {
   flex: none;
-  height: 20px;
   font-size: 11px;
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
-  line-height: 20px;
+  line-height: 14px;
   letter-spacing: 0.02em;
   color: var(--paper);
   white-space: nowrap;
