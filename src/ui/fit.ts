@@ -15,6 +15,13 @@ function leaves(c: Element): HTMLElement[] {
   const out: HTMLElement[] = [];
   const walk = (el: Element): void => {
     if (!(el instanceof HTMLElement) || el.getClientRects().length === 0) return;
+    // U1 c: a digit in its fixed box (.dg, spec 8.12 Type) is part of its number: the number is the leaf, so the
+    // digits shrink together and a box is never measured on its own.
+    if (el.classList.contains("dg")) {
+      const n = el.parentElement;
+      if (n instanceof HTMLElement && !out.includes(n)) out.push(n);
+      return;
+    }
     for (const n of el.childNodes) {
       if (n.nodeType === Node.TEXT_NODE && n.textContent && n.textContent.trim()) {
         out.push(el);
