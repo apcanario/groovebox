@@ -2488,6 +2488,9 @@ button:disabled {
 .running .tog.morph.on .ic {
   transform: rotate(calc((var(--mb, 0) + var(--p)) * 90deg));
 }
+/* U2 c (walk_still): motion off stops the turn. `.still .tog.morph.on .ic` matches the rule above in weight and comes
+   after it; `.still .tog.morph .ic` alone weighed less, so the icon kept turning with motion off. */
+.still .tog.morph.on .ic,
 .still .tog.morph .ic {
   transform: none;
 }
