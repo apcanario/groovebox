@@ -200,12 +200,24 @@ Rules for every row of this bundle:
 
 Written by V4 (6 Dec 2026). **Runs before bundle 13** (Pedro, 7 Dec 2026: the UI update is the priority), from the usual starter; it is the next open bundle, and it sits above bundle 13 in this file for that reason. G7's notes wait until it lands, so no retouch is spent on the old look. Read spec 8.12 in full, `docs/design/SIGNATURE-UI.md`, `docs/reviews/V4.md` and the `v4` set in `docs/design/look/`.
 
+**The bundle's starter** (not the usual one: it carries Pedro's instruction on the smoke and the chain):
+
+```
+Clone apcanario/groovebox (shallow, push access).
+RULE: Record everything: this session gets a docs/CHANGELOG.md line (what was done, decided, rejected and why, the models that ran), and every artifact it produces (reviews, screenshots) is committed under docs/ and listed in docs/archive/README.md, in the same commit as its work. Nothing lives only in a chat.
+Groovebox, bundle 15, chain 1. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5.5 agent. Read docs/RUN.md and work bundle 15 of docs/BACKLOG.md in full, unattended, from its first row not Done.
+From Pedro: U1 and U2 skip the full smoke and close on check, tools/shots.py and the smoke part core; U3 runs the full smoke. This overrides CLAUDE.md's smoke rule for U1 and U2 only, under the path guard in the bundle's rules.
+Chain: follow "The chain" in the bundle's rules. If this chat is not on Sonnet 5.5, build nothing, schedule nothing, and say so in one line.
+```
+
 **Rules for the three rows.**
 - A reskin, one to one (spec 8.12). No control moves, changes size or changes behaviour, except where 8.12 says so (no margin, no group gap, sheets fill the screen). DROP and Morph keep their place: the `PLAY_PLACE` check stays as it is. Every control stays 48 px or more.
 - No sound changes. No file under `src/engine/`, `src/music/`, `src/data/` or `src/styles/` is touched, so no fingerprint of the ten other vibes moves. A row that finds it must touch one stops and says why.
 - `docs/design/SIGNATURE-UI.md` is not edited. Where the build cannot follow it, the row follows spec 8.12, and where it cannot follow that either it records the case in its review file and carries it; it does not invent a look.
 - Before U1's first commit, save the look being replaced: run `python3 tools/shots.py` on the commit before U1 and commit a set of twelve screens (Simple and Advanced Play, Layer 1 in both modes, Chords, Drums, Mix, the picker, Songs and the harmony pad at 412 x 915; the desk at 1280 x 800; the dock at 800 x 1280) to `docs/archive/look-before-signature/`, with a row in `docs/archive/README.md`. U3 commits the same twelve after, to `docs/archive/look-signature/`.
-- The smoke's parts hash the UI files, so every part reruns at each close. That is expected; no threshold changes.
+- **A lighter close for U1 and U2** (Pedro's instruction, 7 Dec 2026: "skip the full smoke on U1 and U2, keep one at U3"; the bundle's starter carries it). These rows change no sound, and the smoke's parts hash the UI files, so a full smoke would rerun all thirteen parts at every close to measure audio nobody touched. U1 and U2 close on `npm run check`, `python3 tools/shots.py` and the one smoke part `core` (the frame walk, the font check, the lab), and push on those. Inside a slice, builders, reviewers and fixers run `check` and `shots.py` only. **U3 closes on the full smoke,** all thirteen parts, before the APK: that is where a control the reskin unhooked from the engine is caught. No threshold changes anywhere.
+- **The guard:** at each close the chat runs `git diff --name-only <commit before the row>..HEAD -- src`; every path must be `src/style.css`, under `src/assets/` or under `src/ui/`. Any other path means the row is not a reskin, and it closes on the full smoke like any row.
+- **The chain** (Pedro, 7 Dec 2026). A chat of this bundle that closed at least one row and leaves a row of the bundle not Done schedules the next chat itself as its last act before the reply: one one-shot scheduled task (`create_trigger`, `run_once_at` three minutes ahead, in this environment) whose prompt is this bundle's starter, word for word, with the chain number raised by one. It schedules nothing if it closed no row, if the bundle is Done, if the chain number is 5, or if it has no scheduling tool; it then says so in Next and gives the starter for Pedro to paste. One task only, never a recurring one.
 
 ### U1. Tokens, the two faces and the shared parts
 
@@ -227,7 +239,7 @@ Three slices: (a) tokens, faces, icons and the tests; (b) the shared parts; (c) 
 - The dial has no tick and no pointer element; a dial with a ghost has one line (tested on the rendered markup).
 - A send bar's fill and its value never overlap at 0, 50 and 100 (tested on the computed boxes at 1280 x 800 and 412 x 915: C47).
 - `tools/shots.py` passes at every size it walks: no wrap, no overflow, nothing under 48 px, nothing under 10 px.
-- `check` and `smoke` pass.
+- `check`, `tools/shots.py` and the smoke part `core` pass (the bundle's lighter close).
 
 ### U2. The phone screens
 
@@ -247,7 +259,7 @@ Three slices: (a) Play in both modes, the vibe control, DROP and Morph in all th
 - The picker fits 25 tiles at 360 x 640 with every tile 48 px (the walk's picker check, unchanged).
 - With motion off, no computed style changes between two frames a beat apart except the playhead's step and the beat marks (tested).
 - `tools/shots.py` passes; the reviewer looks at every phone screenshot against the `v4` images and lists each difference.
-- `check` and `smoke` pass.
+- `check`, `tools/shots.py` and the smoke part `core` pass (the bundle's lighter close).
 
 ### U3. Tablet, the lab, the player pass and the APK
 
@@ -265,7 +277,7 @@ Three slices: (a) the desk and the dock, punch pads, the rail, every rail panel;
 - The before and after sets are in `docs/archive/` with their rows in `docs/archive/README.md`.
 - README says what the app looks like now; spec 8.12's "Not built yet" line is replaced by the date it was built.
 - The bundle's player pass is written to `docs/reviews/bundle-15.md`, every finding fixed or carried.
-- `check` and `smoke` pass. Whether it looks right in the hand is Pedro's eye (a new H row in By hand: open the app on the phone and the Y700 and send what looks wrong; G7 works it).
+- `check` and the full `smoke` pass (all thirteen parts; the bundle's one full smoke). Whether it looks right in the hand is Pedro's eye (a new H row in By hand: open the app on the phone and the Y700 and send what looks wrong; G7 works it).
 
 ## Bundle 13: retouch
 
