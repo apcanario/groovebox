@@ -134,7 +134,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | F6 | Perform on the Y700: tablet landscape opens on Harmony; at 1280 x 800 the performing controls 10 mm and inside a 65 mm reach; the punch pads a column at the desk's left edge | Done (6 Dec 2026); 15 of 20 grid pads out of reach (C62, D17); 1280 x 800 and 65 mm assumed until H5; how it plays is for the thumbs |
 | F7 | Phase 4: Signature, the 25th vibe: its own full-width tile first in the picker, first in the bag and the lab, its drop, Morph and Colour clamp | Done (6 Dec 2026); the version 4 peak around bar 6 not built (it plays version 3, C63); whether it sounds like him is Pedro's ear |
 | G7 | Retouch from Pedro's notes | Always open; 6 Dec 2026 pass on the harmony note: lanes an octave higher, Pad chip on, edge touches and second-finger Latch, the lead about +3 dB, bounded by C4 (D18 to D20, C65) |
-| S2 | A new track every time: every way into a vibe draws a fresh key, bpm, chords and lead seeds, the vibe's own sound kept; the fixed song kept for the scripts (`groovebox.fixedSong`) | Built (7 Dec 2026, slices a to c); closes on the full smoke; how the takes sound is for the ear |
+| S2 | A new track every time: every way into a vibe draws a fresh key, bpm, chords and lead seeds, the vibe's own sound kept; the fixed song kept for the scripts (`groovebox.fixedSong`) | Done (8 Dec 2026); how the takes sound is for the ear |
 | M9 | New jams on lead version 4, vibe by vibe, from Pedro's short round tally | Planned, waits for the tally (H9) |
 
 `docs/BACKLOG.md` is the live version of this table.
