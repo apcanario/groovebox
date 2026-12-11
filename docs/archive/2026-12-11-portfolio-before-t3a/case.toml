@@ -1,0 +1,295 @@
+id = "groovebox"
+name = "Groovebox"
+kind = "Instrument"
+accent = "coral"
+line = "A phone groovebox for deep house, techno, drum and bass and their neighbours, with every sound synthesized in the browser. Pick a vibe, switch sections, bring layers in and out, turn knobs while it plays."
+why = "I wanted something to do with my phone that was not a feed, and no groovebox on Android was one I wanted to play."
+summary = "I designed touch latency out of the problem, played the first build that night and rewrote the plan from it, and directed reviewed agents to a 24-vibe instrument in five days. My ears have not caught up."
+status = "building"
+started = 2026-11-22
+updated = 2026-11-29
+
+[links]
+live = "https://apcanario.github.io/groovebox/"
+
+[role]
+me = "Product owner and designer. Every scope decision, every judgement of taste, and the only test that matters: listening on headphones."
+ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one."
+stack = "TypeScript, Vite, Preact and Tone.js. Vitest, and Python with Playwright, for the checks. GitHub Pages on every push; a Capacitor shell for Android."
+state = "Live as a web app with 24 vibes, the Drop, Morph, effects, record to MP3 and tablet layouts. A debug Android app file (APK) is built on every push; no device has run it yet. Part of the next phase is built: straight in with a random top vibe, a new kick, leads planned in the fourteen top vibes."
+
+[[stats]]
+value = "16"
+label = "features built and deployed in under two days"
+source = "docs/BACKLOG.md, Done: G0 to G5, P1 to P9 and P1b (16 rows); first commit 27910c0 Sun 22 Nov 22:31, P8 closed e6338bd Tue 24 Nov 18:08 (git log)"
+
+[[stats]]
+value = "1524"
+label = "automated tests passing when the latest task closed"
+source = "docs/CHANGELOG.md, F4 row and Bundle 11 player pass, 29 Nov 2026: check passed (58 files, 1524 tests); the Melody spec row after them records no count; rerun at 5df76e7 on 29 Nov: 58 files, 1524 passed"
+
+[[stats]]
+value = "383"
+label = "findings from 38 reviews by agents that never saw the build. 36 errors"
+source = "verdict lines of docs/reviews/G1.md to T3.md, F0.md to F4.md and bundle-4.md to bundle-11.md, and the review counts in docs/CHANGELOG.md (P10's counts are only there), at 5df76e7: 30 row reviews, 330 findings, 35 errors; 8 player reviews, 53 findings, 1 error"
+
+[[stats]]
+value = "0"
+label = "samples. Every sound is synthesized in the app"
+source = "README.md, What it will not do; docs/SPEC.md §2"
+
+[[timeline]]
+at = "Sun 22 Nov 22:31"
+text = "First commit: the sound spike, the spec, the run model and the backlog."
+
+[[timeline]]
+at = "22:47"
+text = "I hear the spike on Pages: it works, with a slight treble crackle. From now on every switch lands on the next bar."
+
+[[timeline]]
+at = "23:06 to 01:58"
+text = "Engine, screens, instrument tabs, both melody layers: four rows in under three hours. I kept designing while it built."
+
+[[timeline]]
+at = "Mon 23 Nov 02:29"
+text = "I played the first build and listed what was wrong. Phase 2 is designed from the list."
+
+[[timeline]]
+at = "02:32 to 03:59"
+text = "The plan is pulled off main because a build is running, and finished on a branch, with phase 3 and the mockups."
+
+[[timeline]]
+at = "09:08"
+text = "The plan lands by merge, after the running build closed."
+
+[[timeline]]
+at = "09:38 to Tue 18:56"
+text = "Ten more rows: the frame, the look, Simple and Advanced, vibes, chords by feel, five lead styles, new sounds, twelve effects, all 24 vibes."
+
+[[timeline]]
+at = "Wed 25 Nov"
+text = "The Drop and Morph. The smoke is split into resumable parts."
+
+[[timeline]]
+at = "Thu 26 Nov 00:44"
+text = "I decide a known bass failure is fixed after the APK. The row is pushed with two smoke parts red."
+
+[[timeline]]
+at = "Fri 27 Nov"
+text = "Tablet layouts, punch pads, and the Android APK, built in CI. No device has run it yet."
+
+[[timeline]]
+at = "18:46"
+text = "Phase 4 planned: straight in, the kick, leads that hold together, the harmony pad."
+
+[[timeline]]
+at = "Sat 28 Nov"
+text = "The bass fix. The app opens straight into a top vibe. The new kick."
+
+[[timeline]]
+at = "Sun 29 Nov"
+text = "Leads planned from rhythm cells in all fourteen top vibes, one line unmet. I judge the new lead not melodic; a spec for a motif-driven lead."
+
+[shows]
+strategy = "Designed touch latency out of the problem, and cut the three hardest features before a line was written."
+product = "Shipped a rough build in under four hours, used it, and rewrote the roadmap from my own feedback."
+design = "Four passes on one screen until the music was visible, and rules a script can check: nothing scrolls, text always fits."
+ai = "Three tiers of model by cost and skill, with reviewers that never saw the build finding 36 errors."
+planning = "Two development phases designed in one night, split into work packages a chat runs unattended from two lines."
+delivery = "110 commits and about 24,000 lines of TypeScript, tests included, in under two days; 256 commits in five."
+
+[method]
+started_as = "A question on a Sunday night"
+first_working = "A sound spike, heard on Pages the first night"
+biggest_cut = "Finger drumming, samples, screen-off play"
+memory = "Spec, backlog, changelog, run model"
+review = "383 findings in 38 reviews, 36 errors"
+judge = "1524 tests, a smoke in thirteen parts, a screen walk"
+my_test = "By ear"
+
+[outcome]
+result = "An instrument on my phone that plays a full groove from one tap: 24 vibes, the Drop, Morph, record to MP3, and a desk on a tablet."
+evidence = "The live web app, deployed on every push, and 31 tasks closed, 30 after review (the first, the sound spike, had none). One user: me. My ears are on record a few times: the spike on 22 Nov, the first build on 23 Nov, the drop's wind-down and the play button on 25 Nov, and the lead after bundle 11, with the lab's first round, on 29 Nov."
+not_measured = "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, and the Android app on any device."
+next = "A housekeeping pass that ends in one list of decisions for me, then a motif-driven lead heard only on a test page until I judge it, then the harmony pad."
+
+[[orchestration]]
+role = "Design"
+model = "Fable 5.2"
+why = "The spec, the plans, the mockups and the backlog. It runs only when the spec changes shape, and builds nothing in volume."
+
+[[orchestration]]
+role = "Run"
+model = "Sonnet 5.5"
+why = "One thin chat per bundle. Reads the rules and the rows, never the source; launches one agent at a time; runs the scripts; keeps the records."
+
+[[orchestration]]
+role = "Build, review, fix, play"
+model = "Opus 5.5, a fresh agent each"
+why = "The reviewer has not seen the build, so no model marks its own work. A player checks the whole bundle on the final build."
+
+[[checks]]
+name = "The smoke"
+what = "Plays the built app in headless Chrome in thirteen resumable parts: every layer makes sound, switches land on one bar line, knob turns do not click, every vibe's drop is wider at the same level, ten minutes of Morph stay in key."
+
+[[checks]]
+name = "The screen walk"
+what = "Every tab and page in both modes at two phone sizes and six tablet sizes: nothing scrolls, no text wraps or overflows, no control under 48 px."
+
+[[checks]]
+name = "Measured cost"
+what = "Audio load and the worst stall, the median of several runs on fresh pages. The six-slot cap on effects came from it."
+
+[[checks]]
+name = "A ten-minute take"
+what = "A real recording encoded to MP3 while playing: the file is valid and memory stays flat."
+
+[[evidence]]
+label = "Spec"
+url = "https://github.com/apcanario/groovebox/blob/main/docs/SPEC.md"
+
+[[evidence]]
+label = "Backlog, with carried-over items and the listen list"
+url = "https://github.com/apcanario/groovebox/blob/main/docs/BACKLOG.md"
+
+[[evidence]]
+label = "Changelog"
+url = "https://github.com/apcanario/groovebox/blob/main/docs/CHANGELOG.md"
+
+[[evidence]]
+label = "Run model"
+url = "https://github.com/apcanario/groovebox/blob/main/docs/RUN.md"
+
+[[evidence]]
+label = "Every review"
+url = "https://github.com/apcanario/groovebox/tree/main/docs/reviews"
+
+[[evidence]]
+label = "Plans and mockups as they were"
+url = "https://github.com/apcanario/groovebox/tree/main/docs/archive"
+
+# Decisions in review. verdict: "held" or "needs work". key = true: one of the three shown in the brief.
+# section: the heading of case.md where its insight shows. tradeoff: what was given up.
+
+[[decisions]]
+title = "The sequencer plays every note"
+key = true
+verdict = "held"
+section = "Strategy"
+what = "No finger drumming. My hands steer what plays; the sequencer plays every note, so touch latency stops mattering."
+tradeoff = "No pads to play by hand. It is an instrument you shape, not one you perform note by note."
+evidence = "Spec §2: \"Touch latency is not a design constraint.\" It held through the first touch surface built: T3's six punch pads land in time on the audio clock, a Stutter or a Filter sweep resuming on the next beat, a Cut returning on the next bar line (docs/SPEC.md 9.4; docs/CHANGELOG.md, T3, 27 Nov)."
+insight = "A weakness you cannot fix can be designed out of the problem. Every later feature was cheaper for it."
+
+[[decisions]]
+title = "Everything switched lands on the next bar"
+key = true
+verdict = "held"
+section = "Strategy"
+what = "Sections, instruments, vibes and chord cards wait for the bar line; taps within one bar land together; a second tap cancels. Knobs act at once."
+tradeoff = "Nothing changes the instant I tap. A change can wait up to a bar."
+evidence = "Added to the spec at 22:47 on the first night, after I heard the spike (commit 042ec0a). Every later feature was built to it, and review held it: P3's one error was a vibe's sounds and mix landing 0.1 s before the bar line, fixed (docs/CHANGELOG.md, P3). The one exception is written down: a section tapped during a drop waits for the wind-down (spec 8.9)."
+insight = "A rule about feel became the engine's main rule. A rule stated that plainly can be tested on every row."
+
+[[decisions]]
+title = "No samples, ever"
+key = false
+verdict = "held"
+section = "Strategy"
+what = "Every sound is synthesized in the app. No audio file ships with it."
+tradeoff = "No real piano, no vocals, no chopped breaks."
+evidence = "Sampled break one-shots (Later row L3) were dropped on 22 Nov (docs/BACKLOG.md). The rule held through 24 vibes, 26 beats and twelve effects (P8, P9), and the APK is 4.36 MB (docs/CHANGELOG.md, G6)."
+insight = "A rule that removes a whole kind of asset removes its licences, its storage and its loading screens with it."
+
+[[decisions]]
+title = "One switch for Simple and Advanced"
+key = false
+verdict = "held"
+section = "Leadership"
+what = "One app-wide switch. It changes what is shown, never what is heard, and every Simple move shows in Advanced."
+tradeoff = "Every screen designed twice, and every control needs a plain-word form for Simple."
+evidence = "It came from my first play test (docs/CHANGELOG.md, Phase 2 design, 23 Nov). Review caught two breaks of it in P2, a Simple dial with no Advanced dial and numbers in Simple Chords, both fixed. It survived the tablet rows, both modes on the desk and the dock (T1, T2), and phase 4 keeps it: the new kick's quadrant sits on Drums in both modes (spec 10.5; docs/CHANGELOG.md, F2, 28 Nov)."
+insight = "Depth on a switch kept the first minute simple without a second app."
+
+[[decisions]]
+title = "Plans wait on a branch while a build runs"
+key = false
+verdict = "needs work"
+section = "Orchestration"
+what = "After the design chat pushed onto main during a build, plans were finished on a side branch and landed by merge between builds."
+tradeoff = "A plan lands hours after it is written, and the merge is a step of its own."
+evidence = "Phase 2 went onto main at 02:29 while G5 was running and was reverted at 02:32, \"so the running chat sees the backlog it started from\" (commits 72bc6b8, ffc6939). It landed at 09:08, both sides of two conflicts kept, checked by tools/landed.py (docs/CHANGELOG.md, Plan landed). The rule was never written into docs/RUN.md, and it has not been tested since: the phase 4 plan went straight onto main at 18:46 on 27 Nov, 17 minutes after bundle 9's last commit, with no build running (commit 6d613ec)."
+insight = "A fix made once, at night, is not yet a rule. Next: write it into the run model, where the next design chat will read it."
+
+[[decisions]]
+title = "An automated end-to-end test run that survives a restart"
+key = false
+verdict = "held"
+section = "Orchestration"
+what = "When server restarts kept killing the 35 to 45 minute single run, the smoke was split into parts, each recorded against a fingerprint of the files it plays, so a restart loses one part and a change reruns only what it touched."
+tradeoff = "The full run still grew, from about 19 minutes to 71.2, and the main chat has to wait inside its turn."
+evidence = "Six parts in P10, twelve in R1, thirteen from F2 (the kick). T1 to T3 and G6 each closed with all twelve parts green, and in T1, T2 and T3 agents stopped by restarts were resumed (docs/CHANGELOG.md). Two full runs were killed when the main chat's turn ended; it now polls inside the turn (R1)."
+insight = "When the environment is unreliable, make the check resumable before making it faster."
+
+[[decisions]]
+title = "Twenty-six tasks before my ears caught up"
+key = true
+verdict = "needs work"
+section = "Product"
+what = "Every judgement of sound is mine, and the build went on without waiting: 24 vibes, twelve effects and the Android app in five days."
+tradeoff = "Speed bought with sounds nobody has judged."
+evidence = "H8, the listen list, holds every sound question since 22 Nov: whether the first night's treble crackle is gone (C1), whether each vibe sounds like its name (C19), whether each drop lands (C20), whether Morph is good to coast on (C22) (docs/BACKLOG.md). Phase 4 reworked the fourteen top vibes' leads before the list was answered (F3, F4, 29 Nov). The same day I judged the new lead \"inoffensive and not melodic\"; the lab's blind first round: \"new 105 kept, 7 killed; old 101 kept, 11 killed\" (docs/MELODY-SPEC.md §1). The listen list (H8) is still open."
+insight = "The agents cannot hear, and I was the only test. Next: a Notes line after every bundle, before the next one starts."
+
+[[decisions]]
+title = "A known failure pushed on my word"
+key = false
+verdict = "needs work"
+section = "Where it went wrong"
+what = "The drop's wind-down row was pushed with two smoke parts failing on a bass level jump, and the fix was put after the APK."
+tradeoff = "The rule \"never push with smoke failing\", for a day, and a smoke that fails now and then for a reason already known."
+evidence = "Pushed red on my decision (docs/CHANGELOG.md, P10b, 26 Nov); my decision at 00:44 that day to fix it after the MVP and the APK (C24). Row F0 fixed it on 28 Nov, two days later: 0 of 24 probe runs failed a level line, against 8 of 24 before, and drop-5 and drop-6 passed three times in a row each (docs/CHANGELOG.md, F0; docs/BACKLOG.md, C35)."
+insight = "A known failure needs a date, not a later."
+
+[[decisions]]
+title = "A click check loosened to pass"
+key = false
+verdict = "needs work"
+section = "Where it went wrong"
+what = "A click check that failed once in about 24 full runs, and could not be reproduced, was changed to turn the knob up to three times and fail only if every turn clicks."
+tradeoff = "A green smoke, paid for with a check that can miss a real click."
+evidence = "The changelog records it as a weakened check for my veto: it \"can hide a click on one turn in three\" (docs/CHANGELOG.md, P10; docs/BACKLOG.md, C35). Everywhere else no threshold was changed."
+insight = "Recording a weakened check is honest. Next: a weakened check gets an end date, like a known failure."
+
+[[decisions]]
+title = "Phone CPU is the budget, measured on a server"
+key = false
+verdict = "needs work"
+section = "Product"
+what = "The spec makes the phone's CPU the budget. Every load figure, the six-slot effect cap among them, comes from headless Chrome on the build machine."
+tradeoff = "Numbers every row, none of them from the phone."
+evidence = "P1b: per-frame cost on the phone not measured (C6). P8: \"the phone is unmeasured\". The cap rests on 71.9% load with all ten slots on, measured headless (docs/CHANGELOG.md, P9). Whether the screen feels heavy is a question to me on the listen list (H8)."
+insight = "A budget measured somewhere else is a proxy. Next: one reading on the phone itself before the next cap is set."
+
+[[decisions]]
+title = "An Android app no device has run"
+key = false
+verdict = "needs work"
+section = "Where it went wrong"
+what = "The Android app was parked twice, behind the Drop and Morph and then behind the tablet layouts, and built last, in CI."
+tradeoff = "A phone app for one phone, tested everywhere except on that phone."
+evidence = "G6 parked after the tablet bundle on 24 Nov (commit f57d04b). On 27 Nov the workflow failed once, then built a 4.36 MB debug APK. Gradle, actionlint and any device were not run in the build chat; installing it (H4) is open (docs/CHANGELOG.md, G6; docs/BACKLOG.md, C34, H4)."
+insight = "The release that matters to the one user went last. Next: the install comes before the next feature."
+
+[[decisions]]
+title = "Built to replace the scroll, with nothing to show it does"
+key = false
+verdict = "needs work"
+section = "Problem"
+what = "The app keeps songs on the phone and counts nothing."
+tradeoff = "No account, no tracking, and no evidence of use."
+evidence = "The record holds no count of jams, takes or minutes played. Every measure in the changelog is of the build: tests, load, level, width, timing."
+insight = "The problem was a habit. Next: a week of noting each time I open it instead of a feed, written in the changelog."
+
+[cleared]
+people = []

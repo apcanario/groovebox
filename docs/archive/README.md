@@ -41,5 +41,7 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | V5's record: the look relaxed for use, what each screen shows, the choices taken | `../reviews/V5.md` | 7 Dec 2026 |
 | **UI study: the signature look on grv**, tried and reverted. The study, spec 8.12 as it stood, bundles 15 and 16 as written, C66 to C68, and an index of every other record of the attempt | `2026-12-07-ui-study-signature-look/README.md` | 7 Dec 2026 |
 | The APK of the signature build (`d794cf7`) | `apk/groovebox-debug-2026-12-07-d794cf7-signature-look.apk` | 7 Dec 2026 |
+| `portfolio/` as it stood before the portfolio's row T3a: `case.toml` and `case.md` in the old shape, the six diagrams, the eight app shots of 29 Nov and the three mockups | `2026-12-11-portfolio-before-t3a/` | 11 Dec 2026 |
+| T3a's report: every word removed from the pilot and from the folder, what the record contradicts, the habits check, what waits for Pedro; and the script that took the six new shots | `2026-12-11-t3a-portfolio-rewrite.md`, `2026-12-11-t3a-capture.py` | 11 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.
