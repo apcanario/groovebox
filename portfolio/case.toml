@@ -17,7 +17,7 @@ live = "https://apcanario.github.io/groovebox/"
 
 [role]
 me = "Product owner and designer. Every scope decision, every judgement of taste, and the only test that matters: listening on headphones."
-ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one."
+ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one. One thin chat per work package: it reads the rules and the tasks, never the source, launches one agent at a time, runs the scripts and keeps the changelog. The reviewer has not seen the build, so no model marks its own work."
 stack = "TypeScript, Vite, Preact and Tone.js. Vitest, and Python with Playwright, for the checks. GitHub Pages on every push; a Capacitor shell for Android."
 
 [outcome]
