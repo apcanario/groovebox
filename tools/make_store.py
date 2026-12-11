@@ -6,7 +6,8 @@
   store/phone/0N-*.png                1080 x 1920 phone screenshots: a caption over a real app screen
   store/tablet/0N-*.png               1920 x 1080 and 1080 x 1920 tablet screenshots
 
-The screens are the app's own shots (portfolio/shots/, docs/archive/look-before-signature/), the look approved
+The screens are the app's own shots (portfolio/shots/, docs/archive/look-before-signature/; Chords and Punch from
+docs/archive/2026-12-11-portfolio-before-t3a/shots/ since the portfolio folder holds six shots), the look approved
 23 Nov 2026. Text in DM Sans from src/assets/. Rendered in headless Chrome through Playwright, like tools/shots.py.
 Run: python3 tools/make_store.py   (needs Pillow and Playwright)
 """
@@ -26,9 +27,9 @@ BG, CARD, TEXT, DIM = "#0a0a0c", "#131316", "#f2f2f4", "#8d8d99"
 PHONE = [  # (file, source shot, caption, accent)
     ("01-play", "portfolio/shots/play.jpg", "Pick a vibe. It plays.", make_icon.CORAL),
     ("02-vibes", "portfolio/shots/picker.jpg", "Deep techno to drum and bass, one tap away.", make_icon.TEAL),
-    ("03-chords", "portfolio/shots/chords.jpg", "Chords by mood, not music theory.", make_icon.YELLOW),
+    ("03-chords", "docs/archive/2026-12-11-portfolio-before-t3a/shots/chords.jpg", "Chords by mood, not music theory.", make_icon.YELLOW),
     ("04-knobs", "portfolio/shots/layer.jpg", "Turn the knobs. Shape the synths.", make_icon.PURPLE),
-    ("05-punch", "portfolio/shots/punch.jpg", "Cut, sweep, stutter. Live.", make_icon.BLUE),
+    ("05-punch", "docs/archive/2026-12-11-portfolio-before-t3a/shots/punch.jpg", "Cut, sweep, stutter. Live.", make_icon.BLUE),
 ]
 TABLET = [  # (file, source shot, caption, accent, width, height)
     ("01-desk", "portfolio/shots/desk.jpg", "On a tablet, it is a desk.", make_icon.CORAL, 1920, 1080),
