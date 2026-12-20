@@ -11,6 +11,9 @@ The exemptions are spec 8.13's own rules, not looser thresholds (each is recorde
 - a two-way switch's chosen side is a key, the other side the recess (8.13, States), so its chosen item is checked
   against that rule, not a colour fill; the tab bar's chosen tab is shown by the orange marker over it (8.13's orange
   row names the marker), checked as such; a Play label block shows On by its colour bar (8.13, States), checked as such;
+- L1b (Pedro's H13 note 6, 8.13 States): on a phone the sub-tabs (the page row, `.pager`) are plain text tabs on one
+  hairline, edge to edge, like the tab bar: pressable as a tab, the one shown checked by its orange marker on the
+  hairline and its 700 label, the others under 700;
 - the tab bar's eight tabs fill the width with no gap: eight 48 px tabs and seven 6 px gaps do not fit 412 px less the
   margins, so the bar is one group of keys edge to edge (case recorded).
 
@@ -78,6 +81,7 @@ CHECKS = r"""() => {
     if (el.matches('.xy, #bpm, #vibe-open')) continue;
     if (el.disabled) continue;  // the chosen test holds the disabled rule
     if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
+    if (el.matches('.pager button')) continue;  // a sub-tab: a text tab on the hairline (L1b; chosen test below)
     if (el.matches('.dial')) {
       const cap = el.querySelector('.cap');
       const fill = cap && getComputedStyle(cap).fill;
@@ -129,6 +133,13 @@ CHECKS = r"""() => {
       if (+getComputedStyle(el).fontWeight < 700) out.chosen.push(`${tag(el)}: the tab shown is not 700`);
       continue;
     }
+    if (el.matches('.pager button')) {  // L1b: the sub-tab shown is its orange marker on the hairline and its 700 label
+      const m = getComputedStyle(el, '::after');
+      if (m.backgroundColor !== T.orange || m.content === 'none') out.chosen.push(`${tag(el)}: the sub-tab shown has no orange marker`);
+      if (+getComputedStyle(el).fontWeight < 700) out.chosen.push(`${tag(el)}: the sub-tab shown is not 700`);
+      for (const s of sibs) if (+getComputedStyle(s).fontWeight >= 700) out.chosen.push(`${tag(el)}: ${tag(s)} is 700 too`);
+      continue;
+    }
     if (el.matches('.now-tile')) {
       const bar = getComputedStyle(el, '::after').backgroundColor;
       if (bar !== probe(el, 'var(--c)')) out.chosen.push(`${tag(el)}: on, its bar is ${name(bar)}, not its colour`);
@@ -161,6 +172,7 @@ CHECKS = r"""() => {
     if (el.matches('#bpm')) continue;  // a readout in the transport's window, not a key of a group
     if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch: one recess, its two sides edge to edge (8.13)
     if (el.matches('.tab')) continue;  // the tab bar: one group of keys edge to edge (see the docstring)
+    if (el.matches('.pager button')) continue;  // the sub-tabs: one row of text tabs edge to edge (L1b)
     const p = el.parentElement;
     if (!groups.has(p)) groups.set(p, []);
     groups.get(p).push(el);
