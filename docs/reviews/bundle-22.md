@@ -65,3 +65,7 @@ Differences from the reference, beyond those `L1.md` lists: the reference draws 
 **M1. Page chip and group heading say the same word.** Advanced Layer, every page: the chosen chip ("sound") and the heading under it ("sound"). Case 1 of `L1.md` already carries the chips; add the repeated heading to C71.
 
 **M2. `look6.test.ts` header** says the rendered tests run at 412 x 915 only; the 360 x 640 overlap (E1) shows why one smaller size should be walked by the use tests too. Fix: in L2, run `tools/look6use.py` at 360 x 640 for pressable at least.
+
+## Close note (main chat)
+
+The player's look-6 `shots.py` run did not finish in its budget. The main chat's own close run (20 Dec 2026, on `d595426`'s source, one run to the end) printed no failure on Play or on Layer 1 and 2 at 412 x 915 and 390 x 844, PLAY_PLACE included; it failed on the tablet 1280 x 800 screens and the picker there (L3), on the other tabs at 360 x 640 (L2) and on the 360 x 640 Simple Layer pages (C70). E1, S2, M1 and M2 are carried in C71; S1 is fixed.
