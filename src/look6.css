@@ -705,10 +705,15 @@
   padding-top: 4px;
   padding-bottom: 4px;
 }
-/* Advanced Play: the 12 px from the grid's cells to DROP is 2 px of the grid's own box and 10 px of margin and gap, so
- * PLAY_PLACE measures 10 (look 3: 10) and the cells stand 12 px from DROP (review E2). */
-:root[data-look="6"] .shell:not(.tablet) .playtab .grid {
+/* Play: the 12 px from the lanes, the grid or the harmony pad to DROP is 2 px of that block's own box and 10 px of
+ * margin and gap, so PLAY_PLACE measures 10 (look 3: 10) and what they draw stands 12 px from DROP (review E2). */
+:root[data-look="6"] .shell:not(.tablet) .playtab .grid,
+:root[data-look="6"] .shell:not(.tablet) .playtab .nowlist,
+:root[data-look="6"] .shell:not(.tablet) .playtab .hpad {
   padding-bottom: 2px;
+}
+:root[data-look="6"] .shell:not(.tablet) .droprow {
+  margin-top: calc(var(--group6) - var(--gap6) - 2px);
 }
 /* Advanced Layer on a phone: the XY pad (a window, not a key) gives the 8.13 gaps their room: 96 px at least, as the
  * Lead pages already have in look 3 (review E1). */

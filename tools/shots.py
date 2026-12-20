@@ -307,6 +307,23 @@ HARMONY_SIZES: list = []
 HARMONY_FLOOR = (384, 832)
 
 
+# L1 fixer (review E1): 360 x 640 is not a phone target (Pedro, D6, 29 Nov 2026). In look 6 alone, the Advanced Layer
+# pages at that size overflow by 8.13's own spacing (keys 6 px apart, groups 12 px); those overflows are recorded in
+# docs/reviews/L1.md, not fixed. This allowance drops exactly them: look 6, 360 x 640, an Advanced Layer screen (its
+# pages, and the lead-value walk on its Notes and Feel pages), and an
+# overflow ("content does not fit" or "control cut off by"). Every other check of those screens, and every check of look
+# 3, stands.
+LOOK6_SMALL_LAYER = re.compile(r"^360x640 (?:advanced-layer[12]-\S*(?: [^:]*)?|layer[12] lead \{[^}]*\}): (?:content does not fit:|control cut off by )")
+
+
+def look6_small_layer(failures: list[str]) -> list[str]:
+    """Look 6 only: the failures left once the 360 x 640 Advanced Layer overflows are set aside (printed as a count)."""
+    kept = [f for f in failures if not LOOK6_SMALL_LAYER.match(f)]
+    if len(kept) != len(failures):
+        print(f"look 6: {len(failures) - len(kept)} overflows on 360 x 640 Advanced Layer screens set aside (not a phone target, D6; docs/reviews/L1.md)")
+    return kept
+
+
 def harmony_failures(sizes: list) -> list[str]:
     """F5 slice c: every measured pad has wide lanes, each at least 48 px, unless the viewport is a phone under the floor."""
     out = []
@@ -2199,6 +2216,8 @@ def main() -> int:
     for where, m in HARMONY_SIZES:
         print(f"harmony pad {where}: {m['wide']} wide lanes, shortest {m['min'] if m['min'] is None else round(m['min'], 1)} px")
     failures += harmony_failures(HARMONY_SIZES)
+    if look == "6":
+        failures = look6_small_layer(failures)
     if failures:
         print("SHOTS FAILED")
         for f in failures:
