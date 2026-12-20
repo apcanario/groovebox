@@ -9,6 +9,7 @@ import { Dial, Fader, GroupLabel, Meter, Pager } from "../components.tsx";
 import { MIX_SHAPES, probeProps, useFull, type Full } from "./full.ts";
 import { knobPos, knobValue, secondsText, shownPage, simpleSweepLabel, sweepLabel, type PageDef } from "../logic.ts";
 import { motionWanted, onMotionPref, setMotionOn } from "../motion.ts";
+import { lookShown, onLook, setLook, type Look } from "../lookSwitch.ts";
 import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
 import { Icon } from "../icons.tsx";
 import { MorphPage, MorphSpeed } from "../morph.tsx";
@@ -47,6 +48,24 @@ function MotionSwitch({ brief = false }: { brief?: boolean }) {
           <p class="note">Still stops every movement on screen. The phone's reduce-motion setting does the same.</p>
         </>
       )}
+    </>
+  );
+}
+
+/** L1 (spec 8.13, "The switch"): Classic (8.12) or New (look 6), a property of the phone stored beside Moving and Still. */
+function LookSwitch() {
+  const [look, setShown] = useState<Look>(lookShown);
+  useEffect(() => onLook(() => setShown(lookShown())), []);
+  return (
+    <>
+      <GroupLabel thing="Look" />
+      <div class="seg two">
+        {([3, 6] as const).map((v) => (
+          <button key={v} class={look === v ? "on" : ""} data-look-choice={v} aria-pressed={look === v} onClick={() => setLook(v)}>
+            {v === 3 ? "Classic" : "New"}
+          </button>
+        ))}
+      </div>
     </>
   );
 }
@@ -211,6 +230,9 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
           <div class="grp" data-grp="motion">
             <MotionSwitch brief />
           </div>
+          <div class="grp" data-grp="look">
+            <LookSwitch />
+          </div>
           <div class="grp levels" data-grp="levels">
             <GroupLabel thing="Levels" />
             <div class="faders">
@@ -335,6 +357,7 @@ function PagedMix({ ctx, sref, chosenPage, setPage }: { ctx: Ctx; sref: { curren
           {pos.playing && <p class="note">{STOP_NOTE}</p>}
           {armed && !pos.playing && <p class="note">{AGAIN_NOTE}</p>}
           <MotionSwitch />
+          <LookSwitch />
         </>
       )}
     </section>

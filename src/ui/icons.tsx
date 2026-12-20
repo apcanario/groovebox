@@ -82,6 +82,8 @@ export const ICON_FOR = {
   Build: "trending_up",
   Cliffhanger: "content_cut",
   "Wind-down": "undo",
+  // L1 (spec 8.13): the Look switch's group heading on the Mix tab's Audio page.
+  Look: "texture",
 } as const satisfies Record<string, IconName>;
 
 export type IconThing = keyof typeof ICON_FOR;

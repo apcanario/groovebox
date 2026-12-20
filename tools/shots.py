@@ -32,7 +32,10 @@ is the same every time. SHOTS_LAUNCH=<vibe id> runs them on that vibe's launch j
 C55b (N1 slice d): last, the lab walk (walk_lab_shots): `#lab` at 360 x 640 and (W5) 1280 x 800, the short round
 (the default) and rounds 2 and 1, top, first pair or vibe and end, and Copy results' fallback box; no control under 48 px, no lab label overflowing or wrapped. `--lab` runs it alone.
 
-Usage: python3 tools/shots.py [dist] [out_dir] [--lab]    (builds first: npm run build)
+L1 (spec 8.13): `--look 6` walks the same screens with look 6 set for the visit (`#look=6` in the address, nothing
+stored), with the same checks; `--look 3` (the default) walks the Classic look as before.
+
+Usage: python3 tools/shots.py [dist] [out_dir] [--lab] [--look 3|6]    (builds first: npm run build)
 Exits 1 on any failure.
 """
 import math
@@ -43,6 +46,8 @@ import sys
 import time
 
 SIZES = [(360, 640), (412, 915)]
+# L1: the address suffix that sets the look for a visit ("" is look 3, the default, with nothing in the address).
+LOOK_HASH = ""
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 LAYER_MODES = ["generative", "arp", "pad", "drone"]
 # Lead styles the frame walk shows (P6): all five, Pulse with its own page.
@@ -456,7 +461,7 @@ def walk_opening_panel(page, failures: list) -> None:
         fresh.add_init_script(FIXED_SONG)
         try:
             fresh.set_viewport_size({"width": w, "height": h})
-            fresh.goto(base)
+            fresh.goto(base + LOOK_HASH)
             got = None
             end = time.time() + 5
             while time.time() < end:
@@ -2095,8 +2100,19 @@ class _Done(Exception):
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
-    args = [a for a in sys.argv[1:] if a != "--lab"]
-    lab_only = "--lab" in sys.argv[1:]
+    global LOOK_HASH
+    argv = sys.argv[1:]
+    look = "3"
+    if "--look" in argv:
+        i = argv.index("--look")
+        look = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+    if look not in ("3", "6"):
+        print("--look takes 3 or 6")
+        return 2
+    LOOK_HASH = "#look=6" if look == "6" else ""
+    args = [a for a in argv if a != "--lab"]
+    lab_only = "--lab" in argv
     root = args[0] if len(args) > 0 else "dist"
     out = args[1] if len(args) > 1 else "shots"
     os.makedirs(out, exist_ok=True)
@@ -2129,10 +2145,16 @@ def main() -> int:
             # before F1.
             launch = os.environ.get("SHOTS_LAUNCH")
             page.add_init_script(bag_seed(launch) if launch else BAG_SEED)
-            page.goto(f"http://localhost:{port}/index.html")
+            page.goto(f"http://localhost:{port}/index.html{LOOK_HASH}")
             end = time.time() + 5
             while time.time() < end and not page.evaluate("!!window.__groovebox"):
                 time.sleep(0.05)
+            # L1: the root carries data-look="6" exactly when look 6 was asked for.
+            got = page.evaluate("document.documentElement.dataset.look || '3'")
+            if got != look:
+                failures.append(f"--look {look}: the root shows look {got}")
+            else:
+                print(f"look {look}")
             close_picker(page)
             if launch:
                 if page.evaluate(f"{E}.getSong().style") != launch:

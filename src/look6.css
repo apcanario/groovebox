@@ -1,0 +1,44 @@
+/*
+ * Look 6 (spec 8.13), built behind the Look switch (L1 to L3). Every rule here sits under [data-look="6"], so look 3
+ * (src/style.css, spec 8.12) renders as before while the switch says Classic. The token block below is the only place
+ * a colour appears in this file (tested by src/ui/look6.test.ts); every rule after it uses the tokens.
+ */
+
+/* tokens: begin */
+:root[data-look="6"] {
+  --body: #d0cdc5;
+  --key: #eeebe4;
+  --win: #3c3b37;
+  --track: #c2bfb7;
+  --ink: #2b2a27;
+  --mut: #524f49;
+  --wtx: #e6e3da;
+  --wmut: #b3b0a6;
+  --wline: #4a4944;
+  --led: #b3b0a8;
+  --coral: #e27a5e;
+  --teal: #66ad97;
+  --blue: #7aa2cc;
+  --purple: #a48fd0;
+  --yellow: #e2b04a;
+  --orange: #e67d45;
+  --red: #c9503f;
+}
+/* tokens: end */
+
+/* The one radius (spec 8.13, Shapes) and the spacing it names. Slices b and c use these. */
+:root[data-look="6"] {
+  --r6: 8px;
+  --side6: 14px;
+  --gap6: 6px;
+  --group6: 12px;
+}
+
+/*
+ * The name clash: in look 3 `--body` is the typeface (src/style.css, `html, body { font-family: var(--body) }`); in
+ * look 6 it is the body colour (spec 8.13). The face is named here directly, so DM Sans stays the only face.
+ */
+:root[data-look="6"],
+:root[data-look="6"] body {
+  font-family: "DM Sans", sans-serif;
+}
