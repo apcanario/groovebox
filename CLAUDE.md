@@ -1,6 +1,6 @@
 # Groovebox
 
-A phone groovebox for Pedro: a web app (later wrapped in an APK) for jamming deep house, chill techno and simple drum and bass. One user, one phone, headphones.
+A phone groovebox: a web app (later wrapped in an APK) for jamming deep house, chill techno and simple drum and bass. Made by one user, for everybody to use, and released free (Pedro's rule for every app of his, 20 Dec 2026). Best on headphones.
 
 ## Read first
 - `docs/SPEC.md` is what the app is. Decisions there are settled; do not reopen them.
