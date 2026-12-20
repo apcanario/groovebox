@@ -24,6 +24,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots  # noqa: E402
+from shots import BAG_SEED  # noqa: E402
 
 CHECKS = r"""() => {
   const out = { pressable: [], chosen: [], areas: [], areasBody: [] };
@@ -214,7 +215,7 @@ def main() -> int:
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
             page = browser.new_page(viewport={"width": 412, "height": 915})
-            page.add_init_script(shots.BAG_SEED)
+            page.add_init_script(BAG_SEED)
             page.goto(f"http://localhost:{port}/index.html#look=6")
             page.wait_for_function("!!window.__groovebox", timeout=10000)
             shots.close_picker(page)
