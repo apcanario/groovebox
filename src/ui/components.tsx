@@ -1,8 +1,16 @@
 /** Reusable controls: Dial, XYPad, SendBar, Toggle, and the drag and long-press hooks. No hover states. */
 import type { ComponentChildren } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
 import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
+import { lookShown, onLook, type Look } from "./lookSwitch.ts";
+
+/** L1 (spec 8.13): the look on screen, re-rendering the caller when the Look switch changes it. */
+export function useLook(): Look {
+  const [look, setLook] = useState<Look>(lookShown);
+  useEffect(() => onLook(() => setLook(lookShown())), []);
+  return look;
+}
 
 
 type PE = PointerEvent & { currentTarget: HTMLElement };
@@ -205,10 +213,8 @@ export interface DialProps {
  */
 export function Dial({ label, value, min, max, step = 0, display, color, onChange, bipolar, id, name, dim }: DialProps) {
   const drag = useVerticalDrag(value, min, max, onChange, step);
+  const look = useLook();
   const f = fraction(value, min, max);
-  const end = 135 + 270 * f;
-  const from = bipolar ? Math.min(270, end) : 135;
-  const to = bipolar ? Math.max(270, end) : end;
   const text = display ?? String(Math.round(f * 100));
   return (
     <div
@@ -223,6 +229,42 @@ export function Dial({ label, value, min, max, step = 0, display, color, onChang
       data-dial={id ?? label.toLowerCase()}
       {...drag}
     >
+      <DialFace look={look} f={f} bipolar={bipolar} color={color} text={text} label={name ?? label} />
+    </div>
+  );
+}
+
+/** Look 6's dial (spec 8.13): eleven ticks outside the cap, the first, middle and last longer. */
+const CAP = 26;
+export const TICKS11 = Array.from({ length: 11 }, (_, i) => tick(135 + 27 * i, CAP + 4, CAP + (i % 5 === 0 ? 10 : 7))).join("");
+
+/**
+ * What a dial draws, by look (no hooks, so a test can read its markup). Look 3 (spec 8.12): a square-cut arc on a
+ * dark track, three ticks, a short white pointer at the value, the value in the middle, the name under it. Look 6
+ * (spec 8.13): a flat round cap, an orange pointer line from near the rim toward the centre, eleven ticks outside the
+ * cap; the value under the cap and the name under the value.
+ */
+export function DialFace({ look, f, bipolar, color, text, label }: { look: Look; f: number; bipolar?: boolean; color: string; text: string; label: ComponentChildren }) {
+  const end = 135 + 270 * f;
+  if (look === 6)
+    return (
+      <>
+        <div class="knob">
+          <svg viewBox="0 0 78 78" aria-hidden="true">
+            <path d={TICKS11} class="ticks" />
+            <circle cx={C} cy={C} r={CAP} class="cap" />
+            <path d={tick(end, CAP - 4, CAP - 15)} class="pointer" />
+          </svg>
+          <i class="ghost" aria-hidden="true" />
+        </div>
+        <div class="val">{text}</div>
+        <label>{label}</label>
+      </>
+    );
+  const from = bipolar ? Math.min(270, end) : 135;
+  const to = bipolar ? Math.max(270, end) : end;
+  return (
+    <>
       <div class="knob">
         <svg viewBox="0 0 78 78" aria-hidden="true">
           <path d={TICKS} class="ticks" />
@@ -234,8 +276,8 @@ export function Dial({ label, value, min, max, step = 0, display, color, onChang
         {/* T3 (spec 9.5): where a punch pad or the filter LFO moves this dial now; shown by the motion loop only. */}
         <i class="ghost" aria-hidden="true" />
       </div>
-      <label>{name ?? label}</label>
-    </div>
+      <label>{label}</label>
+    </>
   );
 }
 

@@ -7,6 +7,26 @@ import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
 import look6Css from "../look6.css?raw";
 import { currentLook, hashLook } from "./lookSwitch.ts";
+import { DialFace, TICKS11 } from "./components.tsx";
+import type { VNode } from "preact";
+
+/** A vnode tree flattened to "tag.class" lines with their depth, for reading a component's markup without a DOM. */
+type Node = { tag: string; cls: string; depth: number; props: Record<string, unknown> };
+function walk(v: unknown, depth = 0, out: Node[] = []): Node[] {
+  if (Array.isArray(v)) {
+    for (const c of v) walk(c, depth, out);
+    return out;
+  }
+  if (!v || typeof v !== "object") return out;
+  const n = v as VNode<Record<string, unknown>>;
+  const props = n.props ?? {};
+  if (typeof n.type === "string") {
+    out.push({ tag: n.type, cls: String(props.class ?? ""), depth, props });
+    walk(props.children, depth + 1, out);
+  } else walk(props.children, depth, out);
+  return out;
+}
+const shape = (nodes: Node[]): string[] => nodes.map((n) => `${"  ".repeat(n.depth)}${n.tag}${n.cls ? "." + n.cls : ""}`);
 
 /** Section 8.13 of the spec, up to the next section. */
 const spec813 = ((): string => {
@@ -109,7 +129,8 @@ describe("the stylesheet's rules (spec 8.13, Shapes)", () => {
   /** The gradients look 6 may use: the hatch (hard stops) and the dot grid, by the class (or state) that carries each. */
   const GRADIENT_CLASSES: Record<string, "hatch" | "dots"> = {};
   it("no box-shadow, text-shadow, filter, backdrop-filter or blur", () => {
-    const css = noComments();
+    // `box-shadow: none` is allowed: it takes away a shadow style.css draws (look 3's edges and inset lines), and adds none.
+    const css = noComments().replace(/box-shadow:\s*none;/g, "");
     for (const word of ["box-shadow", "text-shadow", "backdrop-filter", "blur"]) expect(css, word).not.toContain(word);
     expect(css).not.toMatch(/(^|[\s;{])filter\s*:/);
   });
@@ -144,7 +165,58 @@ describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advan
   it.todo("pressable reads as pressable: every control has --key, a colour token or --red as background, or is the XY pad; none has --body or --win; no non-control has --key (slice c)");
   it.todo("chosen reads as chosen: in every set the chosen item has a colour token background differing from its siblings'; the playing section's is teal; a disabled control has --body and an outline (slice c)");
   it.todo("areas end: two controls of one group are 6 px apart; two groups are 12 px or more of --body apart (slice c)");
-  it.todo("a lane's notes keep the instrument's hue under the playhead: the lighter tint mixes the same token, never --wtx alone (slice b)");
-  it.todo("the dial in look 6 has a pointer, eleven ticks, its value outside the cap and a 48 px touch box; in look 3 its markup is as before (slice b)");
-  it.todo("lower case comes from the stylesheet: a song name with capitals renders as typed (slice b)");
+});
+
+describe("the shared parts (L1 slice b)", () => {
+  /** Every rule of the stylesheet: [selector, body]. */
+  const rules = (): [string, string][] => [...noComments().matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
+  const ruleFor = (part: string): string =>
+    rules()
+      .filter(([sel]) => sel.split(",").some((s) => s.trim() === `:root[data-look="6"] ${part}`))
+      .map(([, b]) => b)
+      .join("\n");
+
+  it("a lane's notes keep the instrument's hue under the playhead: the lighter tint mixes the same token, never --wtx alone", () => {
+    // The note is its instrument's colour, in or out of the playhead; an off lane keeps it at 45%.
+    expect(ruleFor(".lane .n")).toMatch(/background:\s*var\(--c\);/);
+    expect(ruleFor(".lane.off .n")).toMatch(/background:\s*var\(--c\);/);
+    expect(ruleFor(".lane.off .n")).toMatch(/opacity:\s*0\.45;/);
+    // Under the playhead: a layer of the same colour mixed 35% with --wtx, shown by opacity alone.
+    const tint = ruleFor(".lane .n::after");
+    expect(tint).toMatch(/background:\s*color-mix\(in srgb, var\(--c\) 65%, var\(--wtx\) 35%\);/);
+    expect(tint).toMatch(/opacity:\s*calc\(/);
+    // No rule paints a note in --wtx alone.
+    for (const [sel, body] of rules()) if (/\.n\b/.test(sel)) expect(body, sel).not.toMatch(/background:\s*var\(--wtx\)/);
+  });
+
+  it("the dial in look 6 has a cap, a pointer, eleven ticks and its value outside the cap; in look 3 its markup is as before", () => {
+    const six = walk(DialFace({ look: 6, f: 0.3, color: "var(--coral)", text: "160", label: "Decay" }));
+    expect(shape(six)).toEqual(["div.knob", "  svg", "    path.ticks", "    circle.cap", "    path.pointer", "  i.ghost", "div.val", "label"]);
+    // Eleven ticks: eleven strokes in the tick path; the first, middle and last longer than the rest.
+    const lens = [...TICKS11.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map((m) => Math.hypot(+m[3] - +m[1], +m[4] - +m[2]));
+    expect(lens).toHaveLength(11);
+    const long = lens.flatMap((l, i) => (l > Math.min(...lens) + 1 ? [i] : []));
+    expect(long).toEqual([0, 5, 10]);
+    // The value sits outside the cap (beside the knob, not inside it) and the name under the value.
+    const val = six.find((n) => n.cls === "val")!;
+    expect(val.depth).toBe(0);
+    expect(six.findIndex((n) => n.tag === "label")).toBeGreaterThan(six.indexOf(val));
+    // The pointer is orange, the cap a key; the touch box is 48 px or more each way.
+    expect(ruleFor(".dial .pointer")).toMatch(/stroke:\s*var\(--orange\);/);
+    expect(ruleFor(".dial .cap")).toMatch(/fill:\s*var\(--key\);/);
+    expect(ruleFor(".dial")).toMatch(/min-height:\s*var\(--hit\);/);
+    expect(ruleFor(".dial")).toMatch(/min-width:\s*var\(--hit\);/);
+    // Look 3: 8.12's dial as built before L1 (arc on a track, three ticks, pointer, value inside the ring, name under).
+    const three = walk(DialFace({ look: 3, f: 0.3, color: "var(--coral)", text: "160", label: "Decay" }));
+    expect(shape(three)).toEqual(["div.knob", "  svg", "    path.ticks", "    path.track", "    path.arc", "    path.pointer", "  div.val", "  i.ghost", "label"]);
+  });
+
+  it("lower case comes from the stylesheet; a song name with capitals renders as typed", () => {
+    for (const part of ["button", ".tab", ".dial label", ".glabel", ".vibectl .vmain b"]) expect(ruleFor(part), part).toMatch(/text-transform:\s*lowercase;/);
+    // As typed or as written: song names, the section letters, values with their units and note names.
+    for (const part of [".btn.song span", ".rename input", ".sec b", ".dial .val", ".xy .rv"]) expect(ruleFor(part), part).toMatch(/text-transform:\s*none;/);
+    // (Set on the span itself, so it wins over the case the button passes down.)
+    // No word is put in by the stylesheet in place of a label.
+    expect(look6Css).not.toMatch(/content:\s*"[^"]/);
+  });
 });

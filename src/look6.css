@@ -42,3 +42,330 @@
 :root[data-look="6"] body {
   font-family: "DM Sans", sans-serif;
 }
+
+/* ======================================================================================================================
+ * Slice b: the shared parts (spec 8.13). Every selector below starts at :root[data-look="6"]; look 3 is untouched.
+ * ==================================================================================================================== */
+
+/*
+ * The look-3 tokens style.css's rules read, pointed at look 6's, so a part this file does not restyle still lands on
+ * look 6's grounds: the old dark card becomes a key, the old page the body, the old text ink. The one radius and the
+ * spacing of 8.13 replace 8.12's (3 px; tiles 2 px apart; groups 10 px; a 12 px side margin).
+ */
+:root[data-look="6"] {
+  --bg: var(--body);
+  --card: var(--key);
+  --line: var(--track);
+  --grid: var(--wline);
+  --text: var(--ink);
+  --dim: var(--mut);
+  --mute: var(--led);
+  --r: var(--r6);
+  --gap: var(--gap6);
+  --group: var(--group6);
+  --pad: var(--side6);
+}
+
+/* ---- key: it can be pressed. Light key, ink text; no shadow, no edge. ---- */
+:root[data-look="6"] .btn,
+:root[data-look="6"] .chip,
+:root[data-look="6"] .mode,
+:root[data-look="6"] .seg button,
+:root[data-look="6"] .tog {
+  color: var(--ink);
+}
+:root[data-look="6"] .chip.more,
+:root[data-look="6"] .seg button.armed,
+:root[data-look="6"] .tile.off:not(.pending),
+:root[data-look="6"] .cell.off:not(.pending),
+:root[data-look="6"] .tog.off:not(.pending) {
+  box-shadow: none;
+}
+
+/* ---- chosen key: filled with the colour of what it belongs to, ink, weight 700 (8.13, States) ---- */
+:root[data-look="6"] .tile.on,
+:root[data-look="6"] .cell.on,
+:root[data-look="6"] .tog.on,
+:root[data-look="6"] .sec.playing,
+:root[data-look="6"] .chip.on,
+:root[data-look="6"] .mode.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* A page chip or a segment belongs to its tab: the instrument's colour there, teal (On) where the tab has none. */
+:root[data-look="6"] .seg button.on {
+  background: var(--chip, var(--teal));
+  color: var(--ink);
+  font-weight: 700;
+}
+/* 8.12's yellow inset line on a button (editing; the songs sheet's open song) as an inset outline, never a shadow. */
+:root[data-look="6"] .btn.on {
+  box-shadow: none;
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+}
+/* No travelling band: look 6 has no gradient but the hatch and the dot grid (8.13, Motion replaces 8.12's band). */
+:root[data-look="6"] .running .sec.playing:not(.pending)::before,
+:root[data-look="6"] .running .tile.on:not(.pending)::before,
+:root[data-look="6"] .running .cell.on.live:not(.pending)::before,
+:root[data-look="6"] .running .tog.on:not(.pending)::before {
+  display: none;
+}
+
+/* ---- disabled key: the body colour, a 1.5 px track outline, muted text. Never a window. ---- */
+:root[data-look="6"] button:disabled {
+  opacity: 1;
+  background: var(--body);
+  outline: 1.5px solid var(--track);
+  outline-offset: -1.5px;
+  color: var(--mut);
+}
+
+/* ---- the two-way switch (Simple and Advanced, and every two-way segment): a track recess, the chosen side a key ---- */
+:root[data-look="6"] .modesw,
+:root[data-look="6"] .seg.two {
+  gap: 0;
+  border-radius: var(--r6);
+  background: var(--track);
+}
+:root[data-look="6"] .modesw .btn,
+:root[data-look="6"] .seg.two button {
+  background: var(--track);
+  color: var(--mut);
+  font-weight: 600;
+}
+:root[data-look="6"] .modesw .btn.on,
+:root[data-look="6"] .seg.two button.on {
+  background: var(--key);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---- next bar: 8.12's hatched frame in the colour (style.css draws it) around a key-coloured centre; no ring ---- */
+:root[data-look="6"] .sec.pending,
+:root[data-look="6"] .sec.playing.pending,
+:root[data-look="6"] .tile.pending,
+:root[data-look="6"] .tile.on.pending,
+:root[data-look="6"] .cell.pending,
+:root[data-look="6"] .cell.on.pending,
+:root[data-look="6"] .tog.pending,
+:root[data-look="6"] .tog.on.pending {
+  background: var(--key);
+  color: var(--ink);
+}
+:root[data-look="6"] .sec.pending::after,
+:root[data-look="6"] .tile.pending::after,
+:root[data-look="6"] .cell.pending::after,
+:root[data-look="6"] .tog.pending::after {
+  display: none;
+}
+
+/* ---- LED: round; off is --led, lit is ink (DROP's four bar segments) ---- */
+:root[data-look="6"] .drop .segs {
+  align-items: center;
+  gap: 6px;
+}
+:root[data-look="6"] .drop .segs i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--led);
+  opacity: 1;
+}
+:root[data-look="6"] .drop .segs i.lit {
+  background: var(--ink);
+}
+
+/* ---- window: it shows something. Graphite, window text. ---- */
+:root[data-look="6"] .lane,
+:root[data-look="6"] .xy {
+  background: var(--win);
+  color: var(--wtx);
+  border-radius: var(--r6);
+}
+
+/* ---- lane: beat lines, notes always in the instrument's colour, lighter under the playhead, an off lane at 45% ---- */
+:root[data-look="6"] .lane .bl {
+  background: var(--wline);
+}
+:root[data-look="6"] .lane .n {
+  background: var(--c);
+  opacity: 1;
+}
+/*
+ * Under the playhead the note is drawn lighter in its own colour: its colour mixed 35% with --wtx, laid over the note
+ * and shown by the same playhead window style.css uses for the brightening (only opacity moves). Never --wtx alone.
+ */
+:root[data-look="6"] .lane .n::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c) 65%, var(--wtx) 35%);
+  opacity: calc(clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
+}
+:root[data-look="6"] .still .lane .n::after {
+  opacity: 0;
+}
+:root[data-look="6"] .lane.off .n {
+  background: var(--c);
+  opacity: 0.45;
+}
+:root[data-look="6"] .ph i {
+  background: var(--wtx);
+}
+:root[data-look="6"] .lane .phr i {
+  background: var(--wline);
+}
+:root[data-look="6"] .lane .phr i.on {
+  background: var(--wtx);
+}
+
+/*
+ * ---- dial (8.13, Dials): a flat round cap (a key) with an orange pointer line from near the rim toward the centre,
+ * eleven ticks outside it; the value under the cap in weight 700 with tabular figures, the name under the value. The
+ * markup is look 6's own (components.tsx DialFace). The dial sits on the body: the cap is the key, and the touch area
+ * is the cap and both lines of text, 48 px or more.
+ * ---- */
+:root[data-look="6"] .dial {
+  background: none;
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: 2px 2px 4px;
+  color: var(--ink);
+}
+:root[data-look="6"] .dial .knob {
+  max-height: 72px;
+}
+:root[data-look="6"] .dial .cap {
+  fill: var(--key);
+}
+:root[data-look="6"] .dial .ticks {
+  stroke: var(--mut);
+  stroke-width: 1.5;
+}
+:root[data-look="6"] .dial .pointer {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+:root[data-look="6"] .dial .ghost {
+  border-right-color: var(--orange);
+}
+:root[data-look="6"] .dial .val {
+  position: static;
+  inset: auto;
+  flex: none;
+  max-width: 100%;
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+:root[data-look="6"] .dial label {
+  margin-top: 1px;
+  color: var(--mut);
+}
+:root[data-look="6"] .dial.dim .val {
+  opacity: 0.4;
+}
+
+/* ---- XY pad (a window a finger moves in): the dot grid and crosshairs, the orange dot, the readout in --wtx ---- */
+:root[data-look="6"] .xy .dots {
+  fill: var(--wline);
+}
+:root[data-look="6"] .xy .hx,
+:root[data-look="6"] .xy .hy {
+  background: var(--wtx);
+}
+:root[data-look="6"] .xy .dot {
+  background: var(--orange);
+}
+:root[data-look="6"] .xy .lx,
+:root[data-look="6"] .xy .ly {
+  background: color-mix(in srgb, var(--win) 85%, transparent);
+  color: var(--wmut);
+}
+:root[data-look="6"] .xy .rv {
+  background: color-mix(in srgb, var(--win) 85%, transparent);
+  color: var(--wtx);
+}
+
+/* ---- send bar and fader: a track recess, the amount in the instrument's colour, a key as the thumb at its end ---- */
+:root[data-look="6"] .send {
+  background: var(--track);
+  color: var(--ink);
+}
+:root[data-look="6"] .send .fill::after,
+:root[data-look="6"] .fader .ffill::after {
+  content: "";
+  position: absolute;
+  background: var(--key);
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .send .fill::after {
+  top: 4px;
+  bottom: 4px;
+  right: 0;
+  width: 10px;
+}
+:root[data-look="6"] .fader {
+  background: none;
+  color: var(--ink);
+}
+:root[data-look="6"] .fader .ftrack {
+  background: var(--track);
+}
+:root[data-look="6"] .fader .ffill::after {
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 10px;
+}
+:root[data-look="6"] .fader .fname {
+  color: var(--mut);
+}
+
+/* ---- page chips: keys; the page shown is chosen (the .seg rule above), its icon in ink ---- */
+:root[data-look="6"] .pager button {
+  color: var(--ink);
+}
+
+/* ---- group headings: small text on the body, --mut, the icon in ink beside the word ---- */
+:root[data-look="6"] .glabel {
+  color: var(--mut);
+}
+:root[data-look="6"] .glabel .ic {
+  color: var(--ink);
+}
+
+/*
+ * ---- lower case (8.13, Type): labels are lower case from the stylesheet, never by changing words in the code:
+ * instrument, vibe, button, chip, dial and tab names, the word drop. The text-fit rule (src/ui/fit.ts) measures the
+ * text as drawn, so it fits the lower-case words. Kept as typed or as written: the section letters, units and note
+ * names (a dial's value, the XY readout, a send's or fader's value), and anything Pedro typed (song and section names).
+ * ---- */
+:root[data-look="6"] button,
+:root[data-look="6"] .tab,
+:root[data-look="6"] .tile b,
+:root[data-look="6"] .rowhead,
+:root[data-look="6"] .dial label,
+:root[data-look="6"] .glabel,
+:root[data-look="6"] .send span,
+:root[data-look="6"] .fader .fname,
+:root[data-look="6"] .vibectl .vmain b {
+  text-transform: lowercase;
+}
+:root[data-look="6"] .drop b {
+  letter-spacing: 0;
+  font-weight: 700;
+}
+:root[data-look="6"] .sec b,
+:root[data-look="6"] .dial .val,
+:root[data-look="6"] .xy .rv,
+:root[data-look="6"] .send b,
+:root[data-look="6"] .fader .fval,
+:root[data-look="6"] .btn.song span,
+:root[data-look="6"] .btn.song small,
+:root[data-look="6"] .rename input {
+  text-transform: none;
+}
