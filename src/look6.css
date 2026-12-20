@@ -104,6 +104,14 @@
   outline: 2px solid var(--yellow);
   outline-offset: -2px;
 }
+/* The two-way switch's chosen side is a key, not an editing line (it is a .btn.on too). */
+:root[data-look="6"] .modesw .btn.on {
+  outline: none;
+}
+/* An instrument's On switch: teal for On (8.13, States), not the instrument's colour. A solid fill: the wipe is slice c's. */
+:root[data-look="6"] .tog.on[data-toggle]:not(.pending) {
+  background: var(--teal);
+}
 /* No travelling band: look 6 has no gradient but the hatch and the dot grid (8.13, Motion replaces 8.12's band). */
 :root[data-look="6"] .running .sec.playing:not(.pending)::before,
 :root[data-look="6"] .running .tile.on:not(.pending)::before,
@@ -352,6 +360,8 @@
 :root[data-look="6"] .glabel,
 :root[data-look="6"] .send span,
 :root[data-look="6"] .fader .fname,
+:root[data-look="6"] .xy .lx,
+:root[data-look="6"] .xy .ly,
 :root[data-look="6"] .vibectl .vmain b {
   text-transform: lowercase;
 }
