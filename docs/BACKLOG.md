@@ -25,7 +25,7 @@ The next open bundle is the first numbered bundle below with a row not in Done. 
 | 20 | S2 (Done) | A new track every time: a vibe picked, rolled or drawn at launch plays a fresh take on that vibe (key, bpm, chords, lead and arp seeds), never the same fixed song |
 | 21 | V6 (Done) | A Fable chat, built nothing: a new look chosen from four rounds of mockups (D, flat, after Braun), written as spec 8.13 with the `v6` reference set, bundles 22 to 24 written (`docs/reviews/V6.md`) |
 | 22 | L1 (Done) | Look 6 behind a switch on the phone: the tokens, the shared parts, the frame, Play and both Layer tabs. The old look stays the default. Then Pedro uses it (H13) |
-| 23 | L2, L3 | Look 6 on every other phone screen and state, then on the tablet and `#lab`. Runs only with a `Notes:` line (H13). Then Pedro uses it (H14) |
+| 23 | L1b, L2, L3 | L1 fixed against the JPEGs (Pedro's H13 notes), then look 6 on every other phone screen and state, then on the tablet and `#lab`. Runs only with a `Notes:` line (H13). Then Pedro uses it (H14) |
 | 24 | L4 | Look 6 becomes the app: the default flips, the old look and the switch go, store and portfolio pictures retaken, the APK. Runs only when `Notes:` says the look is approved (H14) |
 | 13 | G7, M9 | Retouch from notes; new jams on lead version 4, vibe by vibe, from the lab tally |
 | 14 | V4 (Done) | A Fable chat, built nothing: the signature look written into the spec (8.12 replaced, `docs/reviews/V4.md`), the `v4` reference set, bundle 15 written |
@@ -263,6 +263,14 @@ Written by V6 (20 Dec 2026). **They run before bundle 13** (the same reason as b
 ### L1. Done
 
 L1 is in Done (20 Dec 2026). Its text, with the exemptions the fixer named from 8.13 in its Done-when lines, as it stood: `git show 5630456:docs/BACKLOG.md`. L2 reads the use tests as built (`tools/look6use.py`, `src/ui/look6.test.ts`) and `docs/reviews/L1.md`.
+
+### L1b. L1 fixed against the JPEGs
+
+Added 20 Dec 2026 from Pedro's H13 notes (`docs/reviews/L1b-notes.md`, verbatim; it is the full row text and wins where this summary is short). Look 6 works but is flatter and poorer in detail than the references. L1 was checked against the 8.13 tokens, never against the JPEGs. The references: `docs/design/look/groovebox-v6-phone-1-simple-play.jpg` and `-2-advanced-layer.jpg`; the approved D mockup `docs/archive/2026-12-20-braun-look-study/grv-D-flat-*.jpg`.
+
+**Rules.** The JPEG wins over 8.12's weight table and over any 8.13 line it contradicts; 8.13 is changed to match, each change named in the changelog. Only `src/look6.css`, `index.html`, `src/assets/` and `src/ui/` may change (the bundle guard). **Method:** render Simple Play and Advanced Layer 1 on the Sound tab at 412 x 915, put each next to its JPEG at 2x, and list every difference. The builder, the reviewer and the player each do this and each attach the side-by-side picture (in `docs/archive/look-v6-L1b/`). A difference closes only as fixed or as "content, not style" with a reason. The notes list 19 differences (header, layer controls, dials, XY pad, sliders, section strip and transport, tab bar, Play lanes, type); find the ones they missed. Not style (do not chase): the vibe name text, "4 bars" against "intro", the disabled "back" outline, Notes-tab content against the JPEG's Sound tab. Then compare Advanced Play, Simple Layer 1 and Layer 2 by the same method; no JPEG exists for them, so state what they were judged by.
+
+**Done when:** every difference in the notes and every one found is closed as fixed or "content, not style" with a reason, in `docs/reviews/L1b.md`; the side-by-side pictures of builder, reviewer and player are in `docs/archive/look-v6-L1b/`; 8.13 matches the JPEGs (its Type section updated) and each change is in the changelog; the sixth sub-tab "pulse" decided against the JPEG and the app's real tab list, and the decision written; the XY pad's fit stated at 412 x 915, 390 x 844 and in Simple; `PLAY_PLACE` passes in both looks and the L1 use tests pass; look 3 unchanged (the empty diff); `check`, `shots.py` in both looks and the smoke part `core` pass. L2 does not start until L1b is pushed.
 
 ### L2. Every other phone screen and state
 

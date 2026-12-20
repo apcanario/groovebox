@@ -71,6 +71,7 @@ For each row of the bundle, in order:
 
 After the last row of the bundle is pushed, one more fresh agent, the **player**, checks the bundle as a whole on the final build. Prompt it with: the rows of the bundle; "read `CLAUDE.md`, the spec sections the bundle names and those rows; build; run `npm run check`, the full `npm run smoke` (the ledger skips parts already green) and, once it exists, `python3 tools/shots.py`; then go through every Done-when line of every row in the bundle again and say for each whether it is true now, looking at the screenshots for anything a script cannot judge (cut-off or wrapped text, a control under 48 px, a screen that differs from `docs/design/look/`); check that `README.md` describes what the app does now; write `docs/reviews/bundle-<n>.md` with every finding; change no source file; reply in six lines or fewer".
 
+- **Look rows** (from 20 Dec 2026, Pedro, H13): the reviewer and the player of every look row compare each screen to its JPEG in `docs/design/look/` side by side at 2x, list every difference, and attach the picture; a screen with no JPEG is compared to the nearest one, and the review says which. A difference closes only as fixed or as "content, not style" with a reason.
 - Any finding goes to a fixer agent as in section 3, then the chat runs both scripts again and pushes.
 - A finding that cannot be fixed in this chat goes to **Carried** with the row it belongs to.
 
