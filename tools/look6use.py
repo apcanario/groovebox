@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""L1 (spec 8.13): the three use tests of look 6 on the rendered Play and Layer 1, Simple and Advanced, at 412 x 915,
+with the transport playing. Run by src/ui/look6.test.ts on a fresh build; prints one JSON object
+{"pressable": [...], "chosen": [...], "areas": [...], "areasBody": [...]} of failures (areasBody: two blocks
+inside a tab body under 12 px apart, carried as case 12 of docs/reviews/L1.md; not counted in the exit code), each "<screen>: <what>".
+
+The exemptions are spec 8.13's own rules, not looser thresholds (each is recorded in docs/reviews/L1.md):
+- a dial is pressable by its cap (8.13: the cap is the key; the dial sits on the body); a send bar or fader by its thumb
+  (8.13: the track is a recess, the thumb a key); the bpm readout and the vibe's name are windows (8.13: readouts and
+  the vibe name are windows); the XY pad is a window by the Done-when line itself;
+- a two-way switch's chosen side is a key, the other side the recess (8.13, States), so its chosen item is checked
+  against that rule, not a colour fill; the tab bar's chosen tab is shown by the orange marker over it (8.13's orange
+  row names the marker), checked as such; a Play label block shows On by its colour bar (8.13, States), checked as such;
+- the tab bar's eight tabs fill the width with no gap: eight 48 px tabs and seven 6 px gaps do not fit 412 px less the
+  margins, so the bar is one group of keys edge to edge (case recorded).
+
+Usage: python3 tools/look6use.py <dist>    (exits 1 on any failure)
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shots  # noqa: E402
+
+CHECKS = r"""() => {
+  const out = { pressable: [], chosen: [], areas: [], areasBody: [] };
+  const root = document.documentElement;
+  const probe = (host, value, prop = 'backgroundColor') => {
+    const p = document.createElement('i');
+    p.style.position = 'absolute';
+    p.style[prop] = value;
+    host.appendChild(p);
+    const v = getComputedStyle(p)[prop];
+    p.remove();
+    return v;
+  };
+  const shell = document.querySelector('.shell');
+  const T = {};
+  for (const k of ['body', 'key', 'win', 'track', 'coral', 'teal', 'blue', 'purple', 'yellow', 'orange', 'red', 'led', 'ink'])
+    T[k] = probe(shell, `var(--${k})`);
+  const name = (c) => Object.keys(T).find((k) => T[k] === c) || c;
+  const COLOURS = ['coral', 'teal', 'blue', 'purple', 'yellow', 'orange'];
+  const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+  const vis = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight) return false;
+    const s = getComputedStyle(el);
+    return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0;
+  };
+  /** The colour an element shows as its own ground: its background colour, or for the quick wipe (a two-stop gradient
+   * whose position shows one half) the half shown; null when it draws none. */
+  const own = (el) => {
+    const s = getComputedStyle(el);
+    if (s.backgroundImage.startsWith('linear-gradient(90deg')) {
+      const shown = parseFloat(s.backgroundPositionX) < 50 ? 'var(--c, var(--card))' : 'var(--card)';
+      return probe(el, shown);
+    }
+    return clear(s.backgroundColor) ? null : s.backgroundColor;
+  };
+  /** The ground under an element: its own, or the nearest ancestor's. */
+  const ground = (el) => {
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const c = own(e);
+      if (c) return c;
+    }
+    return T.body;
+  };
+  const CTRL = 'button, a, input, [role=slider], [role=switch], [role=group]';
+  const controls = [...shell.querySelectorAll(CTRL)].filter(vis);
+  const tag = (el) => el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.dataset.tab ? `[${el.dataset.tab}]` : ''}`;
+
+  // ---- pressable ----
+  for (const el of controls) {
+    if (el.matches('.xy, #bpm, #vibe-open')) continue;
+    if (el.disabled) continue;  // the chosen test holds the disabled rule
+    if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
+    if (el.matches('.dial')) {
+      const cap = el.querySelector('.cap');
+      const fill = cap && getComputedStyle(cap).fill;
+      if (fill !== T.key) out.pressable.push(`${tag(el)}: dial cap is ${name(fill)}, not key`);
+      continue;
+    }
+    if (el.matches('.send, .fader')) {
+      const th = el.querySelector('.fill, .ffill');
+      const c = th && getComputedStyle(th, '::after').backgroundColor;
+      if (c !== T.key) out.pressable.push(`${tag(el)}: thumb is ${name(c)}, not key`);
+      continue;
+    }
+    const g = ground(el);
+    if (!(g === T.key || g === T.red || COLOURS.some((k) => T[k] === g)))
+      out.pressable.push(`${tag(el)}: background ${name(g)}`);
+  }
+  // No element that is not a control (or inside one) has the key as its own ground.
+  for (const el of shell.querySelectorAll('*')) {
+    if (!vis(el) || el.closest(CTRL)) continue;
+    if (own(el) === T.key) out.pressable.push(`${tag(el)}: not a control, but key`);
+  }
+
+  // ---- chosen ----
+  const isOn = (el) => el.matches('.on, .playing') || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-current') === 'true';
+  for (const el of controls) {
+    if (el.disabled) {
+      const s = getComputedStyle(el);
+      if (s.backgroundColor !== T.body) out.chosen.push(`${tag(el)}: disabled, background ${name(s.backgroundColor)}`);
+      if (!(parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none')) out.chosen.push(`${tag(el)}: disabled, no outline`);
+      continue;
+    }
+    if (!isOn(el) || el.matches('.pending, .drop, .xy')) continue;
+    if (el.matches('#play')) {  // Play is Stop while it plays: stop on red (8.13), not a chosen item of a set
+      if (ground(el) !== T.red) out.chosen.push(`#play: playing, Stop is ${name(ground(el))}, not red`);
+      continue;
+    }
+    const sibs = [...el.parentElement.children].filter((s) => s !== el && s.matches(CTRL) && vis(s) && !isOn(s) && !s.disabled);
+    const g = ground(el);
+    if (el.closest('.modesw, .seg.two')) {
+      if (g !== T.key) out.chosen.push(`${tag(el)}: a two-way switch's chosen side is ${name(g)}, not key`);
+      for (const s of sibs) if (ground(s) !== T.track) out.chosen.push(`${tag(el)}: its other side is ${name(ground(s))}, not track`);
+      continue;
+    }
+    if (el.matches('.tab')) {
+      const m = el.parentElement.querySelector('.marker');
+      const mr = m.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (getComputedStyle(m, '::before').backgroundColor !== T.orange) out.chosen.push('tab bar: the marker is not orange');
+      if (Math.abs(mr.left + mr.width / 2 - (r.left + r.width / 2)) > 1) out.chosen.push(`${tag(el)}: the marker is not over the tab shown`);
+      if (+getComputedStyle(el).fontWeight < 700) out.chosen.push(`${tag(el)}: the tab shown is not 700`);
+      continue;
+    }
+    if (el.matches('.now-tile')) {
+      const bar = getComputedStyle(el, '::after').backgroundColor;
+      if (bar !== probe(el, 'var(--c)')) out.chosen.push(`${tag(el)}: on, its bar is ${name(bar)}, not its colour`);
+      continue;
+    }
+    if (!COLOURS.some((k) => T[k] === g)) out.chosen.push(`${tag(el)}: chosen, background ${name(g)}`);
+    if (el.matches('.sec') && g !== T.teal) out.chosen.push(`${tag(el)}: the playing section is ${name(g)}, not teal`);
+    for (const s of sibs) if (ground(s) === g) out.chosen.push(`${tag(el)}: chosen and ${tag(s)} share ${name(g)}`);
+  }
+  // An off label block's bar is --led.
+  for (const el of shell.querySelectorAll('.now-tile.off')) {
+    const bar = getComputedStyle(el, '::after').backgroundColor;
+    if (bar !== T.led) out.chosen.push(`${tag(el)}: off, its bar is ${name(bar)}, not led`);
+  }
+
+  // ---- areas ----
+  // Inside a group (one parent), two controls side by side or one above the other are 6 px apart.
+  const groups = new Map();
+  for (const el of controls) {
+    if (el.matches('#bpm')) continue;  // a readout in the transport's window, not a key of a group
+    if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch: one recess, its two sides edge to edge (8.13)
+    if (el.matches('.tab')) continue;  // the tab bar: one group of keys edge to edge (see the docstring)
+    const p = el.parentElement;
+    if (!groups.has(p)) groups.set(p, []);
+    groups.get(p).push(el);
+  }
+  for (const [p, els] of groups) {
+    const rs = els.map((e) => [e, e.getBoundingClientRect()]);
+    for (const [a, ra] of rs) {
+      // the nearest neighbour to the right on the same row, and the nearest below in the same column
+      let right = null, below = null;
+      for (const [b, rb] of rs) {
+        if (b === a) continue;
+        if (rb.left >= ra.right - 0.5 && rb.top < ra.bottom - 1 && rb.bottom > ra.top + 1 && (!right || rb.left < right[1].left)) right = [b, rb];
+        if (rb.top >= ra.bottom - 0.5 && rb.left < ra.right - 1 && rb.right > ra.left + 1 && (!below || rb.top < below[1].top)) below = [b, rb];
+      }
+      // 6 px inside a group; 12 px or more is the end of one group and the start of the next (8.13).
+      const apart = (g) => Math.abs(g - 6) <= 0.6 || g >= 11.5;
+      if (right && !apart(right[1].left - ra.right)) out.areas.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
+      if (below && !apart(below[1].top - ra.bottom)) out.areas.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
+    }
+  }
+  // Between two groups: 12 px or more of the body. The groups of the frame are the header, each block of the tab body,
+  // the strip, the transport and the tab bar, top to bottom.
+  const body = shell.querySelector('main.body');
+  const blocks = [shell.querySelector('.hdr'), ...[...body.children].flatMap((c) => c.matches('.layertab, .playtab, .simpletab, .insttab, [class*="tab"]') && !c.matches('.nowlist, .grid') ? [...c.children] : [c]),
+    shell.querySelector('.secs'), shell.querySelector('.top'), shell.querySelector('.tabs')].filter((e) => e && vis(e));
+  const boxOf = (e) => {
+    // A block's extent is that of what it draws (its controls and windows), not its padding.
+    const parts = [...e.querySelectorAll(`${CTRL}, .lane, .pill, .beats, .head, .glabel`)].filter(vis).concat(e.matches(`${CTRL}, .lane, .head`) ? [e] : []);
+    if (!parts.length) return null;
+    const rs = parts.map((p) => p.getBoundingClientRect());
+    return { top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)) };
+  };
+  let prev = null;
+  for (const b of blocks) {
+    const box = boxOf(b);
+    if (!box) continue;
+    const inBody = prev && body.contains(prev.el) && body.contains(b);
+    if (prev && box.top - prev.box.bottom < 11.5)
+      out[inBody ? 'areasBody' : 'areas'].push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups, not 12 or more`);
+    if (prev && box.top - prev.box.bottom >= 11.5) {
+      const y = (box.top + prev.box.bottom) / 2;
+      const hit = document.elementFromPoint(206, y);
+      if (hit && ground(hit) !== T.body && !hit.closest('.tabs')) out.areas.push(`${tag(prev.el)} and ${tag(b)}: the gap shows ${name(ground(hit))}, not body`);
+    }
+    prev = { el: b, box };
+  }
+  return out;
+}"""
+
+
+def main() -> int:
+    from playwright.sync_api import sync_playwright
+
+    root = sys.argv[1] if len(sys.argv) > 1 else "dist"
+    port = 4183
+    server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--directory", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": []}
+    try:
+        with sync_playwright() as p:
+            chrome = "/usr/bin/google-chrome"
+            kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
+            browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
+            page = browser.new_page(viewport={"width": 412, "height": 915})
+            page.add_init_script(shots.BAG_SEED)
+            page.goto(f"http://localhost:{port}/index.html#look=6")
+            page.wait_for_function("!!window.__groovebox", timeout=10000)
+            shots.close_picker(page)
+            page.evaluate("window.__keeper.create()")
+            time.sleep(0.5)
+            page.click("#play")
+            page.click('[data-strip="1"]')
+            time.sleep(2.5)
+            for mode in ["simple", "advanced"]:
+                page.click(f'[data-appmode="{mode}"]')
+                for tab in ["play", "layer1"]:
+                    page.click(f'[data-tab="{tab}"]')
+                    shots._settle(page)
+                    got = page.evaluate(CHECKS)
+                    for k, v in got.items():
+                        res[k] += [f"{mode}-{tab}: {x}" for x in dict.fromkeys(v)]
+            page.click("#play")
+            browser.close()
+    finally:
+        server.terminate()
+    print(json.dumps(res))
+    return 1 if any(res[k] for k in ("pressable", "chosen", "areas")) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

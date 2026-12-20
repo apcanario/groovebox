@@ -9,6 +9,10 @@ import look6Css from "../look6.css?raw";
 import { currentLook, hashLook } from "./lookSwitch.ts";
 import { DialFace, TICKS11 } from "./components.tsx";
 import type { VNode } from "preact";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 /** A vnode tree flattened to "tag.class" lines with their depth, for reading a component's markup without a DOM. */
 type Node = { tag: string; cls: string; depth: number; props: Record<string, unknown> };
@@ -127,7 +131,7 @@ describe("contrast, from the token values (spec 8.13)", () => {
 
 describe("the stylesheet's rules (spec 8.13, Shapes)", () => {
   /** The gradients look 6 may use: the hatch (hard stops) and the dot grid, by the class (or state) that carries each. */
-  const GRADIENT_CLASSES: Record<string, "hatch" | "dots"> = {};
+  const GRADIENT_CLASSES: Record<string, "hatch" | "dots"> = { ".drop.build .dfill": "hatch" };
   it("no box-shadow, text-shadow, filter, backdrop-filter or blur", () => {
     // `box-shadow: none` is allowed: it takes away a shadow style.css draws (look 3's edges and inset lines), and adds none.
     const css = noComments().replace(/box-shadow:\s*none;/g, "");
@@ -159,12 +163,39 @@ describe("the stylesheet's rules (spec 8.13, Shapes)", () => {
 });
 
 describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advanced, at 412 x 915)", () => {
-  // TODO(L1 slice b or c): these need the shared parts (b) and the frame, Play and Layer (c) in look 6; whichever
-  // slice makes one checkable writes it here, on the rendered markup or in tools/shots.py --look 6 with a test that
-  // runs it. None may be left a todo at L1's close.
-  it.todo("pressable reads as pressable: every control has --key, a colour token or --red as background, or is the XY pad; none has --body or --win; no non-control has --key (slice c)");
-  it.todo("chosen reads as chosen: in every set the chosen item has a colour token background differing from its siblings'; the playing section's is teal; a disabled control has --body and an outline (slice c)");
-  it.todo("areas end: two controls of one group are 6 px apart; two groups are 12 px or more of --body apart (slice c)");
+  // Slice c: tools/look6use.py walks the four screens in look 6 with the transport playing, on a fresh build of this
+  // tree (not dist, which may be stale or in use), and returns each test's failures. The exemptions it makes are spec
+  // 8.13's own rules, each stated in its docstring and recorded in docs/reviews/L1.md: the dial is pressed by its cap
+  // (case 2), a send or fader by its thumb (case 4), the bpm readout and the vibe name are windows (case 13); a two-way
+  // switch's chosen side is a key (case 3), the tab bar's chosen tab is its orange marker (case 14), a label block shows
+  // On by its bar. Thresholds are the Done-when's: 6 px inside a group, 12 px or more of --body between groups.
+  let res: Record<string, string[]> | null = null;
+  const run = (): Record<string, string[]> => {
+    if (res) return res;
+    const out = mkdtempSync(join(tmpdir(), "look6use-"));
+    execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
+    let text: string;
+    try {
+      text = execFileSync("python3", ["tools/look6use.py", out], { encoding: "utf8" });
+    } catch (e) {
+      text = String((e as { stdout?: string }).stdout ?? "");
+    }
+    rmSync(out, { recursive: true, force: true });
+    res = JSON.parse(text.trim().split("\n").pop()!) as Record<string, string[]>;
+    return res;
+  };
+  it("pressable reads as pressable: every control has --key, a colour token or --red as background, or is the XY pad; none has --body or --win; no non-control has --key", { timeout: 180_000 }, () => {
+    expect(run().pressable).toEqual([]);
+  });
+  it("chosen reads as chosen: in every set the chosen item has a colour token background differing from its siblings'; the playing section's is teal; a disabled control has --body and an outline", { timeout: 180_000 }, () => {
+    expect(run().chosen).toEqual([]);
+  });
+  it("areas end: two controls of one group are 6 px apart; the frame's groups (header, tab body, strip, transport, tab bar) are 12 px or more of --body apart", { timeout: 180_000 }, () => {
+    expect(run().areas).toEqual([]);
+  });
+  // Case 12 (docs/reviews/L1.md, slice c): the blocks inside a tab body are 6 px apart, not 12. At 12 px the Advanced
+  // Layer's Lead pages overflow 412 x 915 by 43 px unless a control shrinks, which a reskin may not do. Carried for Pedro.
+  it.todo("areas end inside a tab body: two blocks of the Layer tabs 12 px or more apart (case 12, carried)");
 });
 
 describe("the shared parts (L1 slice b)", () => {

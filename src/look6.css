@@ -488,7 +488,8 @@
   border-radius: var(--r6);
   pointer-events: none;
 }
-:root[data-look="6"] .shell:not(.tablet) .top:has(.rec.recording, .rec.finishing)::before {
+:root[data-look="6"] .shell:not(.tablet) .top:has(.rec.recording)::before,
+:root[data-look="6"] .shell:not(.tablet) .top:has(.rec.finishing)::before {
   display: none;
 }
 :root[data-look="6"] .pill,
@@ -540,9 +541,6 @@
 }
 
 /* ---- tab bar: keys; the tab shown in ink, weight 700, with the orange marker over it; icons in ink ---- */
-:root[data-look="6"] .tabs {
-  background: var(--key);
-}
 :root[data-look="6"] .tab {
   color: var(--mut);
 }
@@ -677,4 +675,30 @@
 }
 :root[data-look="6"] .cell.live:not(.on):not(.pending) {
   box-shadow: none;
+}
+
+/* ---- areas end (8.13, Shapes): groups 12 px apart on the body, on a phone: header to tab body, strip to transport,
+ * transport to tab bar. Keys of one group stay 6 px apart. The blocks inside a tab body stay 6 px apart: at 12 px the
+ * Advanced Layer's Lead pages do not fit 412 x 915 without a control shrinking (review file, slice c, case 12). ---- */
+:root[data-look="6"] .shell:not(.tablet) .body {
+  padding-top: var(--group6);
+}
+:root[data-look="6"] .shell:not(.tablet) .top {
+  padding-top: var(--group6);
+  padding-bottom: var(--group6);
+}
+:root[data-look="6"] .shell:not(.tablet) .top::before {
+  top: var(--group6);
+  bottom: var(--group6);
+}
+/* The tab bar: each tab a key, edge to edge, on the body. */
+:root[data-look="6"] .tabs {
+  background: var(--body);
+}
+:root[data-look="6"] .tab {
+  background: var(--key);
+}
+/* The header sits 6 px from the top edge (8.12: 8 px), so the 12 px under it costs the tab body 2 px, not 4. */
+:root[data-look="6"] .shell:not(.tablet) .hdr {
+  padding-top: var(--gap6);
 }
