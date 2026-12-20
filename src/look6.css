@@ -877,11 +877,9 @@
   position: absolute;
   inset: 7px 9px;
 }
-:root[data-look="6"] .lane .n {
-  border-radius: var(--r6);
-}
 :root[data-look="6"] .insttab .lane .n {
   max-height: 6px;
+  border-radius: var(--r6);
 }
 :root[data-look="6"] .lane .bl {
   opacity: 0.6;
