@@ -29,7 +29,7 @@ function MotionSwitch({ brief = false }: { brief?: boolean }) {
     return () => mq.removeEventListener("change", fn);
   }, []);
   const on = wanted && !system;
-  return (
+  const control = (
     <>
       <GroupLabel thing="Motion" />
       <div class="seg two">
@@ -39,6 +39,21 @@ function MotionSwitch({ brief = false }: { brief?: boolean }) {
           </button>
         ))}
       </div>
+    </>
+  );
+  return (
+    <>
+      {/* L1: in the whole Mix the Look switch stands beside Motion, over Motion's note, so the panel keeps its height. */}
+      {brief ? (
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", columnGap: "var(--group)" }}>
+          <div class="grp">{control}</div>
+          <div class="grp" data-grp="look">
+            <LookSwitch />
+          </div>
+        </div>
+      ) : (
+        control
+      )}
       {/* T2 review S1: the whole Mix has one line here, whatever the phone's setting, so its height never changes. */}
       {brief ? (
         <p class="note" id={system ? "motion-system" : undefined}>{system ? "The phone's setting is on." : "Still stops every movement on screen."}</p>
@@ -229,9 +244,6 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
           </div>
           <div class="grp" data-grp="motion">
             <MotionSwitch brief />
-          </div>
-          <div class="grp" data-grp="look">
-            <LookSwitch />
           </div>
           <div class="grp levels" data-grp="levels">
             <GroupLabel thing="Levels" />
