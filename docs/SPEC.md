@@ -474,6 +474,86 @@ Movement shows where things are and what is about to happen. Every animation is 
 - The beat indicator is four square lights.
 - DROP is a full-width yellow tile (from P11 sharing its row with the Morph switch beside it, spec 8.6) with its icon and four bar segments that count down.
 
+### 8.13 The look, version 6 (built behind a switch)
+
+Chosen by Pedro on 20 Dec 2026 ("I agree, D is better") from the study in `docs/archive/2026-12-20-braun-look-study/`. The reference is the `v6` set in `docs/design/look/` (`groovebox-v6-phone-1-simple-play.jpg`, `groovebox-v6-phone-2-advanced-layer.jpg`): two phone screens, drawn by hand, not from the build. **Until row L4 closes, 8.12 is the look of the app and this section describes look 6, which the app shows only when the Look switch says so.** L4 moves this text into 8.12.
+
+A flat faceplate in daylight colours, after the Braun products of the 1960s: a warm grey body, light keys, graphite windows. Everything 8.12 says under "The loud idea", "Icons" and "Other" holds unless a line here replaces it.
+
+**Three grounds, each with one meaning.** This is the rule the signature look broke (one ground for five meanings).
+
+| Ground | Token | Value | Means |
+|---|---|---|---|
+| Body | `--body` | `#d0cdc5` | Empty space. Nothing on it takes a tap except a key that sits on it |
+| Key | `--key` | `#eeebe4` | It can be pressed, turned or dragged: buttons, chips, tiles, pads, dial caps, slider thumbs, the label block of a lane |
+| Window | `--win` | `#3c3b37` | It shows something: lanes, readouts, the vibe name, the XY pad and the harmony pad (the two windows a finger moves in; each shows its dot) |
+
+**The other tokens.** No other colour appears in the look's stylesheet.
+
+| Token | Value | Use |
+|---|---|---|
+| `--track` | `#c2bfb7` | A recess: the track of a switch, a slider, a send bar |
+| `--ink` | `#2b2a27` | Text and icons on body, key and every colour fill |
+| `--mut` | `#524f49` | Small text on body and key |
+| `--wtx` | `#e6e3da` | Text, playhead and crosshairs in a window |
+| `--wmut` | `#b3b0a6` | Small text in a window |
+| `--wline` | `#4a4944` | Beat lines and the dot grid in a window |
+| `--led` | `#b3b0a8` | An LED that is off |
+| `--coral` | `#e27a5e` | Drums |
+| `--teal` | `#66ad97` | Bass; the playing section; On |
+| `--blue` | `#7aa2cc` | Synth |
+| `--purple` | `#a48fd0` | Layer 1 |
+| `--yellow` | `#e2b04a` | Layer 2; Editing |
+| `--orange` | `#e67d45` | The one accent: DROP, dial pointers, the XY dot, the active tab's marker, the first beat light |
+| `--red` | `#c9503f` | Stop and record |
+
+- Ink on every fill it can sit on (key, body, the seven colours but red) is 4.5 to 1 or more; `--mut` on body is 4.5 to 1 or more; `--wtx` and `--wmut` on a window are 4.5 to 1 or more; a key stands off the body at 1.3 to 1 or more. A token is changed only with these still true.
+- Text on a colour fill is ink, never white. The stop square on red is `--key`.
+
+**Shapes**
+- One radius, 8 px, for every key and every window. A circle only for what turns or lights: dial caps, the XY dot, LEDs, beat lights, the record ring.
+- No shadow, no glow, no blur, no gradient. The two patterns are the hatch (hard stops) and the dot grid.
+- A side margin of 14 px. Keys of one group sit 6 px apart; groups sit 12 px apart on the body, so an area ends where the body shows.
+
+**States**
+- Can be pressed: a key. Cannot be pressed now (disabled): the key takes the body colour with a 1.5 px `--track` outline and `--mut` text. It never looks like a window.
+- Chosen (one of a set, or a switch that is on): the key is filled with the colour of what it belongs to, text in ink, weight 700. An instrument's own colour on its tab and its tile; teal for On and the playing section; orange only for DROP.
+- An instrument on Play: its label block is a key with a 4 px bar of its colour at the left edge when it is on; off, the bar is `--led` and the lane is drawn at 45%.
+- Starts on the next bar: 8.12's hatched frame in the colour, around a key-coloured centre, with the words "next bar".
+- Playing section: filled teal, its LED ink. Editing without playing: a 2 px yellow inset line and the word "editing".
+- The playing column of the Advanced grid: each cell of the column carries a 3 px teal bar on its top edge, and the column's heading is filled teal.
+- A two-way switch (Simple and Advanced): a `--track` recess with the chosen side a key.
+
+**Windows**
+- A lane's notes are always the instrument's colour. Under the playhead a note is drawn lighter in its own colour (mixed 35% with `--wtx`); it never changes hue. An off lane is drawn at 45%.
+- Beat lines and the dot grid are `--wline`. Readouts (bpm, bar, the vibe name, the XY value) are `--wtx`, their units `--wmut`.
+
+**Dials**
+- A flat round cap in `--key`, an orange pointer line from near the rim toward the centre, eleven tick marks outside it from minimum to maximum (the first, middle and last longer). The value sits under the cap in weight 700 with tabular figures, the name under the value. Replaces 8.12's arc. The touch area is the cap and both lines of text, 48 px or more.
+- A dial moved by a macro, Morph, the wobble or a punch pad shows that movement on its pointer.
+
+**Type**
+- DM Sans only, as 8.12, with its table of weights and sizes.
+- Labels are lower case, set by the stylesheet, not by changing the words in the code: instrument, vibe, button, chip, dial and tab names, and the word drop (weight 700, no wide spacing). Not lower-cased: the section letters A to D, units and note names (kHz, C, F sharp), and anything Pedro typed (song names).
+
+**Icons**
+- Material Symbols as 8.12 lists them, in ink at weight 300 on keys and body, in the instrument's colour beside a screen title. An icon is never the only sign of a state.
+
+**Motion** (replaces the rows of 8.12's table that used a gradient or a glow; the rest hold)
+
+| What | How it moves |
+|---|---|
+| Anything sounding (an instrument that is on, the playing section) | The instrument's colour bar widens from 4 to 8 px on each note it plays and returns; the playing section's LED steps on each beat |
+| Anything queued for the next bar | The hatching marches; on the bar line the tile fills with a quick wipe. No ring |
+| DROP | During the build the key fills from the left with marching hatch and its four LEDs light one per bar. While on, the four LEDs stay lit. On wind-down it drains |
+
+**The switch**
+- The look is a property of the phone, not of a song: stored beside the Moving and Still choice, never in a saved jam.
+- Mix tab, Audio page: "Look: Classic | New". `#look=6` or `#look=3` in the address sets it for that visit without storing it.
+- Classic (8.12) is the default until L4.
+
+**A screen this section does not describe** is converted by these rules, and three questions are asked of its screenshot: what can be pressed, where does each group end, what is on, playing or queued. A screen where one of them has no clear answer is a finding, not a pass, whatever the style checks say.
+
 ## 9. Phase 3: tablet
 
 Settled on 23 Nov 2026. On a tablet the app should feel like a synth and pad controller you want to jam on for hours: more on screen at once, fewer taps, things that move with the music. Sections 1 to 8 still hold; this section says what changes when the screen is larger. `docs/design/look/groovebox-v3-tablet-1-landscape-advanced.jpg` and `groovebox-v3-tablet-2-portrait-simple.jpg` are the reference.

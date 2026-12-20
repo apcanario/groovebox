@@ -46,3 +46,6 @@ Plans and mockups as they were when each phase was designed. Nothing here is a r
 | Test and review of T3a (this repo) and T3b (rstr, read only) against the portfolio's checks, build and fast suite; it corrects the T3a report on `chords.jpg` and `punch.jpg` | `2026-12-11-t3a-t3b-review.md` | 11 Dec 2026 |
 
 The mockups were drawn before the screens were built. Names and values in them are placeholders, and the built app may differ where a later note changed the spec.
+| UI study: grv as Braun or teenage engineering would draw it. Ten mockups in four rounds (A, B, C, D, E; Simple Play and Advanced Layer 1, 412 x 915), Pedro's words on each round, what was decided and rejected, the sources | `2026-12-20-braun-look-study/` | 20 Dec 2026 |
+| Look 6, reference set (`v6`): Simple Play and Advanced Layer 1 at 412 x 915, D in the tokens of spec 8.13, drawn by hand (source `2026-12-20-braun-look-study/src/gen_v6.py`) | `../design/look/groovebox-v6-phone-1-simple-play.jpg`, `groovebox-v6-phone-2-advanced-layer.jpg` | 20 Dec 2026 |
+| V6's record: what was read, the rounds, each choice taken for Pedro's veto, what the plan takes from the signature study | `../reviews/V6.md` | 20 Dec 2026 |
