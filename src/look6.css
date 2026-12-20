@@ -109,14 +109,15 @@
   outline: none;
 }
 /* An instrument's On switch: teal for On (8.13, States), not the instrument's colour. A solid fill: the wipe is slice c's. */
-:root[data-look="6"] .tog.on[data-toggle]:not(.pending) {
-  background: var(--teal);
+/* Slice c (motion): the teal rides on --c, so the On fill arrives with style.css's quick wipe, in teal (case 9). */
+:root[data-look="6"] .tog[data-toggle] {
+  --c: var(--teal) !important;
 }
 /* No travelling band: look 6 has no gradient but the hatch and the dot grid (8.13, Motion replaces 8.12's band). */
-:root[data-look="6"] .running .sec.playing:not(.pending)::before,
-:root[data-look="6"] .running .tile.on:not(.pending)::before,
-:root[data-look="6"] .running .cell.on.live:not(.pending)::before,
-:root[data-look="6"] .running .tog.on:not(.pending)::before {
+:root[data-look="6"].running .sec.playing:not(.pending)::before,
+:root[data-look="6"].running .tile.on:not(.pending)::before,
+:root[data-look="6"].running .cell.on.live:not(.pending)::before,
+:root[data-look="6"].running .tog.on:not(.pending)::before {
   display: none;
 }
 
@@ -211,7 +212,7 @@
   background: color-mix(in srgb, var(--c) 65%, var(--wtx) 35%);
   opacity: calc(clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
 }
-:root[data-look="6"] .still .lane .n::after {
+:root[data-look="6"].still .lane .n::after {
   opacity: 0;
 }
 :root[data-look="6"] .lane.off .n {
@@ -378,4 +379,302 @@
 :root[data-look="6"] .btn.song small,
 :root[data-look="6"] .rename input {
   text-transform: none;
+}
+
+/* ======================================================================================================================
+ * Slice c: the frame (header, vibe control, section strip, transport, tab bar), Play in both modes, the Layer tabs, and
+ * the motion rows of 8.13, on a phone. The tablet shell (.shell.tablet) is L3's; rules that would move it are scoped
+ * to the phone shell.
+ * ==================================================================================================================== */
+
+/* ---- header: keys on the body; icons in ink (8.13, Icons) ---- */
+:root[data-look="6"] #new-jam .ic {
+  color: var(--ink);
+}
+
+/* ---- vibe control: the dice and arrows are keys; the vibe's name is a window (8.13, Windows), --wtx, its count --wmut ---- */
+:root[data-look="6"] .vibectl .vmain,
+:root[data-look="6"] .vibectl .vmain.pending {
+  background: var(--win);
+  color: var(--wtx);
+  font-weight: 400;
+}
+:root[data-look="6"] .vibectl .vmain b {
+  color: var(--wtx);
+  font-weight: 600;
+}
+:root[data-look="6"] .vibectl .vmain > span,
+:root[data-look="6"] .vibectl .vmain.pending > span {
+  color: var(--wmut);
+  opacity: 1;
+}
+
+/* ---- the section strip: idle a key; playing filled teal, its LED ink; next bar the hatched frame; editing a 2 px yellow
+ * inset line and the word. Every tile carries a round LED at its top right (::after; the ring of 8.12 is gone). ---- */
+:root[data-look="6"] .sec span,
+:root[data-look="6"] .sec.pending span,
+:root[data-look="6"] .sec.edit:not(.pending) span {
+  color: var(--mut);
+  opacity: 1;
+}
+:root[data-look="6"] .sec b,
+:root[data-look="6"] .sec.pending b,
+:root[data-look="6"] .sec.playing {
+  color: var(--ink);
+}
+:root[data-look="6"] .sec.playing span {
+  color: var(--ink);
+}
+:root[data-look="6"] .sec.edit:not(.pending) {
+  box-shadow: none;
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+}
+:root[data-look="6"] .sec {
+  position: relative;
+}
+:root[data-look="6"] .sec::after,
+:root[data-look="6"] .sec.pending::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--led);
+  opacity: 1;
+  pointer-events: none;
+}
+/* Playing: the LED is ink and steps on each beat (lit on the beat, dimmer through it); motion off, it stays lit. */
+:root[data-look="6"] .sec.playing::after {
+  background: var(--ink);
+}
+:root[data-look="6"].running .sec.playing::after {
+  opacity: calc(1 - 0.6 * var(--beat, 0));
+}
+:root[data-look="6"].still .sec.playing::after {
+  opacity: 1;
+}
+
+/* ---- transport: stop on red (the square a key), play a key; bpm, bar and the four beat lights in one window; the
+ * record ring red on a key. The window is drawn behind the three readouts (::before), so no control moves. ---- */
+:root[data-look="6"] .play {
+  background: var(--key);
+}
+:root[data-look="6"] .play i {
+  border-left-color: var(--ink);
+}
+:root[data-look="6"] .play.on {
+  background: var(--red);
+}
+:root[data-look="6"] .play.on i {
+  background: var(--key);
+}
+:root[data-look="6"] .shell:not(.tablet) .top {
+  position: relative;
+}
+:root[data-look="6"] .shell:not(.tablet) .top::before {
+  content: "";
+  position: absolute;
+  top: var(--gap);
+  bottom: 8px;
+  left: calc(var(--pad) + 68px + var(--gap));
+  right: calc(var(--pad) + 56px + var(--gap));
+  background: var(--win);
+  border-radius: var(--r6);
+  pointer-events: none;
+}
+:root[data-look="6"] .shell:not(.tablet) .top:has(.rec.recording, .rec.finishing)::before {
+  display: none;
+}
+:root[data-look="6"] .pill,
+:root[data-look="6"] .beats {
+  position: relative;
+  background: var(--win);
+  color: var(--wtx);
+}
+:root[data-look="6"] .pill b {
+  color: var(--wtx);
+}
+:root[data-look="6"] .pill span {
+  color: var(--wmut);
+}
+:root[data-look="6"] .beats {
+  gap: 8px;
+}
+:root[data-look="6"] .beats i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--wline);
+}
+:root[data-look="6"] .beats i.on {
+  background: var(--wtx);
+}
+:root[data-look="6"] .beats i.on.one {
+  background: var(--orange);
+}
+:root[data-look="6"] .rec {
+  background: var(--key);
+}
+:root[data-look="6"] .rec i {
+  border-color: var(--red);
+}
+:root[data-look="6"] .rec.armed i {
+  background: var(--red);
+}
+:root[data-look="6"] .rec.recording,
+:root[data-look="6"] .rec.finishing {
+  background: var(--red);
+}
+:root[data-look="6"] .rec.recording i,
+:root[data-look="6"] .rec.finishing i {
+  background: var(--key);
+}
+:root[data-look="6"] .rec b {
+  color: var(--ink);
+}
+
+/* ---- tab bar: keys; the tab shown in ink, weight 700, with the orange marker over it; icons in ink ---- */
+:root[data-look="6"] .tabs {
+  background: var(--key);
+}
+:root[data-look="6"] .tab {
+  color: var(--mut);
+}
+:root[data-look="6"] .tab.on,
+:root[data-look="6"] .tab.on .ic {
+  color: var(--ink);
+}
+:root[data-look="6"] .tabs .marker {
+  height: 4px;
+}
+:root[data-look="6"] .tabs .marker::before {
+  background: var(--orange);
+}
+
+/* ---- Play, Simple: each label block a key with a 4 px bar of its colour at the left edge when on; off, the bar is --led
+ * and the lane is at 45% (slice b). The bar widens to 8 px on each note the instrument plays (8.13, Motion). ---- */
+:root[data-look="6"] .tile.now-tile,
+:root[data-look="6"] .tile.now-tile.on,
+:root[data-look="6"] .tile.now-tile.pending {
+  background: var(--key);
+  color: var(--ink);
+  padding-left: 22px;
+}
+:root[data-look="6"] .tile.now-tile > span,
+:root[data-look="6"] .tile.now-tile.on > span,
+:root[data-look="6"] .tile.now-tile.pending > span {
+  color: var(--mut);
+  opacity: 1;
+}
+:root[data-look="6"] .tile.now-tile b,
+:root[data-look="6"] .tile.now-tile.pending b {
+  color: var(--ink);
+}
+:root[data-look="6"] .tile.now-tile .flash {
+  display: none;
+}
+:root[data-look="6"] .tile.now-tile::after,
+:root[data-look="6"] .tile.now-tile.pending::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto;
+  left: 8px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border: 0;
+  background: var(--led);
+  opacity: 1;
+  pointer-events: none;
+}
+:root[data-look="6"] .tile.now-tile.on::after {
+  background: var(--c);
+}
+:root[data-look="6"].running .tile.now-tile.on::after {
+  width: calc(4px + 4px * var(--f, 0));
+}
+:root[data-look="6"].still .tile.now-tile.on::after {
+  width: 4px;
+}
+:root[data-look="6"] .tile > span {
+  text-transform: lowercase;
+}
+
+/* ---- DROP: orange, ink; four round LEDs, off --led, lit ink. In the build the key fills from the left with a marching
+ * orange hatch and the LEDs light one per bar; on wind-down the orange drains. No ring, no travelling band. ---- */
+:root[data-look="6"] .drop {
+  --c: var(--orange);
+  --hc: var(--orange);
+  background: var(--orange);
+  color: var(--ink);
+}
+:root[data-look="6"] .drop.build,
+:root[data-look="6"] .drop.wind,
+:root[data-look="6"] .drop.off.pending {
+  background: var(--key);
+  color: var(--ink);
+}
+:root[data-look="6"] .drop.on.pending {
+  --hc: var(--ink);
+}
+:root[data-look="6"] .drop.build .dfill {
+  background: repeating-linear-gradient(-45deg, var(--orange) 0 8px, transparent 8px 16px);
+  background-size: 22.627px 22.627px;
+}
+:root[data-look="6"] .drop.wind .dfill {
+  background: var(--orange);
+}
+:root[data-look="6"] .drop .dring,
+:root[data-look="6"].running .drop.on::before {
+  display: none;
+}
+
+/* ---- Morph and Harmony: keys; on, filled teal (On), ink ---- */
+:root[data-look="6"] .tog.morph,
+:root[data-look="6"] .tog.harm {
+  --c: var(--teal);
+}
+
+/* ---- Play, Advanced: row heads are keys; a cell on is its colour, off a key. The playing column: a 3 px teal bar on
+ * each cell's top edge; its heading (the strip's tile) filled teal. ---- */
+:root[data-look="6"] .rowhead {
+  background: var(--key);
+  color: var(--ink);
+}
+:root[data-look="6"] .cell.live {
+  position: relative;
+}
+:root[data-look="6"] .cell.live::after,
+:root[data-look="6"] .cell.live.pending::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border: 0;
+  background: var(--teal);
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* ---- the Layer tabs' head: the name in ink, its icon in the instrument's colour (8.13, Icons) ---- */
+:root[data-look="6"] .head em .nm {
+  color: var(--ink);
+  text-transform: lowercase;
+}
+:root[data-look="6"] .head .sub {
+  color: var(--mut);
+}
+:root[data-look="6"] .cell.live:not(.on):not(.pending) {
+  box-shadow: none;
 }
