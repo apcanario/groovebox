@@ -1,7 +1,7 @@
 /**
- * L1 (spec 8.13): look 6 behind the switch. The Done-when tests of row L1. Slice a holds the switch, the tokens, the
- * contrast floors and the stylesheet rules; the tests on rendered screens are `it.todo` until slices b and c land, and
- * the slice that makes each one checkable fills it (a todo is reported as such, never as a pass).
+ * L1 (spec 8.13): look 6 behind the switch. The Done-when tests of row L1: the switch, the tokens, the contrast floors,
+ * the stylesheet rules, the shared parts, and the three use tests on the rendered screens (tools/look6use.py). One
+ * stays `it.todo`: 12 px between the blocks inside a Layer tab body (case 12, carried as C70).
  */
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
@@ -193,9 +193,19 @@ describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advan
   it("areas end: two controls of one group are 6 px apart; the frame's groups (header, tab body, strip, transport, tab bar) are 12 px or more of --body apart", { timeout: 180_000 }, () => {
     expect(run().areas).toEqual([]);
   });
-  // Case 12 (docs/reviews/L1.md, slice c): the blocks inside a tab body are 6 px apart, not 12. At 12 px the Advanced
-  // Layer's Lead pages overflow 412 x 915 by 43 px unless a control shrinks, which a reskin may not do. Carried for Pedro.
-  it.todo("areas end inside a tab body: two blocks of the Layer tabs 12 px or more apart (case 12, carried)");
+  // The exemptions of the pressable and chosen tests, each granted by a sentence of spec 8.13 (named in row L1's
+  // Done-when): the bpm readout and the vibe name are windows ("--win ... It shows something: lanes, readouts, the vibe
+  // name"); a two-way switch's chosen side is a key ("A two-way switch (Simple and Advanced): a --track recess with the
+  // chosen side a key"); the tab shown carries the orange marker ("The one accent: ... the active tab's marker"); a label
+  // block shows On by its bar ("its label block is a key with a 4 px bar of its colour at the left edge when it is on").
+  it("an action key that is not chosen carries no colour fill (New idea is a key, review E4)", { timeout: 180_000 }, () => {
+    expect(run().chosen.filter((x) => x.includes("not chosen, but filled"))).toEqual([]);
+  });
+  // Case 12 (docs/reviews/L1.md; carried as C70): the blocks inside a Layer tab body are 6 px apart, not 12. Measured at
+  // 412 x 915, playing: Simple Layer 1 has 7 block gaps (42 px more at 12 px; its XY pad and lane are already at their
+  // floors of 96 and 40 px less what is left, and at 12 px the XY pad runs 1 px into the strip's gap); Advanced Layer 1
+  // has 6 (36 px more; the Advanced pages fit only with the XY pad at 96 px). Neither fits without a control shrinking.
+  it.todo("areas end inside a tab body: two blocks of the Layer tabs 12 px or more apart (case 12, C70)");
 });
 
 describe("the shared parts (L1 slice b)", () => {
@@ -245,7 +255,7 @@ describe("the shared parts (L1 slice b)", () => {
   it("lower case comes from the stylesheet; a song name with capitals renders as typed", () => {
     for (const part of ["button", ".tab", ".dial label", ".glabel", ".vibectl .vmain b"]) expect(ruleFor(part), part).toMatch(/text-transform:\s*lowercase;/);
     // As typed or as written: song names, the section letters, values with their units and note names.
-    for (const part of [".btn.song span", ".rename input", ".sec b", ".dial .val", ".xy .rv"]) expect(ruleFor(part), part).toMatch(/text-transform:\s*none;/);
+    for (const part of [".btn.song span", ".rename input", ".sec b", ".sec span[data-name]", ".dial .val", ".xy .rv"]) expect(ruleFor(part), part).toMatch(/text-transform:\s*none;/);
     // (Set on the span itself, so it wins over the case the button passes down.)
     // No word is put in by the stylesheet in place of a label.
     expect(look6Css).not.toMatch(/content:\s*"[^"]/);

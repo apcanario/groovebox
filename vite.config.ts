@@ -7,7 +7,8 @@ export default defineConfig(({ mode }) => ({
   // Preact from G2: JSX compiles to preact/jsx-runtime.
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   plugins: mode === "single" ? [viteSingleFile()] : [],
-  // Unit tests read the stylesheets as text (src/ui/look.test.ts: one typeface, sentence case; look6.test.ts: tokens).
+  // Unit tests read the stylesheets as text (look.test.ts, look6.test.ts): without the include vitest gives a ?raw CSS
+  // import as an empty string (L1 review M1: tried, six look6 tests failed on an empty stylesheet).
   test: { css: { include: [/style\.css/, /look6\.css/] } },
   build: { target: "es2022", chunkSizeWarningLimit: 1200 },
 }));
