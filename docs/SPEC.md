@@ -499,7 +499,7 @@ A flat faceplate in daylight colours, after the Braun products of the 1960s: a w
 | `--wtx` | `#e6e3da` | Text, playhead and crosshairs in a window |
 | `--wmut` | `#b3b0a6` | Small text in a window |
 | `--wline` | `#4a4944` | Beat lines and the dot grid in a window |
-| `--led` | `#b3b0a8` | An LED that is off |
+| `--led` | `#b3b0a8` | An LED that is off; the 1 px hairline under the sub-tabs |
 | `--coral` | `#e27a5e` | Drums |
 | `--teal` | `#66ad97` | Bass; the playing section; On |
 | `--blue` | `#7aa2cc` | Synth |
@@ -523,22 +523,29 @@ A flat faceplate in daylight colours, after the Braun products of the 1960s: a w
 - Starts on the next bar: 8.12's hatched frame in the colour, around a key-coloured centre, with the words "next bar".
 - Playing section: filled teal, its LED ink. Editing without playing: a 2 px yellow inset line and the word "editing".
 - The playing column of the Advanced grid: each cell of the column carries a 3 px teal bar on its top edge, and the column's heading is filled teal.
-- A two-way switch (Simple and Advanced): a `--track` recess with the chosen side a key.
+- A two-way switch (Simple and Advanced): a `--track` recess with the chosen side a key (its label 600, the other side's 400).
+- Sub-tabs (the page row of a tab: notes, feel, sound, mod, fx; L1b, from the v6 reference): on a phone, plain text tabs with a line icon, edge to edge on one 1 px `--led` hairline across the width; no key behind them. The tab shown has its label in ink at 700 and a short orange marker (48 x 3 px, the one radius) on the hairline under it; the others are 400 in `--mut`. Each stays 48 px tall. A Lead in Pulse has a sixth tab, "pulse", after "feel": it is a real page of the app (the Euclidean rhythm), shown only when the style is Pulse; the reference shows Hook, so five. Six tabs set their words at 14 px; seven or more stack the icon over the word.
 
 **Windows**
 - A lane's notes are always the instrument's colour. Under the playhead a note is drawn lighter in its own colour (mixed 35% with `--wtx`); it never changes hue. An off lane is drawn at 45%.
-- Beat lines and the dot grid are `--wline`. Readouts (bpm, bar, the vibe name, the XY value) are `--wtx`, their units `--wmut`.
+- Beat lines and the dot grid are `--wline` (beat lines at 60%). Readouts (bpm, bar, the vibe name, the XY value) are `--wtx`, their units `--wmut`.
+- A lane's notes, beat lines and playhead sit in a box inset 9 px from the window's sides and 7 px from its top and bottom, so no note touches or clips at an edge (L1b). In a tab's pattern window the notes are short pills, 6 px tall at most, with the one radius. The playhead is a 1.5 px `--wtx` line. A lead's phrase row is a 2 px hairline at the foot, the bar playing in `--wmut`.
 
 **Dials**
-- A flat round cap in `--key`, an orange pointer line from near the rim toward the centre, eleven tick marks outside it from minimum to maximum (the first, middle and last longer). The value sits under the cap in weight 700 with tabular figures, the name under the value. Replaces 8.12's arc. The touch area is the cap and both lines of text, 48 px or more.
+- A flat round cap in `--key`, about 42 px across (a 64 px knob), an orange pointer line about 3.5 px thick with round ends from near the rim toward the centre, eleven tick marks standing about 4 px off the rim, about 5 px long and 6.5 px for the first, middle and last, in `--mut`. The value sits under the cap in weight 500 with tabular figures, 17 px; the name under the value, 13 px, regular, `--mut`. Replaces 8.12's arc. The touch area is the cap and both lines of text, 48 px or more.
 - A dial moved by a macro, Morph, the wobble or a punch pad shows that movement on its pointer.
 
+**Header and title row** (L1b, from the v6 reference)
+- On a phone the header leads with the wordmark "grv", DM Sans 700, 23 px, in ink, on the body (not a key). Then New jam, Songs (with its list icon) and the two-way switch, at 14 px.
+- A Layer tab's title row: the instrument's icon in its colour, its name 24 px at 600 in ink, and "section B" (the edited section's letter) beside it, 14 px, regular, `--mut`. The section's name is shown on the strip, not here.
+
 **Type**
-- DM Sans only, as 8.12, with its table of weights and sizes.
+- DM Sans only. Weights follow the v6 reference, not 8.12's table (L1b): key labels (buttons, chips, mode keys, header keys) 500; secondary text, units, sub-labels, dial names, sub-tab labels and the switch's other side 400; 700 for the chosen state, the section letters, DROP and the values the reference shows bold; dial values 500; a Layer tab's name 600; the wordmark 700. Sizes: header keys 14 px; mode and style chips 15; sub-tabs 15 (14 at six); dial value 17 and name 13.
 - Labels are lower case, set by the stylesheet, not by changing the words in the code: instrument, vibe, button, chip, dial and tab names, and the word drop (weight 700, no wide spacing). Not lower-cased: the section letters A to D, units and note names (kHz, C, F sharp), and anything Pedro typed (song names).
 
 **Icons**
 - Material Symbols as 8.12 lists them, in ink at weight 300 on keys and body, in the instrument's colour beside a screen title. An icon is never the only sign of a state.
+- Three line icons look 6 draws itself after the reference, at the same stroke (L1b): Arp's stair-step (not 8.12's boxed stairs), Drone's three lines (not one dash) and the Songs key's list with a note. Look 3 keeps 8.12's.
 
 **Motion** (replaces the rows of 8.12's table that used a gradient or a glow; the rest hold)
 
