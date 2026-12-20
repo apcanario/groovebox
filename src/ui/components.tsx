@@ -236,7 +236,9 @@ export function Dial({ label, value, min, max, step = 0, display, color, onChang
 
 /** Look 6's dial (spec 8.13): eleven ticks outside the cap, the first, middle and last longer. */
 const CAP = 26;
-export const TICKS11 = Array.from({ length: 11 }, (_, i) => tick(135 + 27 * i, CAP + 4, CAP + (i % 5 === 0 ? 10 : 7))).join("");
+// L1b (the v6 reference): the ticks stand further out from the cap and are longer (from 5 units off the rim; 8 long
+// for the first, middle and last, 6 for the rest), so they read at a glance and do not crowd the cap.
+export const TICKS11 = Array.from({ length: 11 }, (_, i) => tick(135 + 27 * i, CAP + 5, CAP + (i % 5 === 0 ? 13 : 11))).join("");
 
 /**
  * What a dial draws, by look (no hooks, so a test can read its markup). Look 3 (spec 8.12): a square-cut arc on a
@@ -253,7 +255,7 @@ export function DialFace({ look, f, bipolar, color, text, label }: { look: Look;
           <svg viewBox="0 0 78 78" aria-hidden="true">
             <path d={TICKS11} class="ticks" />
             <circle cx={C} cy={C} r={CAP} class="cap" />
-            <path d={tick(end, CAP - 4, CAP - 15)} class="pointer" />
+            <path d={tick(end, CAP - 5, CAP - 17)} class="pointer" />
           </svg>
           <i class="ghost" aria-hidden="true" />
         </div>

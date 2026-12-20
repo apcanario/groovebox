@@ -98,6 +98,29 @@ export function iconThing(label: string): IconThing | null {
   return null;
 }
 
+/**
+ * L1b (spec 8.13, Icons): three line icons look 6 draws itself, after the v6 reference images, in the same 960 grid
+ * and at the stroke of Material's weight 300 (45 units): Arp's stair-step and Drone's three lines (Material's "stairs"
+ * is boxed and "horizontal_rule" is one dash), and the Songs key's list with a note. Look 3 keeps the table's icons.
+ */
+const rect = (x: number, y: number, w: number, h: number): string => `M${x} ${y}h${w}v${h}h${-w}Z`;
+export const DRAWN_PATHS = {
+  steps: [rect(150, -262, 192, 45), rect(297, -422, 45, 205), rect(297, -422, 205, 45), rect(457, -582, 45, 205), rect(457, -582, 205, 45), rect(617, -742, 45, 205), rect(617, -742, 193, 45)].join(""),
+  lines3: [rect(180, -662, 600, 45), rect(180, -502, 600, 45), rect(180, -342, 600, 45)].join(""),
+  queue: [rect(110, -722, 470, 45), rect(110, -562, 470, 45), rect(110, -402, 300, 45), rect(673, -742, 45, 442), rect(673, -742, 170, 45)].join("") +
+    "M603-300a92 92 0 1 0 184 0a92 92 0 1 0-184 0ZM648-300a47 47 0 1 1 94 0a47 47 0 1 1-94 0Z",
+} as const;
+export type DrawnName = keyof typeof DRAWN_PATHS;
+
+/** One of look 6's drawn icons, sized and coloured as `Icon`. */
+export function DrawnIcon({ name }: { name: DrawnName }) {
+  return (
+    <svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" data-icon={name}>
+      <path d={DRAWN_PATHS[name]} />
+    </svg>
+  );
+}
+
 /** One icon, sized by the font size of its control (1.35em by default in style.css). */
 export function Icon({ name, thing }: { name?: IconName; thing?: IconThing }) {
   const n: IconName = name ?? ICON_FOR[thing!];

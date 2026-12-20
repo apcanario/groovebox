@@ -22,7 +22,7 @@ import {
   type InstrumentId,
 } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
-import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, XYPad } from "../components.tsx";
+import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, useLook, XYPad } from "../components.tsx";
 import { SoundPicker } from "./SimpleTab.tsx";
 import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, simpleXYReadout, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
 import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
@@ -143,13 +143,17 @@ export function HeadName({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
   const { song, edit, pending } = ctx;
   const on = song.sections[edit].on[inst];
   const queued = pending.toggles.some((t) => t.section === edit && t.instrument === inst);
+  // L1b (spec 8.13, the v6 reference): look 6 names the edited section as "section B" in regular grey beside the name.
+  const look = useLook();
   return (
       <h1 class="head">
         <em style={{ color: INST_COLOR[inst] }}>
           <InstName id={inst} />
         </em>
         <span class="sub">
-          {sectionLetter(edit)} · {queued ? (on ? "off at the next bar" : "on at the next bar") : song.sections[edit].name}
+          {look === 6
+            ? `section ${sectionLetter(edit)}${queued ? (on ? " · off at the next bar" : " · on at the next bar") : ""}`
+            : `${sectionLetter(edit)} · ${queued ? (on ? "off at the next bar" : "on at the next bar") : song.sections[edit].name}`}
         </span>
       </h1>
   );

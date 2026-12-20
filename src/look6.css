@@ -741,3 +741,184 @@
   text-transform: none;
 }
 
+
+/* ======================================================================================================================
+ * L1b slice a (Pedro's H13 notes 1 to 8 and 19; docs/reviews/L1b.md): the header, the layer controls and the dials
+ * fixed against the v6 reference images, which win over 8.12's weight table and any 8.13 line they contradict.
+ * ==================================================================================================================== */
+
+/* ---- type (note 19): key labels medium, secondary text regular; bold stays for the chosen state, section letters
+ * and the values the reference shows bold ---- */
+:root[data-look="6"] .btn,
+:root[data-look="6"] .chip,
+:root[data-look="6"] .mode,
+:root[data-look="6"] .seg button {
+  font-weight: 500;
+}
+
+/* ---- header (notes 1 to 3): the grv wordmark at the left, keys at 14 px medium, the Songs key with its list icon,
+ * the switch's other side regular, its chosen side 600. Phone only; the tablet header is L3's. ---- */
+:root[data-look="6"] .shell:not(.tablet) .hdr {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.86fr) minmax(0, 1.78fr);
+}
+:root[data-look="6"] .hdr .wordmark {
+  align-self: center;
+  margin-right: 8px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+:root[data-look="6"] .shell:not(.tablet) .hdr .btn {
+  gap: 5px;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+:root[data-look="6"] .shell:not(.tablet) .modesw .btn {
+  font-weight: 400;
+}
+:root[data-look="6"] .shell:not(.tablet) .modesw .btn.on {
+  font-weight: 600;
+}
+:root[data-look="6"] .hdr .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+  fill: currentColor;
+}
+
+/* ---- the layer title row (note 4): the name larger, 600; "section B" beside it in regular grey ---- */
+:root[data-look="6"] .head {
+  font-weight: 600;
+}
+:root[data-look="6"] .head em .nm {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root[data-look="6"] .head .sub {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--mut);
+  text-transform: none;
+  margin-top: 3px;
+}
+
+/* ---- mode and style chips (note 5): medium, the chosen 700; the icons 18 px line icons in ink ---- */
+:root[data-look="6"] .mode .ic {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* ---- sub-tabs (note 6): plain text tabs with a line icon, on one 1 px hairline across the width; the tab shown has
+ * its label 700 in ink and a short orange marker on the hairline under it. Phone only. ---- */
+:root[data-look="6"] .shell:not(.tablet) .pager {
+  gap: 0;
+  border-bottom: 1px solid var(--led);
+  margin-left: 0;
+  margin-right: 0;
+}
+:root[data-look="6"] .shell:not(.tablet) .pager button,
+:root[data-look="6"] .shell:not(.tablet) .pager button.on {
+  position: relative;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 2px;
+  border-radius: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 15px;
+  font-weight: 400;
+}
+:root[data-look="6"] .shell:not(.tablet) .pager button.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+:root[data-look="6"] .shell:not(.tablet) .pager button .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--ink);
+}
+:root[data-look="6"] .shell:not(.tablet) .pager button.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 48px;
+  height: 3px;
+  margin-left: -24px;
+  border-radius: var(--r6);
+  background: var(--orange);
+  pointer-events: none;
+}
+/* Six tabs (a Lead in Pulse) share 384 px: 14 px words, the icon 14 px, still on one line. Seven or more stack the
+ * icon over the word, as before. */
+:root[data-look="6"] .shell:not(.tablet) .pager.six button {
+  gap: 4px;
+  font-size: 14px;
+}
+:root[data-look="6"] .shell:not(.tablet) .pager.six button .ic {
+  width: 14px;
+  height: 14px;
+}
+:root[data-look="6"] .shell:not(.tablet) .pager.many button {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+}
+
+/* ---- windows (note 7): notes, beat lines and playhead in a box inset from the edges (lanes.tsx Inset); notes are
+ * short pills; the playhead a 1.5 px line; beat lines fainter; the phrase row a 2 px hairline ---- */
+:root[data-look="6"] .lane .lin {
+  position: absolute;
+  inset: 7px 9px;
+}
+:root[data-look="6"] .lane .n {
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .insttab .lane .n {
+  max-height: 6px;
+}
+:root[data-look="6"] .lane .bl {
+  opacity: 0.6;
+}
+:root[data-look="6"] .ph i {
+  left: -0.75px;
+  width: 1.5px;
+}
+:root[data-look="6"] .lane .phr {
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+}
+:root[data-look="6"] .lane .phr i.on {
+  background: var(--wmut);
+}
+
+/* ---- dials (note 8): a bigger cap (about 42 px), ticks further out and longer, a thicker round-ended pointer, the
+ * value 500, the name regular grey ---- */
+:root[data-look="6"] .dial .knob {
+  flex: none;
+  height: 64px;
+  max-height: none;
+}
+:root[data-look="6"] .dial .ticks {
+  stroke-width: 2;
+}
+:root[data-look="6"] .dial .pointer {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+:root[data-look="6"] .dial .val {
+  font-weight: 500;
+  font-size: 17px;
+}
+:root[data-look="6"] .dial label {
+  font-size: 13px;
+  font-weight: 400;
+}

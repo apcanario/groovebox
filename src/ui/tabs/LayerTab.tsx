@@ -10,7 +10,7 @@
 import { useState } from "preact/hooks";
 import { ARP_DIRECTIONS, LAYER_MODES, VOICING_STEPS, WAVES, voicingShift, type ArpDirection, type LayerInstrument } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
-import { Chips, Dial, GroupLabel, Pager } from "../components.tsx";
+import { Chips, Dial, GroupLabel, Pager, useLook } from "../components.tsx";
 import {
   ARP_DIRECTION_LABEL,
   ARP_OCTAVES,
@@ -33,7 +33,7 @@ import {
 } from "../logic.ts";
 import { INST_COLOR } from "../theme.tsx";
 import { FilterPanel, FilterXY, HeadRow, InstToggle } from "./InstrumentTab.tsx";
-import { Icon } from "../icons.tsx";
+import { DrawnIcon, Icon, type DrawnName } from "../icons.tsx";
 import { Lane } from "../lanes.tsx";
 import { SeedButtons, SoundPicker } from "./SimpleTab.tsx";
 import { LeadDials, LeadStyles, leadStyleOf, type LeadPage } from "./lead.tsx";
@@ -218,6 +218,9 @@ type LayerPage = "pattern" | LeadPage | "sound" | "mod" | "fx" | "filter";
 export function ModeRow({ ctx, id, toggle }: { ctx: Ctx; id: LayerInstrument; toggle: boolean }) {
   const { engine, edit } = ctx;
   const layer = ctx.song.sections[edit][id];
+  // L1b (spec 8.13, Icons): look 6 draws Arp's stair-step and Drone's three lines.
+  const look = useLook();
+  const drawn = look === 6 ? ({ arp: "steps", drone: "lines3" } as Partial<Record<string, DrawnName>>) : {};
   return (
     <div class={`modes${toggle ? " withtog" : ""}`}>
       <div class="modegroup" role="radiogroup" aria-label="Mode">
@@ -230,7 +233,7 @@ export function ModeRow({ ctx, id, toggle }: { ctx: Ctx; id: LayerInstrument; to
             aria-checked={layer.mode === m}
             onClick={() => engine.setLayerMode(edit, id, m)}
           >
-            <Icon thing={LAYER_MODE_LABEL[m]} />
+            {drawn[m] ? <DrawnIcon name={drawn[m]!} /> : <Icon thing={LAYER_MODE_LABEL[m]} />}
             <span>{LAYER_MODE_LABEL[m]}</span>
           </button>
         ))}
