@@ -680,8 +680,11 @@
 /* ---- areas end (8.13, Shapes): groups 12 px apart on the body, on a phone: header to tab body, strip to transport,
  * transport to tab bar. Keys of one group stay 6 px apart. The blocks inside a tab body stay 6 px apart: at 12 px the
  * Advanced Layer's Lead pages do not fit 412 x 915 without a control shrinking (review file, slice c, case 12). ---- */
+/* The 12 px under the header is split between the header's own box (4 px at its bottom) and the body's padding (8 px,
+ * as look 3), so PLAY_PLACE's band (header box to the tab's content) stays 8 px; the header's top margin gives the
+ * 4 px (8.12: 8 px), so the tab body starts where look 3's does (review E2). */
 :root[data-look="6"] .shell:not(.tablet) .body {
-  padding-top: var(--group6);
+  padding-top: 8px;
 }
 :root[data-look="6"] .shell:not(.tablet) .top {
   padding-top: var(--group6);
@@ -698,7 +701,38 @@
 :root[data-look="6"] .tab {
   background: var(--key);
 }
-/* The header sits 6 px from the top edge (8.12: 8 px), so the 12 px under it costs the tab body 2 px, not 4. */
 :root[data-look="6"] .shell:not(.tablet) .hdr {
-  padding-top: var(--gap6);
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
+/* Advanced Play: the 12 px from the grid's cells to DROP is 2 px of the grid's own box and 10 px of margin and gap, so
+ * PLAY_PLACE measures 10 (look 3: 10) and the cells stand 12 px from DROP (review E2). */
+:root[data-look="6"] .shell:not(.tablet) .playtab .grid {
+  padding-bottom: 2px;
+}
+/* Advanced Layer on a phone: the XY pad (a window, not a key) gives the 8.13 gaps their room: 96 px at least, as the
+ * Lead pages already have in look 3 (review E1). */
+:root[data-look="6"] .shell:not(.tablet) .layertab.adv .xy {
+  min-height: 96px;
+}
+
+/* ---- New idea is an action, not a chosen item: a plain key, its icon in ink (review E4; 8.13, States) ---- */
+:root[data-look="6"] .btn.idea {
+  background: var(--key);
+  color: var(--ink);
+}
+:root[data-look="6"] .btn.idea .ic {
+  color: var(--ink);
+}
+
+/* ---- a Layer tab's sends: the amount in the layer's own colour, not teal or blue (review S3; 8.13: teal means On and
+ * the playing section, blue is Synth). The fill's colour is set inline by SendBar, so this needs !important. ---- */
+:root[data-look="6"] .layertab .send .fill {
+  background: var(--chip, var(--purple)) !important;
+}
+
+/* ---- a section's name as Pedro typed it is not lower-cased (review S2; 8.13, Type) ---- */
+:root[data-look="6"] .sec span[data-name] {
+  text-transform: none;
+}
+

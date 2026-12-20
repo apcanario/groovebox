@@ -17,7 +17,7 @@ import { Icon } from "./icons.tsx";
 import { showLanes, startMotion } from "./motion.ts";
 import { deskColumns } from "./desk.ts";
 import { PunchPads } from "./punch.tsx";
-import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, tapPlay } from "./logic.ts";
+import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, stripWord, tapPlay } from "./logic.ts";
 import { SectionSheet, SongsSheet } from "./sheets.tsx";
 import { VibeControl, VibePicker } from "./vibes.tsx";
 import { loadMode, saveMode } from "./mode.ts";
@@ -105,7 +105,8 @@ function StripTile({
       {...press}
     >
       <b>{sectionLetter(i)}</b>
-      <span>{view.sub}</span>
+      {/* L1 review S2: the section's own name (stored, as a song name is) is marked, so look 6 does not lower-case it. */}
+      <span data-name={view.sub === stripWord(name) ? "" : undefined}>{view.sub}</span>
     </button>
   );
 }

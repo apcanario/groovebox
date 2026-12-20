@@ -138,6 +138,16 @@ CHECKS = r"""() => {
     if (el.matches('.sec') && g !== T.teal) out.chosen.push(`${tag(el)}: the playing section is ${name(g)}, not teal`);
     for (const s of sibs) if (ground(s) === g) out.chosen.push(`${tag(el)}: chosen and ${tag(s)} share ${name(g)}`);
   }
+  // An enabled control that is not on shows no colour fill (review E4: New idea in purple read as chosen). The colour
+  // fills 8.13 gives to a control that is not chosen: DROP (orange), a cell of the Advanced grid that is on (its
+  // instrument's colour), Stop and record (red, not a colour token here).
+  for (const el of controls) {
+    if (el.disabled || isOn(el) || el.matches('.drop, .cell, .xy, #play, #rec, .pending')) continue;
+    if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch's other side is the recess (above)
+    const g = ground(el);
+    const k = COLOURS.find((c) => T[c] === g);
+    if (k) out.chosen.push(`${tag(el)}: not chosen, but filled ${k}`);
+  }
   // An off label block's bar is --led.
   for (const el of shell.querySelectorAll('.now-tile.off')) {
     const bar = getComputedStyle(el, '::after').backgroundColor;
@@ -165,10 +175,15 @@ CHECKS = r"""() => {
         if (rb.left >= ra.right - 0.5 && rb.top < ra.bottom - 1 && rb.bottom > ra.top + 1 && (!right || rb.left < right[1].left)) right = [b, rb];
         if (rb.top >= ra.bottom - 0.5 && rb.left < ra.right - 1 && rb.right > ra.left + 1 && (!below || rb.top < below[1].top)) below = [b, rb];
       }
-      // 6 px inside a group; 12 px or more is the end of one group and the start of the next (8.13).
-      const apart = (g) => Math.abs(g - 6) <= 0.6 || g >= 11.5;
-      if (right && !apart(right[1].left - ra.right)) out.areas.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
-      if (below && !apart(below[1].top - ra.bottom)) out.areas.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
+      // Inside one parent every gap is 6 px (review M2); 12 px or more stands only between parents (the frame check below).
+      // Two allowances, both 8.13's: exactly 12 px with the body showing (a set that stands apart, as the vibe's dice,
+      // spec 10.1), and any width filled by something that is not a control (the transport's window between Stop and
+      // record). Any other width fails.
+      const between = (x, y) => { const h = document.elementFromPoint(x, y); return h && !h.closest(CTRL) && ground(h) !== T.body; };
+      const apartX = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(ra.right + g / 2, Math.max(ra.top, rb.top) + 2));
+      const apartY = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(Math.max(ra.left, rb.left) + 2, ra.bottom + g / 2));
+      if (right && !apartX(right[1].left - ra.right, right[1])) out.areas.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
+      if (below && !apartY(below[1].top - ra.bottom, below[1])) out.areas.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
     }
   }
   // Between two groups: 12 px or more of the body. The groups of the frame are the header, each block of the tab body,
