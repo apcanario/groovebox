@@ -1444,7 +1444,9 @@
 
 /* ---- the page's own heading repeats the sub-tab shown above it (C71 M1, as the Layer Sound page): Bass and Synth's
  * Rhythm and Sound pages. The Drums Beat page keeps its heading: it says when the beat is edited in Steps. ---- */
-:root[data-look="6"] .shell:not(.tablet) .insttab .page:is([data-shown$=":rhythm"], [data-shown="bass:sound"], [data-shown="synth:sound"]) > .glabel:first-child {
+:root[data-look="6"] .shell:not(.tablet) .insttab .page[data-shown$=":rhythm"] > .glabel:first-child,
+:root[data-look="6"] .shell:not(.tablet) .insttab .page[data-shown="bass:sound"] > .glabel:first-child,
+:root[data-look="6"] .shell:not(.tablet) .insttab .page[data-shown="synth:sound"] > .glabel:first-child {
   display: none;
 }
 
