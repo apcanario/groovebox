@@ -103,3 +103,9 @@ On 6b184e6: 4162 failure lines (360 x 640: 540; 412 x 915: 16; the rest tablet s
 ## Verdict
 
 **fix.** 4 errors, 6 should-fix, 5 minor. E1 (item 9) is the main one: the pad was not given room, and Pedro's "content" exception does not cover it. The fixer reruns `shots.py --look 6` and `shots.py` (look 3), and renders Advanced Layer 1 at 390 x 844, after the fix.
+
+## Fixer
+
+Every finding applied (see `L1b.md`, "Fixer"), with two partial results stated, none refused:
+- E1: the targets of 180 px (Advanced Layer 1 at 412 x 915) and 120 px (390 x 844) are not reached: 173 and 102. Everything the finding named was taken (dial block 88, pattern window 42, the sub-tab row at the 12 px gap, Simple's macros in one row); the sub-tab row was already at 14 px, so that saved 2 px, not 22. The rest is the 48 px floor of six key rows and the 48 px sub-tab touch area. No body overflows; Simple Layer 1 is 234 px (target 140).
+- S6: the pointer's "about 3.5 px" in 8.13 is right as the review says, so 8.13 keeps it; `L1b.md` row 8 gives the same pointer in SVG units and is not wrong, so it stays.

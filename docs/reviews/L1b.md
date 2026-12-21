@@ -83,3 +83,33 @@ Deviations from the file list: `tools/look6use.py` (the tab bar's tabs are not k
 - `npm run check`: passes (1ed9f61, and the last commit).
 - `shots.py` look 3: passed on 573528a (before slice b). Not rerun after slice b's changes (budget); slice b's look-3 paths: `SendBar` (the new `.trk` has no box in look 3, so the bar is read as before), `XYPad` (pitch 20 as before), `NowView` (phcol kept). Open for the reviewer.
 - `shots.py --look 6` on 1ed9f61: 10565 failure lines down to 4210. 412 x 915 and 390 x 844: Simple Play, Advanced Play and every Layer page pass. Left there, outside this row's screens (L2's): the Bass and Synth Sound pages' sends 1 to 2 px past the body (the dial values' line box, F7, made the dials 2 px taller) and the kick quadrant's labels without a backing (fixed after the run by putting the backing back; not rerun). 360 x 640 (not a phone target, D6): Advanced Layer Pulse's six sub-tabs ("Sound" overflows), C70's overflows.
+
+## Fixer (21 Dec 2026, Opus 5.5)
+
+Applied every finding of `L1b-review.md`. Files: `src/look6.css`, `src/ui/look6.test.ts`, `tools/look6use.py`, `docs/SPEC.md` 8.13, `docs/BACKLOG.md` (C71). Side-by-sides at 2x: `docs/archive/look-v6-L1b/fixer-simple-play.png`, `fixer-advanced-layer.png`.
+
+| Finding | Fix |
+|---|---|
+| E1, E2, E4 | Phone instrument tabs, look 6: the dial row 88 px (was 104; knob up to 52 px, value 15 px, tighter padding; the dial's touch area stays over 48 px); the pattern window 42 px (was 52 in Advanced, up to 104 in Simple); Simple's four macro dials one row of four (was 2 x 2); the sub-tab row 12 px under the window (was 14). The Bass and Synth Sound pages take the same 88 px dial row (E4). New use check `room` in `tools/look6use.py` (and a test in `look6.test.ts`): every Layer page at 412 x 915 and 390 x 844 fits its body and its XY pad is 96 px or more |
+| E3 | Name 20 px 600; "section B" never shrinks: where it does not fit beside back and new idea (Layer 1 and 2 at 390 x 844) it drops under the name |
+| S1 | The bar number right-aligned in its fixed box: the unit stands next to it |
+| S2 | Beat lights 8 px from the window's right edge at least (12 at 412) |
+| S3 | 8.13's XY line now says what the code does (a backing in the window's colour); the larger pads keep the dot off the value most of the time |
+| S4 | New idea on a Layer tab filled in the layer's colour, as the JPEG (Pedro's rule: the JPEG wins over 8.13). The use test names it as its one exemption, only that key and only in its own layer's colour. 8.13 States says so. **For the changelog: a choice Pedro can veto** |
+| S5 | `look6use.py`: the skip is replaced by a pressable test for a text tab: its row has the 1 px `--led` hairline, the tab is 48 px or more, has its icon, its label is under 700 unless it is the tab shown |
+| S6 | 8.13: harmony's word 11 px (one value), dial name 13 px (as the code and this file's row 8), the pointer "about 3.5 px" kept (4.5 units at 64/78, this file's row 8 gives units). Also the new sizes (dial value 15 on a phone's instrument tabs, title 20) |
+| M1 | Ticks 1.5 units, `--mut` mixed 70% with `--led` |
+| M2 | DROP's chevron thickened with a 14-unit stroke in its own colour (about weight 400) |
+| M3 | No change (spec F5, 10.4). **For the changelog:** the Layer tabs' strip has no harmony tile; the JPEG shows one, the spec puts harmony on Play |
+| M4, M5 | Carried to C71 (L2): M4 is `src/style.css`, not this row's file; M5 is L2's screen |
+
+The XY pad, CSS px (Layer 1 / Layer 2; Advanced on the Sound page, a new song, Lead in Pulse):
+
+| | Advanced | Simple |
+|---|---|---|
+| 412 x 915 | 173 / 205 (was 145 / 177) | 234 / 288 (was 82 / 100) |
+| 390 x 844 | 102 / 134 (was 96 / 106, the body 22 px over) | 163 / 217 (was 82 / 96, the body 43 px over) |
+
+No body overflows at either size. Advanced Layer 1 does not reach the review's 180 / 120 targets. What is left of the gap to the JPEG's 252 px is the 48 px floor: the reference draws six rows of keys 36 px tall (title row, mode, style, sub-tabs, patch chips, sends), which at 48 px take 72 px more; and the sub-tab row is a 48 px touch area, so the window to the hairline is 12 + 49 = 61 px against the JPEG's 40. The dial block (88) and pattern window (42) now match the JPEG (87, 42). The 6 px gaps inside a Layer body (C70) stay: at 12 px they would take 36 px more from the pad.
+
+For the changelog (8.13 changes by the fixer): XY line (backing; the stated heights); Dials (52 px knob and 15 px value on a phone's instrument tabs, lighter 1.5 ticks, name 13); title row (name 20, "section B" drops under); Type (harmony 11 px, one value; DROP chevron about 400); States (New idea on a Layer tab in the layer's colour, Pedro can veto).
