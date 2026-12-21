@@ -1835,3 +1835,94 @@
   text-transform: lowercase;
   color: var(--mut);
 }
+/* A whole panel on a tablet (spec 9.2, 9.3; T2's PAGELESS sizes) keeps look 3's spacing inside it, keys 2 px apart and
+ * groups 10 px, and so does the dock's pad grid and its group gaps: at 8.13's 6 and 12 px the Layer panels at
+ * 1280 x 800 and Bass, Synth and Mix on the dock at 800 x 1280 no longer fit and fall to pages, which would change what
+ * the panel does (a reskin changes no behaviour). Case W1 in docs/reviews/L3.md, carried for Pedro at H14. */
+:root[data-look="6"] .shell.tablet .inst [data-whole] {
+  --gap: 2px;
+  --group: 10px;
+}
+:root[data-look="6"] .tablet.portrait .pads.dock {
+  --group: 10px;
+}
+:root[data-look="6"] .tablet.portrait .dock .deskgrid,
+:root[data-look="6"] .tablet.portrait .dock .nowlist {
+  gap: 2px;
+}
+/* The whole Drums panel on the desk (T2, spec 9.2). Its steps are keys in both voices of a pair: look 3 draws every
+ * other voice on a darker ground, which in look 6 would be a window (8.13: a key is --key). The voices stay apart by
+ * their 3 px (case D1). The voice's dial column 84 px (look 3 86), so eight 48 px steps, the dial and look 6's 12 px
+ * group gap fit 644 px. A voice's dial in a 48 px row has no room for the value under the cap: the cap at the left, the
+ * value over the name beside it, as look 3's flat dial (case D2). */
+:root[data-look="6"] .drumwhole .drow {
+  grid-template-columns: repeat(8, minmax(var(--hit), 1fr)) minmax(84px, 1fr);
+}
+:root[data-look="6"] .drumwhole .drow .cell:not(.on),
+:root[data-look="6"] .drumwhole .dvoice.alt .drow .cell:not(.on) {
+  background: var(--key);
+}
+:root[data-look="6"] .drumwhole .drow .cell {
+  font-weight: 500;
+  color: var(--mut);
+}
+:root[data-look="6"] .drumwhole .drow .cell.beat:not(.on),
+:root[data-look="6"] .drumwhole .drow .cell.on {
+  color: var(--ink);
+}
+:root[data-look="6"] .drumwhole .drow .dial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 4px;
+  row-gap: 0;
+  padding: 2px 2px 2px 0;
+}
+:root[data-look="6"] .drumwhole .drow .dial .knob {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+}
+:root[data-look="6"] .drumwhole .drow .dial .val {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+  font-size: 15px;
+  text-align: left;
+}
+:root[data-look="6"] .drumwhole .drow .dial label {
+  grid-row: 2;
+  grid-column: 2;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.31;
+}
+/* The desk's Drums column is 150 px: each send is 74 px, too narrow for the slider's label, recess and value in one
+ * line. The label and the value on one line, the recess under them; the row is still the 48 px control (case D3). */
+:root[data-look="6"] .drumwhole .sends .send {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 8px;
+  align-content: center;
+  row-gap: 10px;
+  column-gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+:root[data-look="6"] .drumwhole .sends .send span {
+  grid-row: 1;
+  grid-column: 1;
+}
+:root[data-look="6"] .drumwhole .sends .send b {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 12px;
+}
+:root[data-look="6"] .drumwhole .sends .send .trk {
+  grid-row: 2;
+  grid-column: 1 / span 2;
+  min-width: 0;
+}
