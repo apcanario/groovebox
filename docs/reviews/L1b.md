@@ -44,3 +44,11 @@ The use tests: `tools/look6use.py` gains the sub-tab rule beside the tab bar's (
 6. New "Header and title row": the grv wordmark; the Songs icon; the Layer title with "section B".
 7. Type: "as 8.12, with its table of weights and sizes" replaced by the reference's weights and sizes.
 8. Icons: the three drawn icons (arp stair-step, drone three lines, Songs list).
+
+### Scripts (builder, slice a)
+- `npm run check`: the full run passed but for one look6.test line (a `@media` rule outside the look scope), fixed after; `look6.test.ts`, `look.test.ts` and `tsc` pass on the last commit. The full `check` was not rerun after that one-rule fix.
+- `tools/look6use.py`: pressable, chosen, areas empty (areasBody is C70, as before).
+- `shots.py --look 6`: it failed before this slice too (2764 lines at d86d21c, the L2 and L3 screens, by design: C71). The run on 9b69f16 added phone failures from the dial (the 64 px knob pushed text past the dial box on the Lead pages; "text passes the edge of div.dial") and the sub-tab padding ("page chip ... closer than its padding", six tabs and 360 / 390 px), and tablet ones from the same knob. The last commit fixes both causes (the knob is up to 64 px, not fixed; six tabs stack; five shrink with the width). **Not rerun on the last commit: open for slice b's builder to run first** and compare with `/tmp`-free baseline counts (412x915 and 390x844 at d86d21c: 10 lines, all `simple-mix` "Master" chip padding).
+- `shots.py` in look 3: not run in this slice (a copy run from /tmp broke on relative paths). `git diff abf68aa..HEAD -- src/style.css` is empty and every look-6 change is under `[data-look="6"]` or a `look === 6` branch; slice b must run it.
+- A walk flake: one `--look 6` run timed out clicking a "More" chip at 360 x 640 while other scripts ran beside it; alone it passed that walk, and it could not be reproduced (six clicks, playing, long names).
+- Open from looking at 360 x 640 (not a phone target, D6): the header is tight there ("advanced" at the switch's edge).

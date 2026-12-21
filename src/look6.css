@@ -855,15 +855,21 @@
   background: var(--orange);
   pointer-events: none;
 }
-/* Six tabs (a Lead in Pulse) share 384 px: 14 px words, the icon 14 px, still on one line. Seven or more stack the
- * icon over the word, as before. */
+/* Six tabs (a Lead in Pulse) stack the icon over the word (13 px), so every word keeps its padding; seven or more as
+ * before. */
 :root[data-look="6"] .shell:not(.tablet) .pager.six button {
-  gap: 4px;
-  font-size: 14px;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
 }
 :root[data-look="6"] .shell:not(.tablet) .pager.six button .ic {
   width: 14px;
   height: 14px;
+}
+/* Five tabs on a narrower phone: the words and gap shrink with the width (15 px at 412), so each keeps its padding. */
+:root[data-look="6"] .shell:not(.tablet) .pager.five button {
+  gap: min(6px, 1.2vw);
+  font-size: min(15px, 3.6vw);
 }
 :root[data-look="6"] .shell:not(.tablet) .pager.many button {
   flex-direction: column;
@@ -901,9 +907,7 @@
 /* ---- dials (note 8): a bigger cap (about 42 px), ticks further out and longer, a thicker round-ended pointer, the
  * value 500, the name regular grey ---- */
 :root[data-look="6"] .dial .knob {
-  flex: none;
-  height: 64px;
-  max-height: none;
+  max-height: 64px;
 }
 :root[data-look="6"] .dial .ticks {
   stroke-width: 2;
@@ -915,9 +919,9 @@
 :root[data-look="6"] .dial .val {
   font-weight: 500;
   font-size: 17px;
+  line-height: 1.2;
 }
 :root[data-look="6"] .dial label {
-  font-size: 13px;
   font-weight: 400;
 }
 
