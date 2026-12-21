@@ -2012,6 +2012,12 @@
     width: 7px;
     height: 7px;
   }
+  /* Morph in the deck is 82 px wide here: "morph" over "on" at 700 overflowed by 3 px (L3 slice b, shots). The same
+   * parts, 2 px closer to the edges and to each other (W2). */
+  :root[data-look="6"] .shell.tablet.landscape .deck .tog.morph {
+    padding: 0 4px 0 6px;
+    column-gap: 4px;
+  }
 }
 /* New idea, when it cannot be pressed (a layer whose mode has none to draw, seen on the tablet's Layer 2): disabled as
  * every key (8.13 States), not filled in the layer's colour. */
@@ -2106,4 +2112,14 @@
 }
 :root[data-look="6"] .tog.punchpad.held.pending {
   background: var(--c);
+}
+/* The vibe picker on the desk from 1200 px wide (800 px tall): at 8.13's 6, 12 and 14 px its 25 tiles need 815 px and
+ * the sheet scrolls (F1's Done-when: no scroll). It keeps look 3's 2, 10 and 12 px there, as the smaller tablets do
+ * (W2; found by shots.py --look 6, L3 slice b). */
+@media (orientation: landscape) and (min-width: 1200px) {
+  :root[data-look="6"] .sheet.vpick {
+    --gap: 2px;
+    --group: 10px;
+    --pad: 12px;
+  }
 }
