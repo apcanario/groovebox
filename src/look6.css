@@ -2123,3 +2123,80 @@
     --pad: 12px;
   }
 }
+
+/* ======================================================================================================================
+ * L3 slice c: the lab (`#lab`, spec 10.3, 10.6), from the parts 8.13 already names. A reskin one to one: every box
+ * keeps its size (borders stay 1 px, coloured with the ground under them), no control moves. Cases 8.13 does not
+ * settle are in docs/reviews/L3.md (slice c, L1 to L6).
+ * ==================================================================================================================== */
+:root[data-look="6"] .lab {
+  background: var(--body);
+  color: var(--ink);
+}
+/* Every lab button is a key: light, ink, 500, the one radius, no edge (its 1 px border takes the key's colour). */
+:root[data-look="6"] .lab-btn {
+  background: var(--key);
+  border-color: var(--key);
+  border-radius: var(--r6);
+  color: var(--ink);
+  font-weight: 500;
+}
+/* Chosen (the round shown, Lead forward and bright on, a verdict given, the side playing, Copied): teal, ink, 700. The
+   lab's sets belong to no instrument, so the On colour (case L1). */
+:root[data-look="6"] .lab-btn.on {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* The tallies are readouts: a window, its text --wtx (case L2). */
+:root[data-look="6"] .lab-tally {
+  background: var(--win);
+  border-color: var(--win);
+  border-radius: var(--r6);
+  color: var(--wtx);
+}
+/* A warning: ink on the body; red is Stop and record only (case L3). */
+:root[data-look="6"] .lab-warn {
+  color: var(--ink);
+}
+/* A vibe's block (rounds 1 and 2) starts at the hairline; a short-round pair is framed by it, the pair the page opened
+   at by ink (case L4). */
+:root[data-look="6"] .lab-vibe {
+  border-top-color: var(--led);
+}
+:root[data-look="6"] .lab-pair {
+  border-color: var(--led);
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .lab-pair.open {
+  border-color: var(--ink);
+}
+/* Copy results' fallback box shows the text to copy: a window. */
+:root[data-look="6"] .lab-manual-box {
+  background: var(--win);
+  border-color: var(--win);
+  border-radius: var(--r6);
+  color: var(--wtx);
+}
+/* The reach box is a window a finger moves in (as the XY pad): its centre line a 1 px crosshair (--wmut at half), drawn
+   as a line, not a gradient; the dot orange, its size kept (case L5). */
+:root[data-look="6"] .lab-reach-box {
+  background: var(--win);
+  border-color: var(--win);
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .lab-reach-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--wmut);
+  opacity: 0.5;
+  pointer-events: none;
+}
+:root[data-look="6"] .lab-dot {
+  background: var(--orange);
+}

@@ -2091,12 +2091,20 @@ def _walk_lab_size(browser, base: str, failures: list, out_dir: str | None, size
     errors: list = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     count = 0
+    # L3 slice c: the lab's address is `#lab` alone (src/main.tsx), so `#look=6` cannot ride on it; with --look 6 the
+    # look is stored in this fresh context's storage before the page loads, as the Mix tab's switch stores it.
+    six = LOOK_HASH == "#look=6"
+    if six:
+        page.add_init_script("try { localStorage.setItem('groovebox.look', '6') } catch (e) {}")
     try:
         page.goto(f"{base}/index.html#lab")
         opened = "!!window.__lab && !!document.querySelector('[data-lab-tally]') && !!document.querySelector('[data-lab-tally2]')"
         if not _wait(page, opened, 8.0):
             failures.append("lab walk: the page did not open")
             return 0
+        got = page.evaluate("document.documentElement.dataset.look || '3'")
+        if got != ("6" if six else "3"):
+            failures.append(f"lab walk: the root shows look {got}")
 
         def screen(label: str) -> None:
             nonlocal count
@@ -2187,7 +2195,7 @@ def main() -> int:
             chrome = "/usr/bin/google-chrome"
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
-            if lab_only:  # C55b: the lab walk alone (--lab)
+            if lab_only:  # C55b: the lab walk alone (--lab); with --look 6, in look 6 (L3 slice c)
                 n = walk_lab_shots(browser, f"http://localhost:{port}", failures, out)
                 browser.close()
                 raise _Done
