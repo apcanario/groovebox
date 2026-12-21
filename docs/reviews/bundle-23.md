@@ -163,3 +163,19 @@ Every choice carried for your veto across bundle 23 (changelog lines of L1b, L2,
 20. **The kick handle on the desk's small XY pads stays 30 px**, as in the old look (X1).
 21. **On the dock, two effect keys stand far apart down the XY pad's side** (A4, the one named exemption of the tablet test).
 22. **L1 to L3 closed on the lighter close** (`check`, shots, smoke part `core`), not the full smoke; L4 runs the full smoke.
+
+## Fixer
+
+21 Dec 2026, one fresh Opus 5.5 agent, from HEAD `9d85b60`. Files: `src/look6.css`, `src/ui/components.tsx` (look 6's dial drawing), README, `docs/SPEC.md` 8.13, `docs/reviews/L1b.md`, `docs/BACKLOG.md` (C71). Look 3 untouched: every rule is under `[data-look="6"]` or in look 6's branch of `DialFace`; `git diff abf68aa..HEAD -- src/style.css` empty.
+
+| Finding | Outcome |
+|---|---|
+| E1 | fixed. The look-6 drawing is cut to the cap and its ticks (`VIEW6`, 68 x 62 units; nothing under the cap, where no tick stands), the ticks 2.5 units off the rim and 4.5 / 6.5 long, the knob's aspect ratio 68 / 62 and at most 51 px tall; on a phone's instrument tabs the dial's padding 0 / 1 px and the value 14 px. Measured: cap **42.8 px** (was 32) at 412 x 915 and 390 x 844, Advanced Layer 1 Sound and Simple Layer 1; the dial row stays 88 px (dial 72 x 88 / 67.6 x 88); the XY pad unchanged, 173 / 234 px at 412 x 915 and 102 / 163 at 390 x 844 (Advanced / Simple). Elsewhere the cap is the same where the knob reached its old 64 px (51 px now gives the same cap) and larger where the knob was squeezed (the desk's whole panels, W1 / M1). L1b.md row 8 and 8.13's Dials and Type lines say so. Picture: `docs/archive/look-v6-bundle-23/fixer-advanced-layer.png` |
+| S1 | fixed: the peak line is 10 px tall at the window's foot, on the 6 px fill bar; the reading is clear. 8.13 Windows says so |
+| S2 | fixed: lights 8 px, off `--wline` with 20% `--wmut` (a step darker); 8.13 changed from 12 px |
+| M1 | fixed: the padding between the bpm and bar readouts comes down to 2 + 6 + 2 px and the bar's number is left-aligned, so "bar" follows "bpm" with about the JPEG's gap; the bpm readout stays 52 px tall |
+| M2 | carried (C71, with X1). The dot is not clipped by the pad's edge: at resonance 20 % its centre sits on the crosshair inside the pad, and its lower half passes under the readout's backing in the window's colour (8.13: the words over the dot, bundle 10 S1). Shrinking the dot does not clear the readout on a 109 px pad; moving the readout is a layout choice for Pedro with X1 |
+| M3 | fixed: with Play stopped (no `.running` on the root) the grid's heading is plain and no cell carries the teal bar, phone and desk; 8.13 States says so |
+| M4 | fixed: each effect key has an LED at its top right, as Morph's (off `--led`, on ink); 8.13 States says so |
+| M5 | fixed: the harmony readout's "now" and "next" lower-cased by stylesheet; 8.13's lower-case line names them |
+| M6 | fixed: README "(H14)" and "built on every screen, behind a switch; Pedro approves it or not at H14" |
