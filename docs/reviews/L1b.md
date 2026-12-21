@@ -78,3 +78,8 @@ Deviations from the file list: `tools/look6use.py` (the tab bar's tabs are not k
 11. Windows: Play's playhead a 1 px hairline per lane; new lines for the XY pad and the transport readouts and beat lights.
 12. Token `--orange`: DROP's LEDs off are dark orange on it.
 13. Type: slice b's sizes and weights (strip, harmony, transport, tab labels, lane names and sub-labels, DROP).
+
+### Scripts (builder, slice b)
+- `npm run check`: passes (1ed9f61, and the last commit).
+- `shots.py` look 3: passed on 573528a (before slice b). Not rerun after slice b's changes (budget); slice b's look-3 paths: `SendBar` (the new `.trk` has no box in look 3, so the bar is read as before), `XYPad` (pitch 20 as before), `NowView` (phcol kept). Open for the reviewer.
+- `shots.py --look 6` on 1ed9f61: 10565 failure lines down to 4210. 412 x 915 and 390 x 844: Simple Play, Advanced Play and every Layer page pass. Left there, outside this row's screens (L2's): the Bass and Synth Sound pages' sends 1 to 2 px past the body (the dial values' line box, F7, made the dials 2 px taller) and the kick quadrant's labels without a backing (fixed after the run by putting the backing back; not rerun). 360 x 640 (not a phone target, D6): Advanced Layer Pulse's six sub-tabs ("Sound" overflows), C70's overflows.

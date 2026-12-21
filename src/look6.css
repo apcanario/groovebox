@@ -951,8 +951,9 @@
 :root[data-look="6"] .xy .lx,
 :root[data-look="6"] .xy .ly,
 :root[data-look="6"] .xy .rv {
-  background: none;
-  padding: 0;
+  /* the window's own colour behind the words, so the dot never hides them (bundle 10 S1); unseen on the window */
+  background: color-mix(in srgb, var(--win) 85%, transparent);
+  padding: 1px 3px;
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0;
