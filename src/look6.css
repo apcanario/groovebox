@@ -1465,7 +1465,8 @@
 :root[data-look="6"] .shell:not(.tablet) .insttab .xy {
   min-height: 96px;
 }
-/* The sub-tab row stands the 12 px group gap under the pattern window, as on the Layer tabs (L1b fixer). */
-:root[data-look="6"] .shell:not(.tablet) .insttab .pager {
+/* The sub-tab row stands the 12 px group gap under the pattern window, as on the Layer tabs (L1b fixer); where the
+ * tab is roomy (look 3 gives it 8 px there; on a short phone none, and none is added). */
+:root[data-look="6"] .shell:not(.tablet) .insttab.roomy .pager {
   margin-top: 6px;
 }
