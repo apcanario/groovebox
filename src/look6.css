@@ -2327,3 +2327,12 @@
 :root[data-look="6"] .hstrip small {
   text-transform: lowercase;
 }
+/* E1, on the tablet: the cut drawing's wider knob pushed the desk's columns (DROP moved with the Drums panel at
+ * 1280 x 800); there the knob stays square, at most 56 px, so no box grows and the cap is the same 42.8 px. */
+:root[data-look="6"] .shell.tablet .dial .knob {
+  aspect-ratio: 1;
+  max-height: 56px;
+}
+:root[data-look="6"] .shell.tablet .dial .ghost {
+  top: 57.4%;
+}
