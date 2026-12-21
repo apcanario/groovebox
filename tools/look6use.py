@@ -38,9 +38,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots  # noqa: E402
 from shots import BAG_SEED  # noqa: E402
 
-CHECKS = r"""(opts = {}) => {
+CHECKS = r"""(opts) => {
   const out = { pressable: [], chosen: [], areas: [], areasBody: [], areasW1: [] };
-  const tablet = !!opts.tablet;
+  const tablet = !!(opts && opts.tablet);
   const root = document.documentElement;
   const probe = (host, value, prop = 'backgroundColor') => {
     const p = document.createElement('i');
