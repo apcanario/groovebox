@@ -143,7 +143,7 @@ Every choice carried for your veto across bundle 23 (changelog lines of L1b, L2,
 
 1. **New idea on a Layer tab is filled in the layer's colour**, as the JPEG draws it, though 8.13 says an action is a plain key.
 2. **"pulse" stays as a sixth page tab** on Layer, shown only when the lead plays the Pulse style.
-3. **The XY pad on Advanced Layer 1 is 173 px tall, not the JPEG's 252**: the app's keys stay 48 px (the JPEG's are 36). To give it that room the dials were made smaller: the dial cap is 32 px, not the JPEG's 42 (E1 above; one of the two must give).
+3. **The XY pad on Advanced Layer 1 is 173 px tall, not the JPEG's 252**: the app's keys stay 48 px (the JPEG's are 36). The dial row was made shorter to give it that room; the player's fixer then cut the dial's drawing so the cap is 42.8 px again, as the JPEG's, in the same row.
 4. **The Layer tabs' section strip has no harmony key** (as before, spec 10.4).
 5. **Inside a tab's body, blocks sit 6 px apart, not 12** (C70): 12 px does not fit without shrinking a control.
 6. **The Advanced grid's cells are about 6 px shorter** to fit the teal heading row.
@@ -183,3 +183,5 @@ Every choice carried for your veto across bundle 23 (changelog lines of L1b, L2,
 Fixer, tablet: the cut drawing's wider knob first moved DROP with the Drums panel at 1280 x 800 (`shots.py --look 6`); on the tablet the knob stays square, at most 56 px (cap 42.8 px there too), and the line is gone.
 
 Fixer script results: `npm run check` passed (with `look6use` inside it reporting the A4 exemption as no longer matched on the build before the tablet fix; not re-read after it). `python3 tools/shots.py --look 6` exit 1, every failure line at 360 x 640 (not a target, D6), none at 412 x 915, 390 x 844 or any tablet. Not run in the fixer's budget: `look6use.py` (412 x 915, 390 x 844, `--tablet`), `look6states.py`, `shots.py` look 3, and the retake `fixer-advanced-layer.png`; the main chat runs them at close. Measured directly: the cap 42.8 px and the XY pad's heights above.
+
+Main chat close (21 Dec 2026): on 23988f7 `check` and `look6use.py --tablet` (exit 0; pressable, chosen and areas empty; areasBody is C70, areasW1 the W1 list) passed and `shots.py` look 3 passed; `shots.py --look 6` had one target line: "1280x800 simple: DROP or Morph moved with the Drums panel" (DROP 195.5 -> 195 px). A fresh fixer found the cause: M1's `min-width: 0` on the bar readout lets its number change width as the count runs (DM Sans digits differ in width), and on the tablet DROP's row shares the line with the transport bar. Fix, look 6 on the tablet only: `.shell.tablet .pill.bar b { min-width: 3.2ch }`. Then `check`, `shots.py --look 6` and the smoke part `core` were rerun on the fixed build (results in the changelog line).
