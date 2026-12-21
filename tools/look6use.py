@@ -24,7 +24,9 @@ The exemptions are spec 8.13's own rules, not looser thresholds (each is recorde
 - the tab bar's eight tabs fill the width with no gap: eight 48 px tabs and seven 6 px gaps do not fit 412 px less the
   margins, so the bar is one group of keys edge to edge (case recorded).
 
-Usage: python3 tools/look6use.py <dist>    (exits 1 on any failure)
+Usage: python3 tools/look6use.py <dist> [--size WxH]    (exits 1 on any failure)
+L2 slice c (C71 M2): `--size` runs the three use tests at another phone size (390x844, 360x640); the room walk is the
+same at every size (412 x 915 and 390 x 844).
 """
 import json
 import os
@@ -374,7 +376,13 @@ def each_page(page, tab: str, paged: bool):
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
-    root = sys.argv[1] if len(sys.argv) > 1 else "dist"
+    argv = sys.argv[1:]
+    size = (412, 915)
+    if "--size" in argv:
+        i = argv.index("--size")
+        size = tuple(int(x) for x in argv[i + 1].split("x"))
+        del argv[i : i + 2]
+    root = argv[0] if argv else "dist"
     port = 4183
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--directory", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -384,7 +392,7 @@ def main() -> int:
             chrome = "/usr/bin/google-chrome"
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
-            page = browser.new_page(viewport={"width": 412, "height": 915})
+            page = browser.new_page(viewport={"width": size[0], "height": size[1]})
             page.add_init_script(BAG_SEED)
             page.goto(f"http://localhost:{port}/index.html#look=6")
             page.wait_for_function("!!window.__groovebox", timeout=10000)
