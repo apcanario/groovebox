@@ -185,13 +185,12 @@ def states(page):
     yield "recording", JPEG_PLAY
     page.evaluate(f"{E}.record()")
     shots._wait(page, "document.querySelector('#rec').matches('.off')", 8.0)
-    # The take's sheet (G5) opens when it ends: closed with Escape, as the other sheets.
-    time.sleep(0.5)
-    for _ in range(3):
-        if not page.query_selector("[role=dialog]"):
-            break
-        page.keyboard.press("Escape")
-        time.sleep(0.3)
+    # The take's sheet (G5) opens when it ends: a screen of its own (share disabled where the browser cannot share).
+    shots._wait(page, "!!document.querySelector('#take-close')", 6.0)
+    shots._settle(page)
+    yield "take-sheet", JPEG_LAYER
+    page.click("#take-close")
+    shots._settle(page)
     # Disabled controls: the Layer tab's Back (no change yet) and Advanced Chords' tools (no step picked).
     page.click('[data-tab="layer1"]')
     shots._settle(page)
@@ -266,7 +265,7 @@ def main() -> int:
             chrome = "/usr/bin/google-chrome"
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
-            for label in ("moving", "still-switch", "reduce-motion"):
+            for label in os.environ.get("LOOK6STATES_ONLY", "moving still-switch reduce-motion").split():
                 ctx = browser.new_context(viewport={"width": 412, "height": 915}, device_scale_factor=2, reduced_motion="reduce" if label == "reduce-motion" else "no-preference")
                 page = ctx.new_page()
                 page.add_init_script(BAG_SEED)
@@ -284,6 +283,9 @@ def main() -> int:
                     run(page, res, label, out)
                 except Exception as e:  # a state that could not be reached is a failure, not a crash
                     res["still"].append(f"{label}: stopped at {res['seen'][-1:] or 'start'}: {str(e).splitlines()[0]}")
+                    if os.environ.get("LOOK6STATES_DEBUG"):
+                        page.screenshot(path=f"/tmp/look6states-{label}.png")
+                        print(str(e)[:1500], file=sys.stderr)
                 ctx.close()
             browser.close()
     finally:
