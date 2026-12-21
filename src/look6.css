@@ -918,7 +918,15 @@
 /* ---- dials (note 8): a bigger cap (about 42 px), ticks further out and longer, a thicker round-ended pointer, the
  * value 500, the name regular grey ---- */
 :root[data-look="6"] .dial .knob {
-  max-height: 64px;
+  /* Bundle 23 player E1: the drawing is 68 x 62 units (VIEW6 in src/ui/components.tsx), cut to the cap and its ticks,
+   * so the cap is 52 / 62 of the knob's height: 51 px gives the cap of about 42 px the 64 px square knob gave */
+  aspect-ratio: 68 / 62;
+  max-height: 51px;
+}
+:root[data-look="6"] .dial .ghost {
+  /* the cap's centre in the cut drawing: 34 / 68 across, 36 / 62 down; the ghost as long as the cap's radius */
+  top: 58.06%;
+  width: 38%;
 }
 :root[data-look="6"] .dial .ticks {
   /* thin and a step lighter, as the reference's (L1b review M1) */
@@ -1323,20 +1331,22 @@
  * L1b fixer (docs/reviews/L1b-review.md E1 to E4): the room for the XY pad on the phone's Layer tabs. Pedro allowed
  * the dial block to take less; no control goes under 48 px.
  * ==================================================================================================================== */
-/* The dial block: a knob of up to 52 px, the value 15 px, tighter spacing, so a row of dials is 88 px (was 104). The
- * touch area (cap, value and name) stays over 48 px. Also the Bass and Synth Sound pages' dials (E4). */
+/* The dial block: a knob of up to 51 px, the value 14 px, tighter spacing, so a row of dials is 88 px (was 104). The
+ * touch area (cap, value and name) stays over 48 px. Also the Bass and Synth Sound pages' dials (E4). Bundle 23 player
+ * E1: with the cut drawing (VIEW6) and the value's and name's boxes trimmed, the cap is about 42 px in the same row
+ * (it was 32). */
 :root[data-look="6"] .shell:not(.tablet) .insttab .dials {
   grid-auto-rows: minmax(64px, 88px);
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial {
-  padding: 1px 2px 2px;
+  padding: 0 2px 1px;
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial .knob {
-  max-height: 52px;
+  max-height: 51px;
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial .val {
   margin-top: 0;
-  font-size: 15px;
+  font-size: 14px;
   /* the value's line box at 15 px: under 1.4 the text passes its box's edge (shots.py --look 6) */
   line-height: 1.4;
 }
@@ -2248,4 +2258,72 @@
 }
 :root[data-look="6"] .lab-dot {
   background: var(--orange);
+}
+
+/* ======================================================================================================================
+ * Bundle 23 player pass, fixer (docs/reviews/bundle-23.md). Look 6 only; no control under 48 px.
+ * ==================================================================================================================== */
+/* S1: the master meter's peak line stands on the 6 px fill bar at the window's foot (10 px tall), never across the
+ * reading. */
+:root[data-look="6"] .meter .pk {
+  top: auto;
+  bottom: 0;
+  height: 10px;
+}
+/* S2: the beat lights 8 px, as the v6 JPEG's; off a step darker graphite (lit --wtx, the first --orange, unchanged). */
+:root[data-look="6"] .beats i {
+  width: 8px;
+  height: 8px;
+  background: color-mix(in srgb, var(--wline) 80%, var(--wmut) 20%);
+}
+:root[data-look="6"] .beats i.on {
+  background: var(--wtx);
+}
+:root[data-look="6"] .beats i.on.one {
+  background: var(--orange);
+}
+/* M1: the bar readout follows the bpm readout, as the JPEG's "122 bpm  38.1 bar": the padding between the two comes
+ * down (each readout keeps its 52 px height; the bpm readout is still a 48 px drag area). */
+:root[data-look="6"] .pill.drag {
+  padding-right: 2px;
+}
+:root[data-look="6"] .pill.bar {
+  padding-left: 2px;
+}
+:root[data-look="6"] .pill.bar b {
+  min-width: 0;
+  text-align: left;
+}
+/* M3: Play stopped, nothing plays, so the Advanced grid's (and the desk's) playing column drops its teal heading and
+ * its teal bars; the strip's section key still names the section that plays next. */
+:root[data-look="6"]:not(.running) .colhead.live {
+  background: none;
+  color: var(--mut);
+  font-weight: 400;
+}
+:root[data-look="6"]:not(.running) .cell.live::after,
+:root[data-look="6"]:not(.running) .cell.live.pending::after {
+  display: none;
+}
+/* M4: an effect key says On or Off by an LED at its top right, as Morph's (off --led, on ink); the fill stays. */
+:root[data-look="6"] .tog.fxbtn {
+  position: relative;
+}
+:root[data-look="6"] .tog.fxbtn::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--led);
+  pointer-events: none;
+}
+:root[data-look="6"] .tog.fxbtn.on::after {
+  background: var(--ink);
+}
+/* M5: Perform's harmony readout: "now" and "next" are labels, lower case by stylesheet (8.13); chord names as typed. */
+:root[data-look="6"] .hstrip small {
+  text-transform: lowercase;
 }

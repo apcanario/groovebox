@@ -236,9 +236,12 @@ export function Dial({ label, value, min, max, step = 0, display, color, onChang
 
 /** Look 6's dial (spec 8.13): eleven ticks outside the cap, the first, middle and last longer. */
 const CAP = 26;
-// L1b (the v6 reference): the ticks stand further out from the cap and are longer (from 5 units off the rim; 8 long
-// for the first, middle and last, 6 for the rest), so they read at a glance and do not crowd the cap.
-export const TICKS11 = Array.from({ length: 11 }, (_, i) => tick(135 + 27 * i, CAP + 5, CAP + (i % 5 === 0 ? 13 : 11))).join("");
+// Bundle 23 player E1: the ticks stand 2.5 units off the rim, 6.5 long for the first, middle and last and 4.5 for the
+// rest, and the drawing is cut to what it holds (VIEW6: no room under the cap, where no tick is), so the cap fills
+// more of the knob: about 42 px in a phone's 88 px dial row (Pedro's note 8), with the XY pad's room kept.
+/** Look 6's drawing: 68 x 62 units around the cap and its ticks (the knob's aspect ratio in src/look6.css). */
+export const VIEW6 = "5 3 68 62";
+export const TICKS11 = Array.from({ length: 11 }, (_, i) => tick(135 + 27 * i, CAP + 2.5, CAP + (i % 5 === 0 ? 9 : 7))).join("");
 
 /**
  * What a dial draws, by look (no hooks, so a test can read its markup). Look 3 (spec 8.12): a square-cut arc on a
@@ -252,7 +255,7 @@ export function DialFace({ look, f, bipolar, color, text, label }: { look: Look;
     return (
       <>
         <div class="knob">
-          <svg viewBox="0 0 78 78" aria-hidden="true">
+          <svg viewBox={VIEW6} aria-hidden="true">
             <path d={TICKS11} class="ticks" />
             <circle cx={C} cy={C} r={CAP} class="cap" />
             <path d={tick(end, CAP - 5, CAP - 17)} class="pointer" />
