@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""L1 (spec 8.13): the three use tests of look 6 on the rendered Play and Layer 1, Simple and Advanced, at 412 x 915,
+"""L1 (spec 8.13): the three use tests of look 6 on the rendered Play and Layer 1, Simple and Advanced, at 412 x 915
+(L2 slice a: also Chords, Drums, Bass and Synth, every page, and their room at 412 x 915 and 390 x 844),
 with the transport playing. Run by src/ui/look6.test.ts on a fresh build; prints one JSON object
 {"pressable": [...], "chosen": [...], "areas": [...], "areasBody": [...]} of failures (areasBody: two blocks
 inside a tab body under 12 px apart, carried as case 12 of docs/reviews/L1.md; not counted in the exit code), each "<screen>: <what>".
@@ -78,7 +79,9 @@ CHECKS = r"""() => {
     }
     return T.body;
   };
-  const CTRL = 'button, a, input, [role=slider], [role=switch], [role=group]';
+  // A role=group that holds buttons is a set of keys (Simple Chords' feels), not one control: its keys are checked one
+  // by one. The XY pad (a role=group with no button) stays a control (L2 slice a).
+  const CTRL = 'button, a, input, [role=slider], [role=switch], [role=group]:not(:has(button))';
   const controls = [...shell.querySelectorAll(CTRL)].filter(vis);
   const tag = (el) => el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.dataset.tab ? `[${el.dataset.tab}]` : ''}`;
 
@@ -261,6 +264,34 @@ ROOM = r"""() => {
 }"""
 
 
+# L2 slice a: the instrument tabs the use tests also walk, both modes, every page (sub-tab) of each.
+INST_TABS = ["chords", "drums", "bass", "synth"]
+
+ROOM_INST = r"""() => {
+  const out = [];
+  const body = document.querySelector('.shell main.body');
+  if (body.scrollHeight > body.clientHeight + 0.5) out.push(`the body's content is ${body.scrollHeight} px in a ${body.clientHeight} px body`);
+  for (const xy of document.querySelectorAll('.shell main.body .xy')) {
+    const r = xy.getBoundingClientRect();
+    if (r.width > 0 && r.height < 95.5) out.push(`an XY pad is ${r.height.toFixed(0)} px, under 96`);
+  }
+  return out;
+}"""
+
+
+def each_page(page, tab: str, paged: bool):
+    """Yield a name for each page of the tab shown, after showing it: the tab alone when it has no sub-tabs or is not
+    walked by page."""
+    ids = page.eval_on_selector_all("[data-page]", "els => els.map(e => e.dataset.page)") if paged else []
+    if not ids:
+        yield tab
+        return
+    for pid in ids:
+        page.click(f'[data-page="{pid}"]')
+        shots._settle(page)
+        yield f"{tab}:{pid.split(':', 1)[1]}"
+
+
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
@@ -286,12 +317,14 @@ def main() -> int:
             time.sleep(2.5)
             for mode in ["simple", "advanced"]:
                 page.click(f'[data-appmode="{mode}"]')
-                for tab in ["play", "layer1"]:
+                for tab in ["play", "layer1", *INST_TABS]:
                     page.click(f'[data-tab="{tab}"]')
                     shots._settle(page)
-                    got = page.evaluate(CHECKS)
-                    for k, v in got.items():
-                        res[k] += [f"{mode}-{tab}: {x}" for x in dict.fromkeys(v)]
+                    # L2 slice a: an instrument tab is walked page by page (every sub-tab); Play and Layer 1 as shown.
+                    for where in each_page(page, tab, tab in INST_TABS):
+                        got = page.evaluate(CHECKS)
+                        for k, v in got.items():
+                            res[k] += [f"{mode}-{where}: {x}" for x in dict.fromkeys(v)]
             page.click("#play")
             for w, h in [(412, 915), (390, 844)]:
                 pg = browser.new_page(viewport={"width": w, "height": h})
@@ -312,6 +345,12 @@ def main() -> int:
                             shots._settle(pg)
                         got = pg.evaluate(ROOM)
                         res["room"] += [f"{w}x{h} {mode}-{tab}: {x}" for x in got]
+                    for tab in INST_TABS:  # L2 slice a: every page of Chords, Drums, Bass and Synth fits its body
+                        pg.click(f'[data-tab="{tab}"]')
+                        shots._settle(pg)
+                        for where in each_page(pg, tab, True):
+                            got = pg.evaluate(ROOM_INST)
+                            res["room"] += [f"{w}x{h} {mode}-{where}: {x}" for x in got]
                 pg.close()
             browser.close()
     finally:

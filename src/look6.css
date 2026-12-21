@@ -1364,3 +1364,102 @@
   flex-shrink: 0;
   margin-top: 0;
 }
+
+/* ======================================================================================================================
+ * L2 slice a (docs/reviews/L2.md): Chords in both modes, Drums, Bass and Synth, every page, on a phone. A reskin from
+ * the parts L1 and L1b made; where 8.13 does not say how a thing looks, the case is recorded there, not invented here.
+ * ==================================================================================================================== */
+
+/* ---- Simple Chords' title row as every instrument's (8.13, Header and title row): the name 20 px 600 in ink and lower
+ * case, its icon in the instrument's colour. The colour comes inline on the <em>, so it is overridden. ---- */
+:root[data-look="6"] .chordtab.simple .head em {
+  color: var(--ink) !important;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+:root[data-look="6"] .chordtab.simple .head em .ic {
+  color: var(--yellow);
+}
+/* A borrowed vibe: 8.12's yellow inset line as an outline (as .btn.on above), the word in ink (yellow on a key is
+ * under 4.5 to 1). */
+:root[data-look="6"] .btn.cvibe.borrowed {
+  box-shadow: none;
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+  color: var(--ink);
+}
+
+/* ---- a progression card: a key; the one playing is chosen, so filled yellow with ink at 700 (8.13, States), not
+ * 8.12's inset line. Its word ("playing") in ink. The pending card keeps the hatch frame of the shared parts. ---- */
+:root[data-look="6"] .card.playing:not(.pending) {
+  box-shadow: none;
+  background: var(--yellow);
+  color: var(--ink);
+}
+:root[data-look="6"] .card.playing:not(.pending) b {
+  font-weight: 700;
+}
+:root[data-look="6"] .tile.card b {
+  font-weight: 600;
+}
+:root[data-look="6"] .card small {
+  color: var(--ink);
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+/* ---- Advanced Chords: the chords of the sequence are keys; the one picked to move, lengthen or remove is chosen,
+ * filled yellow (8.13, States: text on a colour fill is ink, never white). The degrees above are keys. Numerals 600,
+ * the chosen 700; the small name and length 400. ---- */
+:root[data-look="6"] .step {
+  background: var(--key);
+  color: var(--ink);
+}
+:root[data-look="6"] .step span,
+:root[data-look="6"] .degree span {
+  color: var(--mut);
+  opacity: 1;
+  font-weight: 400;
+}
+:root[data-look="6"] .step.on {
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: none;
+}
+:root[data-look="6"] .step.on span {
+  color: var(--ink);
+}
+:root[data-look="6"] .degree b,
+:root[data-look="6"] .step b {
+  font-weight: 600;
+}
+:root[data-look="6"] .step.on b {
+  font-weight: 700;
+}
+:root[data-look="6"] .chordtab .note {
+  color: var(--mut);
+}
+
+/* ---- the page's own heading repeats the sub-tab shown above it (C71 M1, as the Layer Sound page): Bass and Synth's
+ * Rhythm and Sound pages. The Drums Beat page keeps its heading: it says when the beat is edited in Steps. ---- */
+:root[data-look="6"] .shell:not(.tablet) .insttab .page:is([data-shown$=":rhythm"], [data-shown="bass:sound"], [data-shown="synth:sound"]) > .glabel:first-child {
+  display: none;
+}
+
+/* ---- Simple Drums, Bass and Synth: the four macro dials in one row of four, 88 px, as Simple Layer (L1b fixer). ---- */
+:root[data-look="6"] .shell:not(.tablet) .insttab.simple .dials.macros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 88px;
+}
+
+/* ---- the instrument tabs' room on a phone, as the Layer tabs' (L1 review E1, L1b fixer E1): the pattern window 42 px
+ * at most (8.13, Windows: "the pattern window 42 px"), the XY pad (a window, not a key) 96 px at least. At 390 x 844
+ * the Drums Steps and the Bass and Synth Sound pages did not fit their body with look 6's gaps. ---- */
+:root[data-look="6"] .shell:not(.tablet) .insttab > .lane {
+  max-height: 42px;
+}
+:root[data-look="6"] .shell:not(.tablet) .insttab .xy {
+  min-height: 96px;
+}
