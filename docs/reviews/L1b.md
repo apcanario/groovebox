@@ -22,13 +22,24 @@ Method: Simple Play and Advanced Layer 1 on the Sound tab (lead style Hook, as t
 | 19 | Weights heavier than the JPEGs | fixed for slice a's parts: keys, chips, mode keys 500; chosen 700; secondary text 400. The tab bar, strip, transport and Play lanes' weights are slice b's (notes 12, 13, 15, 16) | `src/look6.css` |
 | F1 | Found: the Sound page repeats "sound" as a heading under the tab shown (C71 M1) | fixed: the heading is hidden on the Layer Sound page in look 6 (phone); the reference has none | `src/look6.css` |
 | F2 | Found: the JPEG fills "new idea" purple | open, for Pedro: L1 review E4 and its use test say an action that is not chosen carries no colour fill (8.13 States). Not changed in this slice; the JPEG and E4 disagree, his call | none |
-| F3 | Found: the JPEG's switch has its chosen side inset 4 px in the recess; the build's sides fill the recess | open for slice b (a frame part; it needs the switch's box, not a weight) | `src/look6.css` |
+| F3 | Found: the JPEG's switch has its chosen side inset 4 px in the recess; the build's sides fill the recess | fixed (slice b): a clear 4 px border with the key painted inside it, so the button's box and 48 px are unchanged; the header's columns 0.96 / 0.82 / 1.9 so "advanced" keeps room | `src/look6.css` |
 | F4 | Found: the header keys in the JPEG are narrower with more room after the wordmark (31 px) | content, not style: at 412 px the build's three keys need their width for 48 px targets and the words at 14 px; 8 px after the wordmark | none |
-| 9, 10 | XY pad height, dot grid, crosshair, dot | open for slice b | |
-| 11 | Delay and reverb sliders | open for slice b | |
-| 12 to 14 | Section strip and transport | open for slice b | |
-| 15 | Tab bar | open for slice b | |
-| 16 to 18 | Play lanes and DROP (the inset of note 17 is already drawn by 7a, the playhead by 7b) | open for slice b | |
+| 9 | XY pad at its 96 px floor, labels collide | fixed as far as 48 px keys allow: the pad takes the height the blocks above it leave. 412 x 915: Advanced Layer 1 (Lead, Sound) 145 px, Layer 2 (Pad, Sound) 177; 390 x 844: 96 and 106; Simple Layer 1 82 px, Layer 2 100 (412). The reference's 250 px is content, not style: it draws its keys 36 px tall (four rows of keys, sub-tabs and chips), under the 48 px floor; at 48 px those rows take about 60 px more, and the dial block (104 px, its 64 px knob from slice a) was not shrunk again. Labels no longer collide at any height: "resonance" top left, "cutoff" bottom left, the value bottom right | `src/look6.css` |
+| 10 | Dot grid unseen, 2 px white crosshair, dot | fixed: grid 13 px pitch (26 at 2x), dots r 1 a step lighter than `--wline`; crosshairs 1 px, `--wmut` half on the window; dot orange 38 px; labels 13 px regular `--wmut`, value 14 px regular `--wtx`, no backing | `src/ui/components.tsx` (pattern pitch, look 6 only), `src/look6.css` |
+| 11 | Sliders: full-width coloured bars | fixed: on the body, label left, an 8 px `--track` recess, a graphite (`--win`) fill up to a 16 x 24 px key thumb with a 1 px `--led` hairline, value right, 14 px regular; the row stays the 48 px control. The finger is read against the track in look 6 (`.trk`); look 3 reads the whole bar as before (the track has no box there) | `src/ui/components.tsx` (`SendBar`), `src/look6.css` |
+| 12 | Strip: harmony, weights | fixed: harmony icon (20 px) above its word, 11 px regular (700 on); section words 11 px regular; letters 700 | `src/look6.css` |
+| 13 | Transport: unit stacked under a bold value | fixed: value and unit on one baseline, number regular 20 px at 412 (18 at 390 and under, fluid), unit 11 px `--wmut`; the bar number in a fixed box so it never shifts | `src/look6.css` |
+| 14 | Beat lights small, off ones white | fixed: 12 px at 412 (fluid down to 9 at 360), off dim graphite, lit `--wtx`, first orange; 12 px from the window's right edge. The lit white ones in the pictures are beats 2 to 4 playing (state, not style) | `src/look6.css` |
+| 15 | Tab bar: light keys, heavy icons and labels | fixed: body colour under a 1 px `--led` hairline; icons 22 px, thinned with a body-coloured 22-unit stroke (about weight 300); labels 11 px regular, the tab shown 700; the orange 32 x 3 marker on the hairline. `tools/look6use.py` learns this (a tab of the bar is not a key, as the sub-tabs) | `src/look6.css`, `tools/look6use.py` |
+| 16 | Lane label block layout, flush colour bar | fixed: icon left, centred over both lines; name 16 px 600 and sub-label 12 px regular `--mut` stacked to its right; the bar a 4 px pill 6 px in, 8 px off top and bottom | `src/look6.css` |
+| 17 | Lane notes at the edge, thick playhead across the gaps, Layer 2 bars to the edges | fixed: notes inset 9 px (slice a's `Inset`); in look 6 each Play lane draws its own 1 px playhead inside its inset (`Lane playhead`), so it no longer crosses the gaps; Layer 2's bars stop 9 px from the edges | `src/ui/tabs/PlayTab.tsx`, `src/look6.css` |
+| 18 | DROP: grey LEDs, small chevron, label size | fixed: LEDs 9 px dark orange (`--red` 75% with `--orange`), lit ink, `--led` while the key is light (build, wind-down, queued); chevron 32 px; "drop" 22 px 700 (the JPEG's width) | `src/look6.css` |
+| F5 | Found: Morph's icon and word sat in a row with "off" centred under; the JPEG stacks the word and On/Off right of the icon, with an LED at the top right | fixed: the lane-label layout (icon left, word 15 px 500, "off" 12 px regular `--mut`), a 7 px LED (off `--led`, on ink). Also C71's "Morph's LED" | `src/look6.css` |
+| F6 | Found: Advanced Layer's strip has no harmony tile; the JPEG shows one | content, not style: Harmony is a control of the Play tab on a phone (spec F5, 10.4); the Layer tabs' strip holds the sections only | none |
+| F7 | Found (scripts): every dial value failed `shots.py --look 6` ("text passes the edge of div.val"): slice a's line-height 1.2 is under DM Sans's 1.302 em line box | fixed: line-height 1.31 | `src/look6.css` |
+| F8 | Found: the JPEG's small texts (tab labels, section words, sub-labels, slider labels) are smaller than 8.13's sizes | fixed to the nearest size at 10 px or more: tab labels 11, section words and harmony 11, lane sub-labels 12, slider text 14 | `src/look6.css` |
+| P | Purple "new idea" fill (slice a's F2) | open, for Pedro: kept a plain key (review E4); the JPEG fills it purple | none |
+| C70 | 6 px gaps inside a Layer tab body | not settled by the pad: at 412 x 915 the Advanced Layer pad has 145 px; 12 px gaps (36 px more) would take it to 109, and 390 x 844 is already at the 96 floor. Left as C70, for Pedro or L2 | none |
 | n | Vibe name text, "4 bars" against "intro", the disabled "back" outline, Notes-tab content | content, not style (Pedro's notes) | |
 
 Carried items in this slice: C71's "markup the reskin could not reach" (wordmark, Songs icon, "section" in the Layer head) and "page chips built as keys, not tabs" are fixed (phone); C71 M1 fixed (F1). C70 (12 px between Layer blocks) and the rest of C71 are not slice a's: open.
@@ -52,3 +63,18 @@ The use tests: `tools/look6use.py` gains the sub-tab rule beside the tab bar's (
 - `shots.py` in look 3: not run in this slice (a copy run from /tmp broke on relative paths). `git diff abf68aa..HEAD -- src/style.css` is empty and every look-6 change is under `[data-look="6"]` or a `look === 6` branch; slice b must run it.
 - A walk flake: one `--look 6` run timed out clicking a "More" chip at 360 x 640 while other scripts ran beside it; alone it passed that walk, and it could not be reproduced (six clicks, playing, long names).
 - Open from looking at 360 x 640 (not a phone target, D6): the header is tight there ("advanced" at the switch's edge).
+
+## Builder, slice b (notes 9 to 18; 21 Dec 2026, Opus 5.5)
+
+Method as slice a, but rendered at device scale 2 (not upscaled): `docs/archive/look-v6-L1b/builder-b-simple-play.png` and `builder-b-advanced-layer.png` against their JPEGs; with no JPEG of their own, `builder-b-advanced-play.png` (Advanced Play) and `builder-b-simple-layer1.png` / `builder-b-layer2.png` (Simple Layer 1, Advanced Layer 2 Pad) were judged against the nearest one: Advanced Play by the Simple Play JPEG (header, strip, transport, tab bar, DROP and Morph are the same parts), the Layer screens by the Advanced Layer JPEG (title row, mode and style rows, pattern window, dials, XY pad, sliders). The differences they show are the same parts as above, fixed by the same rules; their own content (grid cells, Simple's macro dials and effect keys) is content, not style.
+
+First: on 573528a `npm run check` passed and `shots.py` (look 3) passed; `shots.py --look 6` failed 10565 lines, the Layer screens' dial values (F7) on every page and size, the rest the L2 and L3 screens by design (C71).
+
+Deviations from the file list: `tools/look6use.py` (the tab bar's tabs are not keys, F15) and `src/ui/tabs/PlayTab.tsx` (under `src/ui/`, allowed).
+
+### 8.13 changes in slice b (for the changelog)
+9. States: Play's colour bar an inset pill; the label block's icon left with name and sub-label stacked.
+10. States: the switch's chosen side inset 4 px; new lines for the slider and the tab bar.
+11. Windows: Play's playhead a 1 px hairline per lane; new lines for the XY pad and the transport readouts and beat lights.
+12. Token `--orange`: DROP's LEDs off are dark orange on it.
+13. Type: slice b's sizes and weights (strip, harmony, transport, tab labels, lane names and sub-labels, DROP).
