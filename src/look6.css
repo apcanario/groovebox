@@ -718,10 +718,15 @@
   min-height: 96px;
 }
 
-/* ---- New idea is an action, not a chosen item: a plain key, its icon in ink (review E4; 8.13, States) ---- */
+/* ---- New idea is an action, not a chosen item: a plain key, its icon in ink (review E4; 8.13, States). On a Layer
+ * tab the v6 reference fills it in the layer's colour, and the JPEG wins over 8.13 (L1b review S4; Pedro's rule for
+ * L1b), so there it carries its layer's colour, text in ink; a choice Pedro can veto. ---- */
 :root[data-look="6"] .btn.idea {
   background: var(--key);
   color: var(--ink);
+}
+:root[data-look="6"] .layertab .btn.idea {
+  background: var(--c);
 }
 :root[data-look="6"] .btn.idea .ic {
   color: var(--ink);
@@ -792,7 +797,7 @@
   font-weight: 600;
 }
 :root[data-look="6"] .head em .nm {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -907,7 +912,9 @@
   max-height: 64px;
 }
 :root[data-look="6"] .dial .ticks {
-  stroke-width: 2;
+  /* thin and a step lighter, as the reference's (L1b review M1) */
+  stroke: color-mix(in srgb, var(--mut) 70%, var(--led) 30%);
+  stroke-width: 1.5;
 }
 :root[data-look="6"] .dial .pointer {
   stroke-width: 4.5;
@@ -1073,6 +1080,8 @@
 }
 :root[data-look="6"] .pill.bar b {
   min-width: 3.2ch;
+  /* the unit stays next to the number, as in the reference, and nothing shifts (L1b review S1) */
+  text-align: right;
 }
 :root[data-look="6"] .pill b {
   font-size: clamp(18px, calc(100vw * 0.0485), 20px);
@@ -1094,7 +1103,8 @@
   gap: clamp(4px, calc((100vw - 360px) / 16 + 4px), 7px);
   min-width: clamp(48px, calc(100vw - 324px), 88px);
   justify-content: flex-end;
-  padding-right: clamp(0px, calc((100vw - 400px) * 1), 12px);
+  /* 8 px at least, so no light is cut by the window's edge at 390 px (L1b review S2) */
+  padding-right: clamp(8px, calc((100vw - 400px) + 8px), 12px);
 }
 :root[data-look="6"] .beats i {
   width: clamp(9px, calc((100vw - 360px) / 17 + 9px), 12px);
@@ -1219,6 +1229,9 @@
   width: 32px;
   height: 32px;
   margin-left: -4px;
+  /* a heavier chevron, about weight 400, as the reference's (L1b review M2) */
+  stroke: currentColor;
+  stroke-width: 14px;
 }
 :root[data-look="6"] .drop b {
   font-size: 22px;
@@ -1295,4 +1308,57 @@
 }
 :root[data-look="6"] .tog.morph.on::after {
   background: var(--ink);
+}
+
+/* ======================================================================================================================
+ * L1b fixer (docs/reviews/L1b-review.md E1 to E4): the room for the XY pad on the phone's Layer tabs. Pedro allowed
+ * the dial block to take less; no control goes under 48 px.
+ * ==================================================================================================================== */
+/* The dial block: a knob of up to 52 px, the value 15 px, tighter spacing, so a row of dials is 88 px (was 104). The
+ * touch area (cap, value and name) stays over 48 px. Also the Bass and Synth Sound pages' dials (E4). */
+:root[data-look="6"] .shell:not(.tablet) .insttab .dials {
+  grid-auto-rows: minmax(64px, 88px);
+}
+:root[data-look="6"] .shell:not(.tablet) .insttab .dial {
+  padding: 1px 2px 2px;
+}
+:root[data-look="6"] .shell:not(.tablet) .insttab .dial .knob {
+  max-height: 52px;
+}
+:root[data-look="6"] .shell:not(.tablet) .insttab .dial .val {
+  margin-top: 0;
+  font-size: 15px;
+}
+:root[data-look="6"] .shell:not(.tablet) .insttab .dial label {
+  margin-top: 0;
+  line-height: 1.31;
+}
+/* Simple Layer: the four macro dials in one row of four (not two by two). */
+:root[data-look="6"] .shell:not(.tablet) .layertab.simple .dials.macros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 88px;
+}
+/* The pattern window 42 px tall, as the reference's (was 52 in Advanced; Simple's grew up to 104). */
+:root[data-look="6"] .shell:not(.tablet) .layertab > .lane,
+:root[data-look="6"] .shell:not(.tablet) .layertab .lanerow .lane {
+  flex: none;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+}
+/* The sub-tab row stands the 12 px group gap under the pattern window (6 px gap and 6 px margin; was 14). */
+:root[data-look="6"] .shell:not(.tablet) .layertab .pager {
+  margin-top: 6px;
+}
+/* The Layer title: when the name and "section B" do not fit beside back and new idea, "section B" drops under the
+ * name rather than being cut (E3). */
+:root[data-look="6"] .shell:not(.tablet) .headrow .head {
+  flex-wrap: wrap;
+  row-gap: 0;
+  min-width: 0;
+  line-height: 1.2;
+}
+:root[data-look="6"] .shell:not(.tablet) .headrow .head .sub {
+  flex-shrink: 0;
+  margin-top: 0;
 }

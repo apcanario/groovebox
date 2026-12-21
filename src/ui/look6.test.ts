@@ -198,7 +198,10 @@ describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advan
   // name"); a two-way switch's chosen side is a key ("A two-way switch (Simple and Advanced): a --track recess with the
   // chosen side a key"); the tab shown carries the orange marker ("The one accent: ... the active tab's marker"); a label
   // block shows On by its bar ("its label block is a key with a 4 px bar of its colour at the left edge when it is on").
-  it("an action key that is not chosen carries no colour fill (New idea is a key, review E4)", { timeout: 180_000 }, () => {
+  it("room (L1b review E1): every Layer page at 412 x 915 and 390 x 844 fits its body, its XY pad 96 px or more", { timeout: 180_000 }, () => {
+    expect(run().room).toEqual([]);
+  });
+  it("an action key that is not chosen carries no colour fill (New idea is a key, review E4; on a Layer tab it takes its layer's colour, the one named exemption: the v6 JPEG wins, L1b review S4)", { timeout: 180_000 }, () => {
     expect(run().chosen.filter((x) => x.includes("not chosen, but filled"))).toEqual([]);
   });
   // Case 12 (docs/reviews/L1.md; carried as C70): the blocks inside a Layer tab body are 6 px apart, not 12. Measured at

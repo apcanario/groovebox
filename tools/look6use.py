@@ -14,6 +14,12 @@ The exemptions are spec 8.13's own rules, not looser thresholds (each is recorde
 - L1b (Pedro's H13 note 6, 8.13 States): on a phone the sub-tabs (the page row, `.pager`) are plain text tabs on one
   hairline, edge to edge, like the tab bar: pressable as a tab, the one shown checked by its orange marker on the
   hairline and its 700 label, the others under 700;
+- L1b review S5: a sub-tab or a tab of the tab bar is pressable as a text tab: its row has the 1 px --led hairline,
+  the tab is 48 px or more with its icon, its label under 700 unless it is the one shown;
+- L1b review S4: New idea on a Layer tab is filled in its layer's colour (the v6 JPEG; Pedro's rule for L1b that the
+  JPEG wins over 8.13), the one named exemption to "an action that is not chosen carries no colour fill";
+- L1b review E1: "room" lists every Layer page (Simple and Advanced, Layer 1 and 2, the Sound page in Advanced) at
+  412 x 915 and 390 x 844 whose body's content is taller than the body or whose XY pad is under 96 px;
 - the tab bar's eight tabs fill the width with no gap: eight 48 px tabs and seven 6 px gaps do not fit 412 px less the
   margins, so the bar is one group of keys edge to edge (case recorded).
 
@@ -76,13 +82,26 @@ CHECKS = r"""() => {
   const controls = [...shell.querySelectorAll(CTRL)].filter(vis);
   const tag = (el) => el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.dataset.tab ? `[${el.dataset.tab}]` : ''}`;
 
+  const isOn = (el) => el.matches('.on, .playing') || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-current') === 'true';
   // ---- pressable ----
   for (const el of controls) {
     if (el.matches('.xy, #bpm, #vibe-open')) continue;
     if (el.disabled) continue;  // the chosen test holds the disabled rule
     if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
-    if (el.matches('.pager button')) continue;  // a sub-tab: a text tab on the hairline (L1b; chosen test below)
-    if (el.matches('.tabs .tab')) continue;  // a tab of the tab bar: on the body under its hairline (L1b, v6 reference; chosen test holds its marker)
+    if (el.matches('.pager button, .tabs .tab')) {
+      // L1b review S5: a sub-tab or a tab of the tab bar is a text tab, not a key (8.13 States: the tab bar and
+      // sub-tab lines): its row has the 1 px --led hairline, the tab is 48 px or more, has its icon, and its label is
+      // under 700 unless it is the one shown (the chosen test holds that one's marker and 700).
+      const row = el.closest('.pager, .tabs');
+      const rs = getComputedStyle(row);
+      const rule = el.matches('.tab') ? [rs.borderTopWidth, rs.borderTopStyle, rs.borderTopColor] : [rs.borderBottomWidth, rs.borderBottomStyle, rs.borderBottomColor];
+      if (rule[0] !== '1px' || rule[1] !== 'solid' || rule[2] !== T.led) out.pressable.push(`${tag(el)}: its row has no 1 px led hairline`);
+      const r = el.getBoundingClientRect();
+      if (r.height < 47.5 || r.width < 47.5) out.pressable.push(`${tag(el)}: a tab under 48 px (${r.width.toFixed(0)} x ${r.height.toFixed(0)})`);
+      if (!el.querySelector('.ic, svg')) out.pressable.push(`${tag(el)}: a tab with no icon`);
+      if (!isOn(el) && +getComputedStyle(el).fontWeight >= 700) out.pressable.push(`${tag(el)}: a tab not shown is 700`);
+      continue;
+    }
     if (el.matches('.dial')) {
       const cap = el.querySelector('.cap');
       const fill = cap && getComputedStyle(cap).fill;
@@ -106,7 +125,6 @@ CHECKS = r"""() => {
   }
 
   // ---- chosen ----
-  const isOn = (el) => el.matches('.on, .playing') || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-current') === 'true';
   for (const el of controls) {
     if (el.disabled) {
       const s = getComputedStyle(el);
@@ -155,6 +173,10 @@ CHECKS = r"""() => {
   // instrument's colour), Stop and record (red, not a colour token here).
   for (const el of controls) {
     if (el.disabled || isOn(el) || el.matches('.drop, .cell, .xy, #play, #rec, .pending')) continue;
+    // One named exemption (L1b review S4): New idea on a Layer tab is filled in that layer's colour, as the v6 reference
+    // (groovebox-v6-phone-2-advanced-layer.jpg) draws it; Pedro's rule for L1b is that the JPEG wins over any 8.13 line
+    // it contradicts. Only that key, and only in its own layer's colour.
+    if (el.matches('.layertab .btn.idea') && ground(el) === probe(el, 'var(--c)')) continue;
     if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch's other side is the recess (above)
     const g = ground(el);
     const k = COLOURS.find((c) => T[c] === g);
@@ -228,6 +250,16 @@ CHECKS = r"""() => {
   return out;
 }"""
 
+ROOM = r"""() => {
+  const out = [];
+  const body = document.querySelector('.shell main.body');
+  if (body.scrollHeight > body.clientHeight + 0.5) out.push(`the body's content is ${body.scrollHeight} px in a ${body.clientHeight} px body`);
+  const xy = document.querySelector('.layertab .xy');
+  if (!xy) out.push('no XY pad');
+  else if (xy.getBoundingClientRect().height < 95.5) out.push(`the XY pad is ${xy.getBoundingClientRect().height.toFixed(0)} px, under 96`);
+  return out;
+}"""
+
 
 def main() -> int:
     from playwright.sync_api import sync_playwright
@@ -236,7 +268,7 @@ def main() -> int:
     port = 4183
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--directory", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
-    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": []}
+    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": [], "room": []}
     try:
         with sync_playwright() as p:
             chrome = "/usr/bin/google-chrome"
@@ -261,11 +293,31 @@ def main() -> int:
                     for k, v in got.items():
                         res[k] += [f"{mode}-{tab}: {x}" for x in dict.fromkeys(v)]
             page.click("#play")
+            for w, h in [(412, 915), (390, 844)]:
+                pg = browser.new_page(viewport={"width": w, "height": h})
+                pg.add_init_script(BAG_SEED)
+                pg.goto(f"http://localhost:{port}/index.html#look=6")
+                pg.wait_for_function("!!window.__groovebox", timeout=10000)
+                shots.close_picker(pg)
+                pg.evaluate("window.__keeper.create()")
+                time.sleep(0.3)
+                for mode in ["simple", "advanced"]:
+                    pg.click(f'[data-appmode="{mode}"]')
+                    for tab in ["layer1", "layer2"]:
+                        pg.click(f'[data-tab="{tab}"]')
+                        shots._settle(pg)
+                        snd = pg.query_selector('[data-page$=":sound"]')
+                        if mode == "advanced" and snd:
+                            snd.click()
+                            shots._settle(pg)
+                        got = pg.evaluate(ROOM)
+                        res["room"] += [f"{w}x{h} {mode}-{tab}: {x}" for x in got]
+                pg.close()
             browser.close()
     finally:
         server.terminate()
     print(json.dumps(res))
-    return 1 if any(res[k] for k in ("pressable", "chosen", "areas")) else 0
+    return 1 if any(res[k] for k in ("pressable", "chosen", "areas", "room")) else 0
 
 
 if __name__ == "__main__":
