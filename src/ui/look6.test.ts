@@ -86,7 +86,8 @@ describe("the switch (spec 8.13)", () => {
     expect(currentLook("", 3)).toBe(3);
   });
   it("every rule of look 6 is scoped under [data-look=\"6\"]", () => {
-    const selectors = [...noComments().matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
+    // L2 slice b: an @media block's prelude is not a selector; every rule inside it is still checked.
+    const selectors = [...noComments().matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((sel) => !sel.startsWith("@media"));
     expect(selectors.length).toBeGreaterThan(0);
     for (const sel of selectors) for (const part of sel.split(",")) expect(part.trim(), part).toMatch(/^:root\[data-look="6"\]/);
   });

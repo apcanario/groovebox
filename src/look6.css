@@ -1530,11 +1530,12 @@
 }
 :root[data-look="6"] .hlane {
   background: var(--win);
-  box-shadow: inset 0 1px 0 var(--wline);
+  box-shadow: none;
+  border-top: 1px solid var(--wline);
 }
 :root[data-look="6"] .hlane.wide {
   background: color-mix(in srgb, var(--teal) 22%, var(--win));
-  box-shadow: inset 0 1px 0 var(--win);
+  border-top-color: var(--win);
 }
 :root[data-look="6"] .hlane.hit {
   background: var(--teal);
