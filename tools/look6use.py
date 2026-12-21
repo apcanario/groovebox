@@ -29,6 +29,7 @@ L2 slice c (C71 M2): `--size` runs the three use tests at another phone size (39
 same at every size (412 x 915 and 390 x 844).
 """
 import json
+import re
 import os
 import subprocess
 import sys
@@ -252,7 +253,10 @@ CHECKS = r"""(opts) => {
       // L3 slice b, case W3: on Perform (the desk from 1280 px wide, spec 10.6) the pads' half and the harmony pad keep
       // look 3's spacing (2 px keys, 10 px groups), so every performing control keeps look 3's place and size
       // (PERFORM_MM); listed with W1.
-      const w1 = tablet && (a.closest('[data-whole]') || a.closest('.dock .deskgrid, .dock .nowlist, .dock .secs') || (perform && a.closest('.landscape .pads, .landscape .hpad')));
+      // L3 fixer (review S2, E1): narrowed to the measured limits. The dock's grid, lanes and strip are 6 px apart now,
+      // and on Perform the punch column and the deck too; only the grid and the strip (section pad 4 out of reach at
+      // 6 px) and the harmony pad (wide lane 4 out of reach at 6 px) keep 2 px, so only they are listed with W3.
+      const w1 = tablet && (a.closest('[data-whole]') || (perform && a.closest('.landscape .pads .deskpads, .landscape .pads .secs, .landscape .hpad')));
       const bin = w1 ? out.areasW1 : out.areas;
       if (right && !apartX(right[1].left - ra.right, right[1])) bin.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
       if (below && !apartY(below[1].top - ra.bottom, below[1])) bin.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
@@ -287,7 +291,8 @@ CHECKS = r"""(opts) => {
     if (!box) continue;
     if (prev && box.top < prev.box.bottom - 0.5) { prev = { el: b, box }; continue; }  // side by side, not stacked
     const inBody = prev && body.contains(prev.el) && body.contains(b);
-    const w1 = tablet && prev && (b.closest('[data-whole]') || b.matches('[data-whole]') || prev.el.closest('.pads.dock') || (perform && prev.el.closest('.landscape .pads')));
+    // L3 fixer (review E1): the dock's and Perform's groups are 12 px apart now, so only a whole panel (W1) is listed.
+    const w1 = tablet && prev && (b.closest('[data-whole]') || b.matches('[data-whole]'));
     if (prev && box.top - prev.box.bottom < (w1 ? 9.5 : 11.5))
       out[inBody ? 'areasBody' : 'areas'].push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups, not 12 or more`);
     else if (w1 && prev && box.top - prev.box.bottom < 11.5) out.areasW1.push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups (W1, W3: 10)`);
@@ -517,6 +522,17 @@ def walk_tablet(browser, port: int, res: dict) -> None:
         pg.close()
 
 
+# L3 fixer: named exemptions of the tablet walk, each a pattern that matches one line kind exactly (its screens, its
+# two elements and its measured width). Carried in C71 for Pedro at H14.
+EXEMPT = [
+    # A4: on the dock's Simple Drums, Bass and Synth panels the two effect keys stand in a column beside the XY pad,
+    # spread over its height as look 3 lays them out, so 106.1 px of body stands between them at 800 x 1280 (the test
+    # allows 6 or 12). Closing it moves the second key.
+    (r"^dock simple-(drums|bass|synth): button\.tog\.fxbtn\.off and button\.tog\.fxbtn\.off: 106\.1 px apart, not 6$",
+     "A4, the two effect keys spread down the XY pad's height, 106.1 px of body"),
+]
+
+
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
@@ -606,7 +622,20 @@ def main() -> int:
             browser.close()
     finally:
         server.terminate()
+    # L3 fixer (review E1, A4): named exemptions, each one line kind with its measurement; any other line still counts,
+    # and an exemption that no longer matches anything is reported, so it cannot outlive its cause.
+    res["exempt"] = []
+    for pat, why in EXEMPT:
+        hit = [x for x in res["areas"] if re.search(pat, x)]
+        if not hit:
+            print(f"look6use: exemption no longer matched, remove it: {pat}", file=sys.stderr)
+        res["exempt"] += [f"{x} (exempt: {why})" for x in hit]
+        res["areas"] = [x for x in res["areas"] if x not in hit]
     print(json.dumps(res))
+    # Review S1: the summary line names what is listed and not counted.
+    print("look6use: " + ", ".join(f"{k} {len(res[k])}" for k in ("pressable", "chosen", "held", "room", "areas"))
+          + f" (counted); exempt {len(res['exempt'])} (named); areasBody {len(res['areasBody'])} (C70) and areasW1"
+          + f" {len(res['areasW1'])} (W1, W3) listed, not counted, pending H14", file=sys.stderr)
     return 1 if any(res[k] for k in ("pressable", "chosen", "areas", "room", "held")) else 0
 
 

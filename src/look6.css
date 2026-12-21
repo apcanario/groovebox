@@ -1557,6 +1557,12 @@
   outline: none;
   font-weight: 700;
 }
+/* L3 fixer (review S4, case U1): a colour stop the vibe does not fill is not drawn. As a wordless disabled key it said
+ * it could not be pressed but not what it was; look 3 drew it dark on dark, unseen. Its box keeps its place and size,
+ * so the lanes and the other stops do not move. */
+:root[data-look="6"] .hstop.none {
+  visibility: hidden;
+}
 :root[data-look="6"] .hchips .chip {
   font-weight: 500;
 }
@@ -1862,6 +1868,22 @@
 :root[data-look="6"] .drumwhole .dvoice.alt .drow .cell:not(.on) {
   background: var(--key);
 }
+/* L3 fixer (review S3, case D1): one voice told from the next by a 1 px --led hairline on the body in the 3 px between
+ * them (8.13's hairline token). 6 px between voices does not fit: twelve rows of 49.1 px in 610 px, 15 px more would
+ * take them to 47.9 px, under 48. Nothing moves. */
+:root[data-look="6"] .drumwhole .dvoice + .dvoice {
+  position: relative;
+}
+:root[data-look="6"] .drumwhole .dvoice + .dvoice::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 1px;
+  background: var(--led);
+  pointer-events: none;
+}
 :root[data-look="6"] .drumwhole .drow .cell {
   font-weight: 500;
   color: var(--mut);
@@ -1979,8 +2001,9 @@
 :root[data-look="6"] .tablet.landscape .deck .tog.morph b {
   font-size: 14px;
 }
-/* The dock's strip stays under the grid's columns (spec 9.3): its tiles 2 px apart, as the grid's (W1). */
-:root[data-look="6"] .tablet.portrait .dock .secs {
+/* The dock's strip stays under the grid's columns (spec 9.3): its tiles 2 px apart, as the grid's (W1), in Advanced only;
+ * in Simple there is no grid over it and its tiles are 6 px apart (L3 fixer, review S2). */
+:root[data-look="6"] .tablet.portrait .dock:has(.deskgrid) .secs {
   gap: 2px;
 }
 /* The smaller tablets (the desk under 1200 px wide, the dock under 1200 px tall: 1024 x 768, 880 x 620, 768 x 1024,
@@ -2019,23 +2042,29 @@
     column-gap: 4px;
   }
 }
-/* New idea, when it cannot be pressed (a layer whose mode has none to draw, seen on the tablet's Layer 2): disabled as
- * every key (8.13 States), not filled in the layer's colour. */
+/* New idea, when it cannot be pressed (a layer whose mode has none to draw; found on the tablet's Layer 2): disabled as
+ * every key (8.13 States), not filled in the layer's colour, on every screen (phone and tablet). */
 :root[data-look="6"] .layertab .btn.idea:disabled {
   background: var(--body);
 }
 
 /* ---- L3 slice b (spec 10.6, Perform on the Y700): from 1280 px wide the desk is the performing surface, sized in
- * millimetres and by the thumbs' reach (PERFORM_MM). At 8.13's 6, 12 and 14 px the wide lanes came to 67.6 px (68
- * needed) and lane 4 and section pad 4 left the thumbs' arcs (P1). The punch column, the grid, the strip, the deck and
- * the harmony pad keep look 3's spacing there, so every performing control has look 3's place and size (case W3 in
- * docs/reviews/L3.md, carried for Pedro at H14). ---- */
+ * millimetres and by the thumbs' reach (PERFORM_MM). Look 6 keeps 8.13's 12 px between groups there, and 6 px between the punch pads and between the deck's keys (L3 fixer, review S2 and E1). Two places keep look
+ * 3's 2 px between keys, each for a limit measured at 1280 x 800 (case W3 in docs/reviews/L3.md, for Pedro at H14):
+ * the grid and the strip (at 6 px section pad 4's centre is 449 px from the left corner, the reach 439 px; the strip
+ * stays under the grid's columns, spec 9.2), the pads' half's side margin 12 px (at 14 px section pad 4 is 441 px from
+ * the corner), and the harmony pad (at 6 px wide lane 4's centre is 442 px from the right
+ * corner, the reach 439 px). ---- */
 @media (orientation: landscape) and (min-width: 1280px) {
   :root[data-look="6"] .shell.tablet.landscape .pads,
   :root[data-look="6"] .shell.tablet.landscape .hpad {
     --gap: 2px;
-    --group: 10px;
+  }
+  :root[data-look="6"] .shell.tablet.landscape .pads {
     --pad: 12px;
+  }
+  :root[data-look="6"] .shell.tablet.landscape .pads .deck {
+    --gap: 6px;
   }
 }
 /* The harmony lanes' 1 px line (8.13: beat lines in --wline; look 3 draws it as an inset line) took a pixel from each
@@ -2059,11 +2088,6 @@
   background: var(--win);
 }
 @media (orientation: landscape) and (min-width: 1280px) {
-  :root[data-look="6"] .shell.tablet.landscape .inst > .body:has(> .hpad) {
-    --pad: 12px;
-    padding-left: 12px;
-    padding-right: 12px;
-  }
   /* The transport window in the deck: its readouts and lights a little closer, so the deck's two halves keep look 3's
    * widths (DROP 210 px, Play where look 3 puts it). */
   :root[data-look="6"] .shell.tablet.landscape .deck .pill {
@@ -2074,9 +2098,14 @@
     padding-right: 4px;
     min-width: 64px;
   }
-  /* The desk's two halves 10 px apart, as look 3 (the left half's width sets the grid's, the strip's and DROP's). */
-  :root[data-look="6"] .shell.tablet.landscape .desk {
-    --group: 10px;
+  /* L3 fixer (review E1): the strip and the deck 12 px apart on the body (8.13). The 10 px come from the grid's rows
+   * above (2.5 px a row), so DROP, Morph and the transport keep look 3's place and size. */
+  :root[data-look="6"] .shell.tablet.landscape .pads .deck {
+    padding-top: 12px;
+  }
+  /* L3 fixer (review S2): the punch column's pads 6 px apart (8.13, keys of one group). */
+  :root[data-look="6"] .shell.tablet.landscape .pads .punchpads {
+    gap: 6px;
   }
 }
 /* E1 (L3 slice a's open item): on the dock at 800 x 1280 the transport row's 6 px top took 4 px from the panel above,
@@ -2084,10 +2113,30 @@
  * top there, so the panel keeps look 3's height (case W3). */
 @media (orientation: portrait) and (min-height: 1200px) {
   :root[data-look="6"] .shell.tablet.portrait .dock > .top {
-    padding-top: 2px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
   :root[data-look="6"] .shell.tablet.portrait .dock > .top::before {
-    top: 2px;
+    top: 12px;
+    bottom: 12px;
+  }
+  /* L3 fixer (review E1): the dock's groups 12 px apart on the body (8.13): the lanes or grid and DROP's row, the strip
+   * and the transport, the transport and the rail. The 22 px they take more come from the dock's five rows (4.4 px
+   * each, 60.2 to 55.8 px at 800 x 1280), not from the panel above, so the whole Mix panel's fader tracks keep their
+   * 57.3 px (W3's E1). */
+  :root[data-look="6"] .shell.tablet.portrait .pads.dock {
+    --dockrow: calc(clamp(48px, 4.7vh, 64px) - 8.4px);
+    --group: 12px;
+  }
+  /* The dock's grid or lanes and the strip under it: keys 6 px apart (8.13), the strip still under the grid's columns
+   * (spec 9.3) as both take the same gap (L3 fixer, review S2). */
+  :root[data-look="6"] .tablet.portrait .dock .deskgrid,
+  :root[data-look="6"] .tablet.portrait .dock .nowlist,
+  :root[data-look="6"] .tablet.portrait .dock:has(.deskgrid) .secs {
+    gap: 6px;
+  }
+  :root[data-look="6"] .shell.tablet.portrait .dock .droprow {
+    margin-top: 12px;
   }
 }
 /* ---- L3 slice b: the punch pads (spec 9.4) are keys (8.13, three grounds). The label a key's, 500; a pad that is
