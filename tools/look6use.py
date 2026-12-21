@@ -382,6 +382,11 @@ def main() -> int:
         i = argv.index("--size")
         size = tuple(int(x) for x in argv[i + 1].split("x"))
         del argv[i : i + 2]
+    # L2 fixer (review E2): --no-room skips the room walk (it already walks 412 x 915 and 390 x 844 in one run), so a
+    # second run of the three use tests at another size does not repeat it.
+    no_room = "--no-room" in argv
+    if no_room:
+        argv.remove("--no-room")
     root = argv[0] if argv else "dist"
     port = 4183
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--directory", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -423,7 +428,7 @@ def main() -> int:
                     shots._settle(page)
                     res["chosen"] += [f"advanced-play: {x}" for x in page.evaluate(PLAYING_COLUMN)]
             page.click("#play")
-            for w, h in [(412, 915), (390, 844)]:
+            for w, h in [] if no_room else [(412, 915), (390, 844)]:
                 pg = browser.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(BAG_SEED)
                 pg.goto(f"http://localhost:{port}/index.html#look=6")
@@ -436,12 +441,11 @@ def main() -> int:
                     for tab in ["layer1", "layer2"]:
                         pg.click(f'[data-tab="{tab}"]')
                         shots._settle(pg)
-                        snd = pg.query_selector('[data-page$=":sound"]')
-                        if mode == "advanced" and snd:
-                            snd.click()
-                            shots._settle(pg)
-                        got = pg.evaluate(ROOM)
-                        res["room"] += [f"{w}x{h} {mode}-{tab}: {x}" for x in got]
+                        # L2 fixer (review E1): every page of the Layer tab, not the Sound page alone (layer 1 is a
+                        # Lead in the Pulse style from BAG_SEED, so its six pages are walked).
+                        for where in each_page(pg, tab, True):
+                            got = pg.evaluate(ROOM)
+                            res["room"] += [f"{w}x{h} {mode}-{where}: {x}" for x in got]
                     for tab in INST_TABS:  # L2 slice a: every page of Chords, Drums, Bass and Synth fits its body
                         pg.click(f'[data-tab="{tab}"]')
                         shots._settle(pg)

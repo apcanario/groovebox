@@ -163,7 +163,7 @@ describe("the stylesheet's rules (spec 8.13, Shapes)", () => {
   });
 });
 
-describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advanced, at 412 x 915)", () => {
+describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple and Advanced, at 412 x 915 and 390 x 844)", () => {
   // Slice c: tools/look6use.py walks the four screens in look 6 with the transport playing, on a fresh build of this
   // tree (not dist, which may be stale or in use), and returns each test's failures. The exemptions it makes are spec
   // 8.13's own rules, each stated in its docstring and recorded in docs/reviews/L1.md: the dial is pressed by its cap
@@ -175,23 +175,32 @@ describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advan
     if (res) return res;
     const out = mkdtempSync(join(tmpdir(), "look6use-"));
     execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
-    let text: string;
-    try {
-      text = execFileSync("python3", ["tools/look6use.py", out], { encoding: "utf8" });
-    } catch (e) {
-      text = String((e as { stdout?: string }).stdout ?? "");
-    }
+    // L2 fixer (review E2): the use tests run at both phone sizes shots.py walks, 412 x 915 and 390 x 844 (the second
+    // without the room walk, which already covers both sizes); a failure is named with its size.
+    const one = (args: string[]): Record<string, string[]> => {
+      let text: string;
+      try {
+        text = execFileSync("python3", ["tools/look6use.py", ...args, out], { encoding: "utf8" });
+      } catch (e) {
+        text = String((e as { stdout?: string }).stdout ?? "");
+      }
+      return JSON.parse(text.trim().split("\n").pop()!) as Record<string, string[]>;
+    };
+    const big = one([]);
+    const small = one(["--size", "390x844", "--no-room"]);
     rmSync(out, { recursive: true, force: true });
-    res = JSON.parse(text.trim().split("\n").pop()!) as Record<string, string[]>;
+    res = {};
+    for (const k of new Set([...Object.keys(big), ...Object.keys(small)]))
+      res[k] = [...(big[k] ?? []).map((x) => (k === "room" ? x : `412x915 ${x}`)), ...(small[k] ?? []).map((x) => `390x844 ${x}`)];
     return res;
   };
-  it("pressable reads as pressable: every control has --key, a colour token or --red as background, or is the XY pad; none has --body or --win; no non-control has --key", { timeout: 180_000 }, () => {
+  it("pressable reads as pressable: every control has --key, a colour token or --red as background, or is the XY pad; none has --body or --win; no non-control has --key", { timeout: 420_000 }, () => {
     expect(run().pressable).toEqual([]);
   });
-  it("chosen reads as chosen: in every set the chosen item has a colour token background differing from its siblings'; the playing section's is teal; a disabled control has --body and an outline", { timeout: 180_000 }, () => {
+  it("chosen reads as chosen: in every set the chosen item has a colour token background differing from its siblings'; the playing section's is teal; a disabled control has --body and an outline", { timeout: 420_000 }, () => {
     expect(run().chosen).toEqual([]);
   });
-  it("areas end: two controls of one group are 6 px apart; the frame's groups (header, tab body, strip, transport, tab bar) are 12 px or more of --body apart", { timeout: 180_000 }, () => {
+  it("areas end: two controls of one group are 6 px apart; the frame's groups (header, tab body, strip, transport, tab bar) are 12 px or more of --body apart", { timeout: 420_000 }, () => {
     expect(run().areas).toEqual([]);
   });
   // The exemptions of the pressable and chosen tests, each granted by a sentence of spec 8.13 (named in row L1's
@@ -199,10 +208,10 @@ describe("the rendered screens (L1 Done-when; Play and Layer 1, Simple and Advan
   // name"); a two-way switch's chosen side is a key ("A two-way switch (Simple and Advanced): a --track recess with the
   // chosen side a key"); the tab shown carries the orange marker ("The one accent: ... the active tab's marker"); a label
   // block shows On by its bar ("its label block is a key with a 4 px bar of its colour at the left edge when it is on").
-  it("room (L1b review E1): every Layer page at 412 x 915 and 390 x 844 fits its body, its XY pad 96 px or more", { timeout: 180_000 }, () => {
+  it("room (L1b review E1): every Layer page at 412 x 915 and 390 x 844 fits its body, its XY pad 96 px or more", { timeout: 420_000 }, () => {
     expect(run().room).toEqual([]);
   });
-  it("an action key that is not chosen carries no colour fill (New idea is a key, review E4; on a Layer tab it takes its layer's colour, the one named exemption: the v6 JPEG wins, L1b review S4)", { timeout: 180_000 }, () => {
+  it("an action key that is not chosen carries no colour fill (New idea is a key, review E4; on a Layer tab it takes its layer's colour, the one named exemption: the v6 JPEG wins, L1b review S4)", { timeout: 420_000 }, () => {
     expect(run().chosen.filter((x) => x.includes("not chosen, but filled"))).toEqual([]);
   });
   // Case 12 (docs/reviews/L1.md; carried as C70): the blocks inside a Layer tab body are 6 px apart, not 12. Measured at

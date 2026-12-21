@@ -1666,3 +1666,20 @@
 :root[data-look="6"].still .drop.wind .dfill {
   transform: translateX(calc(-1 * var(--di) / var(--dl) * 100%));
 }
+
+/* ---- L2 fixer (review E1): at 390 x 844 the Advanced Lead's Notes and Feel pages (two rows of three dials) and its
+ * Mod page did not fit the body with look 6's gaps; the XY pad was already at its 96 px floor. On a phone under 880 px
+ * of height the six dials stand in one row of six, as the Mod page's already do (each 88 px tall, 55 px wide at 390,
+ * so the touch area stays over 48), and the Mod page's "Wave" heading over its wave chips (each chip draws its wave)
+ * is not shown, as the Sound page's heading is not. No control changes size. A choice for Pedro's veto (H14); case
+ * B6 of docs/reviews/L2.md. ---- */
+@media (max-height: 879px) {
+  :root[data-look="6"] .shell:not(.tablet) .layertab.adv .page[data-shown$=":notes"] .dials.n6.lead,
+  :root[data-look="6"] .shell:not(.tablet) .layertab.adv .page[data-shown$=":feel"] .dials.n6.lead {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 88px;
+  }
+  :root[data-look="6"] .shell:not(.tablet) .layertab.adv .page[data-shown$=":mod"] > .glabel:first-child {
+    display: none;
+  }
+}
