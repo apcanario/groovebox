@@ -2194,3 +2194,9 @@
 :root[data-look="6"] .shell.tablet .dial .ghost {
   top: 57.4%;
 }
+/* M1 on the tablet: the bar readout's number keeps look 6's 3.2 ch (44 px at 20 px; every count is at most 42 px),
+ * so the desk's transport bar keeps one width while the count runs and DROP beside it does not move (shots: DROP moved
+ * with the Drums panel at 1280 x 800, 195.5 -> 195 px). The phone keeps M1's min-width 0. */
+:root[data-look="6"] .shell.tablet .pill.bar b {
+  min-width: 3.2ch;
+}
