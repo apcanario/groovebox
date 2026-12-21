@@ -298,6 +298,8 @@ export interface XYPadProps {
 /** Filter cutoff (x) and resonance (y), both 0..1. Acts at once while the finger moves. */
 export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProps) {
   const active = useRef<number | null>(null);
+  const six = useLook() === 6;
+  const pitch = six ? 13 : 20;
   const move = (e: PE): void => {
     const r = e.currentTarget.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
@@ -325,8 +327,9 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
     >
       <svg class="dots" aria-hidden="true">
         <defs>
-          <pattern id={`xy-dots-${id ?? "pad"}`} width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="1.1" />
+          {/* L1b: look 6's grid is 13 px (about 26 at 2x, as the v6 reference); look 3 keeps 20. */}
+          <pattern id={`xy-dots-${id ?? "pad"}`} width={pitch} height={pitch} patternUnits="userSpaceOnUse">
+            <circle cx={pitch / 2} cy={pitch / 2} r={six ? 1 : 1.1} />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#xy-dots-${id ?? "pad"})`} />
@@ -355,7 +358,10 @@ export interface SendBarProps {
 export function SendBar({ label, value, color, onChange, id }: SendBarProps) {
   const active = useRef<number | null>(null);
   const set = (e: PE): void => {
-    const r = e.currentTarget.getBoundingClientRect();
+    // L1b: look 6 draws the amount in a track between the label and the value (.trk); the finger is read against
+    // that track there. In look 3 the track has no box (width 0), so the whole bar is read, as before.
+    const t = e.currentTarget.querySelector(".trk")?.getBoundingClientRect();
+    const r = t && t.width > 0 ? t : e.currentTarget.getBoundingClientRect();
     onChange(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100) / 100);
   };
   return (
@@ -378,7 +384,9 @@ export function SendBar({ label, value, color, onChange, id }: SendBarProps) {
       onPointerUp={() => (active.current = null)}
       onPointerCancel={() => (active.current = null)}
     >
-      <div class="fill" style={{ width: `${value * 100}%`, background: color }} />
+      <i class="trk">
+        <div class="fill" style={{ width: `${value * 100}%`, background: color }} />
+      </i>
       <span>{label}</span>
       <b>{Math.round(value * 100)}</b>
     </div>

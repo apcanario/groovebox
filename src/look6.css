@@ -519,9 +519,6 @@
 :root[data-look="6"] .beats i.on.one {
   background: var(--orange);
 }
-:root[data-look="6"] .rec {
-  background: var(--key);
-}
 :root[data-look="6"] .rec i {
   border-color: var(--red);
 }
@@ -759,7 +756,7 @@
 /* ---- header (notes 1 to 3): the grv wordmark at the left, keys at 14 px medium, the Songs key with its list icon,
  * the switch's other side regular, its chosen side 600. Phone only; the tablet header is L3's. ---- */
 :root[data-look="6"] .shell:not(.tablet) .hdr {
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.86fr) minmax(0, 1.78fr);
+  grid-template-columns: auto minmax(0, 0.96fr) minmax(0, 0.82fr) minmax(0, 1.9fr);
 }
 :root[data-look="6"] .hdr .wordmark {
   align-self: center;
@@ -919,7 +916,8 @@
 :root[data-look="6"] .dial .val {
   font-weight: 500;
   font-size: 17px;
-  line-height: 1.2;
+  /* DM Sans's line box is 1.302 em: under that the text passes the edge of its box (shots.py, slice b) */
+  line-height: 1.31;
 }
 :root[data-look="6"] .dial label {
   font-weight: 400;
@@ -928,4 +926,372 @@
 /* ---- the Sound page's own heading repeats the sub-tab shown above it (C71 M1); the reference has none ---- */
 :root[data-look="6"] .shell:not(.tablet) .layertab .page[data-shown$=":sound"] > .glabel:first-child {
   display: none;
+}
+
+/* ======================================================================================================================
+ * L1b slice b (Pedro's H13 notes 9 to 18; docs/reviews/L1b.md): the XY pad, the sliders, the section strip and the
+ * transport, the tab bar, the Play lanes and DROP, fixed against the v6 reference images.
+ * ==================================================================================================================== */
+
+/* ---- XY pad (notes 9, 10): a dot grid clearly seen (13 px pitch, about 26 at 2x), 1 px grey hairline crosshairs, an
+ * orange dot of 38 px; the axis names regular --wmut at the left corners, the value at the bottom right, no backing.
+ * The pad takes the room the dial block leaves (the layout rules below). ---- */
+:root[data-look="6"] .xy {
+  --hd: 38px;
+  --dotc: color-mix(in srgb, var(--wline) 72%, var(--wmut) 28%);
+}
+/* The grid itself is the pad's own pattern (components.tsx XYPad: 13 px pitch in look 6, 20 in look 3). */
+:root[data-look="6"] .xy .dots {
+  fill: var(--dotc);
+}
+:root[data-look="6"] .xy .hx,
+:root[data-look="6"] .xy .hy {
+  background: color-mix(in srgb, var(--wmut) 50%, var(--win) 50%);
+}
+:root[data-look="6"] .xy .lx,
+:root[data-look="6"] .xy .ly,
+:root[data-look="6"] .xy .rv {
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+:root[data-look="6"] .xy .lx,
+:root[data-look="6"] .xy .ly {
+  left: 12px;
+  color: var(--wmut);
+}
+:root[data-look="6"] .xy .ly {
+  top: 11px;
+}
+:root[data-look="6"] .xy .lx {
+  bottom: 11px;
+}
+:root[data-look="6"] .xy .rv {
+  top: auto;
+  bottom: 10px;
+  right: 12px;
+  font-size: 14px;
+  color: var(--wtx);
+}
+
+/* ---- sliders (note 11): on the body; the label at the left, a --track recess, a graphite fill up to a light key
+ * thumb with a hairline, the value at the right. The whole row stays the 48 px control. ---- */
+:root[data-look="6"] .send {
+  background: none;
+  overflow: visible;
+  gap: 10px;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+:root[data-look="6"] .send span {
+  order: 1;
+  flex: none;
+}
+:root[data-look="6"] .send .trk {
+  order: 2;
+  flex: 1 1 0;
+  min-width: 40px;
+  position: relative;
+  height: 8px;
+  border-radius: var(--r6);
+  background: var(--track);
+  pointer-events: none;
+}
+:root[data-look="6"] .send b {
+  order: 3;
+  margin-left: 0;
+  flex: none;
+  min-width: 2ch;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-look="6"] .send .fill,
+:root[data-look="6"] .layertab .send .fill {
+  background: var(--win) !important;
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .send .fill::after {
+  top: -8px;
+  bottom: -8px;
+  right: -8px;
+  width: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--led);
+  border-radius: var(--r6);
+}
+
+/* ---- section strip (note 12): harmony's icon above its word; labels regular, the section letters bold ---- */
+:root[data-look="6"] .sec span,
+:root[data-look="6"] .sec.playing span {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-look="6"] .sec b {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root[data-look="6"] .tog.harm .mword {
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 400;
+}
+:root[data-look="6"] .tog.harm .mword b {
+  font-weight: 400;
+}
+:root[data-look="6"] .tog.harm.on .mword,
+:root[data-look="6"] .tog.harm.on .mword b {
+  font-weight: 700;
+}
+:root[data-look="6"] .tog.harm .ic {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- transport (notes 13, 14): value and unit on one baseline, the number regular at 20 px, the unit small --wmut;
+ * four bigger beat lights, the off ones dim graphite ---- */
+:root[data-look="6"] .pill {
+  display: block;
+  padding: 0 clamp(6px, calc(100vw - 404px), 8px);
+  line-height: 52px;
+  text-wrap-mode: nowrap;
+}
+:root[data-look="6"] .pill span {
+  margin-left: 5px;
+}
+:root[data-look="6"] .pill b {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-look="6"] .pill.bar b {
+  min-width: 3.2ch;
+}
+:root[data-look="6"] .pill b {
+  font-size: clamp(18px, calc(100vw * 0.0485), 20px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+:root[data-look="6"] .pill span {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+:root[data-look="6"] .pill.bar {
+  max-width: 96px;
+}
+:root[data-look="6"] .beats {
+  /* Fluid, so the three readouts fit the window on every phone: 88 px with 12 px padding at 412, 48 at 360. */
+  gap: clamp(4px, calc((100vw - 360px) / 16 + 4px), 7px);
+  min-width: clamp(48px, calc(100vw - 324px), 88px);
+  justify-content: flex-end;
+  padding-right: clamp(0px, calc((100vw - 400px) * 1), 12px);
+}
+:root[data-look="6"] .beats i {
+  width: clamp(9px, calc((100vw - 360px) / 17 + 9px), 12px);
+  height: clamp(9px, calc((100vw - 360px) / 17 + 9px), 12px);
+  flex: none;
+  background: color-mix(in srgb, var(--wline) 60%, var(--wmut) 40%);
+}
+:root[data-look="6"] .beats i.on {
+  background: var(--wtx);
+}
+:root[data-look="6"] .beats i.on.one {
+  background: var(--orange);
+}
+
+/* ---- tab bar (note 15): the body colour under a 1 px hairline; smaller, thinner icons (a body-coloured stroke takes
+ * the filled outline down to about weight 300); labels regular, the tab shown bold; the orange marker on the hairline ---- */
+:root[data-look="6"] .tabs {
+  background: var(--body);
+  border-top: 1px solid var(--led);
+}
+:root[data-look="6"] .tab,
+:root[data-look="6"] .tab.on {
+  background: var(--body);
+}
+:root[data-look="6"] .tab {
+  font-size: 11px;
+  font-weight: 400;
+  gap: 6px;
+}
+:root[data-look="6"] .tab.on {
+  font-weight: 700;
+}
+:root[data-look="6"] .tab .ic {
+  width: 22px;
+  height: 22px;
+  stroke: var(--body);
+  stroke-width: 22px;
+}
+:root[data-look="6"] .tabs .marker {
+  top: -2px;
+  height: 3px;
+}
+:root[data-look="6"] .tabs .marker::before {
+  width: 32px;
+  flex: none;
+  border-radius: var(--r6);
+}
+
+/* ---- Play lanes (notes 16, 17): the icon at the left, centred; the name (16 px, 600) and its sub-label (regular,
+ * --mut) stacked to its right; the colour bar an inset pill. One hairline playhead, inset with the notes and cut at
+ * each lane's own inset, so it never crosses the gaps between the windows. ---- */
+:root[data-look="6"] .tile.now-tile,
+:root[data-look="6"] .tile.now-tile.on,
+:root[data-look="6"] .tile.now-tile.pending {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding-left: 22px;
+}
+:root[data-look="6"] .tile.now-tile b {
+  display: contents;
+  font-size: 16px;
+  font-weight: 600;
+}
+:root[data-look="6"] .tile.now-tile b .ic {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+:root[data-look="6"] .tile.now-tile b .nm {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  min-width: 0;
+}
+:root[data-look="6"] .tile.now-tile > span {
+  grid-row: 2;
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  min-width: 0;
+}
+:root[data-look="6"] .tile.now-tile::after,
+:root[data-look="6"] .tile.now-tile.pending::after {
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .nowlist .lane .ph i {
+  left: -0.5px;
+  width: 1px;
+}
+
+/* ---- DROP (note 18): its four LEDs dark orange on the orange (lit ink); the double chevron bigger ---- */
+:root[data-look="6"] .drop .segs {
+  gap: 6px;
+}
+:root[data-look="6"] .drop .segs i {
+  width: 9px;
+  height: 9px;
+  background: color-mix(in srgb, var(--red) 75%, var(--orange) 25%);
+}
+:root[data-look="6"] .drop.build .segs i:not(.lit),
+:root[data-look="6"] .drop.wind .segs i:not(.lit),
+:root[data-look="6"] .drop.off.pending .segs i:not(.lit) {
+  background: var(--led);
+}
+:root[data-look="6"] .drop .segs i.lit {
+  background: var(--ink);
+}
+:root[data-look="6"] .drop .ic {
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+}
+:root[data-look="6"] .drop b {
+  font-size: 22px;
+}
+
+/* ---- the two-way switch (slice a's F3): the chosen side a key inset 4 px in the recess, drawn by a clear 4 px border
+ * (the button's box, and so its 48 px, is unchanged; only the key's paint is inset) ---- */
+:root[data-look="6"] .modesw .btn.on,
+:root[data-look="6"] .seg.two button.on {
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--r6);
+}
+:root[data-look="6"] .shell:not(.tablet) .modesw .btn.on {
+  padding: 0;
+}
+
+/* ---- Morph (found, slice b): as a lane's label block, the icon at the left, the word (16 px, 500) and On or Off
+ * (12 px, regular, --mut) stacked to its right; its LED at the top right, as the strip's (off --led, on ink) ---- */
+:root[data-look="6"] .tog.morph {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  justify-content: start;
+  align-content: center;
+  column-gap: 8px;
+  row-gap: 1px;
+  padding: 0 14px 0 12px;
+  position: relative;
+}
+:root[data-look="6"] .tog.morph .mword {
+  display: contents;
+}
+:root[data-look="6"] .tog.morph .ic {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+:root[data-look="6"] .tog.morph b {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+:root[data-look="6"] .tog.morph small {
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--mut);
+}
+:root[data-look="6"] .tog.morph.on b {
+  font-weight: 700;
+}
+:root[data-look="6"] .tog.morph.on small {
+  color: var(--ink);
+}
+:root[data-look="6"] .tog.morph::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--led);
+  pointer-events: none;
+}
+:root[data-look="6"] .tog.morph.on::after {
+  background: var(--ink);
 }

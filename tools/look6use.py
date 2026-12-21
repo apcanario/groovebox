@@ -82,6 +82,7 @@ CHECKS = r"""() => {
     if (el.disabled) continue;  // the chosen test holds the disabled rule
     if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
     if (el.matches('.pager button')) continue;  // a sub-tab: a text tab on the hairline (L1b; chosen test below)
+    if (el.matches('.tabs .tab')) continue;  // a tab of the tab bar: on the body under its hairline (L1b, v6 reference; chosen test holds its marker)
     if (el.matches('.dial')) {
       const cap = el.querySelector('.cap');
       const fill = cap && getComputedStyle(cap).fill;

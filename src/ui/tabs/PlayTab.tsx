@@ -13,6 +13,7 @@ import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
 import { Lane, Playhead } from "../lanes.tsx";
 import { VibeControl } from "../vibes.tsx";
 import { DropButton } from "../drop.tsx";
+import { useLook } from "../components.tsx";
 import { MorphButton } from "../morph.tsx";
 import { HarmonyPad } from "../harmony.tsx";
 
@@ -44,12 +45,17 @@ function NowTile({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
 
 /** The five lanes (spec 8.12); also the tablet portrait dock's in Simple (spec 9.3, T1 slice c). */
 export function NowView({ ctx }: { ctx: Ctx }) {
+  // L1b (look 6): each lane draws its own hairline playhead inside its inset, as the v6 reference does, so it never
+  // crosses the gaps between the windows; look 3 keeps the one playhead over all five lanes.
+  const six = useLook() === 6;
   return (
     <div class="nowlist">
-      {INSTRUMENTS.map((id) => [<NowTile key={id} ctx={ctx} id={id} />, <Lane key={`${id}-lane`} id={id} lanes={ctx.lanes} />])}
-      <div class="phcol" aria-hidden="true">
-        <Playhead />
-      </div>
+      {INSTRUMENTS.map((id) => [<NowTile key={id} ctx={ctx} id={id} />, <Lane key={`${id}-lane`} id={id} lanes={ctx.lanes} playhead={six} />])}
+      {!six && (
+        <div class="phcol" aria-hidden="true">
+          <Playhead />
+        </div>
+      )}
     </div>
   );
 }
