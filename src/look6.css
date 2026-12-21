@@ -642,6 +642,15 @@
 :root[data-look="6"] .rowhead {
   background: var(--key);
   color: var(--ink);
+  /* C71 M5: "layer 2" touched the block's right edge at 412 (13 px 700). The names 600 as on Simple Play (8.13, Type),
+   * 12.5 px (look 3's size for "layer 2" there), the icon 6 px from the left and 4 px from the name: each name ends
+   * 8 px or more from the right edge. */
+  font-weight: 600;
+  padding-left: 6px;
+  gap: 4px;
+}
+:root[data-look="6"] .grid .rowhead span {
+  font-size: 12.5px;
 }
 :root[data-look="6"] .cell.live {
   position: relative;
@@ -1609,4 +1618,35 @@
 :root[data-look="6"] .vline {
   color: var(--mut);
   font-weight: 400;
+}
+
+/* ---- C71 E1 (bundle 22 player): at 360 x 640 (not a phone target, D6) Simple Play's DROP row covered layer 2. Under
+ * 700 px of height Play keeps P10's short-phone spacing (spec 8.6, P10: the vibe control and DROP 2 px from the lanes,
+ * the body's top padding 4 px), the five lanes 2 px apart as look 3 there, and the transport's group gaps are 6 px on
+ * every tab (so the frame does not move between tabs). The lanes keep 48 px. Case B5. ---- */
+@media (max-height: 699px) {
+  :root[data-look="6"] .shell.now:not(.tablet) .body {
+    padding-top: 4px;
+  }
+  :root[data-look="6"] .shell.now:not(.tablet) .vibectl {
+    margin-bottom: 0;
+  }
+  :root[data-look="6"] .shell.now:not(.tablet) .playtab {
+    gap: 2px;
+  }
+  :root[data-look="6"] .shell.atplay:not(.tablet) .playtab .nowlist {
+    gap: 2px;
+    padding-bottom: 0;
+  }
+  :root[data-look="6"] .shell.atplay:not(.tablet) .droprow {
+    margin-top: 0;
+  }
+  :root[data-look="6"] .shell:not(.tablet) .top {
+    padding-top: var(--gap6);
+    padding-bottom: var(--gap6);
+  }
+  :root[data-look="6"] .shell:not(.tablet) .top::before {
+    top: var(--gap6);
+    bottom: var(--gap6);
+  }
 }

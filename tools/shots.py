@@ -296,6 +296,38 @@ PLAY_PLACE = r"""() => {
 }"""
 
 
+# L2 slice b (C71 E1, bundle 22 player): on the phone's Play tab nothing overlaps: every lane, label block, cell or pad
+# part ends above DROP's row, the vibe control above the lanes, DROP's row above the strip; and DROP's and Morph's
+# words are not cut. A separate check: PLAY_PLACE stays as it is.
+PLAY_OVERLAP = r"""() => {
+  const out = [];
+  const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  const box = (s) => { const e = document.querySelector(s); return e && vis(e) ? e.getBoundingClientRect() : null; };
+  const row = box('.playtab .droprow'), secs = box('.secs'), vc = box('.playtab .vibectl');
+  if (!row || !secs) return out;
+  const parts = [...document.querySelectorAll('.playtab .nowlist > *, .playtab .grid > *, .playtab .hpad > *')].filter(vis);
+  for (const e of parts) {
+    const r = e.getBoundingClientRect();
+    if (r.height < 1) continue;
+    const name = e.dataset.row || e.dataset.cell || e.className || e.tagName;
+    if (r.bottom > row.top + 0.5) out.push(`${name} ends at ${r.bottom.toFixed(1)} px, under DROP's row's top at ${row.top.toFixed(1)}`);
+    if (vc && r.top < vc.bottom - 0.5) out.push(`${name} starts at ${r.top.toFixed(1)} px, inside the vibe control (to ${vc.bottom.toFixed(1)})`);
+  }
+  if (row.bottom > secs.top + 0.5) out.push(`DROP's row ends at ${row.bottom.toFixed(1)} px, under the strip's top at ${secs.top.toFixed(1)}`);
+  for (const s of ['#drop', '#morph']) {
+    const e = document.querySelector(s);
+    if (!e) continue;
+    for (const t of e.querySelectorAll('b, span, small')) {
+      if (!vis(t) || !t.textContent.trim()) continue;
+      const r = t.getBoundingClientRect(), b = e.getBoundingClientRect();
+      if (r.bottom > b.bottom + 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || t.scrollWidth > t.clientWidth + 0.5)
+        out.push(`${s}: "${t.textContent.trim()}" is cut`);
+    }
+  }
+  return out;
+}"""
+
+
 # F5 (spec 10.4, Done-when): the harmony pad's wide lanes, their count and the shortest one's height, measured by the
 # walks (HARMONY_SIZES). Slice c: a wide lane under 48 px fails the run at every size but a phone under Pedro's floor
 # (HARMONY_FLOOR, a Samsung S25+ class screen, 384 x 832 CSS px): 360 x 640 is printed, not held to it.
@@ -617,6 +649,8 @@ class Walk:
             self.failures.append(f"{where}: {f['drop'] - f['last']:.0f} px between the grid or the lanes and DROP (0 to 10)")
         if abs(f["strip"] - f["dropBottom"]) > 0.5:
             self.failures.append(f"{where}: DROP's row is not on the strip ({f['strip'] - f['dropBottom']:.0f} px between them)")
+        for x in self.page.evaluate(PLAY_OVERLAP):
+            self.failures.append(f"{where}: overlap: {x}")
 
     def frame_check(self, size: tuple, label: str) -> None:
         y = tuple(self.page.evaluate(FRAME_Y))
