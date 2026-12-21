@@ -1328,6 +1328,8 @@
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial .val {
   margin-top: 0;
   font-size: 15px;
+  /* the value's line box at 15 px: under 1.4 the text passes its box's edge (shots.py --look 6) */
+  line-height: 1.4;
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial label {
   margin-top: 0;
