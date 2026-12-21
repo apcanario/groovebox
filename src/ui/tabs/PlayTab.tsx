@@ -65,8 +65,20 @@ function SongView({ ctx }: { ctx: Ctx }) {
   const cols = song.sections.length;
   const isPending = (sec: number, id: InstrumentId): boolean =>
     pending.toggles.some((t) => t.section === sec && t.instrument === id);
+  // L2 slice b (spec 8.13, States; C71 S2): in look 6 the grid has a heading row, the section letters, the playing
+  // column's heading filled teal. Not pressable and read by no screen reader (the strip names the sections). Look 3
+  // renders no such row.
+  const six = useLook() === 6;
   return (
-    <div class="grid" style={{ gridTemplateColumns: `var(--rowhead) repeat(${cols}, minmax(0, 1fr))` }}>
+    <div class={`grid${six ? " colheads" : ""}`} style={{ gridTemplateColumns: `var(--rowhead) repeat(${cols}, minmax(0, 1fr))` }}>
+      {six && [
+        <span key="h" class="colhead corner" aria-hidden="true" />,
+        ...song.sections.map((_, i) => (
+          <span key={`h${i}`} class={`colhead${i === playing ? " live" : ""}`} data-colhead={i} aria-hidden="true">
+            {sectionLetter(i)}
+          </span>
+        )),
+      ]}
       {INSTRUMENTS.map((id) => [
         <button key={id} class="rowhead" data-row={id} style={{ "--c": INST_COLOR[id] }} onClick={() => ctx.goTab(id)}>
           <InstName id={id} />

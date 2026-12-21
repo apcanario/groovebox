@@ -1470,3 +1470,119 @@
 :root[data-look="6"] .shell:not(.tablet) .insttab.roomy .pager {
   margin-top: 6px;
 }
+
+/* ==== L2 slice b: Mix, the sheets and pickers, the harmony pad, the Advanced Play grid ==== */
+
+/* ---- Advanced Play: the heading row (8.13, States: "the column's heading is filled teal"; C71 S2). Section letters
+ * on the body, not keys (nothing to press: the strip under the grid takes the taps); the playing column's heading
+ * filled teal, its letter ink 700. The row takes 24 px off the five rows of cells. Only on a phone. ---- */
+:root[data-look="6"] .grid.colheads {
+  grid-template-rows: 24px repeat(5, minmax(48px, 1fr));
+}
+:root[data-look="6"] .colhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: var(--r6);
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+}
+:root[data-look="6"] .colhead.live {
+  background: var(--teal);
+  color: var(--ink);
+  font-weight: 700;
+}
+:root[data-look="6"] .shell.tablet .colhead {
+  display: none;
+}
+:root[data-look="6"] .shell.tablet .grid.colheads {
+  grid-template-rows: repeat(5, minmax(48px, 1fr));
+}
+
+/* ---- the harmony pad (8.13, three grounds: the harmony pad is a window a finger moves in, and shows its dot). The
+ * Now / Next strip is a readout, so a window too. The Colour stops and the follow chips are keys: the stop chosen
+ * (and a chip on) filled teal, ink, 700; a stop not chosen carries no colour (8.13, States). ---- */
+:root[data-look="6"] .hstrip,
+:root[data-look="6"] .hlanes {
+  background: var(--win);
+  color: var(--wtx);
+}
+:root[data-look="6"] .hstrip small {
+  color: var(--wmut);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-look="6"] .hstrip b {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+:root[data-look="6"] .hlane {
+  background: var(--win);
+  box-shadow: inset 0 1px 0 var(--wline);
+}
+:root[data-look="6"] .hlane.wide {
+  background: color-mix(in srgb, var(--teal) 22%, var(--win));
+  box-shadow: inset 0 1px 0 var(--win);
+}
+:root[data-look="6"] .hlane.hit {
+  background: var(--teal);
+  color: var(--ink);
+}
+:root[data-look="6"] .hlane span {
+  font-weight: 500;
+}
+:root[data-look="6"] .hdot {
+  border-color: var(--wtx);
+}
+:root[data-look="6"] .hstop:not(:disabled) {
+  background-color: var(--key);
+  color: var(--ink);
+  font-weight: 500;
+}
+:root[data-look="6"] .hstop.on:not(:disabled) {
+  background-color: var(--teal);
+  outline: none;
+  font-weight: 700;
+}
+:root[data-look="6"] .hchips .chip {
+  font-weight: 500;
+}
+:root[data-look="6"] .hchips .chip.on {
+  font-weight: 700;
+}
+:root[data-look="6"] .hchips .chip.locked {
+  opacity: 1;
+}
+
+/* ---- Mix: the master meter is a readout, so a window (8.13, three grounds): reading in --wtx, label --wmut, lower
+ * case; its fill stays teal, its peak line the accent. ---- */
+:root[data-look="6"] .meter {
+  background: var(--win);
+  color: var(--wtx);
+}
+:root[data-look="6"] .meter > span {
+  color: var(--wmut);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+:root[data-look="6"] .meter > b {
+  font-weight: 500;
+}
+:root[data-look="6"] .meter .pk {
+  background: var(--orange);
+}
+/* Mix, Morph page: the five switches are On switches, so teal for On (8.13, States), as Morph on Play; not Layer 1's
+ * purple. */
+:root[data-look="6"] .morphthings .tog {
+  --c: var(--teal) !important;
+}
+/* The borrowing picker's "This jam's vibe": a key with ink text; its small line --mut (teal text on a key is under
+ * 4.5 to 1). Look 3's teal inset line kept (case B2). */
+:root[data-look="6"] .btn.vcont small {
+  color: var(--mut);
+  font-weight: 400;
+}
