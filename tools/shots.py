@@ -1110,10 +1110,14 @@ def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
             if "w" in got:
                 print(f"kick quadrant {where}: {got['w']:.0f} x {got['h']:.0f} px")
                 box = page.locator('[data-xy="kick"]').first.bounding_box()
-                page.mouse.move(box["x"] + 2, box["y"] + box["height"] - 2)
+                # L3 slice c (K1): the drag starts inside the pad's rounded hit area, its corner radius plus 2 px in
+                # (2 px in look 3's small radius; look 6's 8 px radius left the old 2 px point on the block behind the
+                # pad). It still ends 2 px from the top right corner, so the values it must reach are unchanged.
+                inset = 2 + page.evaluate("parseFloat(getComputedStyle(document.querySelector('[data-xy=\"kick\"]')).borderBottomLeftRadius) || 0")
+                page.mouse.move(box["x"] + inset, box["y"] + box["height"] - inset)
                 page.mouse.down()
                 for i in range(1, 9):
-                    page.mouse.move(box["x"] + 2 + (box["width"] - 4) * i / 8, box["y"] + box["height"] - 2 - (box["height"] - 4) * i / 8)
+                    page.mouse.move(box["x"] + inset + (box["width"] - 2 - inset) * i / 8, box["y"] + box["height"] - inset - (box["height"] - 2 - inset) * i / 8)
                 page.mouse.up()
                 _settle(page)
                 after = page.evaluate(KICK_PAD)
