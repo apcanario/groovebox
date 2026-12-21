@@ -41,6 +41,7 @@ from shots import BAG_SEED  # noqa: E402
 CHECKS = r"""(opts) => {
   const out = { pressable: [], chosen: [], areas: [], areasBody: [], areasW1: [] };
   const tablet = !!(opts && opts.tablet);
+  const perform = tablet && !!document.querySelector('.shell.tablet.landscape') && document.documentElement.clientWidth >= 1280;
   const root = document.documentElement;
   const probe = (host, value, prop = 'backgroundColor') => {
     const p = document.createElement('i');
@@ -248,7 +249,10 @@ CHECKS = r"""(opts) => {
       const apartY = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(Math.max(ra.left, rb.left) + 2, ra.bottom + g / 2));
       // L3 slice a, case W1: inside a whole tablet panel and in the dock's pad grid keys sit 2 px apart (look 3's
       // spacing, so the panel keeps its fit); listed apart, not counted, as areasBody is.
-      const w1 = tablet && (a.closest('[data-whole]') || a.closest('.dock .deskgrid, .dock .nowlist, .dock .secs'));
+      // L3 slice b, case W3: on Perform (the desk from 1280 px wide, spec 10.6) the pads' half and the harmony pad keep
+      // look 3's spacing (2 px keys, 10 px groups), so every performing control keeps look 3's place and size
+      // (PERFORM_MM); listed with W1.
+      const w1 = tablet && (a.closest('[data-whole]') || a.closest('.dock .deskgrid, .dock .nowlist, .dock .secs') || (perform && a.closest('.landscape .pads, .landscape .hpad')));
       const bin = w1 ? out.areasW1 : out.areas;
       if (right && !apartX(right[1].left - ra.right, right[1])) bin.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
       if (below && !apartY(below[1].top - ra.bottom, below[1])) bin.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
@@ -283,10 +287,10 @@ CHECKS = r"""(opts) => {
     if (!box) continue;
     if (prev && box.top < prev.box.bottom - 0.5) { prev = { el: b, box }; continue; }  // side by side, not stacked
     const inBody = prev && body.contains(prev.el) && body.contains(b);
-    const w1 = tablet && prev && (b.closest('[data-whole]') || b.matches('[data-whole]') || prev.el.closest('.pads.dock'));
+    const w1 = tablet && prev && (b.closest('[data-whole]') || b.matches('[data-whole]') || prev.el.closest('.pads.dock') || (perform && prev.el.closest('.landscape .pads')));
     if (prev && box.top - prev.box.bottom < (w1 ? 9.5 : 11.5))
       out[inBody ? 'areasBody' : 'areas'].push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups, not 12 or more`);
-    else if (w1 && prev && box.top - prev.box.bottom < 11.5) out.areasW1.push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups (W1: 10)`);
+    else if (w1 && prev && box.top - prev.box.bottom < 11.5) out.areasW1.push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups (W1, W3: 10)`);
     if (prev && box.top - prev.box.bottom >= 9.5) {
       const y = (box.top + prev.box.bottom) / 2;
       const er = b.getBoundingClientRect();
