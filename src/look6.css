@@ -1960,8 +1960,14 @@
 /* The desk's Drums column draws two XY pads 74 px wide: the readout goes under the top name, as look 3 puts it there
  * (T2 slice c), so it does not sit on the bottom name. */
 :root[data-look="6"] .drumwhole .xy .rv {
-  top: 28px;
+  top: 30px;
   bottom: auto;
+}
+/* L3 slice b (P1, E2): the desk's two Drums XY pads are 74 px wide. 8.13's 38 px dot was over half the kick quadrant's
+ * short side (bundle 10 S1: at most half), so here it keeps look 3's 30 px; and the readout starts 30 px down, clear of
+ * the top name on its backing (12 to 29 px), as look 3 keeps it clear (case X1 in docs/reviews/L3.md). */
+:root[data-look="6"] .drumwhole .xy {
+  --hd: 30px;
 }
 /* Morph in the desk's deck is 88 px wide: "morph" at 700 (on) did not fit beside its icon at the phone's padding. The
  * padding and the gap come down and the word is 14 px, so it fits; its order (icon, word over on or off) is the
@@ -2065,5 +2071,13 @@
   /* The desk's two halves 10 px apart, as look 3 (the left half's width sets the grid's, the strip's and DROP's). */
   :root[data-look="6"] .shell.tablet.landscape .desk {
     --group: 10px;
+  }
+}
+/* E1 (L3 slice a's open item): on the dock at 800 x 1280 the transport row's 6 px top took 4 px from the panel above,
+ * and the whole Mix panel's fader tracks came to 53 px (56 needed: 48 and 8 to spare). The row keeps look 3's 2 px
+ * top there, so the panel keeps look 3's height (case W3). */
+@media (orientation: portrait) and (min-height: 1200px) {
+  :root[data-look="6"] .shell.tablet.portrait .dock > .top {
+    padding-top: 2px;
   }
 }
