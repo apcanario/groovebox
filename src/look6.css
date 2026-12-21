@@ -2012,3 +2012,58 @@
 :root[data-look="6"] .layertab .btn.idea:disabled {
   background: var(--body);
 }
+
+/* ---- L3 slice b (spec 10.6, Perform on the Y700): from 1280 px wide the desk is the performing surface, sized in
+ * millimetres and by the thumbs' reach (PERFORM_MM). At 8.13's 6, 12 and 14 px the wide lanes came to 67.6 px (68
+ * needed) and lane 4 and section pad 4 left the thumbs' arcs (P1). The punch column, the grid, the strip, the deck and
+ * the harmony pad keep look 3's spacing there, so every performing control has look 3's place and size (case W3 in
+ * docs/reviews/L3.md, carried for Pedro at H14). ---- */
+@media (orientation: landscape) and (min-width: 1280px) {
+  :root[data-look="6"] .shell.tablet.landscape .pads,
+  :root[data-look="6"] .shell.tablet.landscape .hpad {
+    --gap: 2px;
+    --group: 10px;
+    --pad: 12px;
+  }
+}
+/* The harmony lanes' 1 px line (8.13: beat lines in --wline; look 3 draws it as an inset line) took a pixel from each
+ * lane's share as a border, so the wide lanes came to 67.6 px at 1280 x 800. On the tablet the line is drawn instead
+ * (an unpositioned absolute box at the lane's top, the lanes' window as wide as each lane), so every lane keeps look 3's
+ * height. */
+:root[data-look="6"] .shell.tablet .hlane {
+  border-top-width: 0;
+}
+:root[data-look="6"] .shell.tablet .hlane::before {
+  content: "";
+  position: absolute;
+  align-self: flex-start;
+  width: 100%;
+  height: 1px;
+  margin-left: -10px;
+  background: var(--wline);
+  pointer-events: none;
+}
+:root[data-look="6"] .shell.tablet .hlane.wide::before {
+  background: var(--win);
+}
+@media (orientation: landscape) and (min-width: 1280px) {
+  :root[data-look="6"] .shell.tablet.landscape .inst > .body:has(> .hpad) {
+    --pad: 12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  /* The transport window in the deck: its readouts and lights a little closer, so the deck's two halves keep look 3's
+   * widths (DROP 210 px, Play where look 3 puts it). */
+  :root[data-look="6"] .shell.tablet.landscape .deck .pill {
+    padding: 0 5px;
+  }
+  :root[data-look="6"] .shell.tablet.landscape .deck .beats {
+    gap: 4px;
+    padding-right: 4px;
+    min-width: 64px;
+  }
+  /* The desk's two halves 10 px apart, as look 3 (the left half's width sets the grid's, the strip's and DROP's). */
+  :root[data-look="6"] .shell.tablet.landscape .desk {
+    --group: 10px;
+  }
+}
