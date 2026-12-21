@@ -1725,3 +1725,113 @@
 :root[data-look="6"] .shell:not(.tablet) .mixtab > .meter {
   margin-bottom: calc(var(--group6) - var(--gap6));
 }
+
+/* ---- L3 slice a (spec 8.13 on the tablet, 9.2 and 9.3): the desk and the dock, the rail and its panels. A reskin:
+ * nothing here moves a control or changes its size. ---- */
+/* The rail is the tablet's tab bar (8.13, the tab bar): the body colour, so its gaps show the body, not a key; a 1 px
+ * --led hairline on the side that faces the panel (under it on the desk, over it on the dock, as the phone's tab bar);
+ * the tab shown in ink at 700 with the orange marker (32 x 3 px) on the hairline. The hairline is drawn, not a border,
+ * so the rail keeps its height. */
+:root[data-look="6"] .rail {
+  position: relative;
+  background: var(--body);
+}
+:root[data-look="6"] .rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--led);
+  pointer-events: none;
+  z-index: 1;
+}
+:root[data-look="6"] .tablet.landscape .rail::before {
+  bottom: 0;
+}
+:root[data-look="6"] .tablet.portrait .rail::before {
+  top: 0;
+}
+:root[data-look="6"] .rail .tab {
+  position: relative;
+}
+:root[data-look="6"] .rail .tab.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 32px;
+  height: 3px;
+  margin-left: -16px;
+  border-radius: var(--r6);
+  background: var(--orange);
+  pointer-events: none;
+  z-index: 2;
+}
+:root[data-look="6"] .tablet.landscape .rail .tab.on::after {
+  bottom: -1px;
+}
+:root[data-look="6"] .tablet.portrait .rail .tab.on::after {
+  top: -1px;
+}
+/* The dock's top line: the hairline token, as the tab bar's (8.13: --led is the 1 px hairline). */
+:root[data-look="6"] .tablet.portrait .pads {
+  border-top-color: var(--led);
+}
+/* The desk's row labels are label blocks, as Play's (8.13, States): a key, the instrument's colour an inset 4 px pill
+ * 6 px from the left edge and 8 px from top and bottom (not look 3's edge at the right); it widens to 8 px on each note
+ * the instrument plays (8.13, Motion), replacing look 3's tinted flash. The name 600 at the size look 3 gives it, what
+ * it plays 400 in --mut. */
+:root[data-look="6"] .rowhead.deskrow,
+:root[data-look="6"] .tablet.landscape .rowhead.deskrow {
+  box-shadow: none;
+  padding-left: 22px;
+}
+:root[data-look="6"] .rowhead.deskrow .flash {
+  display: none;
+}
+:root[data-look="6"] .rowhead.deskrow::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: var(--r6);
+  background: var(--c);
+  pointer-events: none;
+}
+:root[data-look="6"].running .rowhead.deskrow::after {
+  width: calc(4px + 4px * var(--f, 0));
+}
+:root[data-look="6"].still .rowhead.deskrow::after {
+  width: 4px;
+}
+:root[data-look="6"] .rowhead.deskrow b {
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+:root[data-look="6"] .rowhead.deskrow > span {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--mut);
+}
+/* The tablet header (8.13, Header and title row; Type): its keys 500 at 14 px, the two-way switch's chosen side 600 and
+ * the other 400, as the phone's. The wordmark is not added: it would move the header's keys (case T1 in
+ * docs/reviews/L3.md). */
+:root[data-look="6"] .shell.tablet .hdr .btn {
+  font-size: 14px;
+  font-weight: 500;
+}
+:root[data-look="6"] .shell.tablet .modesw .btn {
+  font-weight: 400;
+}
+:root[data-look="6"] .shell.tablet .modesw .btn.on {
+  font-weight: 600;
+}
+/* The desk strip's word "sections": a small label on the body (8.13, Type: secondary text 400, lower case, --mut). */
+:root[data-look="6"] .tablet .secs .seclabel {
+  font-weight: 400;
+  text-transform: lowercase;
+  color: var(--mut);
+}
