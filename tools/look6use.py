@@ -48,10 +48,14 @@ CHECKS = r"""() => {
     p.remove();
     return v;
   };
-  const shell = document.querySelector('.shell');
+  const shell0 = document.querySelector('.shell');
+  // L2 slice b: with a sheet or a picker open (a role=dialog), the screen is that dialog: what is behind its shade
+  // cannot be pressed, so every test reads the dialog alone.
+  const dlg = [...document.querySelectorAll('[role=dialog]')].find((d) => d.getClientRects().length);
+  const shell = dlg || shell0;
   const T = {};
   for (const k of ['body', 'key', 'win', 'track', 'coral', 'teal', 'blue', 'purple', 'yellow', 'orange', 'red', 'led', 'ink'])
-    T[k] = probe(shell, `var(--${k})`);
+    T[k] = probe(shell0, `var(--${k})`);
   const name = (c) => Object.keys(T).find((k) => T[k] === c) || c;
   const COLOURS = ['coral', 'teal', 'blue', 'purple', 'yellow', 'orange'];
   const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
@@ -88,7 +92,7 @@ CHECKS = r"""() => {
   const isOn = (el) => el.matches('.on, .playing') || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-current') === 'true';
   // ---- pressable ----
   for (const el of controls) {
-    if (el.matches('.xy, #bpm, #vibe-open')) continue;
+    if (el.matches('.xy, .hlanes, #bpm, #vibe-open')) continue;  // L2 slice b: the harmony pad, a window (8.13)
     if (el.disabled) continue;  // the chosen test holds the disabled rule
     if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
     if (el.matches('.pager button, .tabs .tab')) {
@@ -135,7 +139,7 @@ CHECKS = r"""() => {
       if (!(parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none')) out.chosen.push(`${tag(el)}: disabled, no outline`);
       continue;
     }
-    if (!isOn(el) || el.matches('.pending, .drop, .xy')) continue;
+    if (!isOn(el) || el.matches('.pending, .drop, .xy, .hlanes')) continue;
     if (el.matches('#play')) {  // Play is Stop while it plays: stop on red (8.13), not a chosen item of a set
       if (ground(el) !== T.red) out.chosen.push(`#play: playing, Stop is ${name(ground(el))}, not red`);
       continue;
@@ -175,7 +179,7 @@ CHECKS = r"""() => {
   // fills 8.13 gives to a control that is not chosen: DROP (orange), a cell of the Advanced grid that is on (its
   // instrument's colour), Stop and record (red, not a colour token here).
   for (const el of controls) {
-    if (el.disabled || isOn(el) || el.matches('.drop, .cell, .xy, #play, #rec, .pending')) continue;
+    if (el.disabled || isOn(el) || el.matches('.drop, .cell, .xy, .hlanes, #play, #rec, .pending')) continue;
     // One named exemption (L1b review S4): New idea on a Layer tab is filled in that layer's colour, as the v6 reference
     // (groovebox-v6-phone-2-advanced-layer.jpg) draws it; Pedro's rule for L1b is that the JPEG wins over any 8.13 line
     // it contradicts. Only that key, and only in its own layer's colour.
@@ -226,12 +230,14 @@ CHECKS = r"""() => {
   }
   // Between two groups: 12 px or more of the body. The groups of the frame are the header, each block of the tab body,
   // the strip, the transport and the tab bar, top to bottom.
-  const body = shell.querySelector('main.body');
-  const blocks = [shell.querySelector('.hdr'), ...[...body.children].flatMap((c) => c.matches('.layertab, .playtab, .simpletab, .insttab, [class*="tab"]') && !c.matches('.nowlist, .grid') ? [...c.children] : [c]),
-    shell.querySelector('.secs'), shell.querySelector('.top'), shell.querySelector('.tabs')].filter((e) => e && vis(e));
+  const body = dlg || shell.querySelector('main.body');
+  const blocks = (dlg ? [...dlg.children] : [shell.querySelector('.hdr'), ...[...body.children].flatMap((c) => c.matches('.layertab, .playtab, .simpletab, .insttab, [class*="tab"]') && !c.matches('.nowlist, .grid') ? [...c.children] : [c]),
+    shell.querySelector('.secs'), shell.querySelector('.top'), shell.querySelector('.tabs')]).filter((e) => e && vis(e));
   const boxOf = (e) => {
     // A block's extent is that of what it draws (its controls and windows), not its padding.
-    const parts = [...e.querySelectorAll(`${CTRL}, .lane, .pill, .beats, .head, .glabel`)].filter(vis).concat(e.matches(`${CTRL}, .lane, .head`) ? [e] : []);
+    // L2 slice b: the windows a block draws (the master meter, the harmony pad's Now / Next strip) and the Advanced
+    // grid's heading row count as what it draws.
+    const parts = [...e.querySelectorAll(`${CTRL}, .lane, .pill, .beats, .head, .glabel, .meter, .hstrip, .colhead`)].filter(vis).concat(e.matches(`${CTRL}, .lane, .head, .meter`) ? [e] : []);
     if (!parts.length) return null;
     const rs = parts.map((p) => p.getBoundingClientRect());
     return { top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)) };
@@ -279,6 +285,79 @@ ROOM_INST = r"""() => {
 }"""
 
 
+# L2 slice b (spec 8.13, States; the row's Done-when): the playing column of the Advanced grid has a 3 px teal bar on
+# each cell's top edge and its heading filled teal; no other heading is filled.
+PLAYING_COLUMN = r"""() => {
+  const out = [];
+  const shell = document.querySelector('.shell');
+  const p = document.createElement('i'); p.style.backgroundColor = 'var(--teal)'; shell.appendChild(p);
+  const teal = getComputedStyle(p).backgroundColor; p.remove();
+  const live = [...document.querySelectorAll('.grid .cell.live')];
+  if (live.length !== 5) out.push(`${live.length} cells in the playing column, not 5`);
+  for (const c of live) {
+    const a = getComputedStyle(c, '::after');
+    const r = c.getBoundingClientRect();
+    if (a.content === 'none' || a.backgroundColor !== teal || Math.abs(parseFloat(a.height) - 3) > 0.1 || a.top !== '0px')
+      out.push(`${c.dataset.cell}: no 3 px teal bar on its top edge (${a.backgroundColor}, ${a.height}, top ${a.top})`);
+  }
+  const heads = [...document.querySelectorAll('.grid .colhead[data-colhead]')];
+  if (!heads.length) out.push('the grid has no heading row');
+  const col = live.length ? live[0].dataset.cell.split(':')[0] : null;
+  for (const h of heads) {
+    const bg = getComputedStyle(h).backgroundColor;
+    const r = h.getBoundingClientRect();
+    const lit = h.dataset.colhead === col;
+    if (lit && bg !== teal) out.push(`heading ${h.textContent} of the playing column is ${bg}, not teal`);
+    if (!lit && bg === teal) out.push(`heading ${h.textContent} is teal but its column is not playing`);
+    if (r.height < 1) out.push(`heading ${h.textContent} is not shown`);
+  }
+  return out;
+}"""
+
+
+def each_sheet(page, mode: str):
+    """L2 slice b: show, in turn, the harmony pad, the section sheet, the Songs sheet, the vibe picker and (Simple) the
+    borrowing picker or (Advanced) the effect picker; yield a name for each while it is shown, then close it."""
+    page.click('[data-tab="play"]')
+    page.click("#harmony")
+    shots._settle(page)
+    yield "harmony"
+    page.click("#harmony")
+    box = page.locator('[data-strip="0"]').bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    shots._wait(page, "!!document.querySelector('#section-close')", 3.0)
+    page.mouse.up()
+    shots._settle(page)
+    yield "section-sheet"
+    page.click("#section-close")
+    page.click("#songs-open")
+    shots._settle(page)
+    yield "songs-sheet"
+    page.click("#songs-close")
+    page.click("#new-jam")
+    shots._settle(page)
+    yield "vibe-picker"
+    page.keyboard.press("Escape")
+    if mode == "simple":
+        page.click('[data-tab="chords"]')
+        page.click("#chord-vibe")
+        shots._settle(page)
+        yield "borrow-picker"
+        page.keyboard.press("Escape")
+    else:
+        page.click('[data-tab="drums"]')
+        page.click('[data-page="drums:fx"]')
+        page.click('[data-fxslot="drums:0"]')
+        cur = page.evaluate("window.__groovebox.getFx().drums[0].effect")
+        page.click('[data-fxpick="drums:0"]')
+        shots._settle(page)
+        yield "fx-picker"
+        page.click(f'[data-fxeffect="{cur}"]')
+    page.click('[data-tab="play"]')
+    shots._settle(page)
+
+
 def each_page(page, tab: str, paged: bool):
     """Yield a name for each page of the tab shown, after showing it: the tab alone when it has no sub-tabs or is not
     walked by page."""
@@ -317,14 +396,24 @@ def main() -> int:
             time.sleep(2.5)
             for mode in ["simple", "advanced"]:
                 page.click(f'[data-appmode="{mode}"]')
-                for tab in ["play", "layer1", *INST_TABS]:
+                for tab in ["play", "layer1", *INST_TABS, "mix"]:
                     page.click(f'[data-tab="{tab}"]')
                     shots._settle(page)
                     # L2 slice a: an instrument tab is walked page by page (every sub-tab); Play and Layer 1 as shown.
-                    for where in each_page(page, tab, tab in INST_TABS):
+                    # L2 slice b: Mix too, every page.
+                    for where in each_page(page, tab, tab in [*INST_TABS, "mix"]):
                         got = page.evaluate(CHECKS)
                         for k, v in got.items():
                             res[k] += [f"{mode}-{where}: {x}" for x in dict.fromkeys(v)]
+                # L2 slice b: the harmony pad, the sheets and the pickers, each with the three tests.
+                for where in each_sheet(page, mode):
+                    got = page.evaluate(CHECKS)
+                    for k, v in got.items():
+                        res[k] += [f"{mode}-{where}: {x}" for x in dict.fromkeys(v)]
+                if mode == "advanced":
+                    page.click('[data-tab="play"]')
+                    shots._settle(page)
+                    res["chosen"] += [f"advanced-play: {x}" for x in page.evaluate(PLAYING_COLUMN)]
             page.click("#play")
             for w, h in [(412, 915), (390, 844)]:
                 pg = browser.new_page(viewport={"width": w, "height": h})

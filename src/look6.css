@@ -1586,3 +1586,27 @@
   color: var(--mut);
   font-weight: 400;
 }
+/* The Songs sheet: the song open is the chosen one of the list (8.13, States: chosen is filled), in yellow, the colour
+ * look 3 marks it with (8.12's editing line); ink, 700; its date ink. Case B3. */
+:root[data-look="6"] .btn.song.on {
+  outline: none;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+}
+:root[data-look="6"] .btn.song.on small {
+  color: var(--ink);
+}
+/* The harmony pad's Colour stops are keys of one group: 6 px apart (8.13, Shapes; look 3: 2 px). */
+:root[data-look="6"] .hcolour {
+  gap: var(--gap6);
+}
+/* The vibe picker: the top vibes and the others are two groups, so the body shows between them (8.13, Shapes: an area
+ * ends where the body shows); look 3's 1 px rule beside "More vibes" is not drawn. The words stay. Case B4. */
+:root[data-look="6"] .vline i {
+  background: transparent;
+}
+:root[data-look="6"] .vline {
+  color: var(--mut);
+  font-weight: 400;
+}
