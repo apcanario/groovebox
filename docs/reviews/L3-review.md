@@ -76,3 +76,18 @@ The twelve after-pictures in `docs/archive/look-v6/`: I looked at 10, 11 and 12.
 ## Verdict
 
 **fix.** 2 errors (E1, E1b), 4 should-fix (S1 to S4), 3 minor (M1 to M3). Look 3 is unchanged and the guard holds. `check`, both `shots.py` runs (on the targets), the lab, `test_perform_mm.py` and the held-pad test pass. The archive holds the twelve. The one Done-when line that does not hold is the use tests on the tablet (E1). Part of it can be fixed on the dock. On Perform it holds only if Pedro accepts W3 and A1 at H14, and the reply must say that.
+
+## Fixer (21 Dec 2026, Opus 5.5)
+
+Every finding applied except where said. Details and measurements: `docs/reviews/L3.md`, "Fixer".
+
+- **E1:** applied. The dock's three group gaps and the desk's strip-to-deck gap are 12 px; `look6use.py --tablet` counts 0 `areas` lines (exit 0). The 26 px on the dock come from its five rows, not the panel (the Mix tracks keep their spare); `PERFORM_MM` passes. No group gap is left at 2 px, so no exemption for E1 was needed.
+- **E1b:** applied (A2 corrected to the f62a6ca numbers).
+- **S1:** applied: a summary line on stderr names `areasW1` and `areasBody` as listed, not counted, pending H14, and `exempt`.
+- **S2:** applied for the dock (grid, lanes and strip 6 px, Simple and Advanced), the punch column, the deck, the desk's group gaps and the harmony panel's margin. Kept, each with its measured limit in L3.md: the desk's grid and strip (section pad 4 at 449 px, reach 439), the pads' half's 12 px margin (441 px), the harmony pad's 2 px (wide lane 4 at 442 px). **Not done: W2** (every tablet under 1200 px) is still wholesale; scoping it needs each of its four sizes measured again, more than the fixer's budget held. Carried in C71.
+- **S3:** applied as the second fix the finding names: a `--led` hairline between voices. The first (6 px) does not fit: 15 px more takes the twelve rows from 49.1 to 47.9 px.
+- **S4:** applied as written.
+- **M1:** applied (W1's note in L3.md).
+- **M2:** carried to C70 (the four smaller tablets get no use test), for the bundle 24 player pass.
+- **M3:** applied (the comment says every screen).
+- **A finding of the review that was wrong in part:** E1 lists the dock's A4 lines ("the others of A2 to A4") as group gaps the fix would close. They are not: the two effect keys of the dock's Simple Drums, Bass and Synth stand 106.1 px apart with body between (look 3's column beside the XY pad), not dials; closing it moves a key. It is now a named exemption of the test, with its measurement, carried in C71.
