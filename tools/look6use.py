@@ -110,7 +110,7 @@ CHECKS = r"""(opts) => {
       if (!isOn(el) && +getComputedStyle(el).fontWeight >= 700) out.pressable.push(`${tag(el)}: a tab not shown is 700`);
       continue;
     }
-    if (el.matches('.pager button, .tabs .tab')) {
+    if (el.matches('.pager button, .tabs .tab') && !(tablet && el.matches('.pager button'))) {  // L3 T2: on a tablet the page chips are keys
       // L1b review S5: a sub-tab or a tab of the tab bar is a text tab, not a key (8.13 States: the tab bar and
       // sub-tab lines): its row has the 1 px --led hairline, the tab is 48 px or more, has its icon, and its label is
       // under 700 unless it is the one shown (the chosen test holds that one's marker and 700).
@@ -130,7 +130,7 @@ CHECKS = r"""(opts) => {
       if (fill !== T.key) out.pressable.push(`${tag(el)}: dial cap is ${name(fill)}, not key`);
       continue;
     }
-    if (el.matches('.send, .fader')) {
+    if (el.matches('.send, .fader, .ftrack')) {  // L3: the desk's Mix fader track (a recess), by its thumb
       const th = el.querySelector('.fill, .ffill');
       const c = th && getComputedStyle(th, '::after').backgroundColor;
       if (c !== T.key) out.pressable.push(`${tag(el)}: thumb is ${name(c)}, not key`);
@@ -181,7 +181,7 @@ CHECKS = r"""(opts) => {
       if (+getComputedStyle(el).fontWeight < 700) out.chosen.push(`${tag(el)}: the tab shown is not 700`);
       continue;
     }
-    if (el.matches('.pager button')) {  // L1b: the sub-tab shown is its orange marker on the hairline and its 700 label
+    if (el.matches('.pager button') && !tablet) {  // L1b: the sub-tab shown is its orange marker on the hairline and its 700 label
       const m = getComputedStyle(el, '::after');
       if (m.backgroundColor !== T.orange || m.content === 'none') out.chosen.push(`${tag(el)}: the sub-tab shown has no orange marker`);
       if (+getComputedStyle(el).fontWeight < 700) out.chosen.push(`${tag(el)}: the sub-tab shown is not 700`);
@@ -248,7 +248,7 @@ CHECKS = r"""(opts) => {
       const apartY = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(Math.max(ra.left, rb.left) + 2, ra.bottom + g / 2));
       // L3 slice a, case W1: inside a whole tablet panel and in the dock's pad grid keys sit 2 px apart (look 3's
       // spacing, so the panel keeps its fit); listed apart, not counted, as areasBody is.
-      const w1 = tablet && (a.closest('[data-whole]') || a.closest('.dock .deskgrid, .dock .nowlist'));
+      const w1 = tablet && (a.closest('[data-whole]') || a.closest('.dock .deskgrid, .dock .nowlist, .dock .secs'));
       const bin = w1 ? out.areasW1 : out.areas;
       if (right && !apartX(right[1].left - ra.right, right[1])) bin.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
       if (below && !apartY(below[1].top - ra.bottom, below[1])) bin.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
