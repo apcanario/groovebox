@@ -179,3 +179,7 @@ Every choice carried for your veto across bundle 23 (changelog lines of L1b, L2,
 | M4 | fixed: each effect key has an LED at its top right, as Morph's (off `--led`, on ink); 8.13 States says so |
 | M5 | fixed: the harmony readout's "now" and "next" lower-cased by stylesheet; 8.13's lower-case line names them |
 | M6 | fixed: README "(H14)" and "built on every screen, behind a switch; Pedro approves it or not at H14" |
+
+Fixer, tablet: the cut drawing's wider knob first moved DROP with the Drums panel at 1280 x 800 (`shots.py --look 6`); on the tablet the knob stays square, at most 56 px (cap 42.8 px there too), and the line is gone.
+
+Fixer script results: `npm run check` passed (with `look6use` inside it reporting the A4 exemption as no longer matched on the build before the tablet fix; not re-read after it). `python3 tools/shots.py --look 6` exit 1, every failure line at 360 x 640 (not a target, D6), none at 412 x 915, 390 x 844 or any tablet. Not run in the fixer's budget: `look6use.py` (412 x 915, 390 x 844, `--tablet`), `look6states.py`, `shots.py` look 3, and the retake `fixer-advanced-layer.png`; the main chat runs them at close. Measured directly: the cap 42.8 px and the XY pad's heights above.
