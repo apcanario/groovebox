@@ -1672,7 +1672,7 @@
  * of height the six dials stand in one row of six, as the Mod page's already do (each 88 px tall, 55 px wide at 390,
  * so the touch area stays over 48), and the Mod page's "Wave" heading over its wave chips (each chip draws its wave)
  * is not shown, as the Sound page's heading is not. No control changes size. A choice for Pedro's veto (H14); case
- * B6 of docs/reviews/L2.md. ---- */
+ * F1 of docs/reviews/L2.md. ---- */
 @media (max-height: 879px) {
   :root[data-look="6"] .shell:not(.tablet) .layertab.adv .page[data-shown$=":notes"] .dials.n6.lead,
   :root[data-look="6"] .shell:not(.tablet) .layertab.adv .page[data-shown$=":feel"] .dials.n6.lead {
@@ -1682,4 +1682,46 @@
   :root[data-look="6"] .shell:not(.tablet) .layertab.adv .page[data-shown$=":mod"] > .glabel:first-child {
     display: none;
   }
+}
+
+/* ---- L2 fixer (review S1, case B1): the playing column's 3 px teal bar carries a 1 px ink edge under it, so it shows
+ * on a teal cell and stands out on coral, purple and yellow (8.13: ink is the line colour on a light ground). The bar
+ * itself stays 3 px of teal. A choice for Pedro's veto (H14). ---- */
+:root[data-look="6"] .cell.live::after,
+:root[data-look="6"] .cell.live.pending::after {
+  box-sizing: content-box;
+  border-bottom: 1px solid var(--ink);
+}
+
+/* ---- L2 fixer (review S3): the master meter's words sit on the window, never on the teal fill (8.13: text on a colour
+ * fill is ink): the fill is drawn as a 6 px bar along the window's foot, at full colour. ---- */
+:root[data-look="6"] .meter .fill {
+  top: auto;
+  height: 6px;
+  opacity: 1;
+}
+
+/* ---- L2 fixer (review S6, M1): the vibe tiles of the vibe picker and the borrowing picker are keys: the name 500,
+ * 700 when chosen (8.13, Type); the family edge a 4 px border in the vibe's colour, not an inset shadow (8.13: no
+ * shadow). ---- */
+:root[data-look="6"] .vibe {
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: none;
+  border-left: 4px solid var(--c);
+  padding-left: 12px;
+}
+:root[data-look="6"] .vibe.on {
+  font-weight: 700;
+}
+
+/* ---- L2 fixer (review M2): a sheet's title is 600, as the Layer tab's name (8.13, Type); its words as written. ---- */
+:root[data-look="6"] .sheet h2 {
+  font-weight: 600;
+}
+
+/* ---- L2 fixer (review S5): on Mix the master meter (a window) and the sub-tab row are two groups: 12 px of body
+ * between them (8.13), where the page fits; the use and room tests say where it does not. ---- */
+:root[data-look="6"] .shell:not(.tablet) .mixtab > .meter {
+  margin-bottom: calc(var(--group6) - var(--gap6));
 }

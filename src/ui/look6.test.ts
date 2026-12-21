@@ -221,6 +221,26 @@ describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple 
   it.todo("areas end inside a tab body: two blocks of the Layer tabs 12 px or more apart (case 12, C70)");
 });
 
+describe("every state with motion moving, with the Still switch and with reduce-motion (L2 Done-when; review S4)", () => {
+  // tools/look6states.py walks the 17 states of L2 slice c three times on a fresh build of this tree (about 2 minutes),
+  // as tools/dropcheck.py's motion-off check runs in the smoke: the use tests on each, each state's sign (editing
+  // included: a section edited with its yellow outline, review E3), and nothing moving with motion off.
+  it("every state reads by fill, bar and hatch, and nothing moves with motion off", { timeout: 420_000 }, () => {
+    const out = mkdtempSync(join(tmpdir(), "look6states-"));
+    execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
+    let text: string;
+    try {
+      text = execFileSync("python3", ["tools/look6states.py", out], { encoding: "utf8" });
+    } catch (e) {
+      text = String((e as { stdout?: string }).stdout ?? "");
+    }
+    rmSync(out, { recursive: true, force: true });
+    const res = JSON.parse(text.slice(text.indexOf("{"))) as Record<string, string[]>;
+    for (const k of ["pressable", "chosen", "areas", "signs", "still"]) expect(res[k], k).toEqual([]);
+    expect(res.seen).toHaveLength(51);
+  });
+});
+
 describe("the shared parts (L1 slice b)", () => {
   /** Every rule of the stylesheet: [selector, body]. */
   const rules = (): [string, string][] => [...noComments().matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);

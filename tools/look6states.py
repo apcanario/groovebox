@@ -95,6 +95,18 @@ SIGNS = r"""() => {
   return out;
 }"""
 
+# L2 fixer (review E3): a section is edited, not playing, and drawn with a 2 px yellow outline.
+EDITING = r"""() => {
+  const p = document.createElement('i'); p.style.color = 'var(--yellow)'; document.querySelector('.shell').appendChild(p);
+  const yellow = getComputedStyle(p).color; p.remove();
+  const ed = [...document.querySelectorAll('.shell .sec.edit')].filter((s) => s.getBoundingClientRect().width > 0);
+  if (!ed.length) return 'no section is being edited (.sec.edit)';
+  const cs = getComputedStyle(ed[0]);
+  if (ed[0].matches('.playing')) return 'the section edited is the one playing';
+  if (!(cs.outlineColor === yellow && parseFloat(cs.outlineWidth) >= 2)) return `the section edited has no 2 px yellow outline (${cs.outlineColor} ${cs.outlineWidth})`;
+  return '';
+}"""
+
 STILL = r"""() => ({ still: document.documentElement.classList.contains('still'),
   running: document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName || a.constructor.name) })"""
 
@@ -212,7 +224,18 @@ def states(page):
     shots._wait(page, f"!{E}.playing", 3.0)
     shots._settle(page)
     yield "stopped", JPEG_PLAY
-    page.click('[data-strip="2"]')
+    # L2 fixer (review E3): editing without playing is Advanced's, from the section sheet: hold C, "Edit without
+    # playing" (it closes the sheet); a tap in Simple only makes C the section to play.
+    page.click('[data-appmode="advanced"]')
+    page.click('[data-tab="play"]')
+    shots._settle(page)
+    box = page.locator('[data-strip="2"]').bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    shots._wait(page, "!!document.querySelector('#section-edit')", 3.0)
+    page.mouse.up()
+    page.click("#section-edit")
+    shots._wait(page, "!document.querySelector('#section-close')", 3.0)
     shots._settle(page)
     yield "editing", JPEG_PLAY
 
@@ -225,6 +248,10 @@ def run(page, res: dict, label: str, out: str | None) -> None:
         if label == "moving" and out:
             side_by_side(page, os.path.join(out, f"builder-c-{name}.png"), jpeg)
         res["signs"] += [f"{label} {name}: {x}" for x in page.evaluate(SIGNS)]
+        if name == "editing":  # the state named editing must show a section being edited, with its yellow line
+            ed = page.evaluate(EDITING)
+            if ed:
+                res["signs"].append(f"{label} {name}: {ed}")
         if label != "moving":
             st = page.evaluate(STILL)
             if not st["still"]:
