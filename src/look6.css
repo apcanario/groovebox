@@ -1651,3 +1651,18 @@
     bottom: var(--gap6);
   }
 }
+
+/* ---- L2 slice c (states and motion, 8.13 States and Motion) ---- */
+/* Morph on is teal (8.13: teal for On; L1's Morph and Harmony rule). Morph's markup sets --c to purple inline, so the
+ * look-6 value needs !important, as the On switch's (.tog[data-toggle]) does. */
+:root[data-look="6"] .tog.morph {
+  --c: var(--teal) !important;
+}
+/* Motion off (the Still switch or reduce-motion): the DROP's fill steps once a bar, with its LEDs, and does not creep
+ * with the playhead. The build shows the bars begun (half at the first of two), the wind-down the bars left. */
+:root[data-look="6"].still .drop.build .dfill {
+  transform: translateX(calc(((var(--di) + 1) / var(--dl) - 1) * 100%));
+}
+:root[data-look="6"].still .drop.wind .dfill {
+  transform: translateX(calc(-1 * var(--di) / var(--dl) * 100%));
+}
