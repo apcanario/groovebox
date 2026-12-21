@@ -2080,6 +2080,9 @@
   :root[data-look="6"] .shell.tablet.portrait .dock > .top {
     padding-top: 2px;
   }
+  :root[data-look="6"] .shell.tablet.portrait .dock > .top::before {
+    top: 2px;
+  }
 }
 /* ---- L3 slice b: the punch pads (spec 9.4) are keys (8.13, three grounds). The label a key's, 500; a pad that is
  * in (on, or ending after a tap) or held is filled with its own colour, ink, 700 (8.13, States: chosen is filled). A
