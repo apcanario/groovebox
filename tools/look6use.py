@@ -414,6 +414,63 @@ TABLET_USE = [((1280, 800), "desk"), ((800, 1280), "dock")]
 RAIL = ["harmony", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 
 
+# L3 slice b (Done-when: "a punch pad that is held reads as held by its fill"): the pads that are held (cut, filter,
+# stutter, riser; echo and wash are taps, never held) are pressed one at a time while playing, and each is sampled
+# twice, at once (before its start line: pending and held) and after half a second (in and held). The pixel a quarter
+# in from the left and 85 % down (clear of the icon, the word, the outline and the hatched frame) must be the pad's own
+# colour (--c) within 12 per channel. A held pad that keeps the key colour fails.
+HELD_PADS = ["cut", "filter", "stutter", "riser"]
+PAD_INFO = r"""(pad) => {
+  const e = document.querySelector(`.shell [data-punch="${pad}"]`);
+  if (!e || !e.getClientRects().length) return null;
+  const b = e.getBoundingClientRect(), c = getComputedStyle(e).getPropertyValue('--c').trim();
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  return { x: b.left + b.width * 0.25, y: b.top + b.height * 0.85, cls: e.className, held: e.classList.contains('held'),
+           c: m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null, raw: c };
+}"""
+
+
+def held_fill(pg, where: str, pads=HELD_PADS) -> list:
+    """Hold each pad and sample its fill (see HELD_PADS); returns the failures, each "<where>: <what>"."""
+    import io
+    from PIL import Image
+
+    bad = []
+    for pad in pads:
+        info = pg.evaluate(PAD_INFO, pad)
+        if not info:
+            bad.append(f"{where}: no punch pad {pad} on screen")
+            continue
+        pg.mouse.move(info["x"], info["y"])
+        pg.mouse.down()
+        for wait in (0.0, 0.6):
+            time.sleep(wait)
+            pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            info = pg.evaluate(PAD_INFO, pad)
+            if not info["held"]:
+                bad.append(f"{where}: {pad} pressed and held is not marked held ({info['cls']})")
+                continue
+            if not info["c"]:
+                bad.append(f"{where}: {pad}'s colour {info['raw']!r} is not a hex token")
+                continue
+            png = pg.screenshot(clip={"x": info["x"] - 1, "y": info["y"] - 1, "width": 2, "height": 2})
+            px = Image.open(io.BytesIO(png)).convert("RGB").getpixel((0, 0))
+            if max(abs(a - b) for a, b in zip(px, info["c"])) > 12:
+                bad.append(f"{where}: {pad} held ({info['cls'].replace('tog punchpad ', '')}) shows no fill: rgb{px} where its colour is rgb{tuple(info['c'])}")
+        pg.mouse.up()
+        time.sleep(1.2)
+    return bad
+
+
+def held_selftest(pg) -> list:
+    """The held-fill check must fail a held pad drawn in the key colour: a style that takes the fill away is put on,
+    the check run on Cut, the style taken off. Returns a failure when the check passed that pad."""
+    pg.add_style_tag(content=':root[data-look="6"] .tog.punchpad.held { background: var(--key) !important; }')
+    got = held_fill(pg, "self-test", ["cut"])
+    pg.evaluate("document.head.lastElementChild.remove()")
+    return [] if any("shows no fill" in g for g in got) else ["the held-fill check passed a held pad with no fill"]
+
+
 def walk_tablet(browser, port: int, res: dict) -> None:
     """L3 slice a (spec 8.13 on 9.2 and 9.3): the three use tests on the desk and the dock, both modes, with every panel
     of the rail shown, playing in section B (Groove)."""
@@ -436,6 +493,22 @@ def walk_tablet(browser, port: int, res: dict) -> None:
                 got = pg.evaluate(CHECKS, {"tablet": True})
                 for k, v in got.items():
                     res[k] += [f"{where} {mode}-{t}: {x}" for x in dict.fromkeys(v)]
+            # L3 slice b: Perform (the desk at 1280 x 800 on Harmony, spec 10.6) and the dock: a held punch pad reads as
+            # held by its fill; the three use tests again with a pad held.
+            pg.click('.rail [data-tab="harmony"]')
+            shots._settle(pg)
+            res["held"] += held_fill(pg, f"{where} {mode}-harmony")
+            info = pg.evaluate(PAD_INFO, "riser")
+            pg.mouse.move(info["x"], info["y"])
+            pg.mouse.down()
+            time.sleep(0.6)
+            got = pg.evaluate(CHECKS, {"tablet": True})
+            for k, v in got.items():
+                res[k] += [f"{where} {mode}-harmony, riser held: {x}" for x in dict.fromkeys(v)]
+            pg.mouse.up()
+            time.sleep(1.2)
+        if where == "desk":
+            res["held"] += held_selftest(pg)
         pg.click("#play")
         pg.close()
 
@@ -462,7 +535,7 @@ def main() -> int:
     port = 4183
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--directory", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
-    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": [], "areasW1": [], "room": []}
+    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": [], "areasW1": [], "room": [], "held": []}
     try:
         with sync_playwright() as p:
             chrome = "/usr/bin/google-chrome"
@@ -530,7 +603,7 @@ def main() -> int:
     finally:
         server.terminate()
     print(json.dumps(res))
-    return 1 if any(res[k] for k in ("pressable", "chosen", "areas", "room")) else 0
+    return 1 if any(res[k] for k in ("pressable", "chosen", "areas", "room", "held")) else 0
 
 
 if __name__ == "__main__":

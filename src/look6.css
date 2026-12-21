@@ -2081,3 +2081,26 @@
     padding-top: 2px;
   }
 }
+/* ---- L3 slice b: the punch pads (spec 9.4) are keys (8.13, three grounds). The label a key's, 500; a pad that is
+ * in (on, or ending after a tap) or held is filled with its own colour, ink, 700 (8.13, States: chosen is filled). A
+ * held pad reads as held by its fill, also before its start line (the hatched frame stays round it) and while
+ * stopped; look 3's 2 px inset ring that tells held from in becomes a 2 px ink inset outline, as 8.12's inset lines
+ * do in look 6 (no shadow). Case H1 in docs/reviews/L3.md. ---- */
+:root[data-look="6"] .tog.punchpad b {
+  font-weight: 500;
+}
+:root[data-look="6"] .tog.punchpad.on b,
+:root[data-look="6"] .tog.punchpad.held b {
+  font-weight: 700;
+}
+:root[data-look="6"] .tog.punchpad.held,
+:root[data-look="6"] .tog.punchpad.off.held:not(.pending) {
+  background-position: 0 0;
+  color: var(--ink);
+  box-shadow: none;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+:root[data-look="6"] .tog.punchpad.held.pending {
+  background: var(--c);
+}
