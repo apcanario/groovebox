@@ -38,8 +38,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots  # noqa: E402
 from shots import BAG_SEED  # noqa: E402
 
-CHECKS = r"""() => {
-  const out = { pressable: [], chosen: [], areas: [], areasBody: [] };
+CHECKS = r"""(opts = {}) => {
+  const out = { pressable: [], chosen: [], areas: [], areasBody: [], areasW1: [] };
+  const tablet = !!opts.tablet;
   const root = document.documentElement;
   const probe = (host, value, prop = 'backgroundColor') => {
     const p = document.createElement('i');
@@ -97,6 +98,18 @@ CHECKS = r"""() => {
     if (el.matches('.xy, .hlanes, #bpm, #vibe-open')) continue;  // L2 slice b: the harmony pad, a window (8.13)
     if (el.disabled) continue;  // the chosen test holds the disabled rule
     if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
+    if (el.matches('.rail .tab')) {
+      // L3 slice a: the tablet rail is the tab bar (8.13): on the body, a 1 px --led hairline drawn across it, each tab
+      // 48 px or more with its icon, its label under 700 unless it is the one shown.
+      const hl = getComputedStyle(el.closest('.rail'), '::before');
+      if (hl.content === 'none' || hl.height !== '1px' || hl.backgroundColor !== T.led) out.pressable.push(`${tag(el)}: the rail has no 1 px led hairline`);
+      if (ground(el) !== T.body) out.pressable.push(`${tag(el)}: a rail tab on ${name(ground(el))}, not body`);
+      const r = el.getBoundingClientRect();
+      if (r.height < 47.5 || r.width < 47.5) out.pressable.push(`${tag(el)}: a tab under 48 px (${r.width.toFixed(0)} x ${r.height.toFixed(0)})`);
+      if (!el.querySelector('.ic, svg')) out.pressable.push(`${tag(el)}: a tab with no icon`);
+      if (!isOn(el) && +getComputedStyle(el).fontWeight >= 700) out.pressable.push(`${tag(el)}: a tab not shown is 700`);
+      continue;
+    }
     if (el.matches('.pager button, .tabs .tab')) {
       // L1b review S5: a sub-tab or a tab of the tab bar is a text tab, not a key (8.13 States: the tab bar and
       // sub-tab lines): its row has the 1 px --led hairline, the tab is 48 px or more, has its icon, and its label is
@@ -153,6 +166,13 @@ CHECKS = r"""() => {
       for (const s of sibs) if (ground(s) !== T.track) out.chosen.push(`${tag(el)}: its other side is ${name(ground(s))}, not track`);
       continue;
     }
+    if (el.matches('.rail .tab')) {  // L3 slice a: the rail's tab shown, its orange marker (::after) and 700
+      const m = getComputedStyle(el, '::after');
+      if (m.content === 'none' || m.backgroundColor !== T.orange) out.chosen.push(`${tag(el)}: the rail's tab shown has no orange marker`);
+      if (+getComputedStyle(el).fontWeight < 700) out.chosen.push(`${tag(el)}: the rail's tab shown is not 700`);
+      for (const s of sibs) if (+getComputedStyle(s).fontWeight >= 700) out.chosen.push(`${tag(el)}: ${tag(s)} is 700 too`);
+      continue;
+    }
     if (el.matches('.tab')) {
       const m = el.parentElement.querySelector('.marker');
       const mr = m.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -203,7 +223,7 @@ CHECKS = r"""() => {
   for (const el of controls) {
     if (el.matches('#bpm')) continue;  // a readout in the transport's window, not a key of a group
     if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch: one recess, its two sides edge to edge (8.13)
-    if (el.matches('.tab')) continue;  // the tab bar: one group of keys edge to edge (see the docstring)
+    if (el.matches('.tab')) continue;  // the tab bar (and the tablet rail): one group of tabs edge to edge (see the docstring)
     if (el.matches('.pager button')) continue;  // the sub-tabs: one row of text tabs edge to edge (L1b)
     const p = el.parentElement;
     if (!groups.has(p)) groups.set(p, []);
@@ -226,14 +246,25 @@ CHECKS = r"""() => {
       const between = (x, y) => { const h = document.elementFromPoint(x, y); return h && !h.closest(CTRL) && ground(h) !== T.body; };
       const apartX = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(ra.right + g / 2, Math.max(ra.top, rb.top) + 2));
       const apartY = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(Math.max(ra.left, rb.left) + 2, ra.bottom + g / 2));
-      if (right && !apartX(right[1].left - ra.right, right[1])) out.areas.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
-      if (below && !apartY(below[1].top - ra.bottom, below[1])) out.areas.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
+      // L3 slice a, case W1: inside a whole tablet panel and in the dock's pad grid keys sit 2 px apart (look 3's
+      // spacing, so the panel keeps its fit); listed apart, not counted, as areasBody is.
+      const w1 = tablet && (a.closest('[data-whole]') || a.closest('.dock .deskgrid, .dock .nowlist'));
+      const bin = w1 ? out.areasW1 : out.areas;
+      if (right && !apartX(right[1].left - ra.right, right[1])) bin.push(`${tag(a)} and ${tag(right[0])}: ${(right[1].left - ra.right).toFixed(1)} px apart, not 6`);
+      if (below && !apartY(below[1].top - ra.bottom, below[1])) bin.push(`${tag(a)} and ${tag(below[0])}: ${(below[1].top - ra.bottom).toFixed(1)} px apart, not 6`);
     }
   }
   // Between two groups: 12 px or more of the body. The groups of the frame are the header, each block of the tab body,
   // the strip, the transport and the tab bar, top to bottom.
-  const body = dlg || shell.querySelector('main.body');
-  const blocks = (dlg ? [...dlg.children] : [shell.querySelector('.hdr'), ...[...body.children].flatMap((c) => c.matches('.layertab, .playtab, .simpletab, .insttab, [class*="tab"]') && !c.matches('.nowlist, .grid') ? [...c.children] : [c]),
+  const body = dlg || shell.querySelector(tablet ? '.inst .body' : 'main.body');
+  // L3 slice a: on a tablet the groups are read column by column (the desk: the pads' half, then the instrument's; the
+  // dock: the panel, then the dock), top to bottom: each run of blocks is checked as the phone's frame is.
+  const runs = tablet && !dlg ? [
+    [shell.querySelector('.hdr'), ...(shell.querySelector('.tablet.portrait') ? [...body.children].flatMap((c) => [...c.children]) : [])],
+    [...(shell.querySelector('.tablet.landscape') ? [shell.querySelector('.rail'), ...[...body.children].flatMap((c) => [...c.children])] : [])],
+    [...shell.querySelectorAll('.shell .pads > *, .shell .pads .deskpads > *, .shell .pads .padsbody > *')].filter((e) => !e.matches('.deskpads, .padsbody')),
+  ] : null;
+  const blocks = runs ? [] : (dlg ? [...dlg.children] : [shell.querySelector('.hdr'), ...[...body.children].flatMap((c) => c.matches('.layertab, .playtab, .simpletab, .insttab, [class*="tab"]') && !c.matches('.nowlist, .grid') ? [...c.children] : [c]),
     shell.querySelector('.secs'), shell.querySelector('.top'), shell.querySelector('.tabs')]).filter((e) => e && vis(e));
   const boxOf = (e) => {
     // A block's extent is that of what it draws (its controls and windows), not its padding.
@@ -245,15 +276,21 @@ CHECKS = r"""() => {
     return { top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)) };
   };
   let prev = null;
-  for (const b of blocks) {
+  const seq = runs ? runs.flatMap((r) => [null, ...r.filter((e) => e && vis(e))]) : blocks;
+  for (const b of seq) {
+    if (b === null) { prev = null; continue; }
     const box = boxOf(b);
     if (!box) continue;
+    if (prev && box.top < prev.box.bottom - 0.5) { prev = { el: b, box }; continue; }  // side by side, not stacked
     const inBody = prev && body.contains(prev.el) && body.contains(b);
-    if (prev && box.top - prev.box.bottom < 11.5)
+    const w1 = tablet && prev && (b.closest('[data-whole]') || b.matches('[data-whole]') || prev.el.closest('.pads.dock'));
+    if (prev && box.top - prev.box.bottom < (w1 ? 9.5 : 11.5))
       out[inBody ? 'areasBody' : 'areas'].push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups, not 12 or more`);
-    if (prev && box.top - prev.box.bottom >= 11.5) {
+    else if (w1 && prev && box.top - prev.box.bottom < 11.5) out.areasW1.push(`${tag(prev.el)} and ${tag(b)}: ${(box.top - prev.box.bottom).toFixed(1)} px between two groups (W1: 10)`);
+    if (prev && box.top - prev.box.bottom >= 9.5) {
       const y = (box.top + prev.box.bottom) / 2;
-      const hit = document.elementFromPoint(206, y);
+      const er = b.getBoundingClientRect();
+      const hit = document.elementFromPoint(tablet ? er.left + 2 : 206, y);
       if (hit && ground(hit) !== T.body && !hit.closest('.tabs')) out.areas.push(`${tag(prev.el)} and ${tag(b)}: the gap shows ${name(ground(hit))}, not body`);
     }
     prev = { el: b, box };
@@ -373,6 +410,36 @@ def each_page(page, tab: str, paged: bool):
         yield f"{tab}:{pid.split(':', 1)[1]}"
 
 
+TABLET_USE = [((1280, 800), "desk"), ((800, 1280), "dock")]
+RAIL = ["harmony", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
+
+
+def walk_tablet(browser, port: int, res: dict) -> None:
+    """L3 slice a (spec 8.13 on 9.2 and 9.3): the three use tests on the desk and the dock, both modes, with every panel
+    of the rail shown, playing in section B (Groove)."""
+    for (w, h), where in TABLET_USE:
+        pg = browser.new_page(viewport={"width": w, "height": h})
+        pg.add_init_script(BAG_SEED)
+        pg.goto(f"http://localhost:{port}/index.html#look=6")
+        pg.wait_for_function("!!window.__groovebox", timeout=10000)
+        shots.close_picker(pg)
+        pg.evaluate("window.__keeper.create()")
+        time.sleep(0.3)
+        pg.click("#play")
+        pg.click('[data-strip="1"]')
+        time.sleep(2.5)
+        for mode in ["simple", "advanced"]:
+            pg.click(f'[data-appmode="{mode}"]')
+            for t in RAIL:
+                pg.click(f'.rail [data-tab="{t}"]')
+                shots._settle(pg)
+                got = pg.evaluate(CHECKS, {"tablet": True})
+                for k, v in got.items():
+                    res[k] += [f"{where} {mode}-{t}: {x}" for x in dict.fromkeys(v)]
+        pg.click("#play")
+        pg.close()
+
+
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
@@ -385,13 +452,17 @@ def main() -> int:
     # L2 fixer (review E2): --no-room skips the room walk (it already walks 412 x 915 and 390 x 844 in one run), so a
     # second run of the three use tests at another size does not repeat it.
     no_room = "--no-room" in argv
+    # L3 slice a: --tablet also walks the desk (1280 x 800) and the dock (800 x 1280), both modes, every rail panel.
+    tablet = "--tablet" in argv
+    if tablet:
+        argv.remove("--tablet")
     if no_room:
         argv.remove("--no-room")
     root = argv[0] if argv else "dist"
     port = 4183
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--directory", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
-    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": [], "room": []}
+    res = {"pressable": [], "chosen": [], "areas": [], "areasBody": [], "areasW1": [], "room": []}
     try:
         with sync_playwright() as p:
             chrome = "/usr/bin/google-chrome"
@@ -428,6 +499,8 @@ def main() -> int:
                     shots._settle(page)
                     res["chosen"] += [f"advanced-play: {x}" for x in page.evaluate(PLAYING_COLUMN)]
             page.click("#play")
+            if tablet:
+                walk_tablet(browser, port, res)
             for w, h in [] if no_room else [(412, 915), (390, 844)]:
                 pg = browser.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(BAG_SEED)

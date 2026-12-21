@@ -1926,3 +1926,84 @@
   grid-column: 1 / span 2;
   min-width: 0;
 }
+/* The transport window (8.13, Windows; the v6 reference): one graphite window behind bpm, bar and the beat lights,
+ * between Play and record, as the phone's (L1b). On the dock the transport bar is the phone's (Play 68 px, its padding);
+ * on the desk it sits in the deck with no padding and a 56 px Play. Hidden while recording, as the phone's. */
+:root[data-look="6"] .shell.tablet .top {
+  position: relative;
+}
+:root[data-look="6"] .shell.tablet .top::before {
+  content: "";
+  position: absolute;
+  top: var(--gap);
+  bottom: 8px;
+  left: calc(var(--pad) + 68px + var(--gap));
+  right: calc(var(--pad) + 56px + var(--gap));
+  background: var(--win);
+  border-radius: var(--r6);
+  pointer-events: none;
+}
+:root[data-look="6"] .shell.tablet .deck .top::before {
+  top: 0;
+  bottom: 0;
+  left: calc(56px + var(--gap));
+  right: calc(56px + var(--gap));
+}
+:root[data-look="6"] .shell.tablet .top:has(.rec.recording)::before,
+:root[data-look="6"] .shell.tablet .top:has(.rec.finishing)::before {
+  display: none;
+}
+:root[data-look="6"] .drumwhole .drow .dial .val {
+  line-height: 1.4;
+  height: auto;
+}
+/* The desk's Drums column draws two XY pads 74 px wide: the readout goes under the top name, as look 3 puts it there
+ * (T2 slice c), so it does not sit on the bottom name. */
+:root[data-look="6"] .drumwhole .xy .rv {
+  top: 28px;
+  bottom: auto;
+}
+/* Morph in the desk's deck is 88 px wide: "morph" at 700 (on) did not fit beside its icon at the phone's padding. The
+ * padding and the gap come down and the word is 14 px, so it fits; its order (icon, word over on or off) is the
+ * phone's. */
+:root[data-look="6"] .tablet.landscape .deck .tog.morph {
+  padding: 0 6px 0 8px;
+  column-gap: 6px;
+}
+:root[data-look="6"] .tablet.landscape .deck .tog.morph b {
+  font-size: 14px;
+}
+/* The dock's strip stays under the grid's columns (spec 9.3): its tiles 2 px apart, as the grid's (W1). */
+:root[data-look="6"] .tablet.portrait .dock .secs {
+  gap: 2px;
+}
+/* The smaller tablets (the desk under 1200 px wide, the dock under 1200 px tall: 1024 x 768, 880 x 620, 768 x 1024,
+ * 600 x 960) keep look 3's spacing and side margin throughout: at 8.13's 6, 12 and 14 px their panels and pads no
+ * longer fit and controls are cut off or scroll (case W2 in docs/reviews/L3.md, carried for Pedro at H14). */
+@media (orientation: landscape) and (max-width: 1199.98px), (orientation: portrait) and (max-height: 1199.98px) {
+  :root[data-look="6"] .shell.tablet {
+    --gap: 2px;
+    --group: 10px;
+    --pad: 12px;
+  }
+  /* DROP in the deck at 1024 x 768 (115 px wide) did not hold its icon, word and four LEDs at the phone's sizes: the
+   * same parts, smaller (W2). */
+  :root[data-look="6"] .shell.tablet .deck .drop {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  :root[data-look="6"] .shell.tablet .deck .drop > svg {
+    width: 22px;
+    height: 22px;
+  }
+  :root[data-look="6"] .shell.tablet .deck .drop b {
+    font-size: 16px;
+  }
+  :root[data-look="6"] .shell.tablet .deck .drop .segs {
+    gap: 3px;
+  }
+  :root[data-look="6"] .shell.tablet .deck .drop .segs i {
+    width: 7px;
+    height: 7px;
+  }
+}
