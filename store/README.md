@@ -1,6 +1,6 @@
 # grv on Google Play
 
-Everything the Play Console asks for in the store listing, ready to paste or upload. Graphics are written by `python3 tools/make_store.py` (the icon by `tools/make_icon.py`); rerun it after the look or the shots change.
+Everything the Play Console asks for in the store listing, ready to paste or upload. The graphics are drawn by the shared media kit from `media.toml` and `tmpl/` (`npm run media:cards`), the icon by `npm run icon`. Play, Vibes, Knobs and Desk here hold older shots than `portfolio/shots/`, so a run changes those four.
 
 ## Graphics
 
