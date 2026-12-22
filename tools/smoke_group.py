@@ -20,7 +20,7 @@ GROUPS = {
     # screens and controls: every tab, panel and page, each control turned
     "pages": [["controls", "layers"], ["desk"], ["dock", "screens"]],
     # playing: switching, songs, every vibe, Morph, the harmony pad
-    "play": [["vibes"], ["core", "songs"], ["morph", "harmony"]],
+    "play": [["vibes"], ["core", "songs", "harmony"], ["morph"]],
     # sound chains: effects, additions, the Drop, and the punch pads that sit on them
     "sound": [["effects"], ["additions", "hands"], ["drop"]],
     # the low end, alone on the machine

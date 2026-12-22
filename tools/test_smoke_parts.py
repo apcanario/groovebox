@@ -232,7 +232,11 @@ class GateSteps(unittest.TestCase):
         with open(os.path.join(ROOT, ".agent", "gate.toml"), "rb") as fh:
             cls.cfg = tomllib.load(fh)
         sys.path.insert(0, os.path.join(ROOT, ".agent"))
+        import functools
+
         import gate
+
+        gate.glob_re = functools.lru_cache(maxsize=None)(gate.glob_re)  # 1,300 files against 150 globs
 
         cls.gate = gate
         cls.loaded = gate.load_config(os.path.join(ROOT, ".agent", "gate.toml"))

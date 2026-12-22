@@ -4271,7 +4271,10 @@ def stop_on_the_bar(page, failures: list) -> None:
 # can break and not all of them (.agent/gate.toml).
 def part_core(browser, page, failures: list, shot) -> None:
     # Sound and switching: the Now view, the P1b look, P2's modes, a section and three toggles landing on the bar, the
-    # master level and peak, every layer soloed, Stop.
+    # master level and peak, every layer soloed, Stop. The walks count on section A playing first, as walk_c4 left it.
+    page.evaluate("window.__groovebox.switchSection(0)")
+    if not wait_for(page, "window.__groovebox.position().section === 0", 6.0):
+        failures.append("the part's start: section A did not land")
     walk_now(page, failures)
     walk_look(page, failures)
     walk_p2(page, failures)
