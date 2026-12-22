@@ -11,6 +11,7 @@ summary = "A groovebox in my pocket: one tap starts a full groove, in any of 25 
 status = "building"
 started = 2026-11-22
 updated = 2026-12-11
+last_read = "8efc7812adefb1d58d7b99f0e6b5d2115b678385"
 
 [links]
 live = "https://apcanario.github.io/groovebox/"

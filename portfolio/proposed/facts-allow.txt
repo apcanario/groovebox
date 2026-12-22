@@ -1,0 +1,8 @@
+# Proposed lines for portfolio/facts-allow.txt, which is Pedro's file. Nothing here is in force. First run of case-refresh, 2026-12-22.
+# Each item stands in case.toml today, in text that no proposal changes, and no row of the ledger holds it.
+# In [outcome].use, Pedro's own words.
+Instagram
+# The first word of a sentence in the change "I played it, then rewrote the plan.": an ordinary word, not a name.
+Samey
+# [shows].delivery, "about 24,000 lines of TypeScript": the count at the 110th commit is 24192 (portfolio/notes.md, 2026-12-22). The text rounds it.
+about 24,000
