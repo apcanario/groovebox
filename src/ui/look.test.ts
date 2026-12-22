@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
 import indexHtml from "../../index.html?raw";
-import styleCss from "../style.css?raw";
+import { styleCss } from "./css.testkit.ts";
 import { ICON_PATHS } from "./icon-paths.ts";
 import { ICON_FOR } from "./icons.tsx";
 import { flashLevel, laneRects, playhead } from "./logic.ts";

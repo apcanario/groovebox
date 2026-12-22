@@ -92,7 +92,7 @@ Every generative pattern comes from a stored seed, so a saved jam reloads note f
 
 ## 5. Screens
 
-Vertical, flat, one thumb. Colours and type come from `src/style.css` tokens. `docs/design/layer1-tab.jpg` is the reference for look and density.
+Vertical, flat, one thumb. Colours and type come from the tokens of `design/tokens.json`. `docs/design/layer1-tab.jpg` is the reference for look and density.
 
 **Always visible**
 - **Transport bar:** play/stop, bpm, key and mood, bar counter, record.

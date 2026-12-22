@@ -8,3 +8,23 @@ The design stage works here. `<toolkit>` is a clone of `apcanario/toolkit` at th
 4. After the lock: copy `design/tokens.css`, `fonts.css` and `fonts/` into the app's page folder (`www/` in a new product), link them in `index.html`, and add the check of `toolkit/design/README.md` part 3.
 
 This file is from the template. The other files here are yours.
+
+## The tokens of groovebox (step G4, 22 Dec 2026)
+
+`design/tokens.json` (look 3, and every new name) and `design/look6/tokens.json` (look 6) are the source. `npm run tokens` writes `src/tokens.css` and `src/look6.tokens.css`; `npm run check` fails when a built file and its token file do not agree. `style.css` and `look6.css` define no custom property.
+
+**Names.** The dotted names that the two reports proposed (`color.text.bg`, `color.background.mute` and the others) are refused: they name the property that happens to use a value, and the builder prints the last part of the path as the CSS name, which code, tests and `tools/` read. Each custom property keeps its name. The tier says what it is: `primitive` for a hue, white and black; `semantic` for every name with a role.
+
+| New names | Meaning |
+|---|---|
+| `space-1` to `space-14` | Padding, margin and gap steps; the number is the px. |
+| `type-11` to `type-24` | Font sizes used more than once; the number is the px (`11-5` is 11.5). |
+| `weight-regular`, `-medium`, `-semibold`, `-bold`, `-heavy` | 400 to 800. |
+| `stroke-hair`, `-line`, `-edge` | 1, 2 and 4 px borders, outlines and inset lines. |
+| `white`, `black`, `unlit`, `unlit-alt`, `xy-dot`, `warn`, `shade` | The colours that `style.css` wrote out. |
+
+A new name holds one value in both looks. Do not override one: give a look its own name.
+
+**What stays written out.** The sizes of one part (widths, heights, grid tracks, icon sizes); `top`, `left`, `inset` and other offsets; negative spacing and spacing of 7, 11, 18 px and more; the one 3 px inset line; font sizes used once; `font-weight: 900` (once) and `100 1000` of the face; radii of 1 and 2 px; times, opacities, percentages; the `#000` of a mask (it is coverage, not a colour); `DM Sans` in `look6.css`, where `--body` is a colour.
+
+The proof that nothing changed is in `docs/archive/2026-12-22-g4-tokens/`.

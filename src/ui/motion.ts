@@ -3,7 +3,7 @@
  * custom properties on the containers that use them (MOVERS), not on the root, so a frame restyles those
  * subtrees and not the whole page (P1b review M7); the CSS turns them into transforms, opacity and
  * background position only. Display only: nothing here schedules sound, and under load the loop simply
- * drops frames. The root's own values (style.css) are the stopped ones.
+ * drops frames. The root's own values (design/tokens.json) are the stopped ones.
  *
  * Properties set every frame:
  * - `--p16`: the playhead in sixteenths of the bar (0..16), -1 when stopped

@@ -1,0 +1,127 @@
+:root {
+  --coral: #ff6b6b;
+  --orange: #f4a261;
+  --teal: #2a9d8f;
+  --blue: #457b9d;
+  --purple: #9b5de5;
+  --yellow: #e9c46a;
+  --white: #fff;
+  --black: #000;
+  --bg: #0a0a0c;
+  --card: #18181d;
+  --line: #26262d;
+  --grid: #1f1f25;
+  --text: #f2f2f4;
+  --dim: #8d8d99;
+  --mute: #4a4a55;
+  --body: "DM Sans", sans-serif;
+  --hit: 48px; /** smallest touch target */
+  --rowhead: 76px; /** the Play grid's row labels, and the strip's indent under them */
+  --pad: 12px; /** side margin of the frame */
+  --r: 3px; /** every tile, button, chip and pad */
+  --gap: 2px; /** tiles in a group: one panel */
+  --group: 10px; /** between groups */
+  --p16: -1; /** Motion (src/ui/motion.ts): playhead in steps, fraction of the bar, fraction of the beat. */
+  --p: 0;
+  --beat: 0;
+  --unlit: #2c2c34;
+  --unlit-alt: #2a2a31;
+  --xy-dot: #34343e;
+  --warn: #ff8a7a;
+  --shade: rgba(0, 0, 0, 0.6);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --type-11: 11px;
+  --type-11-5: 11.5px;
+  --type-12: 12px;
+  --type-12-5: 12.5px;
+  --type-13: 13px;
+  --type-14: 14px;
+  --type-15: 15px;
+  --type-16: 16px;
+  --type-17: 17px;
+  --type-19: 19px;
+  --type-20: 20px;
+  --type-22: 22px;
+  --type-24: 24px;
+  --stroke-hair: 1px;
+  --stroke-line: 2px;
+  --stroke-edge: 4px;
+}
+.sec {
+  --c: var(--teal);
+}
+.tile {
+  --f: 0;
+}
+.chip {
+  --c: var(--chip, var(--purple));
+}
+.chordtab {
+  --chip: var(--yellow);
+}
+.xy {
+  --hd: 48px;
+}
+.tabs {
+  --ti: 0;
+}
+.drumseq .cell {
+  --c: var(--coral);
+}
+.vibe {
+  --c: var(--coral);
+}
+.drop {
+  --p: 0;
+  --c: var(--yellow);
+  --hc: var(--yellow);
+}
+.drop.on.pending {
+  --hc: var(--bg);
+}
+.tablet.landscape {
+  --rowhead: clamp(124px, 12vw, 160px);
+  --perform: 68px;
+  --punch: var(--perform);
+}
+.tablet.portrait {
+  --rowhead: clamp(124px, 17vw, 160px);
+  --punch: 56px;
+  --dockrow: clamp(48px, 4.7vh, 64px);
+}
+@media (max-height: 999.98px) {
+  .tablet.portrait {
+    --punch: 48px;
+  }
+}
+.drumwhole .xypair .xy {
+  --hd: 30px;
+}
+.hstop {
+  --c: var(--teal);
+}
+.hchips .chip {
+  --c: var(--teal);
+}
+.hchips .chip.latch {
+  --c: var(--yellow);
+}
+@media (min-width: 1280px) {
+  .tablet.landscape .pads > * {
+    --deskcol: var(--deskcolp);
+  }
+}

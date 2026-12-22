@@ -9,6 +9,6 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === "single" ? [viteSingleFile()] : [],
   // Unit tests read the stylesheets as text (look.test.ts, look6.test.ts): without the include vitest gives a ?raw CSS
   // import as an empty string (L1 review M1: tried, six look6 tests failed on an empty stylesheet).
-  test: { css: { include: [/style\.css/, /look6\.css/] } },
+  test: { css: { include: [/style\.css/, /look6\.css/, /tokens\.css/] } },
   build: { target: "es2022", chunkSizeWarningLimit: 1200 },
 }));

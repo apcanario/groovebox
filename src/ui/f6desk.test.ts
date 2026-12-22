@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import css from "../style.css?raw";
+import { styleCss as css } from "./css.testkit.ts";
 import { STYLES, vibeSong } from "../music/styles.ts";
 import { WIDE_WEIGHT, harmonyLanes } from "../music/harmony.ts";
 import { scalePitchClasses } from "../music/scales.ts";

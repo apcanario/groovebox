@@ -1,11 +1,11 @@
-P12 (the shared pipeline): DONE_WITH_CONCERNS
-Ran in: C-cloud, one worker session
-Did: the toolkit's pipeline at v0.26.1: guard, gate, board, template, release files. The smoke is 28 parts, and a change runs `check` and the step that it can break. One pull request from `restructure/P12`; the merge deploys (one console line in the app).
-Evidence: docs/CHANGELOG.md, 22 Dec 2026; docs/reviews/P12-gate.md. The check `gate` on the pull request ran every row step.
-Not verified: the new nightly workflow (it runs after the merge); the release path (no release was opened); the APK build of this change; how it sounds.
+G4 (CSS values from token files): DONE_WITH_CONCERNS
+Ran in: C-cloud, one builder session with one fresh reviewer
+Did: both looks take their values from `design/tokens.json` and `design/look6/tokens.json`; `check` compares the built CSS. No visible change. One pull request from `restructure/G4`; the merge deploys.
+Evidence: docs/CHANGELOG.md, 22 Dec 2026; docs/archive/2026-12-22-g4-tokens/proof.txt.
+Not verified: the full smoke (`npm run smoke`) before the merge; tablet portrait, the sheets and motion-on states in the computed-style capture (the rule comparison covers their rules); the APK build.
 Rulings: in the changelog entry.
 For Pedro: (1) merge the pull request. (2) On the laptop, once, from a clone of apcanario/toolkit: `sh guard/ruleset.sh --apply groovebox`. (3) `python3 .agent/board.py next` shows the rest, one at a time; first H14, look 6.
-NEXT: the first ready item, `python3 .agent/board.py next --agent`: the lab's fallback box. L4 (bundle 24) starts when H14 has `look approved`.
+For Pedro: (1) merge the pull request. (2) `python3 .agent/board.py next` shows the rest, one at a time; first H14, look 6.
 Where: C-cloud | Model: Sonnet main chat, Opus agents (docs/RUN.md 1) | Other place: none named in this repo
 Paste:
   Clone apcanario/groovebox (shallow, push access).

@@ -1,4 +1,4 @@
-/** Names, colours and tab icons. Colours are the tokens of src/style.css. */
+/** Names, colours and tab icons. Colours are the tokens of design/tokens.json. */
 import type { InstrumentId } from "../engine/song.ts";
 import { Icon, type IconThing } from "./icons.tsx";
 

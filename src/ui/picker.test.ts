@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import css from "../style.css?raw";
+import { styleCss as css } from "./css.testkit.ts";
 import { STYLES, TOP_FOURTEEN, TOP_IDS, STYLE_IDS, vibeBpmRange, vibeStart } from "../music/styles.ts";
 import type { Song } from "../engine/song.ts";
 import type { Ctx } from "./App.tsx";
