@@ -47,16 +47,13 @@ function specTokens(): Map<string, string> {
   return out;
 }
 
-/** The first built block (src/look6.tokens.css): the :root of look 6. */
-const block = (): string => /:root\[data-look="6"\] \{([\s\S]*?)\n\}/.exec(look6Css)?.[1] ?? "";
 /** src/look6.css alone, without comments: no token block, so no colour. */
 const outside = (): string => look6Rules.replace(/\/\*[\s\S]*?\*\//g, "");
 const noComments = (): string => look6Css.replace(/\/\*[\s\S]*?\*\//g, "");
 
-function cssTokens(): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const m of block().matchAll(/(--[a-z]+):\s*(#[0-9a-f]+);/g)) out.set(m[1], m[2].trim());
-  return out;
+/** Every declaration of a colour in look 6, built blocks and rules: [name, value]. */
+function colourDecls(): [string, string][] {
+  return [...noComments().matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m): [string, string] => [m[1], m[2].trim()]).filter(([, v]) => /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?:white|black)\b/i.test(v));
 }
 
 /** WCAG 2 relative luminance and contrast ratio. */
@@ -99,7 +96,8 @@ describe("tokens (spec 8.13)", () => {
     );
   });
   it("src/look6.tokens.css defines exactly the colour tokens of 8.13 with their values", () => {
-    expect(Object.fromEntries(cssTokens())).toEqual(Object.fromEntries(specTokens()));
+    expect(colourDecls().length).toBe(specTokens().size); // none twice
+    expect(Object.fromEntries(colourDecls())).toEqual(Object.fromEntries(specTokens()));
   });
   it("no colour appears outside the token block: no hex, rgb( or hsl(", () => {
     const rest = outside();

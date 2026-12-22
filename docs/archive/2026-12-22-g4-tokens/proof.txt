@@ -1,0 +1,45 @@
+Step G4, 22 Dec 2026. Proof that the move to tokens changes nothing that renders.
+Tools: tokens/capture.mjs of apcanario/toolkit (main, 22 Dec); cap.sh, states.mjs, static.py in this folder.
+12 screens (play, vibe picker, play running, play Advanced, chords, drums, bass, synth, layer 1, layer 2, mix, lab),
+looks 3 and 6, at 375x812 and 1280x800: 48 captures, 96 files (computed styles with pseudo-elements, and a PNG).
+The app's motion switch is off in every state: with motion on, main against main differed in 15 of 96 files.
+At 1280x800 there is no Play tab and no layer 2 tile; those taps are skipped (the screen is the desk).
+
+== main against main
+EQUAL, 96 files
+== main against the branch
+EQUAL, 96 files
+== control: the branch with --space-6 at 7px (one px), states play, drums, mix
+DIFFERENT, 24 of 24 files
+  1280-look3-drums.png: pixels differ
+  1280-look3-drums.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  1280-look3-mix.png: pixels differ
+  1280-look3-mix.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  1280-look3-play.png: pixels differ
+  1280-look3-play.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  1280-look6-drums.png: pixels differ
+  1280-look6-drums.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  1280-look6-mix.png: pixels differ
+  1280-look6-mix.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  1280-look6-play.png: pixels differ
+  1280-look6-play.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  375-look3-drums.png: pixels differ
+  375-look3-drums.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  375-look3-mix.png: pixels differ
+  375-look3-mix.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  375-look3-play.png: pixels differ
+  375-look3-play.txt: 5 BUTTON#new-jam: column-gap:6px -> column-gap:7px
+  375-look6-drums.png: pixels differ
+  375-look6-drums.txt: 6 BUTTON#new-jam: padding-inline-end:6px -> padding-inline-end:7px
+  375-look6-mix.png: pixels differ
+  375-look6-mix.txt: 6 BUTTON#new-jam: padding-inline-end:6px -> padding-inline-end:7px
+  375-look6-play.png: pixels differ
+  375-look6-play.txt: 6 BUTTON#new-jam: padding-inline-end:6px -> padding-inline-end:7px
+
+static.py: every CSS rule of main against the branch, with the new names' values put in
+old-style.css: 620 rules before, 620 after, 0 differ; 47 custom properties in 19 blocks before, 0 blocks differ, block order same; new names in this file: 38
+old-look6.css: 386 rules before, 386 after, 0 differ; 56 custom properties in 17 blocks before, 0 blocks differ, block order same; new names in this file: 0
+
+planted: --space-6 7px by hand in src/tokens.css, in a copy
+static.py: 22 rules of style.css differ
+npm run check: src/tokens.css is not what design/tokens.json gives (the file has "--space-6: 7px;")

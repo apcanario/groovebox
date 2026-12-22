@@ -59,8 +59,6 @@
 :root[data-look="6"] .modesw .btn.on {
   outline: none;
 }
-/* An instrument's On switch: teal for On (8.13, States), not the instrument's colour. A solid fill: the wipe is slice c's. */
-/* Slice c (motion): the teal rides on --c, so the On fill arrives with style.css's quick wipe, in teal (case 9). */
 /* No travelling band: look 6 has no gradient but the hatch and the dot grid (8.13, Motion replaces 8.12's band). */
 :root[data-look="6"].running .sec.playing:not(.pending)::before,
 :root[data-look="6"].running .tile.on:not(.pending)::before,
@@ -1596,8 +1594,6 @@
 }
 
 /* ---- L2 slice c (states and motion, 8.13 States and Motion) ---- */
-/* Morph on is teal (8.13: teal for On; L1's Morph and Harmony rule). Morph's markup sets --c to purple inline, so the
- * look-6 value needs !important, as the On switch's (.tog[data-toggle]) does. */
 /* Motion off (the Still switch or reduce-motion): the DROP's fill steps once a bar, with its LEDs, and does not creep
  * with the playhead. The build shows the bars begun (half at the first of two), the wind-down the bars left. */
 :root[data-look="6"].still .drop.build .dfill {
@@ -2010,7 +2006,7 @@
     top: 12px;
     bottom: 12px;
   }
-    /* The dock's grid or lanes and the strip under it: keys 6 px apart (8.13), the strip still under the grid's columns
+  /* The dock's grid or lanes and the strip under it: keys 6 px apart (8.13), the strip still under the grid's columns
    * (spec 9.3) as both take the same gap (L3 fixer, review S2). */
   :root[data-look="6"] .tablet.portrait .dock .deskgrid,
   :root[data-look="6"] .tablet.portrait .dock .nowlist,

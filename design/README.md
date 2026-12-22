@@ -25,6 +25,6 @@ This file is from the template. The other files here are yours.
 
 A new name holds one value in both looks. Do not override one: give a look its own name.
 
-**What stays written out.** The sizes of one part (widths, heights, grid tracks, icon sizes); `top`, `left`, `inset` and other offsets; negative spacing and spacing of 7, 11, 18 px and more; font sizes used once; `font-weight: 900` (once) and `100 1000` of the face; radii of 1 and 2 px; times, opacities, percentages; the `#000` of a mask (it is coverage, not a colour); `DM Sans` in `look6.css`, where `--body` is a colour.
+**What stays written out.** The sizes of one part (widths, heights, grid tracks, icon sizes); `top`, `left`, `inset` and other offsets; negative spacing and spacing of 7, 11, 18 px and more; the one 3 px inset line; font sizes used once; `font-weight: 900` (once) and `100 1000` of the face; radii of 1 and 2 px; times, opacities, percentages; the `#000` of a mask (it is coverage, not a colour); `DM Sans` in `look6.css`, where `--body` is a colour.
 
 The proof that nothing changed is in `docs/archive/2026-12-22-g4-tokens/`.

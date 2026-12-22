@@ -34,6 +34,9 @@ full = "sh -c 'npm run check' check"
 
 # docs that a test reads by path: a change there is not docs-only
 [unit.map]
+# step G4: check compares the built token blocks with these two, so a change of one alone must run it
+"design/tokens.json" = ["design/tokens.json"]
+"design/look6/tokens.json" = ["design/look6/tokens.json"]
 "docs/SPEC.md" = ["docs/SPEC.md"]
 "backlog/*-c60-*.md" = ["src/music/w1Harness.test.ts"]
 ".agent/gate.toml" = ["tools/test_smoke_parts.py"]

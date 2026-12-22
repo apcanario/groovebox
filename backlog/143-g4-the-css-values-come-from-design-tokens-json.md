@@ -7,7 +7,7 @@ blocked_by: []
 touches:
 needs_pedro:
 place: C-cloud
-model: opus
+model:
 done_when: the built files match the token files in check; computed styles of 12 screens, 2 widths, both looks equal before and after
 claim:
 closed: 2026-12-22

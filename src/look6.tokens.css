@@ -33,7 +33,7 @@
   --pad: var(--side6);
 }
 :root[data-look="6"] .tog[data-toggle] {
-  --c: var(--teal) !important;
+  --c: var(--teal) !important; /** An instrument's On switch: teal for On (8.13, States), not the instrument's colour. A solid fill: the wipe is slice c's. Slice c (motion): the teal rides on --c, so the On fill arrives with style.css's quick wipe, in teal (case 9). */
 }
 :root[data-look="6"] .drop {
   --c: var(--orange);
@@ -53,7 +53,7 @@
   --c: var(--teal) !important; /** Mix, Morph page: the five switches are On switches, so teal for On (8.13, States), as Morph on Play; not Layer 1's purple. */
 }
 :root[data-look="6"] .tog.morph {
-  --c: var(--teal) !important;
+  --c: var(--teal) !important; /** Morph on is teal (8.13: teal for On; L1's Morph and Harmony rule). Morph's markup sets --c to purple inline, so the look-6 value needs !important, as the On switch's (.tog[data-toggle]) does. */
 }
 :root[data-look="6"] .shell.tablet .inst [data-whole] {
   --gap: 2px; /** A whole panel on a tablet (spec 9.2, 9.3; T2's PAGELESS sizes) keeps look 3's spacing inside it, keys 2 px apart and groups 10 px, and so does the dock's pad grid and its group gaps: at 8.13's 6 and 12 px the Layer panels at 1280 x 800 and Bass, Synth and Mix on the dock at 800 x 1280 no longer fit and fall to pages, which would change what the panel does (a reskin changes no behaviour). Case W1 in docs/reviews/L3.md, carried for Pedro at H14. */
