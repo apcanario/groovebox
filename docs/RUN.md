@@ -11,10 +11,18 @@ Pedro may add a third line starting `Notes:` with what he heard on the phone.
 
 **A row marked "Fable chat" in the backlog (a V row) is never worked from this starter.** A chat that finds one as the next open row builds nothing, says so in one line and gives that row's own prompt (section 5, Next). V rows run first: no bundle after an open V row is started.
 
+## Against the shared process
+
+`AGENTS.md` opens with the shared process (`apcanario/personal-assistant-vault`, `system/pipeline/`). Where it and this repo's rules differ, this repo's rules win:
+
+- **The full smoke.** Router rule 7 says agents never run `commands.full`. Here the main chat runs `npm run check` and `npm run smoke` at the close of each row (section 4) and the player runs them at the close of a bundle (4b). Builders, reviewers and fixers never run the full smoke.
+- **Stages.** A row is worked by the slices, agents and budgets of sections 1 to 4d, not by the stage list of the manifest.
+- **Models and places.** The main chat and the agents run on the models that section 1 and the starter name.
+
 ## 1. The main chat is thin
 
 - It runs on Sonnet 5.5. It records the model it actually ran as.
-- It reads `CLAUDE.md`, this file, and the rows of the bundle in `docs/BACKLOG.md`. It does not read source files, the spec or review reports.
+- It reads `AGENTS.md`, this file, and the rows of the bundle in `docs/BACKLOG.md`. It does not read source files, the spec or review reports.
 - One chat works one whole bundle, row by row, in order.
 - It launches agents one at a time, each a fresh Agent on model `opus`, and reads only each agent's reply (six lines at most) and the output of the scripts.
 - Scripts judge the result, not the chat: `npm run check` and `npm run smoke`. The smoke runs in parts (`PARTS` in `tools/smoke.py`: thirteen: core, vibes, additions, effects, drop-1 to drop-6 (four vibes each), kick, morph, cost; morph plays ten minutes of Ambient), each in its own browser, in order, and passes only when every part is green. Each part that passes is recorded in `.smoke-ledger.json` against its own fingerprint: a hash of the files and check code that part exercises (`python3 tools/smoke_parts.py --files <name>` lists them); a failed or killed part leaves no record. If a restart kills the smoke, run `npm run smoke` again: it skips every part still green on its own fingerprint and reruns the rest, so a change reruns only the parts whose files it touched. `npm run smoke -- --fresh` ignores the ledger. `tools/smoke_parts.py` fails the smoke if a check sits in no part. The full smoke runs once per row, by the main chat at close (section 4). Run one smoke at a time.
@@ -42,9 +50,9 @@ For each row of the bundle, in order:
 
 **Slices.** A row is worked as slices of 45 minutes or less of work (for example a engine, b UI, c the Done-when tests), each a commit with its own tests. Before the first builder the chat splits the row into slices in its notes. It launches one fresh builder per slice, each slice's prompt naming the previous commit. Builders commit every 15 minutes, so a restart loses little.
 
-**Builder.** Prompt it with: the row id and slice; the previous commit; "read `CLAUDE.md`, `docs/SPEC.md` and row <id> in `docs/BACKLOG.md`, then build slice <x> in full"; the notes and carried items that apply; "run `npm run check` and the smoke part(s) your change touches until they pass, commit on `main` every 15 minutes without pushing, reply in six lines or fewer: what was built, what was left out and why".
+**Builder.** Prompt it with: the row id and slice; the previous commit; "read `AGENTS.md`, `docs/SPEC.md` and row <id> in `docs/BACKLOG.md`, then build slice <x> in full"; the notes and carried items that apply; "run `npm run check` and the smoke part(s) your change touches until they pass, commit on `main` every 15 minutes without pushing, reply in six lines or fewer: what was built, what was left out and why".
 
-**Reviewer.** A new agent that has not seen the build. Prompt it with: the row id and the commit before the first slice; "read `CLAUDE.md`, `docs/SPEC.md` and the row, then review `git diff <base>..HEAD` against them; run `npm run check` and the smoke part(s) the diff touches; write `docs/reviews/<row>.md` listing every finding as error, should-fix or minor, each with file, line and the fix; end with a verdict: pass, fix or rebuild; change no source file; reply in six lines or fewer with the verdict and the counts". The reviewer looks hardest at: anything in the row's Done-when list that is not true, spec rules broken (section 7 above all), stuck notes and clicks on parameter changes, controls smaller than 48 px, logic without tests.
+**Reviewer.** A new agent that has not seen the build. Prompt it with: the row id and the commit before the first slice; "read `AGENTS.md`, `docs/SPEC.md` and the row, then review `git diff <base>..HEAD` against them; run `npm run check` and the smoke part(s) the diff touches; write `docs/reviews/<row>.md` listing every finding as error, should-fix or minor, each with file, line and the fix; end with a verdict: pass, fix or rebuild; change no source file; reply in six lines or fewer with the verdict and the counts". The reviewer looks hardest at: anything in the row's Done-when list that is not true, spec rules broken (section 7 above all), stuck notes and clicks on parameter changes, controls smaller than 48 px, logic without tests.
 
 **Fixer.** A new agent. "Read `docs/reviews/<row>.md` and apply every finding, minor ones included; where a finding is wrong, say why in the report instead; run `npm run check` and the smoke part(s) your change touches until they pass; commit; reply in six lines or fewer."
 
@@ -62,14 +70,15 @@ For each row of the bundle, in order:
 
 1. The chat runs `npm run check` and the full smoke (`npm run smoke`) itself, once per row; the ledger skips parts already green on their own fingerprints. Both must pass. In bundle 11g the chat also runs `npm run knobs` and `npm run table` beside `check`, and both must pass (the bundle's rules in `docs/BACKLOG.md`). The smoke is run in the foreground and polled until it ends, or by one fresh agent whose whole job it is; never detached: a process the chat leaves running dies a few minutes after its reply (bundle 11e lost two full smokes that way). A close can take 80 minutes of polling; if a restart kills it, run it again and the ledger keeps the green parts.
 2. Update `docs/BACKLOG.md`: move the row to Done. Add anything found but not fixed to **Carried**, with the row it belongs to.
-3. Update `README.md` as `CLAUDE.md` says: what the app does today, and the status table. A row that changes anything stated in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md.
+3. Update `README.md` as `AGENTS.md` says: what the app does today, and the status table. A row that changes anything stated in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md.
 4. Add the row to `docs/CHANGELOG.md`: date, row, models that ran, what changed, script results, choices taken.
+   Close of a row: write `docs/NEXT.md`.
 5. Commit and push `main`. Check the Pages deploy if the session can see it; if it cannot, say it is unverified.
 6. Start the next row of the bundle. Each row is pushed before the next begins.
 
 ## 4b. Close the bundle
 
-After the last row of the bundle is pushed, one more fresh agent, the **player**, checks the bundle as a whole on the final build. Prompt it with: the rows of the bundle; "read `CLAUDE.md`, the spec sections the bundle names and those rows; build; run `npm run check`, the full `npm run smoke` (the ledger skips parts already green) and, once it exists, `python3 tools/shots.py`; then go through every Done-when line of every row in the bundle again and say for each whether it is true now, looking at the screenshots for anything a script cannot judge (cut-off or wrapped text, a control under 48 px, a screen that differs from `docs/design/look/`); check that `README.md` describes what the app does now; write `docs/reviews/bundle-<n>.md` with every finding; change no source file; reply in six lines or fewer".
+After the last row of the bundle is pushed, one more fresh agent, the **player**, checks the bundle as a whole on the final build. Prompt it with: the rows of the bundle; "read `AGENTS.md`, the spec sections the bundle names and those rows; build; run `npm run check`, the full `npm run smoke` (the ledger skips parts already green) and, once it exists, `python3 tools/shots.py`; then go through every Done-when line of every row in the bundle again and say for each whether it is true now, looking at the screenshots for anything a script cannot judge (cut-off or wrapped text, a control under 48 px, a screen that differs from `docs/design/look/`); check that `README.md` describes what the app does now; write `docs/reviews/bundle-<n>.md` with every finding; change no source file; reply in six lines or fewer".
 
 - **Look rows** (from 20 Dec 2026, Pedro, H13): the reviewer and the player of every look row compare each screen to its JPEG in `docs/design/look/` side by side at 2x, list every difference, and attach the picture; a screen with no JPEG is compared to the nearest one, and the review says which. A difference closes only as fixed or as "content, not style" with a reason.
 - Any finding goes to a fixer agent as in section 3, then the chat runs both scripts again and pushes.

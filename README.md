@@ -190,6 +190,6 @@ Each row of the backlog is built by a thin Sonnet chat that launches three fresh
 | `docs/design/` | Mockups the screens are built from. |
 | `docs/reviews/` | Each row's review report. |
 | `docs/archive/` | Plans and mockups as they were when each phase was designed. |
-| `CLAUDE.md` | Standing rules for any chat working in this repo. |
+| `AGENTS.md` | Standing rules for any chat working in this repo (`CLAUDE.md` imports it). |
 
 Landed: plan
