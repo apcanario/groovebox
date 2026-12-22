@@ -5,24 +5,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import source from "./background.ts?raw";
 
-const h = vi.hoisted(() => {
-  const anything: unknown = new Proxy(function () {}, {
-    get: (_t, k) => (k === "then" ? undefined : anything),
-    apply: () => anything,
-  });
-  const transport = {
-    state: "stopped" as "started" | "stopped",
-    ticks: 0,
-    PPQ: 192,
-    bpm: { value: 120, rampTo: () => undefined },
-    start() {
-      this.state = "started";
-    },
-    stop() {
-      this.state = "stopped";
-    },
-    scheduleRepeat: () => 0,
-  };
+const h = await vi.hoisted(async () => {
+  const { fakeClock } = await import("../engine/fakes.testkit.ts");
   // G6 review S2: the raw context's state, suspend and resume, as the engine's sleep and wake use them.
   const raw = {
     state: "running" as "running" | "suspended",
@@ -36,20 +20,11 @@ const h = vi.hoisted(() => {
       this.state = "running";
     },
   };
-  const ctx = { currentTime: 0, sampleRate: 48000, rawContext: raw, latencyHint: "balanced" };
   const recorders: { stops: number; resolve: (t: unknown) => void }[] = [];
-  return { anything, transport, ctx, recorders };
+  return { ...fakeClock(raw), recorders };
 });
 
-vi.mock("tone", () => ({
-  setContext: () => undefined,
-  Context: class {},
-  start: async () => undefined,
-  getContext: () => h.ctx,
-  getTransport: () => h.transport,
-  getDraw: () => ({ schedule: () => undefined }),
-  now: () => h.ctx.currentTime,
-}));
+vi.mock("tone", () => h.tone);
 
 vi.mock("../engine/audio.ts", () => ({ Graph: { build: async () => h.anything } }));
 

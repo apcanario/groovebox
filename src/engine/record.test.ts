@@ -4,41 +4,15 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => {
-  // Any property is a no-op function returning the same proxy: stands in for the audio graph.
-  const anything: unknown = new Proxy(function () {}, {
-    get: (_t, k) => (k === "then" ? undefined : anything),
-    apply: () => anything,
-  });
-  const transport = {
-    state: "stopped" as "started" | "stopped",
-    ticks: 0,
-    PPQ: 192,
-    bpm: { value: 120, rampTo: () => undefined },
-    start() {
-      this.state = "started";
-    },
-    stop() {
-      this.state = "stopped";
-    },
-    scheduleRepeat: () => 0,
-  };
-  const ctx = { currentTime: 0, sampleRate: 48000, rawContext: {}, latencyHint: "balanced" };
+const h = await vi.hoisted(async () => {
+  const clock = (await import("./fakes.testkit.ts")).fakeClock();
   type Settle = { resolve: (t: unknown) => void; reject: (e: Error) => void };
   const recorders: { stops: number; settle: Settle }[] = [];
   const tap = { fail: false };
-  return { anything, transport, ctx, recorders, tap };
+  return { ...clock, recorders, tap };
 });
 
-vi.mock("tone", () => ({
-  setContext: () => undefined,
-  Context: class {},
-  start: async () => undefined,
-  getContext: () => h.ctx,
-  getTransport: () => h.transport,
-  getDraw: () => ({ schedule: () => undefined }),
-  now: () => h.ctx.currentTime,
-}));
+vi.mock("tone", () => h.tone);
 
 vi.mock("./audio.ts", () => ({ Graph: { build: async () => h.anything } }));
 

@@ -5,61 +5,16 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => {
-  const anything: unknown = new Proxy(function () {}, {
-    get: (_t, k) => (k === "then" ? undefined : k === Symbol.toPrimitive ? () => 0 : anything),
-    apply: () => anything,
-  });
-  const tick: { fn: ((time: number) => void) | null } = { fn: null };
-  const transport = {
-    state: "stopped" as "started" | "stopped",
-    ticks: 0,
-    PPQ: 192,
-    bpm: { value: 120, rampTo: () => undefined, setValueAtTime: () => undefined },
-    start() {
-      this.state = "started";
-    },
-    stop() {
-      this.state = "stopped";
-    },
-    scheduleRepeat: (fn: (time: number) => void) => {
-      tick.fn = fn;
-      return 0;
-    },
-  };
-  const ctx = { currentTime: 0, sampleRate: 48000, rawContext: {}, latencyHint: "balanced" };
-  const draw: (() => void)[] = [];
-  return { anything, transport, ctx, tick, draw };
-});
+const h = await vi.hoisted(async () => (await import("./fakes.testkit.ts")).fakeClock());
 
-vi.mock("tone", () => ({
-  setContext: () => undefined,
-  Context: class {},
-  start: async () => undefined,
-  getContext: () => h.ctx,
-  getTransport: () => h.transport,
-  getDraw: () => ({ schedule: (fn: () => void) => void h.draw.push(fn) }),
-  now: () => h.ctx.currentTime,
-}));
-
+vi.mock("tone", () => h.tone);
 vi.mock("./audio.ts", () => ({ Graph: { build: async () => h.anything } }));
 
 import { Engine } from "./index.ts";
 import { vibeSong, vibeStart } from "../music/styles.ts";
 import { tapPlay } from "../ui/logic.ts";
 
-/** The scheduler's callback, `n` steps, a lookahead ahead of the clock; what it hands the screen waits in `h.draw`. */
-function steps(n: number): void {
-  for (let i = 0; i < n; i++) {
-    h.ctx.currentTime += 0.125;
-    h.tick.fn!(h.ctx.currentTime + 0.1);
-  }
-}
-
-/** The screen's frame: run what Draw holds. */
-function frame(): void {
-  for (const fn of h.draw.splice(0)) fn();
-}
+const { steps, frame } = h;
 
 /** What the button shows, as the app reads it: the last state onRunning told. */
 async function engineWithButton(): Promise<{ e: Engine; shown: () => boolean; heard: () => boolean }> {
