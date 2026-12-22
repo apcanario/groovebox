@@ -1,0 +1,73 @@
+# Gate config for toolkit/gate (v0.8.0, commit cbe32406ccfca3fe1d758e15e541e1f42e0e77ec). Paths are from the repo root.
+# The unit step is `npm run check`; a smoke step is one part of tools/smoke.py. The nightly runs all of them.
+# `npm run smoke` and its .smoke-ledger.json are unchanged and stay the close of a row (docs/RUN.md).
+
+[gate]
+docs = ["**/*.md", "docs/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**"]
+# Empty on purpose: no file forces every part in a row gate. CLAUDE.md: the full smoke runs at close.
+force = []
+# a change here runs `npm run check`; the docs listed are files a unit test reads
+source = ["src/**", "tools/**", "index.html", "public/**", "package.json", "package-lock.json", "vite.config.ts",
+  "tsconfig.json", "docs/SPEC.md", "docs/BACKLOG.md", "docs/reviews/melody-table.md", "docs/reviews/M1-before.md",
+  "docs/reviews/F3-before.md", "docs/reviews/F3-after.md", "docs/reviews/F4-after.md"]
+shared = ["index.html", "public/**", "tools/*.py"]
+
+[unit]
+# `check` type-checks, runs vitest, the tools tests, the build and the offline check. The `sh -c` drops the file names
+# the gate appends, so a change always runs the whole of it (CLAUDE.md: it must pass before any commit).
+related = "sh -c 'npm run check' check"
+full = "sh -c 'npm run check' check"
+
+# docs that a test reads by path: a change there is not docs-only
+[unit.map]
+"docs/SPEC.md" = ["docs/SPEC.md"]
+"docs/BACKLOG.md" = ["docs/BACKLOG.md"]
+"docs/reviews/melody-table.md" = ["docs/reviews/melody-table.md"]
+"docs/reviews/M1-before.md" = ["docs/reviews/M1-before.md"]
+"docs/reviews/F3-before.md" = ["docs/reviews/F3-before.md"]
+"docs/reviews/F3-after.md" = ["docs/reviews/F3-after.md"]
+"docs/reviews/F4-after.md" = ["docs/reviews/F4-after.md"]
+
+[smoke]
+build = "npx vite build"
+command = "sh -c 'python3 tools/smoke.py dist --part \"$GROOVEBOX_SMOKE_PART\"'"
+parts_env = "GROOVEBOX_SMOKE_PART"
+# PARTS in tools/smoke.py, in its order
+parts = ["core", "vibes", "additions", "effects", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6",
+  "kick", "morph", "cost"]
+default = ["core"]
+default_for = ["src/**", "index.html", "public/**", "package.json", "package-lock.json", "vite.config.ts",
+  "tsconfig.json"]
+timeout_minutes = 45
+
+# changed file -> the part nearest it (CLAUDE.md). Anything else in default_for runs `core`.
+[smoke.map]
+"src/**/*.test.ts" = []
+"src/**/*.test.tsx" = []
+"src/**/*.testkit.ts" = []
+"src/engine/drop.ts" = ["drop-1"]
+"src/music/drop.ts" = ["drop-1"]
+"src/ui/drop.tsx" = ["drop-1"]
+"src/engine/bassRun.ts" = ["drop-5"]
+"src/engine/kick.ts" = ["kick"]
+"src/music/kick.ts" = ["kick"]
+"src/ui/tabs/kick.tsx" = ["kick"]
+"src/music/morph.ts" = ["morph"]
+"src/ui/morph.tsx" = ["morph"]
+"src/engine/fx.ts" = ["effects"]
+"src/music/effects.ts" = ["effects"]
+"src/ui/tabs/fx.tsx" = ["effects"]
+"src/styles/**" = ["vibes"]
+"src/data/patches/**" = ["additions"]
+"tools/smoke.py" = ["core"]
+"tools/shots.py" = ["core"]
+"tools/mp3check.py" = ["core"]
+"tools/dropcheck.py" = ["drop-1"]
+"tools/basscheck.py" = ["drop-5"]
+"tools/morphcheck.py" = ["morph"]
+"tools/kickcheck.py" = ["kick"]
+
+[quarantine]
+# a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md)
+parts = []
+tests = []
