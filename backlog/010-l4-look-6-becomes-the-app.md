@@ -3,7 +3,7 @@ id: 010-l4-look-6-becomes-the-app
 type: code
 size: M
 state: ready
-blocked_by: [009-d12-melody-before-the-harmony-pad]
+blocked_by: [009-h14-approve-look-6-or-not]
 touches:
 needs_pedro:
 place: C-cloud

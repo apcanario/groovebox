@@ -156,7 +156,7 @@ npm run dev      # local server
 npm run check    # type-check, unit tests, build
 npm run knobs    # every version 4 knob line through the harness at 64 seeds (not in check)
 npm run table    # docs/reviews/melody-table.md against the code, knob column included (not in check)
-npm run smoke    # build, then play it in headless Chrome in 25 resumable parts (a ledger skips green ones; --fresh runs all)
+npm run smoke    # build, then play it in headless Chrome in 28 resumable parts (a ledger skips green ones; --fresh runs all)
 npm run record-test   # a ten-minute take: checks the MP3 and that memory stays flat
 ```
 

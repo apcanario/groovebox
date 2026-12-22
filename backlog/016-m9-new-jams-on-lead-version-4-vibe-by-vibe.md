@@ -3,7 +3,7 @@ id: 016-m9-new-jams-on-lead-version-4-vibe-by-vibe
 type: code
 size: M
 state: ready
-blocked_by: [013-d8-drums-on-the-whole-advanced-panel]
+blocked_by: [013-h9-the-labs-short-round]
 touches:
 needs_pedro:
 place: C-cloud

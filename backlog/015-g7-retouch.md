@@ -3,7 +3,7 @@ id: 015-g7-retouch
 type: code
 size: M
 state: ready
-blocked_by: [011-h10-h11-h12-closed-by-r2, 010-l4-look-6-becomes-the-app]
+blocked_by: [011-h8-the-listen-list, 010-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
 place: C-cloud

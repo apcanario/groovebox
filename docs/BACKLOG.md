@@ -48,16 +48,11 @@ Paste: sh guard/ruleset.sh --apply groovebox
 You see: The script says that the ruleset is set.
 Minutes: 5
 
-### 009-d12-melody-before-the-harmony-pad · D12. Melody before the harmony pad (S · needs Pedro)
+### 009-h14-approve-look-6-or-not · H14. Approve look 6, or not (S · needs Pedro)
 
-**D12. Melody before the harmony pad** (decision; C42, `docs/MELODY-SPEC.md` section 10, choice 3). Bundles 11c and 11d run before bundle 12. **Pick: keep that order.**
-- H9's round 2 needs version 4 built first.
-- The harmony pad moves the lead window; a settled planner helps.
-- Override if: you want the harmony pad on the tablet first.
+**H14. Approve look 6, or not** (20 Dec 2026, V6; open once bundle 23 is pushed). The whole app in look 6, phone and tablet, behind the same switch. Send `Notes: look approved` to make it the app (bundle 24), notes to fix first (they are worked as a G7-style row before L4), or `Notes: look withdrawn` to have the switch and `src/look6.css` removed and the study closed.
 
-Section: Decisions for Pedro
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
+Section: By hand (Pedro)
 
 #### For Pedro
 Device: phone, then tablet
@@ -67,9 +62,17 @@ Paste: Notes: look approved (send it in a chat on apcanario/groovebox). Or: Note
 You see: The app in the new flat look.
 Minutes: 15
 
-### 011-h10-h11-h12-closed-by-r2 · H10, H11, H12: closed by R2 (S · needs Pedro)
+### 011-h8-the-listen-list · H8. The listen list (S · needs Pedro)
 
-**H10, H11, H12: closed by R2** (7 Dec 2026). All three were about the signature look in grv, which is withdrawn. `docs/design/SIGNATURE-UI.md` stays in the repo as a record; it is no longer applied here.
+**H8. The listen list** (27 Nov 2026; replaces H3 and the listen items of C1 to C30, whose full text is in `docs/archive/backlog-to-phase-4.md`). Play on the phone at https://apcanario.github.io/groovebox/ or in the APK and send what you hear in a `Notes:` line; G7 works it. Open until Pedro says done.
+- **Sound:** is the treble crackle gone, on a jam of ten minutes or more (C1); if not, say whether it is on a saw bass with Env amt high (C2). Default bass and drum levels (C3). Every bass patch was rebuilt in F0 (oscillators now run for the life of a voice set): hear each again, above all the FM and noise basses and a wave change in mid-note; whether the FM bass's wave and sub sit well together, and a gap at a note's start where a blocked sub enters 7 to 24 ms late (C36). The kick: Length's tail from 0.07 to 0.57 s, the drive 9 to 13 cents flat of the body, the drum filter topping at 18 kHz, not 10 kHz (C38).
+- **Leads:** clicks on Drift, and on Ring's Follow turned from low to high (C13, C20). F3 replaces how Drift plans notes, so its sparseness (C11) is judged after bundle 11. The fourteen top vibes' lines in `#lab` (C40); 2-step's lead, narrowed for the drop to C, D, F and sometimes B flat with notes nearly twice as long (C41); Drone over B flat, where 6 of 8 seeds leap 2 to 4 scale steps (C41).
+- **Pads and space:** the long reverb tail, the Drone mode, Swoop glide, the air layer, the lo-fi master (C14).
+- **Vibes:** does each sound like its name (C19); the fourteen top vibes are reworked in bundle 11, so judge the other ten now.
+- **The Drop:** does each vibe's drop land, is the balance of the extra layers right, do Ambient and Drone hold steady through it (C20); does the wind-down feel like a calm-down (C25). A bass that drops out after switching vibes is C24.
+- **Morph:** Ambient and Drone for ten minutes with Morph on, the instrument dropouts, the Voicing dial, Morph's speed (C22). Ambient's first chord measures 2 dB under the next three and Drone steps down 1.2 dB at its chord change (C30): audible or not.
+- **Screen:** is the drum lane readable at 32 px (C7); does the UI feel heavy while playing, and if so switch Motion to Still and say so (C6); does Play show the right state after a first tap (C28); the Filter pad's ghost pointer and the LFO ghost only approximate the sound (C33); how the app feels to open: a top vibe on a cold start, the dice beside the arrows, the picker as a sheet with the top vibes first (C37, F1).
+- **Recording:** record, stop, save or share, play the MP3 back and listen for dropouts or clicks at its start and end; reload and check the song and mix return (C5).
 
 Section: By hand (Pedro)
 
@@ -81,13 +84,11 @@ Paste: Notes: <one line for each thing that is wrong. Say the vibe and the contr
 You see: The Play page with a vibe that plays.
 Minutes: 30
 
-### 012-h6-reference-tracks-for-signature · H6. Reference tracks for Signature (S · needs Pedro)
+### 012-h4-install-the-apk-and-play-it · H4. Install the APK and play it (S · needs Pedro)
 
-**H6. Reference tracks for Signature** (27 Nov 2026). One track each by Natascha Polké, Jon Hopkins and Lane 8, named in the `Notes:` line of bundle 12. Optional: without them F7 builds from spec 10.2.
+**H4. Install the APK and play it** (27 Nov 2026): once the `apk.yml` run on `main` is green, download `groovebox-debug.apk` from https://github.com/apcanario/groovebox/releases/tag/latest and follow `docs/INSTALL.md` (uninstall any earlier APK once). Check: first tap starts the sound, the screen stays on while playing, backing out of the app stops the jam, a take saves to Downloads and shares, a phone stays portrait, a tablet rotates. Say in the next `Notes:` what breaks. Open until Pedro says done.
 
 Section: By hand (Pedro)
-
-Ruling (22 Dec 2026): dropped. F7 was built on 6 Dec 2026 from spec 10.2 without the tracks. A track that Pedro names later is a note for G7.
 
 #### For Pedro
 Device: phone
@@ -97,16 +98,11 @@ Paste: Notes: APK. Sound at the first tap: <yes/no>. Screen stays on: <yes/no>. 
 You see: The app grv opens, and the first tap on play starts the sound.
 Minutes: 10
 
-### 013-d8-drums-on-the-whole-advanced-panel · D8. Drums on the whole Advanced panel (S · needs Pedro)
+### 013-h9-the-labs-short-round · H9. The lab's short round (S · needs Pedro)
 
-**D8. Drums on the whole Advanced panel** (decision; C32, `docs/reviews/T2.md`). Drums keeps two rows of eight steps per voice, not one row of 16: one row needs 798 px, 649 px are there. **Pick: keep two rows of eight.**
-- Sixteen steps at 48 px do not fit.
-- Two rows read as the bar's two halves.
-- Override if: you would give up the drum lane for one row of 16.
+**H9. The lab's short round** (29 Nov 2026 as round 2; deferred by Pedro, 30 Nov 2026; moved by V1 to after bundle 11g; **made short by V2, 1 Dec 2026**, MELODY-SPEC 8.5: round 2 was 288 plays, too long and too tiring to judge fairly, and round 1's leads were hard to hear). After bundle 11g lands, open `#lab`. The short round is the default: versions 3 and 4 only, ten vibes, three seeds each, 30 pairs at most and fewer when a vibe's first two answers agree. Each side plays 8 bars and stops. One question, one tap: which one has a theme, A, B, Same, or Neither if both are boring. The lead is brought forward and brightened on both sides so the notes can be heard; the switches are at the top. Every tap is saved, so stop when your ears are tired and come back: the page opens where you left off. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it. Round 2 is still there if you want all three versions on a vibe. The reply that closes bundle 11g lists, per vibe, what is still open in C60, so you know where to listen hardest. One number per vibe sets how far version 4 leaves the chord (`tension`): write "plainer" or "freer" beside a vibe's name in `Notes:` and M9 moves it.
 
-Section: Decisions for Pedro
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
+Section: By hand (Pedro)
 
 #### For Pedro
 Device: phone
@@ -116,13 +112,11 @@ Paste: Notes: <paste the copied results here> (send it in a chat on apcanario/gr
 You see: One pair at a time, 8 bars for each side, 30 pairs at most.
 Minutes: 30
 
-### 014-h13-use-look-6-on-the-phone · H13. Use look 6 on the phone (S · needs Pedro)
+### 014-h5-reach-test-on-the-y700 · H5. Reach test on the Y700 (S · needs Pedro)
 
-**H13. Use look 6 on the phone** (20 Dec 2026, V6; open once bundle 22 is pushed). Open https://apcanario.github.io/groovebox/#look=6 (or Mix, Audio, Look: New). Jam for ten minutes on Play and on Layer 1 in Simple and in Advanced, once indoors and once in daylight. Say in the next `Notes:` line, for anything that fails: what you could not tell was pressable, where you could not see one area end, what did not show as on, playing or queued, and what is hard to read. The other tabs are still in the old look on purpose. Bundle 23 waits for this line; "Notes: fine" is enough to run it.
+**H5. Reach test on the Y700** (27 Nov 2026). After bundle 11 lands, open `https://apcanario.github.io/groovebox/#lab` on the tablet in landscape, run the reach test and put the four numbers it shows (viewport width and height, left reach, right reach) in the `Notes:` line of bundle 12. Without them F6 assumes 1280 x 800 and 65 mm.
 
 Section: By hand (Pedro)
-
-Done: Pedro's notes came on 20 Dec 2026 (`docs/reviews/L1b-notes.md`) and bundle 23 ran on them.
 
 #### For Pedro
 Device: tablet (Y700), held sideways
@@ -132,11 +126,12 @@ Paste: Notes: Y700 width <number>, height <number>, left reach <number>, right r
 You see: Four numbers at the end of the test.
 Minutes: 5
 
-### 026-m4-lead-version-4-wired-in · M4. Lead version 4 wired in (S · waits for toolkit: a media kit that draws the app icons from code with the same pixels)
+### 026-lean-report-rows-lr45 · Lean report rows, LR45 (S · waits for toolkit: a media kit that draws the app icons from code with the same pixels)
 
-**M4. Lead version 4 wired in** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M4.md`, 3 errors, 3 should-fix, 4 minor), applied except S3 and the rename of the `versions` option (kept as built). Fixtures of versions 1 to 3 for the fourteen top vibes (`src/music/fixtures/m4-v123-leads-7e0c701.json`) were committed first and replay note for note. `LEAD_VERSIONS` is 1 to 4, `LEAD_VERSION` stays 3, `planMotifPhrase` plans at version 4 through `stepPlanned`, Lock (4.8) is in `src/music/leadMotifLock.ts`, `melody: "v3"` plays version 3's planner, the audit and `playLead` take 4. A new jam and every vibe song still store 3; nothing the app plays changed. Unmet and carried: a song storing 4 does not validate, save or load, because `f4v2.test.ts:38` and `leadV2.test.ts:271` forbid it (C50, M8 needs it first); four knob cases (C51). Hook's Shape lean restored; five `it.fails` marks released because their lines became true (M3's Hook last unit and Hook Shape, and the Variation of Hook, Roll and Drift). Bundle 11c is done.
+**Lean report rows, LR45** (22 Dec 2026, `docs/lean-report.md`). LR1 to LR44 are done (see Done).
+- **LR45. Duplicates of the toolkit** (lane 2). `tools/make_icon.py` and its test stay: the media kit cannot draw the icons. `tools/shots.py` stays: it is the app's screen check, not an image script. Revisit when the kit can do either.
 
-Section: Done
+Section: Later
 
 Waits for the media kit of `apcanario/toolkit`.
 
@@ -173,9 +168,9 @@ Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). F
 
 The line is 2.5. K2 holds the older failures, about one run in three. Smoke part `clicks`.
 
-### 004-c58-melody-who-owns-what-c48-to-c57-left · C58. Melody: who owns what C48 to C57 left (S)
+### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S)
 
-**C58. Melody: who owns what C48 to C57 left** (1 Dec 2026, V1, `docs/reviews/V1.md`). C48 to C57 are closed as items; their text as it stood is in `git show 80d764b:docs/BACKLOG.md`, their numbers in `docs/reviews/N1.md`, `N3.md`, `N3-after.md` and `docs/reviews/11e-fable-handoff.md`. Every line they held is decided in `docs/reviews/V1.md` and owned by a row of bundle 11g. **W1:** the 4-seed knob lines (C57b), the fourth-loop line, the uncounted fixed shape, `floorShape` in the audit (C54d), the fixture guard, Lo-fi's three direction marks deleted (C53e, C57c), Drift's smaller claim (C48a). **W2:** `nctShare` and kept Steps (C52a, C53a, C54a, C56a, C57a), Tension on Hook, Roll, Drift, Downtempo and Dub techno (C51, C54b, C56b, C57d). **W3:** Phrase's restatement (C49a), `back` breaks (C49e), the big leap's place (C56f), Range 0, Phrase 16 and Register fallbacks (C49d, C52b, C53b, C56c), Hook's Shape (C49b, C52c, C53c), Variation's `repeat` slots (C49c), Deep techno's Lock. **W4:** every band and knob line still unmet on the ten banded vibes, Minimal techno's distinct and kept range (C56g), Melodic techno's peak (C52d). **Dropped** (spec, section 7): the bands of Progressive, Dub techno and Ambient, Ambient's `endLong` (C56g), density, syncopation and `nctStrong` on every vibe, Lo-fi's direction. The first builder of bundle 11g has nothing to clear from this item: it is a map.
+**C72. Bundle 23 player pass, held off `main`** (21 Dec 2026). The player's fixes (dial cap 42.8 px, meter peak, beat lights, readouts, stopped grid, effect LEDs, the tablet bar readout) are on branch `bundle-23-player`, not on `main`: the close's smoke part `core` failed three runs in a row, every time on known flakes only (C4 at the edge of its 6 dB line: +6.0, +6.6 dB and -7.5/-6.2 dB; harmony fingers C63 e), and RUN §3 stops the chat on that. `check`, `look6use.py --tablet` and `shots.py --look 6` (no failure on a target) passed on it. Next chat: rerun `python3 tools/smoke.py dist --part core` on the branch; if green, fast-forward `main` to it and push. C4's spread at the edge of its line is K2's, for Pedro (C65 f, g).
 
 Section: Carried
 
@@ -189,7 +184,7 @@ Since 22 Dec 2026 `main` takes a pull request, not a push: merge `main` into the
 
 `release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
 
-### 010-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 009-d12-melody-before-the-harmony-pad)
+### 010-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 009-h14-approve-look-6-or-not)
 
 Runs only when `Notes:` says "look approved" (H14); any other notes in the line are worked first. Before the first commit, tag the commit `look-3-last`. Three slices: (a) the default flips and the old look goes: `src/look6.css` becomes the stylesheet (its rules no longer scoped), `src/style.css`'s look rules, the look-3 branches of the components, the switch, `#look` and `look.test.ts` are removed, `look6.test.ts` becomes the look's test; `theme-color`, the Capacitor `backgroundColor` and the splash follow `--body`. (b) the record: spec 8.12 takes the text of 8.13 (8.12 as it stood goes to `docs/archive/` word for word, 8.13 is removed), README's "The look" and Status, `docs/design/look/` noted as `v6` being the reference. (c) the pictures: `tools/make_store.py` retakes the store screenshots and the feature graphic's screen; the six shots of `portfolio/shots/` retaken; `portfolio/case.toml` gains the look as a change of course, written to `apcanario/portfolio`'s `docs/CONTRACT.md` and `docs/TONE.md` from the dated lines of `portfolio/notes.md`, and checked with its `tools/check.py`. The launcher icon is not changed (V6's choice, for his veto).
 
@@ -216,7 +211,7 @@ Written by V6 (20 Dec 2026). **They run before bundle 13** (the same reason as b
 
 Section: Bundle 24
 
-### 015-g7-retouch · G7. Retouch (M · blocked by 011-h10-h11-h12-closed-by-r2, 010-l4-look-6-becomes-the-app)
+### 015-g7-retouch · G7. Retouch (M · blocked by 011-h8-the-listen-list, 010-l4-look-6-becomes-the-app)
 
 Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
 
@@ -226,7 +221,7 @@ Waiting for this row whether or not a note names them: H8, the listen list, and 
 
 Section: Bundle 13: retouch
 
-### 016-m9-new-jams-on-lead-version-4-vibe-by-vibe · M9. New jams on lead version 4, vibe by vibe (M · blocked by 013-d8-drums-on-the-whole-advanced-panel)
+### 016-m9-new-jams-on-lead-version-4-vibe-by-vibe · M9. New jams on lead version 4, vibe by vibe (M · blocked by 013-h9-the-labs-short-round)
 
 Runs only when the starter's `Notes:` line carries the lab's Copy results text with short-round picks or round 2 verdicts (H9). Read `docs/MELODY-SPEC.md` sections 3.1, 8 and 10. One slice.
 
@@ -240,552 +235,190 @@ Runs only when the starter's `Notes:` line carries the lab's Copy results text w
 
 Section: Bundle 13: retouch
 
-### 017-d14-the-harmony-pads-lanes-span-one-octave · D14. The harmony pad's lanes span one octave (S · blocked by 010-l4-look-6-becomes-the-app)
+### 017-d1-the-desk-kick-quadrant · D1. The desk kick quadrant (S · blocked by 010-l4-look-6-becomes-the-app)
 
-**D14. The harmony pad's lanes span one octave** (decision; F5, `docs/reviews/F5.md` slice c, review S9; spec 10.4 edited). An octave from the chord's root, the triad's tones wide at 3 times a thin lane; a 7th or 9th is a thin lane with its role. **Pick: keep as built.**
-- 10.4's octave and a half to two octaves, every chord tone wide, put the wide lanes at 13 to 39 px on the phone and under 48 px on four tablet sizes.
-- An octave holds 48 px on every size from the phone floor up (412 x 915 81 / 94 px, tablets 50 to 108 px).
-- Override if: you want a wider span and accept thinner lanes.
+**D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
+- The quadrant is the main way to shape the kick.
+- The filter pad is set once; FX slots are played live.
+- Phone and portrait already keep it off the main pad.
+- Override if: you sweep the drum filter on the desk while playing.
 
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 018-d15-colour-beside-the-lanes · D15. Colour beside the lanes (S · blocked by 010-l4-look-6-becomes-the-app)
-
-**D15. Colour beside the lanes** (decision; F5 slices d and e, review S9; spec 10.4 edited). A column of five stops at the lanes' right, darkest at the bottom, not a row under the pad. **Pick: keep as built.**
-- A row under the pad took the wide lanes under 48 px at 600 x 960 and 768 x 1024.
-- The stops share the lanes' height (85 px each at 412 x 915).
-- Override if: you want Colour under the pad and accept fewer lane pixels.
-
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 019-d16-harmonys-switch-in-the-section-strip-and · D16. Harmony's switch in the section strip, and pitch a step (S · blocked by 010-l4-look-6-becomes-the-app)
+### 018-d2-ambients-8-bar-lead-loop · D2. Ambient's 8-bar lead loop (S · blocked by 010-l4-look-6-becomes-the-app)
 
-**D16. Harmony's switch in the section strip, and pitch a step after the finger** (decision; F5 slice d, review M2, S10; spec 8.6 edited). On a phone's Play tab Harmony is the section strip's first cell (76 px, both modes), so Simple's section pads there are narrower; a move changes the pitch from the next sixteenth plus Tone's lookahead (up to about 0.2 s at 120 bpm) while filter and level move at once. **Pick: keep both as built.**
-- The transport row had no 48 px left at 360 px, and DROP's row in slice b moved DROP under its own check (P10).
-- Pitch on the step grid keeps the notes in time.
-- Override if: the pad feels late under your thumb, or you want Harmony elsewhere.
+**D2. Ambient's 8-bar lead loop** (decision; C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: drop F4's 64-bar line for Ambient; one loop kept.**
+- Ambient plays no lead in any section; heard only through Layer 1.
+- One loop rule for every vibe keeps Lock simple.
+- M7 does not keep version 3's chain: Ambient's version 4 onsets differ from version 3's on 8 of 8 seeds (C54c); N1 builds the chain.
+- Override if: you hear Ambient's lead repeat every 8 bars and mind it.
 
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 020-d18-the-harmony-pads-lanes-an-octave-higher · D18. The harmony pad's lanes an octave higher (S · blocked by 010-l4-look-6-becomes-the-app)
-
-**D18. The harmony pad's lanes an octave higher** (decision; G7, `docs/reviews/G7.md` choice 1; spec 10.4 edited). The lanes run from the chord's root an octave over the chord as voiced (A4..G#5 roots, `LANE_LIFT = 12`), not from the voiced root. **Pick: keep as built.**
-- From the voiced root the top half of the pad moved the Synth and the pad little or nothing: the chord heard moved at 234 of 315 vibe-heights, 306 after.
-- The lead's window centre (MIDI 72 to 77) sat above most of the old lanes, so it only went down.
-- Override if: the pad now pulls everything too high. Veto: `LANE_LIFT = 0`.
-
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 021-d20-the-lead-about-3-db-forward-bounded-by-c4 · D20. The lead about 3 dB forward, bounded by C4 (S · blocked by 010-l4-look-6-becomes-the-app)
+### 019-d3-drones-groove-beat · D3. Drone's Groove beat (S · blocked by 010-l4-look-6-becomes-the-app)
 
-**D20. The lead about 3 dB forward, bounded by C4** (decision; G7, `docs/reviews/G7.md` choice 5 and "Lead level bounded by C4"). Lead-mode notes, both layers, every vibe and saved jam, sound at `LEAD_TRIM = 1.4` (+2.9 dB), applied in the engine; planned velocities unchanged; a drop's doubled copy stays at the planned level. +9 dB broke C4 (P2: each layer's Lead, Arp and Pad within 6 dB of their median; the leads 8.5 and 11.4 dB over); 1.4 is the most that holds it with 0.5 dB margin. **Pick: keep as built.**
-- C4 is a settled rule; the trim stays inside it.
-- At +2.9 dB the lead still sits under the pad in Signature, Lo-fi, Downtempo and Synthwave (C65 f).
-- Override if: the lead is still lost. Then a V row changes C4 so the lead can go louder (your call), or leave it.
+**D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
+- The every-instrument rule guards all 24 vibes' Grooves.
+- None is one table cell; the rule covers every vibe.
+- Override if: the pulse spoils Drone's stillness to your ear.
 
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 022-l5 · L5 (S · blocked by 010-l4-look-6-becomes-the-app)
+### 020-d5-dub-technos-lead-rest · D5. Dub techno's lead rest (S · blocked by 010-l4-look-6-becomes-the-app)
 
-**L5.** Stutter and beat-repeat on the Mix tab. Moved into T3 as the Stutter punch pad.
+**D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
+- Every knob audible is a rule for every lead.
+- Dub techno plays no lead in any section anyway.
+- Override if: Dub techno's line sounds busy in the lab.
 
-Section: Later › Later rows closed or moved
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 023-l2 · L2 (S · blocked by 010-l4-look-6-becomes-the-app)
-
-**L2.** Patch polish pass, driven by Pedro's notes. Closed on 27 Nov 2026: that is what G7 does.
-
-Section: Later › Later rows closed or moved
+Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 024-c65-what-g7s-harmony-note-left · C65. What G7's harmony note left (S · blocked by 017-d14-the-harmony-pads-lanes-span-one-octave)
+### 021-d7-small-tablets-get-the-portrait-dock · D7. Small tablets get the portrait dock (S · blocked by 010-l4-look-6-becomes-the-app)
 
-**C65. What G7's harmony note left** (6 Dec 2026, G7 pass on "The harmony isn't doing anything. I can't listen to melodies or tones shifting at all."; `docs/reviews/G7.md`). (a) For Pedro's veto: D18 (lanes an octave higher), D19 (Pad chip on), D20 (the lead about +3 dB, bounded by C4). (b) Deep house's, Minimal techno's and Deep techno's leads sit mostly under 500 Hz; if still lost, the fix is their register or patch, not level; not done. (c) Signature's lead was silent through two 4 s windows after a slide (a 2-bar hook in an 8-bar phrase, same before G7); for M9 or V3 with C63 a. (d) The look-only items stay open, not worked by this note: C47, C61 b, C64 a to c. (e) Not judged by any script: whether the pad's moves and the louder lead are heard and musical (H8). (f) A louder lead for "can't listen to melodies" needs C4 changed (P2: each layer's Lead, Arp and Pad within 6 dB of their median): a V row, Pedro's call. Measured at `LEAD_TRIM = 1.4` (+2.9 dB), the lead against the pad during its notes: Signature -2.5 dB, Lo-fi -7.0, Downtempo -7.5, Synthwave -1.7, Drum and bass +7.7, Deep house +1.3; at +9 dB it was +4.2, -0.9, -1.6, +4.6, +14.2, +7.1, and C4 failed. (g) C4's margin at 1.4 is thin in the smoke: its three core runs read the worst lead at +5.5, +5.5 and +5.8 dB from the median (line 6); a C4 failure at that size is the lead's run-to-run spread, not a new fault. **S2 close (8 Dec 2026):** `core` failed once on C4 with layer1 generative at -27.5 dB, +7.5 dB from the median, and passed on the rerun (`docs/reviews/S2.md`); a second kind of spread on the same line, for K2. Lowering `LEAD_TRIM` to about 1.3 would widen it; not done.
+**D7. Small tablets get the portrait dock** (decision; C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
+- The phone layout fits from 360 px wide.
+- A layout that does not fit is worse than a narrower one.
+- The Y700 is not in that range.
+- Override if: you want the pad grid on a split-screen tablet.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 022-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 010-l4-look-6-becomes-the-app)
+
+**D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
+- The ten other vibes need the old curve unchanged.
+- The range covers the spec's at both ends.
+- Override if: Length's ends sound too clicky or too boomy.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 023-d13-what-roots-switch-says · D13. What Root's switch says (S · blocked by 010-l4-look-6-becomes-the-app)
+
+**D13. What Root's switch says** (decision; C38, `docs/reviews/F2.md` M6, K1 review E2). The Advanced kick's Root switch reads Root over On or Off; with Root on, Tune turns and does nothing. **Pick: the sub-label names what sets the pitch: "Key" on, "Tune" off.**
+- On or Off does not say that Tune is dead (F2 M6).
+- The screen reader label already says it this way.
+- Override if: you read On and Off faster.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 024-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 017-d1-the-desk-kick-quadrant)
+
+**C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
 
 Section: Carried
 
-### 025-l8 · L8 (S · blocked by 012-h6-reference-tracks-for-signature)
+### 025-d10-the-apks-internet-permission · D10. The APK's INTERNET permission (S · blocked by 012-h4-install-the-apk-and-play-it)
 
-**L8.** One effect slot per instrument and a lo-fi master. Moved into P9 (two slots per instrument, twelve effects) and P7 (the lo-fi master).
+**D10. The APK's INTERNET permission** (decision; C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
+- The offline check is already clean.
+- Dropped, "works offline" becomes a fact of the manifest.
+- Override if: you do not want a second install test.
 
-Section: Later › Later rows closed or moved
+Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
 ## Inbox
 
-### 027-c71-what-l1-left-in-docs-reviews-l1-md · C71. What L1 left in docs/reviews/L1.md
+### 027-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
+
+**C60. Version 4's open lines, for the ear** (1 Dec 2026, V2; MELODY-SPEC 7.1; W4 closed). Each line below is false after the fix its row names was built; numbers at 64 seeds and what was tried are in `docs/reviews/W3.md` and `docs/reviews/W4.md` ("Open"). Owner `V3`; key in `src/music/owners.testkit.ts`, every key named here (`w1Harness.test.ts`). **W3 left:** Phrase at U = 4, units one and three the same notes, 124 of 132 (`leadMotifPhrase:restate-u4`); Variation 1 `repeat` on Roll 122 of 576 slots, 21.2% (`leadMotifPhrase:variation-share-roll`); Variation's ends, 5 of 960 cases (`leadMotifPhrase:variation-ends`); Deep techno at Lock 0, 51 of 64 change points change a note (`w3d:deepTechno:lock0`); B's first bar moves, Lo-fi 47 and Downtempo 34 of 64 (`w3d:loFi:b-first-bar-moves`, `w3d:downtempo:b-first-bar-moves`); Downtempo `floorShape` null on 13 of 64 (`w3d:downtempo:floor-not-null`); Shape in a Hook, built and not wired (`leadMotifPhrase:hook-shape`); Phrase at U = 16, planned on 0 of 64 seeds (`leadMotifPhrase:u16-third`). **W4 left:** Minimal techno Busy, 40 of 64 on every block value (`knobs:minimalTechno:density`). The bands, set once from the 64-seed table (7.1): `motifShape`'s floor (0.6 on `floorShape`) and the kept bands are what stay false. Deep techno floorShape 63 of 64 (`m5:deepTechno:bands`, `m5:deepTechno:bands-lock`); Melodic techno 3 loop rows of the 8 seeds (`m5:melodicTechno:bands-lock`); Minimal techno floorShape 60 of 64, `endClosed` 0 of 64 (it ends on the last chord's fifth: the pool holds neither that chord's root nor its third; a spec question), kept range 4 of 64 (`m5:minimalTechno:bands`, `m5:minimalTechno:bands-lock`); Deep house floorShape 6 of 64 (`m5:deepHouse:bands`, `m5:deepHouse:bands-lock`); 2-step floorShape 22 of 64, kept rest 3 (`m5:twoStep:bands`, `m5:twoStep:bands-lock`); Drum and bass kept range 13 of 64, 6 before choice 5 (`peak` "any"): the price of Register and Variation being audible, a veto restores 6 and reopens those two; 20 range values tried with it, none true without a cost; floorShape 4 (`m6:drumAndBass:bands`, `m6:drumAndBass:bands-lock`); Breakbeat floorShape 58 of 64 (`m6:breakbeat:bands`, `m6:breakbeat:bands-lock`); Lo-fi floorShape 17 of 64, kept rest on 5 loop rows (`m6:loFi:bands`, `m6:loFi:bands-lock`); Downtempo floorShape 35 of 64, kept rest 10 (`m7:downtempo:bands`, `m7:downtempo:bands-lock`); Synthwave 1 loop row of the 8 seeds (`m6:synthwave:bands-lock`). Every kept-band and `endClosed` line above was worked with up to twenty `melody` values at 64 seeds (W4.md "Fix pass"); Downtempo's and 2-step's rest move only with `motifBars`. Band moves that drop what section 5 asks are W4.md choices 10 to 14, for Pedro's veto. H9's reply lists these per vibe; M9 reads them beside the tally; V3 (Later) works them only if Pedro asks. Nothing for a builder to clear from this item.
+
+Section: Carried
+
+### 028-c61-what-f5-left · C61. What F5 left
+
+**C61. What F5 left** (2 Dec 2026, F5 close; `docs/reviews/F5.md`, `docs/reviews/F5-review.md`). For G7 or the bundle 12 player pass unless a line names another owner. (a) At 360 x 640 the wide lanes are 32 / 40 px (Simple / Advanced), under 48: below the phone floor (D6), printed by `harmony_failures`, not failed. (b) Review M6: a Colour stop with no mood shows as an empty dim cell at the bottom of the column (412 x 915 Simple), reads as missing rather than disabled; look only; U2 (bundle 15) takes it with C64 a if G7 has not: a tile with a dash at 55%. (c) The Simple lanes record a bend as a note at its step and do not cut the earlier note; display only. (d) A plain pad voiced at or above its root follows only when the touched note is over its top note (lanes span one octave); for Pedro's ear (H8). (e) The tablet Harmony screenshots at 880 x 620, 768 x 1024 and 600 x 960 were not looked at (a shots run killed by a restart); core's tablet walk measured all six sizes and failed none. (f) Not judged by any script: how the glides, the bends and Colour's moods sound, and whether the pad plays well under a thumb (H8). (g) Two K2 additions from F5 (record timer, and the lab box's selection made in a `useEffect`): see K2.
+
+Section: Carried
+
+### 029-c62-what-f6-left · C62. What F6 left
+
+**C62. What F6 left** (6 Dec 2026, F6 fixer; `docs/reviews/F6.md` "Fixer", `docs/reviews/F6-review.md`). For G7 or the bundle 12 player pass. (a) Review S5: a chord with two or more tones off the scale gives more than 17 lane units, and `deskLanes` returns `reach: false` (lanes kept at 10 mm, 136 px wide; the top wide lane out of the right arc). No vibe's progressions do it (tested); a user's chord edit can. Fix: shrink the lanes' width to the arc and accept narrower lanes, with a test, or a decision. (b) The grid's pads are outside the left arc at 1280 x 800 (15 of 20 in both modes, 464 to 798 px from the corner against 439 px): printed by `PERFORM_MM`, not failed (D17). (c) H5's numbers are still assumed (1280 x 800, 65 mm).
+
+Section: Carried
+
+### 030-c63-what-f7-left · C63. What F7 left
+
+**C63. What F7 left** (6 Dec 2026, F7 close; `docs/reviews/F7.md`, `docs/reviews/F7-review.md`). (a) Owner M9 or V3 (review S3): Signature's lead has no "highest note around bar 6" (spec 10.2, Layer 1): it plays `"v3"`, whose Hook has no peak placement. Version 4 has one (`peak`, `peakAt`); when M9 moves Signature to version 4 from Pedro's taps, or V3 works it, set its peak at bar 6 of the 8-bar phrase and test that the phrase's highest note falls within a bar of it on 8 seeds. (b) Owner M9 or V3 (review N5): the bands were set on the 8 seeds the test runs; at 64 seeds (one-off `auditVibe("signature", 64)`) 63 of 64 sit inside every band, the one outside under `chordTones`' floor 0.6. The margin is thin; no threshold moved. (c) For the bundle 12 player pass: the full `tools/shots.py` was not run in F7 (the picker, the borrowing picker and the lab were, at four sizes); since F7 a 740 px tall screen shows the picker's More switch (both groups need 777 px). (d) Signature's ten minutes of Morph are a dry run (`__morphDry`, in `p11.test.ts` and the morph part), not ten minutes of audio; the live-equals-dry proof is Ambient's. (e) For K2, two first-run failures of the close's full smoke that passed on the rerun and are not listed flakes (`docs/reviews/F7.md` "Close"): `core` harmony fingers, DROP not on with the pad and Cut (`'drop': 'none'`); `drop-3` drum and bass's master peak -0.41 dBFS in the build against -0.5 (-1.0 on the rerun).
+
+Section: Carried
+
+### 031-c64-what-the-bundle-12-player-pass-left · C64. What the bundle 12 player pass left
+
+**C64. What the bundle 12 player pass left** (6 Dec 2026, `docs/reviews/bundle-12.md`). For G7; look only, no sound changes. (a) N1: Signature's Colour column (clamp [-1, 0]) shows two moods of five stops, three dim empty cells around them (C61 b at its most visible). (b) N2: at 1280 x 800 the Harmony panel's lanes sit in the bottom-right corner, 266 px wide, with about 220 px blank above the chord strip and 320 px to their left (F6's reach model); judge with H5's real numbers. (c) N3: `chordName` spells flat keys with sharps ("A#m" for B flat minor) on the harmony strip, the lanes and the Chords tab. C61 e is closed by the pass (the three tablet Harmony screens looked at, nothing cut off); C63 c is closed (full `tools/shots.py` passed, the More switch at 360 x 740 and 412 x 740 works).
+
+Section: Carried
+
+### 032-c65-what-g7s-harmony-note-left · C65. What G7's harmony note left
+
+**C65. What G7's harmony note left** (6 Dec 2026, G7 pass on "The harmony isn't doing anything. I can't listen to melodies or tones shifting at all."; `docs/reviews/G7.md`). (a) For Pedro's veto: D18 (lanes an octave higher), D19 (Pad chip on), D20 (the lead about +3 dB, bounded by C4). (b) Deep house's, Minimal techno's and Deep techno's leads sit mostly under 500 Hz; if still lost, the fix is their register or patch, not level; not done. (c) Signature's lead was silent through two 4 s windows after a slide (a 2-bar hook in an 8-bar phrase, same before G7); for M9 or V3 with C63 a. (d) The look-only items stay open, not worked by this note: C47, C61 b, C64 a to c. (e) Not judged by any script: whether the pad's moves and the louder lead are heard and musical (H8). (f) A louder lead for "can't listen to melodies" needs C4 changed (P2: each layer's Lead, Arp and Pad within 6 dB of their median): a V row, Pedro's call. Measured at `LEAD_TRIM = 1.4` (+2.9 dB), the lead against the pad during its notes: Signature -2.5 dB, Lo-fi -7.0, Downtempo -7.5, Synthwave -1.7, Drum and bass +7.7, Deep house +1.3; at +9 dB it was +4.2, -0.9, -1.6, +4.6, +14.2, +7.1, and C4 failed. (g) C4's margin at 1.4 is thin in the smoke: its three core runs read the worst lead at +5.5, +5.5 and +5.8 dB from the median (line 6); a C4 failure at that size is the lead's run-to-run spread, not a new fault. **S2 close (8 Dec 2026):** `core` failed once on C4 with layer1 generative at -27.5 dB, +7.5 dB from the median, and passed on the rerun (`docs/reviews/S2.md`); a second kind of spread on the same line, for K2. Lowering `LEAD_TRIM` to about 1.3 would widen it; not done.
+
+Section: Carried
+
+### 033-c69-advanced-instrument-pages-at-390-x-844 · C69. Advanced instrument pages at 390 x 844, unchecked on the
+
+**C69. Advanced instrument pages at 390 x 844, unchecked on the restored look** (7 Dec 2026, R2; from C68 p). On the signature build the Advanced Bass and Synth Sound pages and the Layer lead and arp pages overflowed the body by 6 to 26 px at 390 x 844 and cut off the send bars. Not measured on the restored look. For G7: run `tools/shots.py` at that size and fix or close.
+
+Section: Carried
+
+### 034-c70-areas-end-inside-a-layer-tab-body-look-6 · C70. Areas end inside a Layer tab body, look 6
+
+**C70. Areas end inside a Layer tab body, look 6** (20 Dec 2026, L1 fixer; L1 review E3, case 12 of `docs/reviews/L1.md`). 8.13: groups sit 12 px apart on the body. Inside the Layer tabs the blocks (head, mode row, style row, lane, dials or page, XY pad, sends) stay 6 px apart. Measured at 412 x 915, playing: Simple Layer 1 has 7 block gaps (42 px more at 12 px), Advanced Layer 1 has 6 (36 px more); tried on Simple with the lane and XY pad at their floors, the pad ran into the strip's gap. Neither fits without a control shrinking. `look6.test.ts` keeps the `it.todo` with these numbers. Also, at 360 x 640 (not a phone target, D6) in look 6: the Simple Layer tabs overflow by 8 px (Arp, Pad, Drone) and 36 px (Lead), from 8.13's spacing; `shots.py --look 6` sets aside only the Advanced Layer overflows at that size, so these still fail it. Owner: L2, or Pedro's call at H13 (accept 6 px inside a tab body, or let a window give more; widen the 360 x 640 allowance to Simple Layer). **Widened by the L2 review S5 (21 Dec 2026):** the same 6 px block gaps stand inside every tab body L2 reskinned (Chords, Drums, Bass, Synth, Mix: the lane, the sub-tab row, the page, the XY pad, the sends), 106 lines of `areasBody` at 390 x 844 (94 after the L2 fixer: Mix's meter now stands 12 px above its sub-tabs). **From the L3 review M2 (21 Dec 2026, L3 fixer):** `tools/look6use.py --tablet` walks only 1280 x 800 and 800 x 1280; the four smaller tablets (1024 x 768, 880 x 620, 768 x 1024, 600 x 960; W2) get `shots.py`'s checks and no use test. For the bundle 24 player pass: add them to the walk with `--no-room`, or look at their pictures.
+
+Section: Carried
+
+### 035-c71-what-l1-left-in-docs-reviews-l1-md · C71. What L1 left in docs/reviews/L1.md
 
 **C71. What L1 left in `docs/reviews/L1.md`** (20 Dec 2026, L1 close). For L2 unless a line names another owner: the cases where 8.13 does not say how a state looks (Play stopped, the LED "steps", DROP queued off, recording) and what was built for each; markup the reskin could not reach without new elements (the grv wordmark, the Songs icon, Morph's LED, "section" in the Layer head, "4 bars"); page chips built as keys, not tabs; whether word values on a dial ("Open") are lower-cased; Play's block to DROP drawn 12 px but measured 10 px by `PLAY_PLACE` (the block's own box takes 2 px). `shots.py --look 6` passes for this row's screens; the L2 and L3 screens still fail it, by design. **From the bundle 22 player pass (`docs/reviews/bundle-22.md`):** E1, at 360 x 640 (not a phone target, D6) in look 6 Simple Play the DROP row covers the bottom of layer 2's label key and lane and Morph's word is cut (`src/look6.css` about 715 to 717, the `.droprow` margin against the 12 px group gaps); `shots.py` has no overlap check for the phone Play rows, add one; S2, Advanced Play's grid has no heading row, so "the column's heading is filled teal" (8.13 States) is not met and the teal bar is invisible on the teal bass cell: L2 slice b; M1, on Advanced Layer the chosen page chip and the heading under it repeat the same word; M2, run `tools/look6use.py` at 360 x 640 for pressable at least. **From the L1b review (`docs/reviews/L1b-review.md`):** M4, at 390 px the mode chips lose their icons in look 6 (`src/style.css` `.modes.withtog .mode .ic`, from before L1b, not L1b's file); in look 6 the drawn icons would fit if the chips' padding came down: L2. M5, Advanced Play: "layer 2" in the grid's label block touches the block's right edge at 412: L2. **From the L2 review (`docs/reviews/L2-review.md`, fixer 21 Dec 2026), for Pedro at H14:** the size changes L2 kept, each forced by a Done-when line: the Advanced grid's cells about 6 px shorter for the teal heading row (102 px at 412 x 915), the XY pad's floor 96 px on an instrument tab (look 3 120); case F1 (Advanced Lead's Notes and Feel dials one row of six and no "Wave" heading on Mod, under 880 px of height); F2 (the playing column's teal bar with a 1 px ink edge, review S1, so it shows on the teal cell; to be seen in a picture); F3 (DROP's word on the marching hatch hard to read in the build); F4 (Advanced Chords shows no step playing). `builder-c-editing.png` in `docs/archive/look-v6-L2/` shows the old tapped state: retake in the bundle 23 player pass (`look6states.py` passed on the final L2 build, 21 Dec 2026). **From the L3 fixer (`docs/reviews/L3.md`, Fixer; 21 Dec 2026), for Pedro at H14:** where look 3's spacing stays on the tablet, each with its measured limit: W3a the desk's grid and strip keys 2 px (at 6 px section pad 4 is 449 px from the left corner, the reach 439); W3b the pads' half's side margin 12 px (at 14 px, 441 px); W3c the harmony pad's keys 2 px (at 6 px wide lane 4 is 442 px from the right corner); W1 inside whole panels 2 / 10 px (panels would page), with M1 (dial caps of 14 to 20 px there); W2 every tablet under 1200 px and the desk's vibe picker, still wholesale (not narrowed in the fixer's budget: measure each size and keep look 3's spacing only where a control is cut off or a page scrolls). One named exemption of `look6use.py --tablet`: A4, the dock's Simple Drums, Bass and Synth, the two effect keys 106.1 px apart with body between (look 3's column beside the XY pad). The dock's five rows are 51.8 px (60.2 in look 3) to give its groups 12 px. **From the bundle 23 player pass, fixer (`docs/reviews/bundle-23.md`, Fixer; 21 Dec 2026), for Pedro at H14:** M2, on the desk (1280 x 800, Advanced Layer 1) the XY pad's orange dot passes under the readout's backing when resonance is low (the words over the dot, bundle 10 S1), so only its top half shows there; whether the desk's short pad should draw a smaller dot or move its readout goes with X1. The dial cap on a phone's instrument tabs is now 42.8 px in the 88 px row (E1 fixed, the XY pad's room kept), so no dial trade is carried.
 
 Section: Carried
 
-### 028-l1 · L1
+### 036-l1 · L1
 
 **L1.** Advanced chord mode: 7ths, 9ths, borrowed chords, inversions.
 
 Section: Later
 
-### 029-l6 · L6
+### 037-l6 · L6
 
 **L6.** Knob snapshots per section.
 
 Section: Later
 
-### 030-l9 · L9
+### 038-l9 · L9
 
 **L9.** Automatic transitions on a section switch (drum fill, filter drop), chosen per style.
 
 Section: Later
 
-### 031-l11 · L11
+### 039-l11 · L11
 
 **L11.** Take one part from another style (only its drums, only its chords, only its sounds).
 
 Section: Later
 
-### 032-v3-the-open-lines-and-the-tally-fable-chat · V3. The open lines and the tally (Fable chat)
+### 040-v3-the-open-lines-and-the-tally-fable-chat · V3. The open lines and the tally (Fable chat)
 
 **V3. The open lines and the tally (Fable chat).** Added by V2 (1 Dec 2026). Runs only when Pedro asks for it, after H9; never the Next of a build chat. It reads C60, `docs/reviews/melody-table.md`, `docs/reviews/W3.md`, `docs/reviews/W4.md`, the round 2 tally and his notes, takes what he heard as the first evidence, decides each open line (spec change, smaller claim, new row or drop), edits `docs/MELODY-SPEC.md` and the rows to match, and builds nothing. Its prompt: the clone line, then `Groovebox, V3. Fable chat. Read docs/RUN.md and CLAUDE.md, then work row V3 of docs/BACKLOG.md with the Notes line below.`, then his `Notes:` line.
 
 Section: Later
 
-## Done
-
-### 099-f1-straight-in · F1. Straight in
-
-**F1. Straight in** (28 Nov 2026). Built in three slices (a top flags, the bag and the launch jam; b the cold start, dice and picker sheet; c the smoke's cold-start check, the picker walk at four sizes, the fingerprint report), reviewed (fix: 1 error, 6 should-fix, 4 minor, all applied except S5, S6 and M3, which were the close's; the error was `tools/shots.py` drawing a clock-dependent opening vibe). Report in `docs/reviews/F1.md`. The app opens on the Play tab with a top vibe from a seeded shuffle bag (`src/store/vibeBag.ts`), key and bpm rolled in range, nothing sounding until Play; dice and "Surprise me" land on the bar line; the picker is a sheet with the fourteen top vibes first, a line, the other ten, and a More switch where both do not fit at 48 px (`src/ui/picker.ts`); an untouched launch jam adds nothing to Songs. `walk_cold_start`, `walk_launch_draws` and `walk_picker` in core. Full smoke 12 of 12 after one drop-4 rerun. Carried and choices in C37.
-
-Section: Done
-
-### 098-f2-the-kick-and-thump · F2. The kick and Thump
-
-**F2. The kick and Thump** (28 Nov 2026). Built in three slices (a the four-part kick voice with Root, `src/engine/kick.ts`, `src/music/kick.ts`, `tools/kickcheck.py`; b the quadrant, the Advanced Kick page, kick fields in the fourteen top vibes, Thump; c the smoke's `kick` part, the sweep check and the click fix), reviewed (fix: 1 error, 5 should-fix, 10 minor, all applied or named; the error was the other vibes' "length" measuring the gap to the next kick, fixture re-recorded from a build of d6052fd). Report in `docs/reviews/F2.md`. Full smoke 13 of 13 (result in CHANGELOG). Carried and choices in C38.
-
-Section: Done
-
-### 097-bundle-10-player-pass · Bundle 10 player pass
-
-**Bundle 10 player pass** (28 Nov 2026). Every Done-when line of F0, F1 and F2 held on the final build; verdict fix: 0 errors, 2 should-fix, 5 minor, all applied except that S1 (the desk quadrant at 74 x 106 px) was applied in part (C39). README updated (rows to F2, desk filter pad, F0 bullet, thirteen smoke parts, spec section 10), picker line reads "Top vibes" with a "Back" button when switched on, the Kick pages' empty bands filled. Full smoke 13 of 13 and shots 845 screens on a6870b4. Carried in C39.
-
-Section: Done
-
-### 096-f0-the-rubber-bass-fix-c24 · F0. The rubber-bass fix (C24)
-
-**F0. The rubber-bass fix (C24)** (28 Nov 2026). Built in two slices (a the oscillators run for the life of their voice set, started together once, `src/engine/bassRun.ts`; b the sub's pitch follows the wave's frequency signal, `tools/basscheck.py` with stall, levels and probe), reviewed (fix: 1 error, 3 should-fix, 5 minor, all applied; the error was a wave change in mid-note freeing the wave's set while its sub still sounded, a DC click), pushed. Report in `docs/reviews/F0.md`. Stall test: 0.83 or more on the new build, down to -0.80 on 059fc3b. All nine bass patches within 0.29 dB of the old build. Probe: 0 of 24 runs failed a level line (8 of 24 before). drop-5 and drop-6 three times in a row each. Full smoke 12 of 12. Carried in C36.
-
-Section: Done
-
-### 095-g6-apk · G6. APK
-
-**G6. APK** (27 Nov 2026). Built in two slices (a the Capacitor project, b the background stop, workflow and INSTALL.md), reviewed (fix: 2 errors, 3 should-fix, 6 minor, all applied except M2, INTERNET kept, and M6; the errors were Take Save and Share dead in the WebView, and a debug key that differed per runner so updates would not install), pushed. Report in `docs/reviews/G6.md`, notes in `docs/G6-notes.md`. Capacitor 8.6.3 shell (`android/`), portrait on phones and free rotation from 600 dp, native keep-awake and Take plugins, original icon, offline check in `check`, `.github/workflows/apk.yml` to the prerelease `latest`, `tools/release_check.py`. Full smoke 12 of 12. Gradle ran in the workflow (apk.yml run 2 green, release `latest`, per C34); a device not run. Carried and choices in C34. Bundle 9 is done.
-
-Section: Done
-
-### 094-t3-punch-pads-movement-and-many-fingers · T3. Punch pads, movement and many fingers
-
-**T3. Punch pads, movement and many fingers** (27 Nov 2026). Built in three slices (engine, pads, motion and many fingers), reviewed (fix: 2 errors, 3 should-fix, 9 minor, 14 findings applied except parts of M2, M6 and M8), pushed. Report in `docs/reviews/T3.md`. Six punch pads (`src/music/punch.ts`, `src/engine/punch.ts`, `src/ui/punch.tsx`) on the phone's Punch page of Mix and in the tablet band beside DROP, each starting and ending on the beat, bar or sixteenth its rule names, tested on a fake audio clock and in the browser; pads pulse from their instrument's meter and a ghost pointer shows the Filter sweep and the filter LFO, all in the one motion loop (`src/ui/motion.ts`, a test fails on a second loop), all off under Still; `walk_fingers` moves two dials, the XY pad with a pad and three pads with real touch points and fails when only the first finger is handled. Full smoke 12 of 12. Carried and choices in C33.
-
-Section: Done
-
-### 093-t2-advanced-without-pages · T2. Advanced without pages
-
-**T2. Advanced without pages** (27 Nov 2026). Built in three slices, reviewed (fix: 2 errors, 3 should-fix, 5 minor, all applied), pushed. Report in `docs/reviews/T2.md`. Every instrument panel shows all its controls at once where it measurably fits (`useFull` in `src/ui/tabs/full.ts`, by screen size only), with pages kept elsewhere; Mix as faders with meters from the one motion loop, Chords as editor and library side by side, Drums with a lane and grouped voice rows. The walk checks whole panels at 1024 x 768 and 8 px of slack, and that every phone control is in the whole panel; a unit test fails if the decision follows the jam's content. Spec 9.1 and 9.2 edited. Full smoke 12 of 12. Carried and choices in C32.
-
-Section: Done
-
-### 092-t1-three-layouts-and-the-docked-pads · T1. Three layouts and the docked pads
-
-**T1. Three layouts and the docked pads** (27 Nov 2026). Built in three slices, reviewed (fix: 2 errors, 2 should-fix, 5 minor, all applied; the errors were a shots check that failed on Ambient sections that start no note, and the panel cut off at 600 x 960), pushed. Report in `docs/reviews/T1.md`. Size classes in `src/ui/size.ts` (phone, tablet portrait dock, tablet landscape desk, by fit), the labelled pad grid with notes in `src/ui/tabs/DeskPads.tsx`, rotation with no engine call, four-size and edge-size walks in smoke core and `tools/shots.py`. Choices in C31.
-
-Section: Done
-
-### 091-bundle-7b-player-pass · Bundle 7b player pass
-
-**Bundle 7b player pass** (26 Nov 2026). Every Done-when line of R1, P10b, P10c and P10d true on the final build. 1 error (C24's remaining cause, measured, carried for Pedro's decision), 2 should-fix (page chips on every tab inside their padding, README), 4 minor (the section hold waits for its sheet; three recorded). C24 probed before and after `42d9aad` (8 of 24 runs failing a level line before, 1 of 24 after), C29 not reproduced. C26, C27 and C29 closed, C24 updated, C30 carried. Report in `docs/reviews/bundle-7b.md`. Bundle 7b is done.
-
-Section: Done
-
-### 090-p10d-play-button-state-and-drop-and-morph · P10d. Play button state and DROP and Morph position
-
-**P10d. Play button state and DROP and Morph position** (26 Nov 2026). Built, reviewed (pass: 0 errors, 0 should-fix, 3 minor, all applied), pushed. The button reads the engine's run state, told at once by Play and Stop, and a run counter drops stale Draw callbacks; a tap decides on what the button shows, and a Stop tap in the first 50 ms is no longer lost (`tapPlay`, five tests, `sample_play` and `walk_play_button` in `tools/shots.py`). DROP and Morph keep one place in Simple and Advanced: Advanced's DROP row sits under the grid, the grid fills the tab, the Play strip is 64 px (52 px under 700 px of height), and the band above DROP (C23 M1) is closed (spec 8.6 and 8.9, `PLAY_PLACE` check). Pushed with drop-6 red on drone and EDM (C27, C24). Report in `docs/reviews/P10d.md`.
-
-Section: Done
-
-### 089-p10c-bundle-7-player-findings · P10c. Bundle 7 player findings
-
-**P10c. Bundle 7 player findings** (26 Nov 2026). Built, reviewed (pass: 0 errors, 0 should-fix, 0 minor), pushed. S1 (six Advanced Mix chips one size, icon over the word, inside the padding), M3 (Morph help text true for Sections on and off), M4 (Simple Master dials two by two), M5 (`tools/shots.py` walk of 22 live screens: Morph on, the Drop page, the three DROP states) done, each with a check that fails on the old layout. M1 moved to P10d (closing the band by growing the grid would move DROP up). M2 kept (the spec wins). Report in `docs/reviews/P10c.md`.
-
-Section: Done
-
-### 088-p10b-the-drops-wind-down · P10b. The Drop's wind-down
-
-**P10b. The Drop's wind-down** (26 Nov 2026). Built in two slices, reviewed (fix: 3 errors, 5 should-fix, 5 minor), then fixed four times. The second press now eases the extra layers, level, width and overlay voices down bar by bar over the 2 or 4 wind-down bars (`windSteps` in `src/music/drop.ts`, `DropOverlay.wind` in `src/engine/drop.ts`); the Filter value kept during the drop is applied at the end; a press during the wind-down does nothing; the song is unchanged. The smoke's drop parts judge the descent bar by bar. Pushed with drop-5 and drop-6 red on a known defect, C24 (Pedro's decision, 26 Nov). Report in `docs/reviews/P10b.md`.
-
-Section: Done
-
-### 087-r1-a-leaner-build-cycle · R1. A leaner build cycle
-
-**R1. A leaner build cycle** (25 Nov 2026). Built in two slices (R1a tools, R1b docs), reviewed (fix: 1 error, 3 should-fix, 5 minor, all applied; the error was a tab file named in no part's fingerprint). Report in `docs/reviews/R1.md`. Per-part smoke fingerprints, the drop part in six groups (twelve parts), one full smoke per row, slices, the watchdog.
-
-Section: Done
-
-### 086-p11-morph · P11. Morph
-
-**P11. Morph** (25 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 5 minor, all applied, M5 (R1 says seven-part) at close; the error was Morph losing track of an instrument it had taken out or a Lock it had eased on Stop, a load, a new seed or a drop). Report in `docs/reviews/P11.md`. Planner in `src/music/morph.ts`, a Morph switch beside DROP, Morph speed on the Simple Mix tab, a Morph page in Advanced Mix and a Voicing dial on the Pad page; the smoke gained a seventh part, morph. Listen items and changed checks in C22. Bundle 7 is done.
-
-Section: Done
-
-### 085-p10-the-drop · P10. The Drop
-
-**P10. The Drop** (25 Nov 2026). Built, reviewed (fix: 1 error, 10 should-fix, 7 minor, all applied; the error was the Filter knob doing nothing while the drop is on). Report in `docs/reviews/P10.md`. Conductor and overlay in `src/engine/drop.ts` with its own 48-voice cap, a recipe in each of the 24 style files, DROP on the Play tab in both modes and the Drop page on the Advanced Mix tab.
-
-Section: Done
-
-### 084-p8-sixteen-more-vibes-and-the-full-lists · P8. Sixteen more vibes and the full lists
-
-**P8. Sixteen more vibes and the full lists** (24 Nov 2026). Built, reviewed (fix: 1 error, 7 should-fix, 6 minor, all applied; the error was 1- and 2-bar chord cards padding Drone and Ambient against spec 8.10). Report in `docs/reviews/P8.md`, fix log in `docs/reviews/P8-fix-progress.md`. C9, C10 and C18 cleared.
-
-Section: Done
-
-### 083-p9-effects · P9. Effects
-
-**P9. Effects** (24 Nov 2026). Built, reviewed (fix: 3 errors, 4 should-fix, 10 minor, all applied; the errors were Crush and Shifter processors never stopping, and click checks too weak to prove no click). Report in `docs/reviews/P9.md`. Six-slot active cap applied on measured cost.
-
-Section: Done
-
-### 082-p7-sound-additions · P7. Sound additions
-
-**P7. Sound additions** (24 Nov 2026). Built, reviewed (fix: 2 errors, 5 should-fix, 9 minor, all applied; the errors were a drone or pad going silent after two wave or patch changes, and the Tail dial stacking a reverb per move). Report in `docs/reviews/P7.md`. C8 cleared. Cost with everything on: about 55% load before, about 59% after (median of 5), worst stall 13.6 ms before and 18.9 ms after.
-
-Section: Done
-
-### 081-p6-lead-screens · P6. Lead screens
-
-**P6. Lead screens** (23 Nov 2026). Built, reviewed (fix: 0 errors, 3 should-fix, 7 minor, all applied except S1, carried as C12, and S2 applied in part, see C13), pushed. Report in `docs/reviews/P6.md`.
-
-Section: Done
-
-### 080-p5-lead-styles · P5. Lead styles
-
-**P5. Lead styles** (23 Nov 2026). Built, reviewed (fix: 1 error, 3 should-fix, 5 minor, all applied), pushed. Report in `docs/reviews/P5.md`, printed patterns in `docs/reviews/P5-patterns.md`.
-
-Section: Done
-
-### 079-p4-simple-chords · P4. Simple chords
-
-**P4. Simple chords** (23 Nov 2026). Built, reviewed (fix: 0 errors, 5 should-fix, 6 minor, all applied except M2, carried as C10 for P8), pushed. Report in `docs/reviews/P4.md`.
-
-Section: Done
-
-### 078-p3-styles · P3. Styles
-
-**P3. Styles** (23 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 8 minor, all applied; the error was a vibe's sounds and mix landing 0.1 s before the bar line), pushed. Report in `docs/reviews/P3.md`.
-
-Section: Done
-
-### 077-p2-simple-and-advanced · P2. Simple and Advanced
-
-**P2. Simple and Advanced** (23 Nov 2026). Built, reviewed (fix: 2 errors, 4 should-fix, 8 minor, all applied except Busy silent in Pad and bass Punch without drive, kept as choices), pushed. Report in `docs/reviews/P2.md`. C4 cleared. Bundle 4 is done.
-
-Section: Done
-
-### 076-p1b-the-look · P1b. The look
-
-**P1b. The look** (23 Nov 2026). Built, reviewed (fix: 1 error, 4 should-fix, 11 minor, all applied), pushed. Report in `docs/reviews/P1b.md`. Whether it has the wow is Pedro's call.
-
-Section: Done
-
-### 075-p1-the-frame · P1. The frame
-
-**P1. The frame** (23 Nov 2026). Built, reviewed (fix: 2 errors, 4 should-fix, 5 minor, all applied except M1 and M2, which belong to P3 and P2 and stay in those rows), pushed. Report in `docs/reviews/P1.md`.
-
-Section: Done
-
-### 074-g5-save-and-record · G5. Save and record
-
-**G5. Save and record** (23 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 8 minor, all applied; the error was a Tone oscillator leak), pushed. Report in `docs/reviews/G5.md`. Ten-minute take: valid MP3, 600.11 s for 600.01 s, heap +0.6 MB.
-
-Section: Done
-
-### 073-g4-layer-1-and-layer-2 · G4. Layer 1 and Layer 2
-
-**G4. Layer 1 and Layer 2** (23 Nov 2026). Built, reviewed (fix: 0 errors, 1 should-fix, 6 minor, 5 minor and the should-fix applied, loudness minor carried as C4 as a listen item), pushed. Report in `docs/reviews/G4.md`. Bundle 3 is done.
-
-Section: Done
-
-### 072-g3-drums-bass-synth-and-mix-tabs · G3. Drums, Bass, Synth and Mix tabs
-
-**G3. Drums, Bass, Synth and Mix tabs** (23 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 9 minor, all applied), pushed. Report in `docs/reviews/G3.md`. Bundle 2 is done.
-
-Section: Done
-
-### 071-g2-shell · G2. Shell
-
-**G2. Shell** (22 Nov 2026). Built, reviewed (fix: 1 error, 5 should-fix, 5 minor, all applied), pushed. Report in `docs/reviews/G2.md`. Bundle 1 is done.
-
-Section: Done
-
-### 070-g1-engine · G1. Engine
-
-**G1. Engine** (22 Nov 2026). Built, reviewed (fix: 0 errors, 7 should-fix, 10 minor, all applied), pushed. Report in `docs/reviews/G1.md`.
-
-Section: Done
-
-### 069-g0-sound-spike · G0. Sound spike
-
-**G0. Sound spike** (22 Nov 2026). Built, deployed and heard by Pedro: it works, with a slight treble crackle carried as C1.
-
-Section: Done
-
-### 068-f3-the-lead-planner-the-measures-and-the-lab · F3. The lead planner, the measures and the lab
-
-**F3. The lead planner, the measures and the lab** (29 Nov 2026). Built in six slices (a to f, the last the after table and the Drift measurement), reviewed (fix: 0 errors, 2 should-fix, 3 minor, all applied; M3 stays with its reason), pushed. Reports in `docs/reviews/F3.md`, `F3-before.md`, `F3-bands.md`, `F3-after.md`, `F3-smoke.md`. Deep techno, Deep house, Ambient and Drum and bass plan from 26 rhythm cells; songs saved before this play the old planner note for note (`leadVersion`, fixture tested); the lab at `#lab` is not linked from the UI. C13's 0.43 on Drift was a measuring artifact of P6's watch, not a sound. Full smoke result in CHANGELOG. Carried and choices in C40.
-
-Section: Done
-
-### 067-f4-the-other-ten-top-vibes · F4. The other ten top vibes
-
-**F4. The other ten top vibes** (29 Nov 2026). Built in two slices (a Melodic techno, Minimal techno, Dub techno, Progressive and 2-step; b Breakbeat, Lo-fi, Drone, Downtempo and Synthwave with the drum direction and the lab for fourteen), reviewed (fix: 2 errors, 2 should-fix, 3 minor, applied or recorded; both errors are unmet or partly met Done-when lines, below), pushed. Reports in `docs/reviews/F4.md` and `F4-after.md`. Six cells and a lead profile with bands per vibe (lead version 3; versions 1 and 2 play note for note, fixtures from 9cfa2da and 003e196), all fourteen inside their bands for 8 seeds (tested), the ten non-top style files untouched. Done-when: Ambient's layers do not realign within 64 bars is UNMET (C41); Drone moves by step only over the first chord, met in part (C41). Carried and choices in C41.
-
-Section: Done
-
-### 066-bundle-11-player-pass · Bundle 11 player pass
-
-**Bundle 11 player pass** (29 Nov 2026). Every Done-when line of F3 and F4 held on the final build except the two named in C41 (`docs/reviews/bundle-11.md`: 0 errors, 1 should-fix, 3 minor; the should-fix and two minors were README lines, applied; the third minor, the lab's tally line wrapping to two lines, needs no change). Full smoke 13 of 13 and shots 845 screens on 4454ef6; #lab opens at 360 x 640 with no control under 48 px.
-
-Section: Done
-
-### 065-a1-and-a4-of-the-portfolio-repo-the-case-study · A1 and A4 of the portfolio repo: the case study folder
-
-**A1 and A4 of the portfolio repo: the case study folder** (29 Nov 2026). Not a row of this backlog: rows A1 and A4 of `apcanario/portfolio`, worked here as its case prompt asks. `portfolio/` (case.toml, case.md, notes.md, diagrams, shots) moved from the portfolio repo and refreshed against the record at 5df76e7; every change and its source is in `portfolio/notes.md`. `docs/RUN.md` §4 step 3 gains the run-rule line; `.gitignore` ignores `/shots/` at the root only, so `portfolio/shots/` is committed. No source file changed. Found and carried: C43.
-
-Section: Done
-
-### 064-k1-housekeeping-and-the-decision-list · K1. Housekeeping and the decision list
-
-**K1. Housekeeping and the decision list** (29 Nov 2026). Built in three slices (a README through M9 with its Status rows, H7 closed, RUN.md's part list with kick, `shots/` ignored anywhere but `portfolio/shots/`: C43 to C46; b three check races fixed on the same thresholds, Detune read before a handed-over chord sounds, a pad tap beside an open panel read late in a bar, drop-6's wind-down end judged on the conductor's clock, report in `docs/reviews/K1-checks.md`; c Carried closed). Every choice-only item (C31 to C34, C37, C38, C40, C42 and the choices of C39 and C41) left Carried: the choices stand as built (full text of every closed item in `docs/archive/backlog-carried-k1.md`), what Pedro must still hear went to H8, and what needs his decision is D1 to D13 under "Decisions for Pedro". The open timing flakes and weak checks, which need a diagnosis run, are K2 in Later; C35 in Carried points there, and one Carried line marks the decision items. Done-when's first line (every Carried item fixed or marked decision) reads C35 as met: it is a pointer, not a fix, and stays in Carried by design because `docs/RUN.md` §3 lists known flakes there (bundle 11b player pass S1). H7's round 1 kills (7 new and 11 old seeds) are not reworked seed by seed: `docs/MELODY-SPEC.md` §1 takes them as the case for version 4. F1's dead `keeper.scratch` (F1 review M4) was already fixed in `src/main.tsx`. Review: fix (`docs/reviews/K1.md`: 2 errors, 6 should-fix, 5 minor), findings applied, among them the held-chord Detune read kept in the turn's bar and the P9 knob-turn check judging every turn. Close: `npm run check` and the full `npm run smoke` passed (CHANGELOG).
-
-Section: Done
-
-### 063-m1-the-melody-measures-and-the-before-table · M1. The melody measures and the before table
-
-**M1. The melody measures and the before table** (29 Nov 2026). Built in one slice, reviewed (fix: 0 errors, 2 should-fix, 3 minor, all applied except M1, kept with its reason: the audit pins the first phrase at two decimals, as MELODY-SPEC 1.2 says). Report in `docs/reviews/M1.md`. `src/music/melodyMeasure.ts` holds the fourteen measures of MELODY-SPEC 6; `npm run melody-audit` prints versions 1 and 3 for the fourteen top vibes on 8 seeds into `docs/reviews/M1-before.md`, and a test fails when a planner's notes change that table. Nothing the app plays changed. Choices: one onset per sixteenth (the higher note kept); direction needs 3 or more notes; syncopation wraps the beat after the phrase's end to its top; cadencePair is 0 when the first half has no onset; a shorter last unit is compared only at positions it can hold; Ambient's unit is the first cell of its chain (so its motifRhythm 0.10 and motifShape 1.00 over one seed differ from the spec 1.2 scratch table).
-
-Section: Done
-
-### 062-m2-the-motif-and-its-realisation · M2. The motif and its realisation
-
-**M2. The motif and its realisation** (29 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M2.md`: 3 errors, 4 should-fix, 6 minor), all applied; one Done-when line is unmet and carried: 16 different motifs over 16 seeds holds for Hook, Phrase and Roll, not Drift (C48a). `src/music/leadMotif.ts` has `drawMotif`, `realizeUnit`, `ladder`, `stair` and `GENERIC_MELODY` for the four planned styles on seed streams 41 to 49; `data.ts` gains the `MelodyDef` type only. Nothing calls it; nothing the app plays changed.
-
-Section: Done
-
-### 061-m3-a-whole-phrase-moves-forms-contour-cadence · M3. A whole phrase: moves, forms, contour, cadence
-
-**M3. A whole phrase: moves, forms, contour, cadence** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M3.md`, 3 errors, 6 should-fix, 4 minor), applied except M2 (Roll's sequence on chord changes, carried) and the choices named in C49. "At Variation 1 every slot not a or A is developed" is met as drawn; as played, 11.5 to 22.9% of developed slots revert to `repeat` under 4.4's guard (C49c). Two Done-when lines were unmet and carried as C49a, both marked `it.fails` with their numbers: Hook's "only the last unit differs" (8 of 192 same-chord comparisons; released by M4, 482c8e3) and Phrase at U = 4 "units one and three the same" (7 of 132). `src/music/leadMotif.ts` has the ten moves with `guardMove`, the forms for U = 1, 2, 4 and 8 in the four styles, the anchor path with `stride` and the one-peak rule, the endings and `planMotifPhrase` with its fallback ladder to version 3 (counter 0 at default knobs over 64 seeds, 3 moods, 4 styles). Nothing calls it; nothing the app plays changed.
-
-Section: Done
-
-### 060-bundle-11c-player-pass · Bundle 11c player pass
-
-**Bundle 11c player pass** (30 Nov 2026). Every Done-when line of M1 to M4 held on the final build except the recorded ones (C48a, C49a Phrase only, C50, C51); `docs/reviews/bundle-11c.md`: 0 errors, 2 should-fix, 6 minor, all applied; check passed, full smoke 13 of 13 from the ledger, shots 845 screens. Bundle 11c is done.
-
-Section: Done
-
-### 059-bundle-11d-player-pass · Bundle 11d player pass
-
-**Bundle 11d player pass** (30 Nov 2026, `docs/reviews/bundle-11d.md`): every Done-when line of M5 to M8 rechecked on the final build; only the recorded C48 to C54 lines unmet. 0 errors, 1 should-fix (decision D2 said M7 keeps version 3's chain; corrected), 4 minor: "six knob cases" corrected to seven; the `drumAndBass.ts` comment saying the big leap is placed (C53d), `shots.py` has no lab walk and `walk_lab`'s "each version sounds" reads the whole mix, not the lead: all three to Carried C55.
-
-Section: Done
-
-### 058-m5-version-4-profiles-deep-techno-melodic · M5. Version 4 profiles: Deep techno, Melodic techno, Minimal
-
-**M5. Version 4 profiles: Deep techno, Melodic techno, Minimal techno, Deep house, 2-step** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M5.md`, 2 errors, 5 should-fix, 1 minor), all applied. A `melody` block in each of the five style files (section 5's values, section 7's starting bands, plus `nctStrong` and `endLong`); `melodyAudit4` in `src/music/melodyAudit.ts`; `src/music/m5Profiles.test.ts`; `docs/reviews/M5-after.md`. No band moved, no other style field changed, versions 1 to 3 and the M4 fixtures replay; nothing the app plays changed. Most Done-when lines are unmet and carried as C52 with their numbers (each an `it.fails`; every `UNMET` line fails when its mark is lifted): all five miss `bands4`, Minimal techno always falls back to version 3, seven knob cases give the same notes. Held and tested: version 3 falls outside a band on all five, both floors, 2-step's Range 0.05 and Note length 0.65, Deep techno's Lock changes notes only.
-
-Section: Done
-
-### 057-m6-version-4-profiles-progressive-drum-and-bass · M6. Version 4 profiles: Progressive, Drum and bass, Breakbeat
-
-**M6. Version 4 profiles: Progressive, Drum and bass, Breakbeat, Lo-fi, Synthwave** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M6.md`, 1 error, 2 should-fix, 3 minor), all applied (Progressive keeps answer and fragment so Variation is audible). A `melody` block in each of the five style files, `src/music/m6Profiles.test.ts`, `docs/reviews/M6-after.md`; no band moved, no other style field changed, versions 1 to 3 untouched, nothing the app plays changed. Most Done-when lines are unmet and carried as C53 with their numbers (each an `it.fails`): the bands on all five, Drum and bass's leap (needs `bigLeapBars`), Lo-fi's direction, Synthwave's lengths, Breakbeat's 2 of 64 fallbacks, knob cases. Held and tested: version 3 falls outside a band on all five, both floors, 0 of 64 fallbacks on four of the five, Progressive's last quarter higher and its peak after the middle (8 of 8), Synthwave's bars 1 to 3 hold the same onsets (8 of 8).
-
-Section: Done
-
-### 056-m7-version-4-profiles-dub-techno-ambient · M7. Version 4 profiles: Dub techno, Ambient, Downtempo
-
-**M7. Version 4 profiles: Dub techno, Ambient, Downtempo; Drone on version 3** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M7.md`, 0 errors, 4 should-fix, 5 minor), all applied. A `melody` block in Dub techno, Ambient and Downtempo; `melody: "v3"` on Drone (no `bands4`; notes identical to version 3, tested); `checkMelodyBlock` in `src/music/leadPlanned.ts` (one field at a time, unknown keys, a `melody` with no `lead`); `melodyAudit4Table` and `docs/reviews/M7-after.md` with the table of all fourteen, kept true by a test; `src/music/m7Profiles.test.ts`. No band moved, no planner change, the ten other style files unchanged. Held: version 3 falls outside a band on all three, both floors, 0 of 64 fallbacks, Downtempo's Lock never changes an onset, every knob but Tension differs on Dub techno and Downtempo. The rest is unmet and carried as C54 (bands, Tension, Ambient's chain). Bundle 11d goes on with M8.
-
-Section: Done
-
-### 055-m8-the-lab-round-2-and-copy-results · M8. The lab: round 2 and Copy results
-
-**M8. The lab: round 2 and Copy results** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M8.md`, 0 errors, 2 should-fix, 5 minor), all applied (S1 the cut-off Lead forward label at 360 x 640, S2 `walk_lab` now fails a lab label that overflows or wraps). The fixture of `labSeeds` and of `tallyLine` on a stored round 1 result was committed first (from b2d8fc6); C50 released (a song storing 4 validates, saves and loads; `SAVED_LEAD_VERSIONS`, `PRE_M4` and `LeadOptions.versions` gone). `src/lab/lab.ts` and `LabPage.tsx`: round 1 pinned to version 3, round 2 plays versions 1, 3 and 4 as A, B and C in an order from `LAB_STREAM2` on round 1's seeds, Keep, Kill, Best, Same under `vibe:index:r2`, a second tally line, Lead forward, the round switch, Drone's note, Copy results with its fallback box; `walk_lab` checks it. Every Done-when line met. Heard only in `#lab`: H9.
-
-Section: Done
-
-### 054-v4-the-signature-look-fable-chat · V4. The signature look (Fable chat)
-
-**V4. The signature look (Fable chat)** (6 Dec 2026). Fable 5.2, docs only, nothing built, no file under `src/` changed; `npm run check` passed. Spec 8.12 replaced by the signature look in dark mode (the old text in `docs/archive/spec-8.12-v3.md`), with eleven other spec lines the look overrides rewritten; every screen the two mockups did not show decided, one line each, in 8.12 "Screen by screen"; the `v4` reference set drawn (`docs/design/look/`, source `gen_v4.py`); Newsreader tested at small sizes (it reads; 500 under 14 px); bundle 15 written (U1 to U3). The record, the nine places the spec departs from the source or the mockups, twelve choices for veto and three requests for `SIGNATURE-UI.md`: `docs/reviews/V4.md`.
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 053-bundle-15-player-pass · Bundle 15 player pass
-
-**Bundle 15 player pass** (7 Dec 2026, `docs/reviews/bundle-15.md`). U1, U2 and U3 rechecked on the final build at 390 x 844, 412 x 915, 1280 x 800 and 800 x 1280, small type read at real size (none under 11 px in Newsreader); every tested Done-when line held. Verdict pass with fixes: 0 errors, 7 should-fix, 5 minor. Applied by its fixer: S1 and S2 (Newsreader under 14 px at 500, the page chips and text-fit), S3 (the weight check in `tools/shots.py`, shown failing first), S6 (the frame walk at 390 x 844), S7 (the after set retaken on the final build), M1 (headings inset 12 px), M2 (DROP's word centred), M5 (README Status). Carried in C68: S4 and S5 (sizing, for Pedro), M3 and M4 (for his eye), and what the new 390 x 844 walk found (C68 p: Advanced instrument pages overflowing by 6 to 26 px, there before the fixer). Full smoke 13 of 13. Bundle 15 is done.
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 052-v5-the-look-relaxed-for-use-fable-chat · V5. The look relaxed for use (Fable chat)
-
-**V5. The look relaxed for use (Fable chat)** (7 Dec 2026; **withdrawn by R2 the same day**). Fable 5.2, docs only, nothing built, no file under `src/` changed; `npm run check` passed. From Pedro's five screens of the bundle 15 build and his notes: spec 8.12 gains "Relaxed for use" (eight tokens, three grounds, two rules, the dim tone, instrument icons in their hue, the playing column, lanes, Harmony, Advanced Chords; nine lines of 8.12 marked as overridden), bundle 16 (Q1, Q2) written to run before bundle 13, H12 added. Record: `docs/reviews/V5.md`; his screens: `docs/archive/2026-12-07-v5-notes/`.
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 051-r2-the-signature-look-reverted · R2. The signature look reverted
-
-**R2. The signature look reverted** (7 Dec 2026). Fable 5.2, in the V5 chat, at Pedro's ask after the mockups of bundle 16: "let's revert to the previous UI. This flat spec is not working." Every path outside `docs/` restored to `7d421be`, the revert point recorded on 7 Dec 2026 (`git diff 7d421be` empty on `src`, `tools`, `android`, `public`, `portfolio`, `index.html`, `capacitor.config.ts`); `docs/SPEC.md` restored to the commit before V4; bundle 16 withdrawn; C66 to C68 and H10 to H12 closed, C47 reopened, C69 opened. The signature work is archived as a UI study in `docs/archive/2026-12-07-ui-study-signature-look/`, with the signature build's APK in `docs/archive/apk/`. Closed on `check` and the identity to `7d421be`; full smoke not rerun (changelog).
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 050-s2-a-new-track-every-time · S2. A new track every time
-
-**S2. A new track every time** (8 Dec 2026). Main chat Sonnet 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. `drawVibe(id, seed)` (`src/music/styles.ts`) draws key, bpm inside the vibe's range, chords from the progressions of the style's mood (the file's own as one more choice, shared sections shared) and a song seed for every layer; the launch, the dice, "Surprise me", a picker tile and the arrows all go through it, each tap with its own seed. The scripts get the fixed song through local storage `groovebox.fixedSong` (named in README's Run it); `styleSong`, `vibeSong`, `rollVibe` and `otherVibes.test.ts` unchanged. Review fix: 3 errors, 3 should-fix, 2 minor, all applied (cost.py, basscheck.py, record_long.py lacked the switch; the launch is one tested function; smoke part `vibes` now plays one drawn take). `check` passed; full smoke: `core` failed once on C4 (layer1 generative +7.5 dB from the median, C65 g) and passed on the rerun, the other 12 parts passed first time. All 25 vibes have progressions of their mood, so none keeps its own chords. Report in `docs/reviews/S2.md`.
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 049-bundle-20-player-pass · Bundle 20 player pass
-
-**Bundle 20 player pass** (8 Dec 2026, `docs/reviews/bundle-20.md`). S2 rechecked on the final build: every tested Done-when line held; a one-off check gave a take different from the fixed song on 20 of 20 draws for all 25 vibes through the launch, dice, "Surprise me", a tile and the arrows. Verdict pass: 0 errors, 0 should-fix, 2 minor (README and spec wording of the switch and the draw seed), both applied. `check` and `tools/shots.py` passed. The player's own `core` run failed once on a load-sensitive timing check (layer2 pad filter's move placed -70 ms before its step; the player's vitest runs overlapped it, C35 / K2); `core` run alone passed twice at close, so no threshold moved.
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 048-v6-look-6-designed-fable-chat · V6. Look 6, designed (Fable chat)
-
-**V6. Look 6, designed (Fable chat)** (20 Dec 2026). Fable 5.2, one chat in the Learning Project, no agents; docs only, nothing built, no file under `src/` changed. Pedro asked what grv would look like "if we restyled the UI to look like Braun or teenage engineering designed it"; four rounds of JPG mockups (A Braun and B teenage engineering; C softened; D flat and E realistic; the `v6` set) ended on "I agree, D is better". Spec 8.13 written (three grounds, seventeen tokens with their contrast, one radius, states, windows, the dial, lower case, motion, the switch, the three use questions); bundles 22 to 24 (L1 to L4) written to run before bundle 13, behind a switch with two gates (H13, H14). Record: `docs/reviews/V6.md`; study: `docs/archive/2026-12-20-braun-look-study/`. Closed on `npm run check`.
-
-Section: Done
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-### 047-l10 · L10
-
-**L10.** A play pad: an XY surface that plays in-key notes on a layer by touch. Moved into F5 as the harmony pad (spec 10.4), 27 Nov 2026.
-
-Section: Later › Later rows closed or moved
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
-
-### 046-l12 · L12
-
-**L12.** Autopilot. Moved into P11 as Morph.
-
-Section: Later › Later rows closed or moved
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
-
-### 044-d19-the-pad-chip-starts-on · D19. The Pad chip starts on
-
-**D19. The Pad chip starts on** (decision; G7, `docs/reviews/G7.md` choice 2; spec 10.4 edited). `FOLLOW_DEFAULT.pad` is `true`. **Pick: keep as built.**
-- In 14 of the 15 top vibes the pad or drone is the loudest chord heard; with the chip off it moved at 0 of 294 vibe-heights.
-- Override if: you want the pad to stay put unless you switch it on. Veto: `FOLLOW_DEFAULT.pad = false`.
-
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
-
-### 043-d17-the-desks-punch-pads-as-a-column-from-1280 · D17. The desk's punch pads as a column from 1280 px wide, Morph
-
-**D17. The desk's punch pads as a column from 1280 px wide, Morph first in DROP's row** (decision; F6, `docs/reviews/F6.md` slice c and "Fixer", review S2, S4; spec 9.2 and 10.6 edited). From 1280 px wide the six punch pads stand as a column at the desk's left edge, from the bottom up, not a band over the grid; in Advanced DROP with Morph sits over the transport bar there; Morph stands left of DROP (88 px) and the follow chips with Latch take 420 px at the panel's right. The grid's pads stay outside the left arc. **Pick: keep as built.**
-- A band over the grid sits 700 px above the left thumb.
-- Beside the column, Advanced DROP is too narrow beside the transport.
-- Morph, Play and every chip now sit inside the 65 mm arcs.
-- Override if: you want the punch pads on top, as the look image.
-
-Section: Bundle 11g: melody, settled
-
-Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
-
-### 042-d11-the-public-debug-keystore · D11. The public debug keystore
-
-**D11. The public debug keystore** (decision; C34, `docs/reviews/G6.md`). `android/app/debug.keystore` is committed so every APK installs over the last. **Pick: keep it committed.**
-- Updates install over each other with songs kept.
-- Debug only; a Play release needs its own key.
-- Override if: you plan a Play Store release.
-
-Section: Decisions for Pedro
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
-
-Done: Pedro's notes came on 20 Dec 2026 (`docs/reviews/L1b-notes.md`) and bundle 23 ran on them.
-
-### 041-d6-the-advanced-lead-lane-on-short-phones · D6. The Advanced lead lane on short phones
-
-**D6. The Advanced lead lane on short phones** (decision; C12, `docs/reviews/P6.md` S1). At 360 x 640 the lane sits beside Back and New idea, 171 px wide; full width needs about 44 px more height than the dial rows free (full width at 412 x 915). **Pick: keep it as built; no layout change.**
-- At 412 x 915 the lane is already full width (P6).
-- A full-width lane means a spec 8.6 layout change.
-- Override if: you edit leads in Advanced on a short screen.
-
-Section: Decisions for Pedro
-
-Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
-
-### 039-c66-c67-c68-closed-by-r2 · C66, C67, C68: closed by R2
-
-**C66, C67, C68: closed by R2** (7 Dec 2026). They held what bundle 15 left open in the signature look, which is no longer in the app. Their text as it stood: `docs/archive/2026-12-07-ui-study-signature-look/carried-c66-c68.md`. **Back open with the old look:** C47 (above), C61 b and C64 a (U2 had closed them; a Colour stop with no mood is an empty dim cell again). **C69** below is the one line of C68 that may hold on the old look too.
-
-Section: Carried
-
-### 038-c59-closed-by-v2 · C59, closed by V2
-
-**C59, closed by V2** (1 Dec 2026, `docs/reviews/V2.md`). Its five lines as they stood are in `git show d3ba93a:docs/BACKLOG.md`. Decided: (a) version 4 is not judged on the kept Steps band and `nctShare` has no floor (version 3 passes both; no `melody` value reaches them), W4 sets `tension` at about half the links, and no stop rule is left; (b) Drift's held tone needs no bar line (W3 slice b: generic Drift, Dub techno), Deep techno's Tension is exempt by name, Ambient's `melody` becomes `"v3"` (W3 slice a); (c) V1's two-onset link is (b)'s line for Drift, built after the step-back rule; (d) and (e) are the spec's now, as built (MELODY-SPEC 4.2 steps 6 and 4). In C58's map: the `nctShare` and kept Steps lines W2 owned end here; Dub techno's Tension moves from W4 to W3; Ambient's lines end. Nothing for a builder to clear from this item.
-
-Section: Carried
-
-### 037-c12-c31-c32-c34-c38-c39-c40-c41-c42-decision-d1 · C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13
-
-**C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13** (29 Nov 2026, K1). Each choice these items held is an entry under "Decisions for Pedro". The full text of every Carried item K1 closed, as it stood before K1, is in `docs/archive/backlog-carried-k1.md`.
-
-Section: Carried
-
-### 036-k2-timing-flakes-and-weak-checks · K2. Timing flakes and weak checks
+### 041-k2-timing-flakes-and-weak-checks · K2. Timing flakes and weak checks
 
 **K2. Timing flakes and weak checks** (29 Nov 2026, from K1; `docs/reviews/K1-checks.md`). Each needs a diagnosis run, which K1 could not run. No threshold loosened in any.
 - **The kick sweep's late onsets** (C38, C39, C41): kick 10 or 12 read 5 to 7 ms late against `ONSET_LATE_S` 3 ms, though scheduled 43 to 58 ms ahead; `t0` or the onset finder may be off. One run with `KICK_DEBUG=1` that catches a late hit and prints its profile.
@@ -807,35 +440,598 @@ Section: Carried
 
 Section: Later
 
-### 035-c70-areas-end-inside-a-layer-tab-body-look-6 · C70. Areas end inside a Layer tab body, look 6
+## Done
 
-**C70. Areas end inside a Layer tab body, look 6** (20 Dec 2026, L1 fixer; L1 review E3, case 12 of `docs/reviews/L1.md`). 8.13: groups sit 12 px apart on the body. Inside the Layer tabs the blocks (head, mode row, style row, lane, dials or page, XY pad, sends) stay 6 px apart. Measured at 412 x 915, playing: Simple Layer 1 has 7 block gaps (42 px more at 12 px), Advanced Layer 1 has 6 (36 px more); tried on Simple with the lane and XY pad at their floors, the pad ran into the strip's gap. Neither fits without a control shrinking. `look6.test.ts` keeps the `it.todo` with these numbers. Also, at 360 x 640 (not a phone target, D6) in look 6: the Simple Layer tabs overflow by 8 px (Arp, Pad, Drone) and 36 px (Lead), from 8.13's spacing; `shots.py --look 6` sets aside only the Advanced Layer overflows at that size, so these still fail it. Owner: L2, or Pedro's call at H13 (accept 6 px inside a tab body, or let a window give more; widen the 360 x 640 allowance to Simple Layer). **Widened by the L2 review S5 (21 Dec 2026):** the same 6 px block gaps stand inside every tab body L2 reskinned (Chords, Drums, Bass, Synth, Mix: the lane, the sub-tab row, the page, the XY pad, the sends), 106 lines of `areasBody` at 390 x 844 (94 after the L2 fixer: Mix's meter now stands 12 px above its sub-tabs). **From the L3 review M2 (21 Dec 2026, L3 fixer):** `tools/look6use.py --tablet` walks only 1280 x 800 and 800 x 1280; the four smaller tablets (1024 x 768, 880 x 620, 768 x 1024, 600 x 960; W2) get `shots.py`'s checks and no use test. For the bundle 24 player pass: add them to the walk with `--no-room`, or look at their pictures.
+### 141-f1-straight-in · F1. Straight in
 
-Section: Carried
+**F1. Straight in** (28 Nov 2026). Built in three slices (a top flags, the bag and the launch jam; b the cold start, dice and picker sheet; c the smoke's cold-start check, the picker walk at four sizes, the fingerprint report), reviewed (fix: 1 error, 6 should-fix, 4 minor, all applied except S5, S6 and M3, which were the close's; the error was `tools/shots.py` drawing a clock-dependent opening vibe). Report in `docs/reviews/F1.md`. The app opens on the Play tab with a top vibe from a seeded shuffle bag (`src/store/vibeBag.ts`), key and bpm rolled in range, nothing sounding until Play; dice and "Surprise me" land on the bar line; the picker is a sheet with the fourteen top vibes first, a line, the other ten, and a More switch where both do not fit at 48 px (`src/ui/picker.ts`); an untouched launch jam adds nothing to Songs. `walk_cold_start`, `walk_launch_draws` and `walk_picker` in core. Full smoke 12 of 12 after one drop-4 rerun. Carried and choices in C37.
 
-### 034-c69-advanced-instrument-pages-at-390-x-844 · C69. Advanced instrument pages at 390 x 844, unchecked on the
+Section: Done
 
-**C69. Advanced instrument pages at 390 x 844, unchecked on the restored look** (7 Dec 2026, R2; from C68 p). On the signature build the Advanced Bass and Synth Sound pages and the Layer lead and arp pages overflowed the body by 6 to 26 px at 390 x 844 and cut off the send bars. Not measured on the restored look. For G7: run `tools/shots.py` at that size and fix or close.
+### 140-f2-the-kick-and-thump · F2. The kick and Thump
 
-Section: Carried
+**F2. The kick and Thump** (28 Nov 2026). Built in three slices (a the four-part kick voice with Root, `src/engine/kick.ts`, `src/music/kick.ts`, `tools/kickcheck.py`; b the quadrant, the Advanced Kick page, kick fields in the fourteen top vibes, Thump; c the smoke's `kick` part, the sweep check and the click fix), reviewed (fix: 1 error, 5 should-fix, 10 minor, all applied or named; the error was the other vibes' "length" measuring the gap to the next kick, fixture re-recorded from a build of d6052fd). Report in `docs/reviews/F2.md`. Full smoke 13 of 13 (result in CHANGELOG). Carried and choices in C38.
 
-### 033-c64-what-the-bundle-12-player-pass-left · C64. What the bundle 12 player pass left
+Section: Done
 
-**C64. What the bundle 12 player pass left** (6 Dec 2026, `docs/reviews/bundle-12.md`). For G7; look only, no sound changes. (a) N1: Signature's Colour column (clamp [-1, 0]) shows two moods of five stops, three dim empty cells around them (C61 b at its most visible). (b) N2: at 1280 x 800 the Harmony panel's lanes sit in the bottom-right corner, 266 px wide, with about 220 px blank above the chord strip and 320 px to their left (F6's reach model); judge with H5's real numbers. (c) N3: `chordName` spells flat keys with sharps ("A#m" for B flat minor) on the harmony strip, the lanes and the Chords tab. C61 e is closed by the pass (the three tablet Harmony screens looked at, nothing cut off); C63 c is closed (full `tools/shots.py` passed, the More switch at 360 x 740 and 412 x 740 works).
+### 139-bundle-10-player-pass · Bundle 10 player pass
 
-Section: Carried
+**Bundle 10 player pass** (28 Nov 2026). Every Done-when line of F0, F1 and F2 held on the final build; verdict fix: 0 errors, 2 should-fix, 5 minor, all applied except that S1 (the desk quadrant at 74 x 106 px) was applied in part (C39). README updated (rows to F2, desk filter pad, F0 bullet, thirteen smoke parts, spec section 10), picker line reads "Top vibes" with a "Back" button when switched on, the Kick pages' empty bands filled. Full smoke 13 of 13 and shots 845 screens on a6870b4. Carried in C39.
 
-## Dropped
+Section: Done
 
-### 045-l3 · L3
+### 138-f0-the-rubber-bass-fix-c24 · F0. The rubber-bass fix (C24)
 
-**L3.** Sampled break one-shots for drum and bass. Dropped: Pedro decided on 22 Nov 2026 that every sound is synthesized, with no samples ever.
+**F0. The rubber-bass fix (C24)** (28 Nov 2026). Built in two slices (a the oscillators run for the life of their voice set, started together once, `src/engine/bassRun.ts`; b the sub's pitch follows the wave's frequency signal, `tools/basscheck.py` with stall, levels and probe), reviewed (fix: 1 error, 3 should-fix, 5 minor, all applied; the error was a wave change in mid-note freeing the wave's set while its sub still sounded, a DC click), pushed. Report in `docs/reviews/F0.md`. Stall test: 0.83 or more on the new build, down to -0.80 on 059fc3b. All nine bass patches within 0.29 dB of the old build. Probe: 0 of 24 runs failed a level line (8 of 24 before). drop-5 and drop-6 three times in a row each. Full smoke 12 of 12. Carried in C36.
+
+Section: Done
+
+### 137-g6-apk · G6. APK
+
+**G6. APK** (27 Nov 2026). Built in two slices (a the Capacitor project, b the background stop, workflow and INSTALL.md), reviewed (fix: 2 errors, 3 should-fix, 6 minor, all applied except M2, INTERNET kept, and M6; the errors were Take Save and Share dead in the WebView, and a debug key that differed per runner so updates would not install), pushed. Report in `docs/reviews/G6.md`, notes in `docs/G6-notes.md`. Capacitor 8.6.3 shell (`android/`), portrait on phones and free rotation from 600 dp, native keep-awake and Take plugins, original icon, offline check in `check`, `.github/workflows/apk.yml` to the prerelease `latest`, `tools/release_check.py`. Full smoke 12 of 12. Gradle ran in the workflow (apk.yml run 2 green, release `latest`, per C34); a device not run. Carried and choices in C34. Bundle 9 is done.
+
+Section: Done
+
+### 136-t3-punch-pads-movement-and-many-fingers · T3. Punch pads, movement and many fingers
+
+**T3. Punch pads, movement and many fingers** (27 Nov 2026). Built in three slices (engine, pads, motion and many fingers), reviewed (fix: 2 errors, 3 should-fix, 9 minor, 14 findings applied except parts of M2, M6 and M8), pushed. Report in `docs/reviews/T3.md`. Six punch pads (`src/music/punch.ts`, `src/engine/punch.ts`, `src/ui/punch.tsx`) on the phone's Punch page of Mix and in the tablet band beside DROP, each starting and ending on the beat, bar or sixteenth its rule names, tested on a fake audio clock and in the browser; pads pulse from their instrument's meter and a ghost pointer shows the Filter sweep and the filter LFO, all in the one motion loop (`src/ui/motion.ts`, a test fails on a second loop), all off under Still; `walk_fingers` moves two dials, the XY pad with a pad and three pads with real touch points and fails when only the first finger is handled. Full smoke 12 of 12. Carried and choices in C33.
+
+Section: Done
+
+### 135-t2-advanced-without-pages · T2. Advanced without pages
+
+**T2. Advanced without pages** (27 Nov 2026). Built in three slices, reviewed (fix: 2 errors, 3 should-fix, 5 minor, all applied), pushed. Report in `docs/reviews/T2.md`. Every instrument panel shows all its controls at once where it measurably fits (`useFull` in `src/ui/tabs/full.ts`, by screen size only), with pages kept elsewhere; Mix as faders with meters from the one motion loop, Chords as editor and library side by side, Drums with a lane and grouped voice rows. The walk checks whole panels at 1024 x 768 and 8 px of slack, and that every phone control is in the whole panel; a unit test fails if the decision follows the jam's content. Spec 9.1 and 9.2 edited. Full smoke 12 of 12. Carried and choices in C32.
+
+Section: Done
+
+### 134-t1-three-layouts-and-the-docked-pads · T1. Three layouts and the docked pads
+
+**T1. Three layouts and the docked pads** (27 Nov 2026). Built in three slices, reviewed (fix: 2 errors, 2 should-fix, 5 minor, all applied; the errors were a shots check that failed on Ambient sections that start no note, and the panel cut off at 600 x 960), pushed. Report in `docs/reviews/T1.md`. Size classes in `src/ui/size.ts` (phone, tablet portrait dock, tablet landscape desk, by fit), the labelled pad grid with notes in `src/ui/tabs/DeskPads.tsx`, rotation with no engine call, four-size and edge-size walks in smoke core and `tools/shots.py`. Choices in C31.
+
+Section: Done
+
+### 133-bundle-7b-player-pass · Bundle 7b player pass
+
+**Bundle 7b player pass** (26 Nov 2026). Every Done-when line of R1, P10b, P10c and P10d true on the final build. 1 error (C24's remaining cause, measured, carried for Pedro's decision), 2 should-fix (page chips on every tab inside their padding, README), 4 minor (the section hold waits for its sheet; three recorded). C24 probed before and after `42d9aad` (8 of 24 runs failing a level line before, 1 of 24 after), C29 not reproduced. C26, C27 and C29 closed, C24 updated, C30 carried. Report in `docs/reviews/bundle-7b.md`. Bundle 7b is done.
+
+Section: Done
+
+### 132-p10d-play-button-state-and-drop-and-morph · P10d. Play button state and DROP and Morph position
+
+**P10d. Play button state and DROP and Morph position** (26 Nov 2026). Built, reviewed (pass: 0 errors, 0 should-fix, 3 minor, all applied), pushed. The button reads the engine's run state, told at once by Play and Stop, and a run counter drops stale Draw callbacks; a tap decides on what the button shows, and a Stop tap in the first 50 ms is no longer lost (`tapPlay`, five tests, `sample_play` and `walk_play_button` in `tools/shots.py`). DROP and Morph keep one place in Simple and Advanced: Advanced's DROP row sits under the grid, the grid fills the tab, the Play strip is 64 px (52 px under 700 px of height), and the band above DROP (C23 M1) is closed (spec 8.6 and 8.9, `PLAY_PLACE` check). Pushed with drop-6 red on drone and EDM (C27, C24). Report in `docs/reviews/P10d.md`.
+
+Section: Done
+
+### 131-p10c-bundle-7-player-findings · P10c. Bundle 7 player findings
+
+**P10c. Bundle 7 player findings** (26 Nov 2026). Built, reviewed (pass: 0 errors, 0 should-fix, 0 minor), pushed. S1 (six Advanced Mix chips one size, icon over the word, inside the padding), M3 (Morph help text true for Sections on and off), M4 (Simple Master dials two by two), M5 (`tools/shots.py` walk of 22 live screens: Morph on, the Drop page, the three DROP states) done, each with a check that fails on the old layout. M1 moved to P10d (closing the band by growing the grid would move DROP up). M2 kept (the spec wins). Report in `docs/reviews/P10c.md`.
+
+Section: Done
+
+### 130-p10b-the-drops-wind-down · P10b. The Drop's wind-down
+
+**P10b. The Drop's wind-down** (26 Nov 2026). Built in two slices, reviewed (fix: 3 errors, 5 should-fix, 5 minor), then fixed four times. The second press now eases the extra layers, level, width and overlay voices down bar by bar over the 2 or 4 wind-down bars (`windSteps` in `src/music/drop.ts`, `DropOverlay.wind` in `src/engine/drop.ts`); the Filter value kept during the drop is applied at the end; a press during the wind-down does nothing; the song is unchanged. The smoke's drop parts judge the descent bar by bar. Pushed with drop-5 and drop-6 red on a known defect, C24 (Pedro's decision, 26 Nov). Report in `docs/reviews/P10b.md`.
+
+Section: Done
+
+### 129-r1-a-leaner-build-cycle · R1. A leaner build cycle
+
+**R1. A leaner build cycle** (25 Nov 2026). Built in two slices (R1a tools, R1b docs), reviewed (fix: 1 error, 3 should-fix, 5 minor, all applied; the error was a tab file named in no part's fingerprint). Report in `docs/reviews/R1.md`. Per-part smoke fingerprints, the drop part in six groups (twelve parts), one full smoke per row, slices, the watchdog.
+
+Section: Done
+
+### 128-p11-morph · P11. Morph
+
+**P11. Morph** (25 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 5 minor, all applied, M5 (R1 says seven-part) at close; the error was Morph losing track of an instrument it had taken out or a Lock it had eased on Stop, a load, a new seed or a drop). Report in `docs/reviews/P11.md`. Planner in `src/music/morph.ts`, a Morph switch beside DROP, Morph speed on the Simple Mix tab, a Morph page in Advanced Mix and a Voicing dial on the Pad page; the smoke gained a seventh part, morph. Listen items and changed checks in C22. Bundle 7 is done.
+
+Section: Done
+
+### 127-p10-the-drop · P10. The Drop
+
+**P10. The Drop** (25 Nov 2026). Built, reviewed (fix: 1 error, 10 should-fix, 7 minor, all applied; the error was the Filter knob doing nothing while the drop is on). Report in `docs/reviews/P10.md`. Conductor and overlay in `src/engine/drop.ts` with its own 48-voice cap, a recipe in each of the 24 style files, DROP on the Play tab in both modes and the Drop page on the Advanced Mix tab.
+
+Section: Done
+
+### 126-p8-sixteen-more-vibes-and-the-full-lists · P8. Sixteen more vibes and the full lists
+
+**P8. Sixteen more vibes and the full lists** (24 Nov 2026). Built, reviewed (fix: 1 error, 7 should-fix, 6 minor, all applied; the error was 1- and 2-bar chord cards padding Drone and Ambient against spec 8.10). Report in `docs/reviews/P8.md`, fix log in `docs/reviews/P8-fix-progress.md`. C9, C10 and C18 cleared.
+
+Section: Done
+
+### 125-p9-effects · P9. Effects
+
+**P9. Effects** (24 Nov 2026). Built, reviewed (fix: 3 errors, 4 should-fix, 10 minor, all applied; the errors were Crush and Shifter processors never stopping, and click checks too weak to prove no click). Report in `docs/reviews/P9.md`. Six-slot active cap applied on measured cost.
+
+Section: Done
+
+### 124-p7-sound-additions · P7. Sound additions
+
+**P7. Sound additions** (24 Nov 2026). Built, reviewed (fix: 2 errors, 5 should-fix, 9 minor, all applied; the errors were a drone or pad going silent after two wave or patch changes, and the Tail dial stacking a reverb per move). Report in `docs/reviews/P7.md`. C8 cleared. Cost with everything on: about 55% load before, about 59% after (median of 5), worst stall 13.6 ms before and 18.9 ms after.
+
+Section: Done
+
+### 123-p6-lead-screens · P6. Lead screens
+
+**P6. Lead screens** (23 Nov 2026). Built, reviewed (fix: 0 errors, 3 should-fix, 7 minor, all applied except S1, carried as C12, and S2 applied in part, see C13), pushed. Report in `docs/reviews/P6.md`.
+
+Section: Done
+
+### 122-p5-lead-styles · P5. Lead styles
+
+**P5. Lead styles** (23 Nov 2026). Built, reviewed (fix: 1 error, 3 should-fix, 5 minor, all applied), pushed. Report in `docs/reviews/P5.md`, printed patterns in `docs/reviews/P5-patterns.md`.
+
+Section: Done
+
+### 121-p4-simple-chords · P4. Simple chords
+
+**P4. Simple chords** (23 Nov 2026). Built, reviewed (fix: 0 errors, 5 should-fix, 6 minor, all applied except M2, carried as C10 for P8), pushed. Report in `docs/reviews/P4.md`.
+
+Section: Done
+
+### 120-p3-styles · P3. Styles
+
+**P3. Styles** (23 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 8 minor, all applied; the error was a vibe's sounds and mix landing 0.1 s before the bar line), pushed. Report in `docs/reviews/P3.md`.
+
+Section: Done
+
+### 119-p2-simple-and-advanced · P2. Simple and Advanced
+
+**P2. Simple and Advanced** (23 Nov 2026). Built, reviewed (fix: 2 errors, 4 should-fix, 8 minor, all applied except Busy silent in Pad and bass Punch without drive, kept as choices), pushed. Report in `docs/reviews/P2.md`. C4 cleared. Bundle 4 is done.
+
+Section: Done
+
+### 118-p1b-the-look · P1b. The look
+
+**P1b. The look** (23 Nov 2026). Built, reviewed (fix: 1 error, 4 should-fix, 11 minor, all applied), pushed. Report in `docs/reviews/P1b.md`. Whether it has the wow is Pedro's call.
+
+Section: Done
+
+### 117-p1-the-frame · P1. The frame
+
+**P1. The frame** (23 Nov 2026). Built, reviewed (fix: 2 errors, 4 should-fix, 5 minor, all applied except M1 and M2, which belong to P3 and P2 and stay in those rows), pushed. Report in `docs/reviews/P1.md`.
+
+Section: Done
+
+### 116-g5-save-and-record · G5. Save and record
+
+**G5. Save and record** (23 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 8 minor, all applied; the error was a Tone oscillator leak), pushed. Report in `docs/reviews/G5.md`. Ten-minute take: valid MP3, 600.11 s for 600.01 s, heap +0.6 MB.
+
+Section: Done
+
+### 115-g4-layer-1-and-layer-2 · G4. Layer 1 and Layer 2
+
+**G4. Layer 1 and Layer 2** (23 Nov 2026). Built, reviewed (fix: 0 errors, 1 should-fix, 6 minor, 5 minor and the should-fix applied, loudness minor carried as C4 as a listen item), pushed. Report in `docs/reviews/G4.md`. Bundle 3 is done.
+
+Section: Done
+
+### 114-g3-drums-bass-synth-and-mix-tabs · G3. Drums, Bass, Synth and Mix tabs
+
+**G3. Drums, Bass, Synth and Mix tabs** (23 Nov 2026). Built, reviewed (fix: 1 error, 2 should-fix, 9 minor, all applied), pushed. Report in `docs/reviews/G3.md`. Bundle 2 is done.
+
+Section: Done
+
+### 113-g2-shell · G2. Shell
+
+**G2. Shell** (22 Nov 2026). Built, reviewed (fix: 1 error, 5 should-fix, 5 minor, all applied), pushed. Report in `docs/reviews/G2.md`. Bundle 1 is done.
+
+Section: Done
+
+### 112-g1-engine · G1. Engine
+
+**G1. Engine** (22 Nov 2026). Built, reviewed (fix: 0 errors, 7 should-fix, 10 minor, all applied), pushed. Report in `docs/reviews/G1.md`.
+
+Section: Done
+
+### 111-g0-sound-spike · G0. Sound spike
+
+**G0. Sound spike** (22 Nov 2026). Built, deployed and heard by Pedro: it works, with a slight treble crackle carried as C1.
+
+Section: Done
+
+### 110-f3-the-lead-planner-the-measures-and-the-lab · F3. The lead planner, the measures and the lab
+
+**F3. The lead planner, the measures and the lab** (29 Nov 2026). Built in six slices (a to f, the last the after table and the Drift measurement), reviewed (fix: 0 errors, 2 should-fix, 3 minor, all applied; M3 stays with its reason), pushed. Reports in `docs/reviews/F3.md`, `F3-before.md`, `F3-bands.md`, `F3-after.md`, `F3-smoke.md`. Deep techno, Deep house, Ambient and Drum and bass plan from 26 rhythm cells; songs saved before this play the old planner note for note (`leadVersion`, fixture tested); the lab at `#lab` is not linked from the UI. C13's 0.43 on Drift was a measuring artifact of P6's watch, not a sound. Full smoke result in CHANGELOG. Carried and choices in C40.
+
+Section: Done
+
+### 109-f4-the-other-ten-top-vibes · F4. The other ten top vibes
+
+**F4. The other ten top vibes** (29 Nov 2026). Built in two slices (a Melodic techno, Minimal techno, Dub techno, Progressive and 2-step; b Breakbeat, Lo-fi, Drone, Downtempo and Synthwave with the drum direction and the lab for fourteen), reviewed (fix: 2 errors, 2 should-fix, 3 minor, applied or recorded; both errors are unmet or partly met Done-when lines, below), pushed. Reports in `docs/reviews/F4.md` and `F4-after.md`. Six cells and a lead profile with bands per vibe (lead version 3; versions 1 and 2 play note for note, fixtures from 9cfa2da and 003e196), all fourteen inside their bands for 8 seeds (tested), the ten non-top style files untouched. Done-when: Ambient's layers do not realign within 64 bars is UNMET (C41); Drone moves by step only over the first chord, met in part (C41). Carried and choices in C41.
+
+Section: Done
+
+### 108-bundle-11-player-pass · Bundle 11 player pass
+
+**Bundle 11 player pass** (29 Nov 2026). Every Done-when line of F3 and F4 held on the final build except the two named in C41 (`docs/reviews/bundle-11.md`: 0 errors, 1 should-fix, 3 minor; the should-fix and two minors were README lines, applied; the third minor, the lab's tally line wrapping to two lines, needs no change). Full smoke 13 of 13 and shots 845 screens on 4454ef6; #lab opens at 360 x 640 with no control under 48 px.
+
+Section: Done
+
+### 107-a1-and-a4-of-the-portfolio-repo-the-case-study · A1 and A4 of the portfolio repo: the case study folder
+
+**A1 and A4 of the portfolio repo: the case study folder** (29 Nov 2026). Not a row of this backlog: rows A1 and A4 of `apcanario/portfolio`, worked here as its case prompt asks. `portfolio/` (case.toml, case.md, notes.md, diagrams, shots) moved from the portfolio repo and refreshed against the record at 5df76e7; every change and its source is in `portfolio/notes.md`. `docs/RUN.md` §4 step 3 gains the run-rule line; `.gitignore` ignores `/shots/` at the root only, so `portfolio/shots/` is committed. No source file changed. Found and carried: C43.
+
+Section: Done
+
+### 106-k1-housekeeping-and-the-decision-list · K1. Housekeeping and the decision list
+
+**K1. Housekeeping and the decision list** (29 Nov 2026). Built in three slices (a README through M9 with its Status rows, H7 closed, RUN.md's part list with kick, `shots/` ignored anywhere but `portfolio/shots/`: C43 to C46; b three check races fixed on the same thresholds, Detune read before a handed-over chord sounds, a pad tap beside an open panel read late in a bar, drop-6's wind-down end judged on the conductor's clock, report in `docs/reviews/K1-checks.md`; c Carried closed). Every choice-only item (C31 to C34, C37, C38, C40, C42 and the choices of C39 and C41) left Carried: the choices stand as built (full text of every closed item in `docs/archive/backlog-carried-k1.md`), what Pedro must still hear went to H8, and what needs his decision is D1 to D13 under "Decisions for Pedro". The open timing flakes and weak checks, which need a diagnosis run, are K2 in Later; C35 in Carried points there, and one Carried line marks the decision items. Done-when's first line (every Carried item fixed or marked decision) reads C35 as met: it is a pointer, not a fix, and stays in Carried by design because `docs/RUN.md` §3 lists known flakes there (bundle 11b player pass S1). H7's round 1 kills (7 new and 11 old seeds) are not reworked seed by seed: `docs/MELODY-SPEC.md` §1 takes them as the case for version 4. F1's dead `keeper.scratch` (F1 review M4) was already fixed in `src/main.tsx`. Review: fix (`docs/reviews/K1.md`: 2 errors, 6 should-fix, 5 minor), findings applied, among them the held-chord Detune read kept in the turn's bar and the P9 knob-turn check judging every turn. Close: `npm run check` and the full `npm run smoke` passed (CHANGELOG).
+
+Section: Done
+
+### 105-m1-the-melody-measures-and-the-before-table · M1. The melody measures and the before table
+
+**M1. The melody measures and the before table** (29 Nov 2026). Built in one slice, reviewed (fix: 0 errors, 2 should-fix, 3 minor, all applied except M1, kept with its reason: the audit pins the first phrase at two decimals, as MELODY-SPEC 1.2 says). Report in `docs/reviews/M1.md`. `src/music/melodyMeasure.ts` holds the fourteen measures of MELODY-SPEC 6; `npm run melody-audit` prints versions 1 and 3 for the fourteen top vibes on 8 seeds into `docs/reviews/M1-before.md`, and a test fails when a planner's notes change that table. Nothing the app plays changed. Choices: one onset per sixteenth (the higher note kept); direction needs 3 or more notes; syncopation wraps the beat after the phrase's end to its top; cadencePair is 0 when the first half has no onset; a shorter last unit is compared only at positions it can hold; Ambient's unit is the first cell of its chain (so its motifRhythm 0.10 and motifShape 1.00 over one seed differ from the spec 1.2 scratch table).
+
+Section: Done
+
+### 104-m2-the-motif-and-its-realisation · M2. The motif and its realisation
+
+**M2. The motif and its realisation** (29 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M2.md`: 3 errors, 4 should-fix, 6 minor), all applied; one Done-when line is unmet and carried: 16 different motifs over 16 seeds holds for Hook, Phrase and Roll, not Drift (C48a). `src/music/leadMotif.ts` has `drawMotif`, `realizeUnit`, `ladder`, `stair` and `GENERIC_MELODY` for the four planned styles on seed streams 41 to 49; `data.ts` gains the `MelodyDef` type only. Nothing calls it; nothing the app plays changed.
+
+Section: Done
+
+### 103-m3-a-whole-phrase-moves-forms-contour-cadence · M3. A whole phrase: moves, forms, contour, cadence
+
+**M3. A whole phrase: moves, forms, contour, cadence** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M3.md`, 3 errors, 6 should-fix, 4 minor), applied except M2 (Roll's sequence on chord changes, carried) and the choices named in C49. "At Variation 1 every slot not a or A is developed" is met as drawn; as played, 11.5 to 22.9% of developed slots revert to `repeat` under 4.4's guard (C49c). Two Done-when lines were unmet and carried as C49a, both marked `it.fails` with their numbers: Hook's "only the last unit differs" (8 of 192 same-chord comparisons; released by M4, 482c8e3) and Phrase at U = 4 "units one and three the same" (7 of 132). `src/music/leadMotif.ts` has the ten moves with `guardMove`, the forms for U = 1, 2, 4 and 8 in the four styles, the anchor path with `stride` and the one-peak rule, the endings and `planMotifPhrase` with its fallback ladder to version 3 (counter 0 at default knobs over 64 seeds, 3 moods, 4 styles). Nothing calls it; nothing the app plays changed.
+
+Section: Done
+
+### 102-m4-lead-version-4-wired-in · M4. Lead version 4 wired in
+
+**M4. Lead version 4 wired in** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M4.md`, 3 errors, 3 should-fix, 4 minor), applied except S3 and the rename of the `versions` option (kept as built). Fixtures of versions 1 to 3 for the fourteen top vibes (`src/music/fixtures/m4-v123-leads-7e0c701.json`) were committed first and replay note for note. `LEAD_VERSIONS` is 1 to 4, `LEAD_VERSION` stays 3, `planMotifPhrase` plans at version 4 through `stepPlanned`, Lock (4.8) is in `src/music/leadMotifLock.ts`, `melody: "v3"` plays version 3's planner, the audit and `playLead` take 4. A new jam and every vibe song still store 3; nothing the app plays changed. Unmet and carried: a song storing 4 does not validate, save or load, because `f4v2.test.ts:38` and `leadV2.test.ts:271` forbid it (C50, M8 needs it first); four knob cases (C51). Hook's Shape lean restored; five `it.fails` marks released because their lines became true (M3's Hook last unit and Hook Shape, and the Variation of Hook, Roll and Drift). Bundle 11c is done.
+
+Section: Done
+
+### 101-bundle-11c-player-pass · Bundle 11c player pass
+
+**Bundle 11c player pass** (30 Nov 2026). Every Done-when line of M1 to M4 held on the final build except the recorded ones (C48a, C49a Phrase only, C50, C51); `docs/reviews/bundle-11c.md`: 0 errors, 2 should-fix, 6 minor, all applied; check passed, full smoke 13 of 13 from the ledger, shots 845 screens. Bundle 11c is done.
+
+Section: Done
+
+### 100-bundle-11d-player-pass · Bundle 11d player pass
+
+**Bundle 11d player pass** (30 Nov 2026, `docs/reviews/bundle-11d.md`): every Done-when line of M5 to M8 rechecked on the final build; only the recorded C48 to C54 lines unmet. 0 errors, 1 should-fix (decision D2 said M7 keeps version 3's chain; corrected), 4 minor: "six knob cases" corrected to seven; the `drumAndBass.ts` comment saying the big leap is placed (C53d), `shots.py` has no lab walk and `walk_lab`'s "each version sounds" reads the whole mix, not the lead: all three to Carried C55.
+
+Section: Done
+
+### 099-m5-version-4-profiles-deep-techno-melodic · M5. Version 4 profiles: Deep techno, Melodic techno, Minimal
+
+**M5. Version 4 profiles: Deep techno, Melodic techno, Minimal techno, Deep house, 2-step** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M5.md`, 2 errors, 5 should-fix, 1 minor), all applied. A `melody` block in each of the five style files (section 5's values, section 7's starting bands, plus `nctStrong` and `endLong`); `melodyAudit4` in `src/music/melodyAudit.ts`; `src/music/m5Profiles.test.ts`; `docs/reviews/M5-after.md`. No band moved, no other style field changed, versions 1 to 3 and the M4 fixtures replay; nothing the app plays changed. Most Done-when lines are unmet and carried as C52 with their numbers (each an `it.fails`; every `UNMET` line fails when its mark is lifted): all five miss `bands4`, Minimal techno always falls back to version 3, seven knob cases give the same notes. Held and tested: version 3 falls outside a band on all five, both floors, 2-step's Range 0.05 and Note length 0.65, Deep techno's Lock changes notes only.
+
+Section: Done
+
+### 098-m6-version-4-profiles-progressive-drum-and-bass · M6. Version 4 profiles: Progressive, Drum and bass, Breakbeat
+
+**M6. Version 4 profiles: Progressive, Drum and bass, Breakbeat, Lo-fi, Synthwave** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M6.md`, 1 error, 2 should-fix, 3 minor), all applied (Progressive keeps answer and fragment so Variation is audible). A `melody` block in each of the five style files, `src/music/m6Profiles.test.ts`, `docs/reviews/M6-after.md`; no band moved, no other style field changed, versions 1 to 3 untouched, nothing the app plays changed. Most Done-when lines are unmet and carried as C53 with their numbers (each an `it.fails`): the bands on all five, Drum and bass's leap (needs `bigLeapBars`), Lo-fi's direction, Synthwave's lengths, Breakbeat's 2 of 64 fallbacks, knob cases. Held and tested: version 3 falls outside a band on all five, both floors, 0 of 64 fallbacks on four of the five, Progressive's last quarter higher and its peak after the middle (8 of 8), Synthwave's bars 1 to 3 hold the same onsets (8 of 8).
+
+Section: Done
+
+### 097-m7-version-4-profiles-dub-techno-ambient · M7. Version 4 profiles: Dub techno, Ambient, Downtempo
+
+**M7. Version 4 profiles: Dub techno, Ambient, Downtempo; Drone on version 3** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M7.md`, 0 errors, 4 should-fix, 5 minor), all applied. A `melody` block in Dub techno, Ambient and Downtempo; `melody: "v3"` on Drone (no `bands4`; notes identical to version 3, tested); `checkMelodyBlock` in `src/music/leadPlanned.ts` (one field at a time, unknown keys, a `melody` with no `lead`); `melodyAudit4Table` and `docs/reviews/M7-after.md` with the table of all fourteen, kept true by a test; `src/music/m7Profiles.test.ts`. No band moved, no planner change, the ten other style files unchanged. Held: version 3 falls outside a band on all three, both floors, 0 of 64 fallbacks, Downtempo's Lock never changes an onset, every knob but Tension differs on Dub techno and Downtempo. The rest is unmet and carried as C54 (bands, Tension, Ambient's chain). Bundle 11d goes on with M8.
+
+Section: Done
+
+### 096-m8-the-lab-round-2-and-copy-results · M8. The lab: round 2 and Copy results
+
+**M8. The lab: round 2 and Copy results** (30 Nov 2026). Built in one slice, reviewed (fix: `docs/reviews/M8.md`, 0 errors, 2 should-fix, 5 minor), all applied (S1 the cut-off Lead forward label at 360 x 640, S2 `walk_lab` now fails a lab label that overflows or wraps). The fixture of `labSeeds` and of `tallyLine` on a stored round 1 result was committed first (from b2d8fc6); C50 released (a song storing 4 validates, saves and loads; `SAVED_LEAD_VERSIONS`, `PRE_M4` and `LeadOptions.versions` gone). `src/lab/lab.ts` and `LabPage.tsx`: round 1 pinned to version 3, round 2 plays versions 1, 3 and 4 as A, B and C in an order from `LAB_STREAM2` on round 1's seeds, Keep, Kill, Best, Same under `vibe:index:r2`, a second tally line, Lead forward, the round switch, Drone's note, Copy results with its fallback box; `walk_lab` checks it. Every Done-when line met. Heard only in `#lab`: H9.
+
+Section: Done
+
+### 095-n1-the-planners-missing-features · N1. The planner's missing features
+
+**N1. The planner's missing features** (30 Nov 2026). Built in four slices (a `endings()` and the Range-0 fallbacks, b big leaps, Roll's sequence and the closed ending's step back, c non-chord-tone figures and Drift, d Ambient's chain and the C55 tools), reviewed (fix: `docs/reviews/N1-review.md`, 3 errors, 5 should-fix, 5 minor, applied or carried: E1 carried by the main chat per RUN 3b). Done and tested: Minimal techno falls back on 0 of 64 seeds, Drum and bass has exactly one sixth or octave leap per 8 bars, Ambient's version 4 onsets are version 3's step for step, Roll's sequence on chord changes, Drift Busy audible, Roll 42596 resolved, C55 closed. Unmet lines are carried as C56 with their numbers. Nothing the app plays outside `#lab` changed.
+
+Section: Done
+
+### 094-n2-the-specs-conflicts · N2. The spec's conflicts
+
+**N2. The spec's conflicts** (30 Nov 2026). Built in one slice (the first builder was stopped by a session interrupt and a fresh one finished it), reviewed (fix: `docs/reviews/N2-review.md`, 1 error, 2 should-fix, 6 minor), applied (S2, the changelog line, is the close's, done). Seven lines of `docs/MELODY-SPEC.md` changed, each with its old text in `docs/reviews/N2.md` and the CHANGELOG: Hook at U = 2 (section 5's `a, a'`), Lo-fi's Shape clause and Contour, Progressive's Contour, Downtempo's B (`answer` or `fragment`), Synthwave's lengths, 7.1's motifShape floor. Tests updated in `m5`, `m6` and `m7Profiles.test.ts` with a shared test-only `profiles4.testkit.ts`; released: Synthwave's lengths at Slide 0. Not done, owned by N3: Lo-fi's Shape field `fall` and Downtempo's `rest` weight (their tests stay `it.fails`). Open and in `docs/reviews/11e-fable-handoff.md` for V1: 4.10 against Progressive's pick (Shape's two ends give the same notes), Lo-fi at Shape `fall` falls back to version 3 on 6 of 64 seeds, Lo-fi and Downtempo have no motifShape floor, the 7.1 rule lives only in the tests. No app code, style file, band or `LEAD_VERSION` changed.
+
+Section: Done
+
+### 093-n3-the-fourteen-profiles-retuned · N3. The fourteen profiles retuned
+
+**N3. The fourteen profiles retuned** (1 Dec 2026). Built in three slices (a the five M5 vibes, b the five M6 vibes, c the three M7 vibes, the table of fourteen and the Done-when status), reviewed (pass with fixes: `docs/reviews/N3-review.md`, 0 errors, 1 should-fix, 4 minor, all applied). Five `it.fails` released (Melodic techno and 2-step knobs, Progressive and Drum and bass Tension, Downtempo's B moves); `docs/reviews/N3-after.md` is the table of the fourteen, generated and kept true by `src/music/n3After.test.ts`, which also hashes each style file outside its `melody` block against `5a31f9b`. Only `melody` blocks changed; `LEAD_VERSION` 3; nothing plays differently outside `#lab`. Lo-fi's Shape `fall` reverted (changes version 3). Close: `check` passed; full smoke 11 of 13 first run (core, kick failed: K2); core passed on its first rerun alone, kick failed again (a late Click onset) and passed on its second rerun alone. Unmet lines carried in C57; the next row is V1.
+
+Section: Done
+
+### 092-bundle-11e-player-pass · Bundle 11e player pass
+
+**Bundle 11e player pass** (1 Dec 2026). Every Done-when line of N1 to N3 held or is carried with numbers (C56, C57); verdict fix: 0 errors, 1 should-fix, 3 minor, all applied (`docs/reviews/bundle-11e.md`). Full smoke 13 of 13. Nothing outside `#lab` plays differently. Problems for V1 are in `docs/reviews/11e-fable-handoff.md`.
+
+Section: Done
+
+### 091-v1-settle-bundle-11e-fable-chat · V1. Settle bundle 11e (Fable chat)
+
+**V1. Settle bundle 11e (Fable chat)** (1 Dec 2026). Fable 5.2, docs only, nothing built, nothing run but `git` and `npm run check`. Every entry of `docs/reviews/11e-fable-handoff.md` has a decision in `docs/reviews/V1.md`. Said plainly there: the version 4 motif is chord tones only, so no `melody` value could reach `nctShare` or the kept Steps band; section 7 banded things the planner cannot move and three vibes no jam plays; the knob lines judged 4 seeds, the after-Lock line one loop that repeats loop 0, the fallback count missed the fixed motif shape, the fixture replay could not see a style file. `docs/MELODY-SPEC.md` revised (its section 12 lists each line): links and Tension as a count (4.2), statements never bent (4.3), U = 16 and a restating B (4.5), Shape in a Hook (4.6), endings in a small window (4.7), Lock changes that happen (4.8), what "audible" means (4.10), ten banded vibes (5, 7), four floors and bands set once from a table (7.1). C48 to C57 closed into C58 (a map of owners). Bundle 11g written (W1 to W4, with a stop rule after W2 and a conditional V2 in Later); bundle 12 waits for it; H9 moved to after 11g; `docs/RUN.md` 4, 5 and 6 edited. Choices 15 to 23 of the spec are for Pedro's veto.
+
+Section: Done
+
+### 090-w1-the-audit-tells-the-truth · W1. The audit tells the truth
+
+**W1. The audit tells the truth** (1 Dec 2026). Built in three slices (a `floorShape` in the audit and the fixed-shape counter, b the one knob harness at 64 seeds, after Lock on every loop, the fixture guard, owners, section 7 in `bands4`, c `docs/reviews/melody-table.md`, generated and pinned), reviewed (fix: `docs/reviews/W1-review.md`, 0 errors, 3 should-fix, 3 minor, all applied). The 64-seed knob lines run by `npm run knobs`, the table's knob column by `npm run table`, both beside `check` in bundle 11g. Every unmet line has an owner (W2, W3 or W4) in `owners.testkit.ts`; the fixed shape over the 4-of-64 cap on Deep techno 28, Breakbeat 14, Lo-fi 19, Synthwave 41 is W2's. No planner behaviour changed; `LEAD_VERSION` 3; nothing plays differently outside `#lab`. Close: `check`, `knobs`, `table` passed; full smoke 13 of 13, `effects` only on its third run (P9 ring Follow, K2). The next row is W2.
+
+Section: Done
+
+### 089-w2-links-the-motif-leaves-the-chord · W2. Links: the motif leaves the chord
+
+**W2. Links: the motif leaves the chord** (1 Dec 2026). Built in three slices (a pillars, links and the count, `melody.tension`; b enough pitches, Drift's held tone as a count, Tension 0 on the chord, the rewritten tests of 4.2; c `tension` in `checkMelodyBlock`, the four `tension` values, the table and the stop rule), reviewed (fix: `docs/reviews/W2-review.md`, 1 error, 5 should-fix, 5 minor, all applied; `MELODY_TABLE=write npm run table` now writes the table). `melody.tension`: Synthwave 2.5, Drum and bass 2.5, 2-step 2, Breakbeat 1.5. Done-when lines true but one: Tension is not audible on generic Drift (31 of 64, W3), Deep techno (31), Dub techno (24), Ambient (31) (W4), and no `melody` value moves them (C59b). Fixed shape 0 of 64 on all but Synthwave (1); fallbacks 0 of 64. **Stopped by its own stop rule: 2 of 10** (Minimal techno, Synthwave), so V2 opens at the top of bundle 11g and W3, W4 wait; the counts and every line for V2 are C59. `LEAD_VERSION` 3; only `#lab` plays version 4. Close: `check`, `knobs`, `table` passed; full smoke 13 of 13 on its third invocation (`core`'s level floor, a new K2 entry not diagnosed, and `kick`, K2, each failed the first and passed rerun). Docs `docs/reviews/W2.md`.
+
+Section: Done
+
+### 088-v2-settle-what-w2s-stop-rule-left-fable-chat · V2. Settle what W2's stop rule left (Fable chat)
+
+**V2. Settle what W2's stop rule left (Fable chat)** (1 Dec 2026). Fable 5.2, docs only, nothing built; two read-only scratch measurements over the audit's functions, deleted; `npm run check`. Every line of C59 has a decision in `docs/reviews/V2.md`. Measured there: version 3 sits inside the kept Steps band on 54 to 64 of 64 seeds on every vibe and has `nctShare` of 0.05 or more on eight vibes of ten, so the two measures that stopped the bundle do not separate it from version 4; and with every `melody` value at its end four vibes of ten meet the stop rule. `docs/MELODY-SPEC.md` revised (its section 13): the kept Steps band reported, not judged; no floor on `nctShare`, Tension's knob line holds "not only the chord"; `tension` at about half the links; Drift's held tone with no bar line; Deep techno's Tension exempt; Ambient on `melody: "v3"`; W2's two readings of 4.2 said as built; no stop rule, an unmet line listed as open (owner `V3`, C60). W3 and W4 rewritten, V3 added to Later, H9 and M9 edited, `docs/RUN.md` 5 and 6 edited. Choices 24 to 30 of the spec are for Pedro's veto.
+
+Section: Done
+
+### 087-w3-v2s-lines-statements-endings-and-knob-ends · W3. V2's lines, statements, endings and knob ends
+
+**W3. V2's lines, statements, endings and knob ends** (1 Dec 2026). Built in four slices (a V2's lines that change no planner code: Ambient on `melody: "v3"`, Deep techno's Tension exempt by name, the kept Steps band and the `nctShare` floor out of version 4's tests, `steps` printed; b statements, the step back and the big leap, Drift's held tone; c endings in a small window, the U = 16 forms, one peak giving way, Deep house's Register fallbacks diagnosed; d a developed slot always differs, every Lock candidate tried, B keeps A's first half), reviewed (fix: `docs/reviews/W3-review.md`, 3 errors, 3 should-fix, 5 minor, all applied: Shape in a Hook built and left unwired and listed, the unheld-tone test, Phrase U = 4 re-measured, Drum and bass lines to W4). Only `#lab` plays version 4; `LEAD_VERSION` 3. Open lines are listed in C60; full per-slice numbers in `docs/reviews/W3.md`.
+
+Section: Done
+
+### 086-w4-the-ten-banded-profiles-and-what-is-left-for · W4. The ten banded profiles, and what is left for the ear
+
+**W4. The ten banded profiles, and what is left for the ear** (2 Dec 2026). Built in three slices (a Deep techno, Melodic techno, Minimal techno, Deep house, 2-step; b Drum and bass, Breakbeat, Lo-fi, Downtempo, Synthwave and the knob lines of Progressive and Dub techno; c every `bands4` value set once from the 64-seed table, `tension` at about half the links, the table pinned), reviewed (fix: `docs/reviews/W4-review.md`, 2 errors, 4 should-fix, 7 minor, all applied: up to twenty `melody` values recorded for each of six open lines, the cost of `peak` "any" on Drum and bass range (6 to 13 of 64) stated, choices 10 to 14 listed for Pedro's veto, Deep house `pitches` [4, 4]). Only `#lab` plays version 4; `LEAD_VERSION` 3; style files changed only inside `melody`. 28 lines are still false, all owned by `V3` and named in C60; per-slice numbers and the fix pass in `docs/reviews/W4.md`. Minimal techno `endClosed` ends on the fifth on 64 of 64 because the pool holds neither the last chord's root nor its third: a spec question for V3.
+
+Section: Done
+
+### 085-w5-the-labs-short-round-and-bright-lead · W5. The lab's short round and Bright lead
+
+**W5. The lab's short round and Bright lead** (2 Dec 2026). Built in two slices (a the pure part in `src/lab/lab.ts`: the pairs, the early end, the third store shape `vibe:index:r3`, the third tally line, Bright lead on the lab's copy of the song; b the page, `barStop`, `walk_lab` and the shots at 360 x 640 and 1280 x 800), reviewed (fix: `docs/reviews/W5-review.md`, 1 error, 2 should-fix, 7 minor, all applied: `walk_lab` counts the 8 bars from the engine's positions with a self-test that fails at 7 and at 9 or more, the song the engine plays is checked for both switches, MELODY-SPEC 8.2 and 8.5 as built). The lab opens on the short round (versions 3 and 4, the ten banded vibes, three seeds each, 20 to 30 pairs, 8 bars a side, one tap of A, B, Same or Neither); rounds 1 and 2 and every stored entry read as before (fixture taken at `db55d38`). Bright lead (filter at least 0.85, level +4 dB) and Lead forward are on by default in the short round and off in rounds 1 and 2; neither is stored. Only `#lab` changes; `LEAD_VERSION` 3. Choices 1 to 4 in `docs/reviews/W5.md` are for Pedro's veto. H9 is next for Pedro.
+
+Section: Done
+
+### 084-f5-the-harmony-pad · F5. The harmony pad
+
+**F5. The harmony pad** (2 Dec 2026). Built in five slices (a the engine: `engine.harmony({ height, expression } | null, { latch?, follow? })`, pure lane and voicing functions in `src/music/harmony.ts`, the latched position in the section; b the pad, chord strip, follow chips, Latch, phone and tablet placement; c wide lanes at 48 px (an octave from the chord's root, the triad's tones wide at 3 times a thin lane), a Synth chord and plain pad already sounding bend at once, the Drop's held doubling glides; d the drop-1 repair (Harmony moved to the section strip's first cell, DROP's row DROP and Morph again), Colour (five stops, moods ranked by brightness, landing on the bar line, a `colour` clamp in the fourteen top vibes' style files, spec 3's mood line), many fingers (`useTap`, `walk_harmony_fingers` with three touch points); e the slide take across every lane in core and drop-1), reviewed (fix: `docs/reviews/F5-review.md`, 1 error, 10 should-fix, 6 minor; E1, S1 to S8, S10, M1, M3 to M5 applied, S9 and M2 recorded as choices, M6 left, look only) and fixed in two passes (the first: E1's put-back, lead and arp notes bend, `glideFrom`, a chip off goes home, engine-scheduler tests, `cancelAndHoldAtTime`, the coalesce key; the second: the Colour stops in two columns where the pad is under 248 px, the DROP build-cancel put-back in the walk with `f5fix2.test.ts` and `_harmony_build_cancel`, S8's test). Done-when, every line true (`docs/reviews/F5.md` "Done-when"): lanes in the scale and wide lanes chord tones over full progressions in three vibes, a held height's new pitch at the chord change with no new attack, the bass identical, release home within a beat and the latch through a section switch and a save (tested); the slide take worst 1.25 times the sound's own (line 2.5), 8 lanes lit in every vibe of core and drop-1; pad plus Cut plus DROP act together; Colour on the bar line and old songs with their mood (tested). **360 x 640**, below Pedro's phone floor (D6): wide lanes 32 / 40 px (Simple / Advanced), printed and not failed; the Colour stops take two columns there (56 x 55 / 56 x 70 px) and pass the 48 px check; DROP and Morph keep their places. Choices for Pedro's veto: D14 to D16. Carried: C61.
+
+Section: Done
+
+### 083-f6-perform-on-the-y700 · F6. Perform on the Y700
+
+**F6. Perform on the Y700** (6 Dec 2026). Built in three slices (a the sizing model in `src/ui/size.ts`: `pxPerMm` from the stored 1280 x 800 viewport over the 189.5 mm long side, about 6.75 px/mm, `performMinPx` 68 px, the 65 mm reach arcs from the bottom corners, `inOwnReach`, and `openingPanel`, tablet landscape on Harmony, tablet portrait on Chords; b per-control sizing at 1280 x 800: section columns from the desk's left edge with the row labels at their right, the harmony lanes, chord strip and chips in the bottom-right corner sized by `deskLanes` from the song's most lane units; c from 1280 px wide the six punch pads a 68 px column at the desk's left edge from the bottom up, Advanced DROP with Morph over the transport bar, `PERFORM_MM` in `tools/shots.py` and core with its self-test in `check`; spec 9.2 and 10.6 edited), reviewed (fix: `docs/reviews/F6-review.md`, 0 errors, 5 should-fix, 6 minor) and fixed in one pass (`docs/reviews/F6.md` "Fixer": every finding applied but M1 and M5, which ask for no change; Morph first in DROP's row, Play and the six follow chips brought inside the arcs and measured by `PERFORM_MM` (43 controls a mode), the opening panel checked on a fresh page, `PERFORM_KINDS` counting every section pad, the lanes memoised, D17 and C62 written). Done-when (`docs/reviews/F6.md` "Done when"): every performing control at least 10 mm on its short side at 1280 x 800 by the stored px/mm (`PERFORM_MM`, both modes); the seven panels whole at 1280 x 800; rotation with no audio gap; `check` and `smoke` pass; tablet landscape opens on Harmony; phone and tablet portrait unchanged. **Not fully true:** "each control's centre inside the reach arc of its side" holds for the wide lanes, punch pads, section pads, DROP, Morph, Play and the chips, but the grid's pads are out of reach, 15 of 20 in both modes (464 to 798 px from the corner against 439 px), printed by `PERFORM_MM` and not failed (C62 b, D17). H5's numbers are assumed (1280 x 800, 65 mm; H5 stays open). Choices for Pedro's veto: D17. Carried: C62.
+
+Section: Done
+
+### 082-f7-signature · F7. Signature
+
+**F7. Signature** (6 Dec 2026). Built in two slices (a the style's data and tests: `src/styles/signature.ts` (`top: true`, `signature: true`) to spec 10.2's table, the beat `signature`, six Hook cells, 46 progressions tagged, its drop recipe, Morph limits and `colour` clamp [-1, 0], `melody: "v3"`, `TOP_IDS` 15 with Signature first and `TOP_FOURTEEN` for the tests pinned to phase 4's fourteen; b its full-width tile first in the picker, the borrowing picker fitting 25 tiles at 360 x 640 with "This jam's vibe" as the grid's first cell, the bag drawing from the fifteen, `#lab` with Signature first (round 1 only), drop groups 5, 4, 4, 4, 4, 4 with Signature in drop-1), reviewed (fix: `docs/reviews/F7-review.md`, 1 blocker, 5 should-fix, 6 nits) and fixed in one pass (B1 the vibes part loads Signature from the bag and checks its four sections; S1 the morph part runs 308 bars of Signature dry; S2 the Break's lead an octave lower, register 0.2, tested; S4, S5 the kick and bag launch tests over the fifteen; N1 to N4, N6 applied; S3 and N5 carried). H6's tracks were read as mood notes against the table, not heard, nothing copied (`docs/reviews/F7.md`). Done-when: loads from the picker and from the bag and plays every section (vibes part); lead inside its bands on 8 seeds (tested; 63 of 64 at 64 seeds); drop 2.7 times wider and within 0.06 dB of its section, peak -1.2 dBFS (drop-1); ten minutes of Morph with no 16-bar repeat and no note out of key (dry, the morph check); the picker fits every size with its tile (core's picker walk, the builder's shots); README lists 25 vibes; `check` and the full smoke pass (13 of 13 on its second invocation: `core` and `drop-3` failed once each on checks not listed as flakes, `kick` on its known Punch zero crossings, all three passed on the rerun; C63 e). Not built: the highest note around bar 6 (C63 a). Whether it sounds like him is Pedro's ear. Carried: C63.
+
+Section: Done
+
+### 081-v4-the-signature-look-fable-chat · V4. The signature look (Fable chat)
+
+**V4. The signature look (Fable chat)** (6 Dec 2026). Fable 5.2, docs only, nothing built, no file under `src/` changed; `npm run check` passed. Spec 8.12 replaced by the signature look in dark mode (the old text in `docs/archive/spec-8.12-v3.md`), with eleven other spec lines the look overrides rewritten; every screen the two mockups did not show decided, one line each, in 8.12 "Screen by screen"; the `v4` reference set drawn (`docs/design/look/`, source `gen_v4.py`); Newsreader tested at small sizes (it reads; 500 under 14 px); bundle 15 written (U1 to U3). The record, the nine places the spec departs from the source or the mockups, twelve choices for veto and three requests for `SIGNATURE-UI.md`: `docs/reviews/V4.md`.
+
+Section: Done
+
+### 080-bundle-15-player-pass · Bundle 15 player pass
+
+**Bundle 15 player pass** (7 Dec 2026, `docs/reviews/bundle-15.md`). U1, U2 and U3 rechecked on the final build at 390 x 844, 412 x 915, 1280 x 800 and 800 x 1280, small type read at real size (none under 11 px in Newsreader); every tested Done-when line held. Verdict pass with fixes: 0 errors, 7 should-fix, 5 minor. Applied by its fixer: S1 and S2 (Newsreader under 14 px at 500, the page chips and text-fit), S3 (the weight check in `tools/shots.py`, shown failing first), S6 (the frame walk at 390 x 844), S7 (the after set retaken on the final build), M1 (headings inset 12 px), M2 (DROP's word centred), M5 (README Status). Carried in C68: S4 and S5 (sizing, for Pedro), M3 and M4 (for his eye), and what the new 390 x 844 walk found (C68 p: Advanced instrument pages overflowing by 6 to 26 px, there before the fixer). Full smoke 13 of 13. Bundle 15 is done.
+
+Section: Done
+
+### 079-v5-the-look-relaxed-for-use-fable-chat · V5. The look relaxed for use (Fable chat)
+
+**V5. The look relaxed for use (Fable chat)** (7 Dec 2026; **withdrawn by R2 the same day**). Fable 5.2, docs only, nothing built, no file under `src/` changed; `npm run check` passed. From Pedro's five screens of the bundle 15 build and his notes: spec 8.12 gains "Relaxed for use" (eight tokens, three grounds, two rules, the dim tone, instrument icons in their hue, the playing column, lanes, Harmony, Advanced Chords; nine lines of 8.12 marked as overridden), bundle 16 (Q1, Q2) written to run before bundle 13, H12 added. Record: `docs/reviews/V5.md`; his screens: `docs/archive/2026-12-07-v5-notes/`.
+
+Section: Done
+
+### 078-r2-the-signature-look-reverted · R2. The signature look reverted
+
+**R2. The signature look reverted** (7 Dec 2026). Fable 5.2, in the V5 chat, at Pedro's ask after the mockups of bundle 16: "let's revert to the previous UI. This flat spec is not working." Every path outside `docs/` restored to `7d421be`, the revert point recorded on 7 Dec 2026 (`git diff 7d421be` empty on `src`, `tools`, `android`, `public`, `portfolio`, `index.html`, `capacitor.config.ts`); `docs/SPEC.md` restored to the commit before V4; bundle 16 withdrawn; C66 to C68 and H10 to H12 closed, C47 reopened, C69 opened. The signature work is archived as a UI study in `docs/archive/2026-12-07-ui-study-signature-look/`, with the signature build's APK in `docs/archive/apk/`. Closed on `check` and the identity to `7d421be`; full smoke not rerun (changelog).
+
+Section: Done
+
+### 077-s2-a-new-track-every-time · S2. A new track every time
+
+**S2. A new track every time** (8 Dec 2026). Main chat Sonnet 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. `drawVibe(id, seed)` (`src/music/styles.ts`) draws key, bpm inside the vibe's range, chords from the progressions of the style's mood (the file's own as one more choice, shared sections shared) and a song seed for every layer; the launch, the dice, "Surprise me", a picker tile and the arrows all go through it, each tap with its own seed. The scripts get the fixed song through local storage `groovebox.fixedSong` (named in README's Run it); `styleSong`, `vibeSong`, `rollVibe` and `otherVibes.test.ts` unchanged. Review fix: 3 errors, 3 should-fix, 2 minor, all applied (cost.py, basscheck.py, record_long.py lacked the switch; the launch is one tested function; smoke part `vibes` now plays one drawn take). `check` passed; full smoke: `core` failed once on C4 (layer1 generative +7.5 dB from the median, C65 g) and passed on the rerun, the other 12 parts passed first time. All 25 vibes have progressions of their mood, so none keeps its own chords. Report in `docs/reviews/S2.md`.
+
+Section: Done
+
+### 076-bundle-20-player-pass · Bundle 20 player pass
+
+**Bundle 20 player pass** (8 Dec 2026, `docs/reviews/bundle-20.md`). S2 rechecked on the final build: every tested Done-when line held; a one-off check gave a take different from the fixed song on 20 of 20 draws for all 25 vibes through the launch, dice, "Surprise me", a tile and the arrows. Verdict pass: 0 errors, 0 should-fix, 2 minor (README and spec wording of the switch and the draw seed), both applied. `check` and `tools/shots.py` passed. The player's own `core` run failed once on a load-sensitive timing check (layer2 pad filter's move placed -70 ms before its step; the player's vitest runs overlapped it, C35 / K2); `core` run alone passed twice at close, so no threshold moved.
+
+Section: Done
+
+### 075-v6-look-6-designed-fable-chat · V6. Look 6, designed (Fable chat)
+
+**V6. Look 6, designed (Fable chat)** (20 Dec 2026). Fable 5.2, one chat in the Learning Project, no agents; docs only, nothing built, no file under `src/` changed. Pedro asked what grv would look like "if we restyled the UI to look like Braun or teenage engineering designed it"; four rounds of JPG mockups (A Braun and B teenage engineering; C softened; D flat and E realistic; the `v6` set) ended on "I agree, D is better". Spec 8.13 written (three grounds, seventeen tokens with their contrast, one radius, states, windows, the dial, lower case, motion, the switch, the three use questions); bundles 22 to 24 (L1 to L4) written to run before bundle 13, behind a switch with two gates (H13, H14). Record: `docs/reviews/V6.md`; study: `docs/archive/2026-12-20-braun-look-study/`. Closed on `npm run check`.
+
+Section: Done
+
+### 074-l1-look-6-behind-a-switch-phone · L1. Look 6 behind a switch, phone
+
+**L1. Look 6 behind a switch, phone: tokens, shared parts, frame, Play, Layer** (20 Dec 2026, bundle 22). Main chat Sonnet 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. The Look switch (stored beside Motion, `#look=6|3`, Mix > Audio "Look: Classic | New"; on the tablet beside Motion in the whole Mix), `src/look6.css` with the 17 tokens of 8.13, the shared parts, the frame, Play in both modes, Layer 1 and 2 in both modes, in look 6; look 3 is the default and `src/style.css` is unchanged. Review `docs/reviews/L1-review.md` (fix: 5 errors, 3 should-fix, 5 minor, applied but E3); record `docs/reviews/L1.md`; look-6 screens `docs/archive/look-v6-L1/`. Open: C70. Closed on the lighter close (`check`, `shots.py` in both looks for this row's screens, the smoke part `core`).
+
+Section: Done
+
+### 073-l1b-l1-fixed-against-the-jpegs · L1b. L1 fixed against the JPEGs
+
+**L1b. L1 fixed against the JPEGs** (21 Dec 2026, bundle 23, from Pedro's H13 notes). Main chat Opus 5.5 (not Sonnet: the chat could not switch its own model), thin; Opus 5.5 agents: builders for slices a and b, reviewer, fixer, C4 investigator. Look 6 only (`src/look6.css`, `src/ui/`): grv wordmark, Songs icon, lighter key labels, Layer title with "section B"; drawn arp and drone icons; sub-tabs as text tabs on a hairline with the orange marker ("pulse" kept: a real page, shown only for the Pulse style); pattern windows inset with short pill notes and a 1.5 px playhead; bigger dials with longer ticks; XY pad given room (Advanced Layer 1 173 px, Simple 234 px at 412 x 915), dot grid and hairline crosshair; sliders on a recess; strip, transport, beat lights, tab bar, Play lanes, DROP and Morph to the JPEGs; weights lowered across the look. 8.13 matched to the JPEGs (each change in `docs/reviews/L1b.md`). Side-by-sides of builders, reviewer and fixer in `docs/archive/look-v6-L1b/`. Review: fix, 4 errors, 6 should-fix, 5 minor, all applied (M4, M5 carried in C71).
+
+Section: Done
+
+### 072-l2-every-other-phone-screen-and-state · L2. Every other phone screen and state
+
+**L2. Every other phone screen and state** (21 Dec 2026, bundle 23). Main chat Opus 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. Look 6 on Chords, Drums, Bass, Synth (every page), Mix, the vibe pickers, the Songs sheet and the other sheets, the harmony pad, the Advanced Play grid (a heading row, the playing column's heading teal and a teal bar with an ink edge on each cell), and every phone state with the motion (Morph on teal; with motion off DROP's fill steps once a bar). New `tools/look6states.py` (51 states, use tests, motion off three ways) in `check`; use tests at 412 x 915 and 390 x 844; `PLAY_OVERLAP` in `shots.py`; `room` walks every Layer page. Review: fix, 3 errors, 6 should-fix, 5 minor, all applied; size changes and cases F1 to F4 carried in C71 for H14.
+
+Section: Done
+
+### 071-l3-the-tablet-and-the-lab · L3. The tablet and the lab
+
+**L3. The tablet and the lab** (21 Dec 2026, bundle 23). Main chat Opus 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. Look 6 on the desk, the dock and the other tablet sizes (the rail as the tab bar, label blocks, one transport window, the Drums panel, a hairline between drum voices), the punch pads (held filled in its colour with an ink inset outline, tested by pixel with a self-test), Perform on the Y700 (PERFORM_MM passes in both looks), `#lab` (`shots.py --lab --look 6` passes) and the twelve after-pictures in `docs/archive/look-v6/`. 8.13 spacing on the tablet except where a measured limit forbids it (PERFORM_MM reach, paging); tablets under 1200 px keep look 3's spacing (W2), carried in C71. Review: fix, 2 errors, 4 should-fix, 3 minor, applied (W2 and M2 carried).
+
+Section: Done
+
+### 070-lr1-to-lr44-lean-rows · LR1 to LR44. Lean rows
+
+**LR1 to LR44. Lean rows** (22 Dec 2026, restructure step H3). Sonnet worker, no agents. 38 unused exports and re-exports dropped, 6 duplicate blocks shared. No behaviour change: `docs/lean-report.md`, "Step H3".
+
+Section: Done
+
+### 069-v2 · V2
+
+**V2.** Settle what bundle 11g could not (Fable chat). Moved to the top of bundle 11g on 1 Dec 2026 by W2's close: W2's stop rule fired (2 of 10). Done the same day (see Done).
 
 Section: Later › Later rows closed or moved
 
+### 066-l2 · L2
+
+**L2.** Patch polish pass, driven by Pedro's notes. Closed on 27 Nov 2026: that is what G7 does.
+
+Section: Later › Later rows closed or moved
+
+### 065-l10 · L10
+
+**L10.** A play pad: an XY surface that plays in-key notes on a layer by touch. Moved into F5 as the harmony pad (spec 10.4), 27 Nov 2026.
+
+Section: Later › Later rows closed or moved
+
+### 064-l12 · L12
+
+**L12.** Autopilot. Moved into P11 as Morph.
+
+Section: Later › Later rows closed or moved
+
+### 063-l8 · L8
+
+**L8.** One effect slot per instrument and a lo-fi master. Moved into P9 (two slots per instrument, twelve effects) and P7 (the lo-fi master).
+
+Section: Later › Later rows closed or moved
+
+### 062-l5 · L5
+
+**L5.** Stutter and beat-repeat on the Mix tab. Moved into T3 as the Stutter punch pad.
+
+Section: Later › Later rows closed or moved
+
+### 060-d20-the-lead-about-3-db-forward-bounded-by-c4 · D20. The lead about 3 dB forward, bounded by C4
+
+**D20. The lead about 3 dB forward, bounded by C4** (decision; G7, `docs/reviews/G7.md` choice 5 and "Lead level bounded by C4"). Lead-mode notes, both layers, every vibe and saved jam, sound at `LEAD_TRIM = 1.4` (+2.9 dB), applied in the engine; planned velocities unchanged; a drop's doubled copy stays at the planned level. +9 dB broke C4 (P2: each layer's Lead, Arp and Pad within 6 dB of their median; the leads 8.5 and 11.4 dB over); 1.4 is the most that holds it with 0.5 dB margin. **Pick: keep as built.**
+- C4 is a settled rule; the trim stays inside it.
+- At +2.9 dB the lead still sits under the pad in Signature, Lo-fi, Downtempo and Synthwave (C65 f).
+- Override if: the lead is still lost. Then a V row changes C4 so the lead can go louder (your call), or leave it.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 059-d19-the-pad-chip-starts-on · D19. The Pad chip starts on
+
+**D19. The Pad chip starts on** (decision; G7, `docs/reviews/G7.md` choice 2; spec 10.4 edited). `FOLLOW_DEFAULT.pad` is `true`. **Pick: keep as built.**
+- In 14 of the 15 top vibes the pad or drone is the loudest chord heard; with the chip off it moved at 0 of 294 vibe-heights.
+- Override if: you want the pad to stay put unless you switch it on. Veto: `FOLLOW_DEFAULT.pad = false`.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 058-d18-the-harmony-pads-lanes-an-octave-higher · D18. The harmony pad's lanes an octave higher
+
+**D18. The harmony pad's lanes an octave higher** (decision; G7, `docs/reviews/G7.md` choice 1; spec 10.4 edited). The lanes run from the chord's root an octave over the chord as voiced (A4..G#5 roots, `LANE_LIFT = 12`), not from the voiced root. **Pick: keep as built.**
+- From the voiced root the top half of the pad moved the Synth and the pad little or nothing: the chord heard moved at 234 of 315 vibe-heights, 306 after.
+- The lead's window centre (MIDI 72 to 77) sat above most of the old lanes, so it only went down.
+- Override if: the pad now pulls everything too high. Veto: `LANE_LIFT = 0`.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 057-d17-the-desks-punch-pads-as-a-column-from-1280 · D17. The desk's punch pads as a column from 1280 px wide, Morph
+
+**D17. The desk's punch pads as a column from 1280 px wide, Morph first in DROP's row** (decision; F6, `docs/reviews/F6.md` slice c and "Fixer", review S2, S4; spec 9.2 and 10.6 edited). From 1280 px wide the six punch pads stand as a column at the desk's left edge, from the bottom up, not a band over the grid; in Advanced DROP with Morph sits over the transport bar there; Morph stands left of DROP (88 px) and the follow chips with Latch take 420 px at the panel's right. The grid's pads stay outside the left arc. **Pick: keep as built.**
+- A band over the grid sits 700 px above the left thumb.
+- Beside the column, Advanced DROP is too narrow beside the transport.
+- Morph, Play and every chip now sit inside the 65 mm arcs.
+- Override if: you want the punch pads on top, as the look image.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 056-d16-harmonys-switch-in-the-section-strip-and · D16. Harmony's switch in the section strip, and pitch a step
+
+**D16. Harmony's switch in the section strip, and pitch a step after the finger** (decision; F5 slice d, review M2, S10; spec 8.6 edited). On a phone's Play tab Harmony is the section strip's first cell (76 px, both modes), so Simple's section pads there are narrower; a move changes the pitch from the next sixteenth plus Tone's lookahead (up to about 0.2 s at 120 bpm) while filter and level move at once. **Pick: keep both as built.**
+- The transport row had no 48 px left at 360 px, and DROP's row in slice b moved DROP under its own check (P10).
+- Pitch on the step grid keeps the notes in time.
+- Override if: the pad feels late under your thumb, or you want Harmony elsewhere.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 055-d15-colour-beside-the-lanes · D15. Colour beside the lanes
+
+**D15. Colour beside the lanes** (decision; F5 slices d and e, review S9; spec 10.4 edited). A column of five stops at the lanes' right, darkest at the bottom, not a row under the pad. **Pick: keep as built.**
+- A row under the pad took the wide lanes under 48 px at 600 x 960 and 768 x 1024.
+- The stops share the lanes' height (85 px each at 412 x 915).
+- Override if: you want Colour under the pad and accept fewer lane pixels.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 054-d14-the-harmony-pads-lanes-span-one-octave · D14. The harmony pad's lanes span one octave
+
+**D14. The harmony pad's lanes span one octave** (decision; F5, `docs/reviews/F5.md` slice c, review S9; spec 10.4 edited). An octave from the chord's root, the triad's tones wide at 3 times a thin lane; a 7th or 9th is a thin lane with its role. **Pick: keep as built.**
+- 10.4's octave and a half to two octaves, every chord tone wide, put the wide lanes at 13 to 39 px on the phone and under 48 px on four tablet sizes.
+- An octave holds 48 px on every size from the phone floor up (412 x 915 81 / 94 px, tablets 50 to 108 px).
+- Override if: you want a wider span and accept thinner lanes.
+
+Section: Bundle 11g: melody, settled
+
+Built as the pick says. No answer is needed: Pedro can veto it in a `Notes:` line, and G7 works that.
+
+### 053-d12-melody-before-the-harmony-pad · D12. Melody before the harmony pad
+
+**D12. Melody before the harmony pad** (decision; C42, `docs/MELODY-SPEC.md` section 10, choice 3). Bundles 11c and 11d run before bundle 12. **Pick: keep that order.**
+- H9's round 2 needs version 4 built first.
+- The harmony pad moves the lead window; a settled planner helps.
+- Override if: you want the harmony pad on the tablet first.
+
+Section: Decisions for Pedro
+
 Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
 
-### 040-d4-2-steps-mood · D4. 2-step's mood
+### 052-d11-the-public-debug-keystore · D11. The public debug keystore
+
+**D11. The public debug keystore** (decision; C34, `docs/reviews/G6.md`). `android/app/debug.keystore` is committed so every APK installs over the last. **Pick: keep it committed.**
+- Updates install over each other with songs kept.
+- Debug only; a Play release needs its own key.
+- Override if: you plan a Play Store release.
+
+Section: Decisions for Pedro
+
+Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
+
+### 051-d8-drums-on-the-whole-advanced-panel · D8. Drums on the whole Advanced panel
+
+**D8. Drums on the whole Advanced panel** (decision; C32, `docs/reviews/T2.md`). Drums keeps two rows of eight steps per voice, not one row of 16: one row needs 798 px, 649 px are there. **Pick: keep two rows of eight.**
+- Sixteen steps at 48 px do not fit.
+- Two rows read as the bar's two halves.
+- Override if: you would give up the drum lane for one row of 16.
+
+Section: Decisions for Pedro
+
+Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
+
+### 050-d6-the-advanced-lead-lane-on-short-phones · D6. The Advanced lead lane on short phones
+
+**D6. The Advanced lead lane on short phones** (decision; C12, `docs/reviews/P6.md` S1). At 360 x 640 the lane sits beside Back and New idea, 171 px wide; full width needs about 44 px more height than the dial rows free (full width at 412 x 915). **Pick: keep it as built; no layout change.**
+- At 412 x 915 the lane is already full width (P6).
+- A full-width lane means a spec 8.6 layout change.
+- Override if: you edit leads in Advanced on a short screen.
+
+Section: Decisions for Pedro
+
+Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
+
+### 049-d4-2-steps-mood · D4. 2-step's mood
 
 **D4. 2-step's mood** (decision; C41). 2-step is House (minor), so its lead plays only notes minor and dorian share; a bright lead needs a mood change that moves its chords and bass. **Pick: keep House (minor).**
 - A mood change rewrites the whole vibe, not the lead.
@@ -845,5 +1041,69 @@ Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
 Section: Decisions for Pedro
 
 Decided by Pedro on 29 Nov 2026: the pick is taken; no change is needed.
+
+### 048-h13-use-look-6-on-the-phone · H13. Use look 6 on the phone
+
+**H13. Use look 6 on the phone** (20 Dec 2026, V6; open once bundle 22 is pushed). Open https://apcanario.github.io/groovebox/#look=6 (or Mix, Audio, Look: New). Jam for ten minutes on Play and on Layer 1 in Simple and in Advanced, once indoors and once in daylight. Say in the next `Notes:` line, for anything that fails: what you could not tell was pressable, where you could not see one area end, what did not show as on, playing or queued, and what is hard to read. The other tabs are still in the old look on purpose. Bundle 23 waits for this line; "Notes: fine" is enough to run it.
+
+Section: By hand (Pedro)
+
+Done: Pedro's notes came on 20 Dec 2026 (`docs/reviews/L1b-notes.md`) and bundle 23 ran on them.
+
+### 047-h10-h11-h12-closed-by-r2 · H10, H11, H12: closed by R2
+
+**H10, H11, H12: closed by R2** (7 Dec 2026). All three were about the signature look in grv, which is withdrawn. `docs/design/SIGNATURE-UI.md` stays in the repo as a record; it is no longer applied here.
+
+Section: By hand (Pedro)
+
+### 045-c66-c67-c68-closed-by-r2 · C66, C67, C68: closed by R2
+
+**C66, C67, C68: closed by R2** (7 Dec 2026). They held what bundle 15 left open in the signature look, which is no longer in the app. Their text as it stood: `docs/archive/2026-12-07-ui-study-signature-look/carried-c66-c68.md`. **Back open with the old look:** C47 (above), C61 b and C64 a (U2 had closed them; a Colour stop with no mood is an empty dim cell again). **C69** below is the one line of C68 that may hold on the old look too.
+
+Section: Carried
+
+### 044-c59-closed-by-v2 · C59, closed by V2
+
+**C59, closed by V2** (1 Dec 2026, `docs/reviews/V2.md`). Its five lines as they stood are in `git show d3ba93a:docs/BACKLOG.md`. Decided: (a) version 4 is not judged on the kept Steps band and `nctShare` has no floor (version 3 passes both; no `melody` value reaches them), W4 sets `tension` at about half the links, and no stop rule is left; (b) Drift's held tone needs no bar line (W3 slice b: generic Drift, Dub techno), Deep techno's Tension is exempt by name, Ambient's `melody` becomes `"v3"` (W3 slice a); (c) V1's two-onset link is (b)'s line for Drift, built after the step-back rule; (d) and (e) are the spec's now, as built (MELODY-SPEC 4.2 steps 6 and 4). In C58's map: the `nctShare` and kept Steps lines W2 owned end here; Dub techno's Tension moves from W4 to W3; Ambient's lines end. Nothing for a builder to clear from this item.
+
+Section: Carried
+
+### 043-c58-melody-who-owns-what-c48-to-c57-left · C58. Melody: who owns what C48 to C57 left
+
+**C58. Melody: who owns what C48 to C57 left** (1 Dec 2026, V1, `docs/reviews/V1.md`). C48 to C57 are closed as items; their text as it stood is in `git show 80d764b:docs/BACKLOG.md`, their numbers in `docs/reviews/N1.md`, `N3.md`, `N3-after.md` and `docs/reviews/11e-fable-handoff.md`. Every line they held is decided in `docs/reviews/V1.md` and owned by a row of bundle 11g. **W1:** the 4-seed knob lines (C57b), the fourth-loop line, the uncounted fixed shape, `floorShape` in the audit (C54d), the fixture guard, Lo-fi's three direction marks deleted (C53e, C57c), Drift's smaller claim (C48a). **W2:** `nctShare` and kept Steps (C52a, C53a, C54a, C56a, C57a), Tension on Hook, Roll, Drift, Downtempo and Dub techno (C51, C54b, C56b, C57d). **W3:** Phrase's restatement (C49a), `back` breaks (C49e), the big leap's place (C56f), Range 0, Phrase 16 and Register fallbacks (C49d, C52b, C53b, C56c), Hook's Shape (C49b, C52c, C53c), Variation's `repeat` slots (C49c), Deep techno's Lock. **W4:** every band and knob line still unmet on the ten banded vibes, Minimal techno's distinct and kept range (C56g), Melodic techno's peak (C52d). **Dropped** (spec, section 7): the bands of Progressive, Dub techno and Ambient, Ambient's `endLong` (C56g), density, syncopation and `nctStrong` on every vibe, Lo-fi's direction. The first builder of bundle 11g has nothing to clear from this item: it is a map.
+
+Section: Carried
+
+### 042-c12-c31-c32-c34-c38-c39-c40-c41-c42-decision-d1 · C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13
+
+**C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13** (29 Nov 2026, K1). Each choice these items held is an entry under "Decisions for Pedro". The full text of every Carried item K1 closed, as it stood before K1, is in `docs/archive/backlog-carried-k1.md`.
+
+Section: Carried
+
+## Dropped
+
+### 068-l7 · L7
+
+**L7.** Morph between two saved generative patterns. Archived on 27 Nov 2026: Morph (P11) and the one-change-at-a-time rule of spec 10.3 cover what it was for.
+
+Section: Later › Later rows closed or moved
+
+### 067-l4 · L4
+
+**L4.** Offline re-render of the event log, in chunks. Archived on 27 Nov 2026: nobody asked for it since G5 made recording work.
+
+Section: Later › Later rows closed or moved
+
+### 061-l3 · L3
+
+**L3.** Sampled break one-shots for drum and bass. Dropped: Pedro decided on 22 Nov 2026 that every sound is synthesized, with no samples ever.
+
+Section: Later › Later rows closed or moved
+
+### 046-h6-reference-tracks-for-signature · H6. Reference tracks for Signature
+
+**H6. Reference tracks for Signature** (27 Nov 2026). One track each by Natascha Polké, Jon Hopkins and Lane 8, named in the `Notes:` line of bundle 12. Optional: without them F7 builds from spec 10.2.
+
+Section: By hand (Pedro)
 
 Ruling (22 Dec 2026): dropped. F7 was built on 6 Dec 2026 from spec 10.2 without the tracks. A track that Pedro names later is a note for G7.

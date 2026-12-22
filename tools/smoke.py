@@ -61,7 +61,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SIZES, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -4267,7 +4267,7 @@ def stop_on_the_bar(page, failures: list) -> None:
 
 
 # P12 (22 Dec 2026): `core` was one part of 14 minutes on GitHub. It is now core, levels, controls, layers, songs, screens,
-# tablet, hands, harmony and lab: the same walks, each part from start_groove, so that a change runs the walk that it
+# desk, dock, hands, harmony and lab: the same walks, each part from start_groove, so that a change runs the walk that it
 # can break and not all of them (.agent/gate.toml).
 def part_core(browser, page, failures: list, shot) -> None:
     # Sound and switching: the Now view, the P1b look, P2's modes, a section and three toggles landing on the bar, the
@@ -4407,8 +4407,9 @@ def part_songs(browser, page, failures: list, shot) -> None:
 
 def part_screens(browser, page, failures: list, shot) -> None:
     start_groove(page, failures)
-    n = walk_frame(page, failures)
-    print(f"frame walk: {n} screens at 360 x 640 and 412 x 915, both modes")
+    # The frame walk at its first size; at the second it opens the parts desk and dock.
+    n = walk_frame(page, failures, None, SIZES[:1])
+    print(f"frame walk: {n} screens at {SIZES[0][0]} x {SIZES[0][1]}, both modes")
     # F1 (spec 10.1): the vibe picker at 360 x 640, 412 x 915, 800 x 1280 and 1280 x 800 (tools/shots.py).
     walk_picker(page, failures)
     page.click('[data-appmode="advanced"]')
@@ -4419,17 +4420,28 @@ def part_screens(browser, page, failures: list, shot) -> None:
     failures += harmony_failures(HARMONY_SIZES)
 
 
-def part_tablet(browser, page, failures: list, shot) -> None:
-    # T1: the six tablet sizes in both modes, every panel and page, each with the frame checks and its layout's own
-    # (the desk in landscape, the dock in portrait), and a pad and a panel's dial used without changing screen.
+def tablet_half(page, failures: list, layout: str) -> None:
+    """T1: the tablet sizes of one layout (the desk in landscape, the dock in portrait) in both modes, every panel and page,
+    each with the frame checks and its layout's own, and a pad and a panel's dial used without changing screen. T2 compares
+    a whole panel with the phone's pages, so the frame walk at 412 x 915 comes first, in this browser."""
     start_groove(page, failures)
-    n = walk_tablet(page, failures, None)
-    print(f"tablet walk: {n} screens at 1280 x 800, 1024 x 768, 880 x 620, 800 x 1280, 768 x 1024 and 600 x 960, both modes")
-    # F5 slice c (spec 10.4): every harmony pad the tablet walk opened has its wide lanes at least 48 px.
+    n = walk_frame(page, failures, None, SIZES[1:])
+    print(f"frame walk: {n} screens at {SIZES[1][0]} x {SIZES[1][1]}, both modes")
+    n = walk_tablet(page, failures, None, layout)
+    print(f"tablet walk: {n} screens, {layout}, both modes")
+    # F5 slice c (spec 10.4): every harmony pad the walks opened has its wide lanes at least 48 px.
     failures += harmony_failures(HARMONY_SIZES)
+    still_playing(page, failures, "tablet")
+
+
+def part_desk(browser, page, failures: list, shot) -> None:
+    tablet_half(page, failures, "landscape")
     # F6 slice c (spec 10.6): at the Y700 viewport every performing control 10 mm and inside its thumb's reach.
     walk_perform_mm(page, failures)
-    still_playing(page, failures, "tablet")
+
+
+def part_dock(browser, page, failures: list, shot) -> None:
+    tablet_half(page, failures, "portrait")
 
 
 def part_hands(browser, page, failures: list, shot) -> None:
@@ -4721,7 +4733,8 @@ PARTS = [
     ("layers", part_layers, None),
     ("songs", part_songs, None),
     ("screens", part_screens, None),
-    ("tablet", part_tablet, None),
+    ("desk", part_desk, None),
+    ("dock", part_dock, None),
     ("hands", part_hands, None),
     ("harmony", part_harmony, None),
     ("lab", part_lab, None),
