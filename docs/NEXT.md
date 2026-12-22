@@ -1,10 +1,10 @@
-LANE 2: DONE_WITH_CONCERNS
+H3 (lean rows): DONE_WITH_CONCERNS
 Ran in: C-cloud, Sonnet
-Did: restructure lane 2 (image kit, token files, lean report). No app change. PR 3, not merged by this worker.
-Evidence: docs/CHANGELOG.md, 22 Dec 2026; `dist/` equal to main's.
-Not verified: `check` (2 timeouts in leadMotifPhrase.test.ts) and smoke part `core` are red here, and red on main's build; full smoke not run; APK build not run.
+Did: rows LR1 to LR44: 38 unused exports dropped, 6 duplicate blocks shared. No behaviour change. On branch `restructure/H3`, pull request open; the merge deploys.
+Evidence: docs/CHANGELOG.md, 22 Dec 2026; `check` passed (2211 tests); gate: smoke `kick` passed, `core` failed one lab check, the same on main's build.
+Not verified: full smoke, APK build, how it sounds (the `dist/` difference is two property reads).
 Rulings: in docs/CHANGELOG.md.
-For Pedro: H14 (docs/BACKLOG.md, By hand). L4 waits for it.
+For Pedro: merge the H3 pull request; H14 (docs/BACKLOG.md, By hand). L4 waits for H14.
 NEXT: L4, look 6 becomes the app (bundle 24; docs/BACKLOG.md). It runs only with `Notes: look approved` (H14). C72 is carried: branch `bundle-23-player` is not on `main`.
 Where: C-cloud | Model: Sonnet main chat, Opus agents (docs/RUN.md 1) | Other place: none named in this repo
 Paste:

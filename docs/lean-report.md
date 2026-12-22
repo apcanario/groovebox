@@ -399,3 +399,15 @@ code_lines = 65073
 - `src/styles/drone.ts:51-70` against `src/styles/ambient.ts:54-73`: two vibes' own data with the same shape and different values. Sharing it would tie one vibe's sound to the other's.
 
 Checked for the exports: no file imports the name through the flagged file, and no `import *` or dynamic import of it. Not checked: a build and test run with each export removed.
+
+## Step H3 (22 Dec 2026): rows LR1 to LR44
+
+All 44 rows held; none was false. Checked again for LR1 to LR38: every `import` and `export ... from` of each name, `import *`, dynamic `import()`, and the name as text in `src`, `tools` and the lab.
+
+- LR1 and LR34 to LR38: nothing else used the code, so the code went too.
+- LR2 to LR33: the re-export went; the code stays where it is defined.
+- LR39, LR40, LR42 and LR44: one file of fakes, `src/engine/fakes.testkit.ts`.
+- LR41: `profileLines` in `src/music/profiles4.testkit.ts`. Test names are the same.
+- LR43: `RAW_TAP` in `tools/kickcheck.py`. `RAW_READ` and `RAW_START` are the same strings as before.
+
+Build against main's, same machine: `dist/` differs in the app's script only (and its name in `index.html`). Unminified, the one difference is that `cells.ids;` and `cells.byId;` are gone: two property reads the bundler had kept from `CELL_IDS` and `CELLS`. They read a plain object and use nothing, so sound cannot change.
