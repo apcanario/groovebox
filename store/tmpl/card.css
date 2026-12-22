@@ -1,0 +1,7 @@
+/* The Play store cards (media.toml): what the four layouts share. */
+@font-face{font-family:"DM Sans";src:url("../../src/assets/dm-sans-latin-wght.woff2") format("woff2");font-weight:100 1000}
+html,body{margin:0;background:#0a0a0c;font-family:"DM Sans",sans-serif;color:#f2f2f4}
+.f{width:100vw;height:100vh;box-sizing:border-box;overflow:hidden;position:relative}
+.t{font-weight:800;line-height:1.05;letter-spacing:-2px}
+.a{width:72px;height:10px;margin-bottom:36px}
+img{position:absolute;object-fit:cover;object-position:top;border-radius:32px;outline:2px solid #26262d}

@@ -1,0 +1,66 @@
+# The Google Play graphics (store/) through the shared media kit: apcanario/toolkit media/, at commit
+# 3bd8b4d. With a clone of it at $TOOLKIT and `pip install playwright==1.66.1`:
+#   npm run media:cards
+#   python3 $TOOLKIT/media/hashes.py write --config media.toml     (or `check`)
+# The icons, store/icon-512.png too, are drawn by tools/make_icon.py (`npm run icon`).
+
+[out]                   # `out` below is relative to `cards`; all three are set so the lock sweeps nothing else
+shots = "store/phone"
+store = "store/phone"
+cards = "store/phone"
+
+[lock]
+include = ["store/*.png", "store/tablet/*.png", "android/app/src/main/res/mipmap-*/*.png"]
+
+[cards.feature]
+template = "store/tmpl/feature.html"
+out = "../feature-graphic-1024x500.png"
+
+[cards.01-play]
+template = "store/tmpl/phone.html"
+out = "01-play.png"
+width = 1080
+height = 1920
+vars = { shot = "portfolio/shots/play.jpg", caption = "Pick a vibe. It plays.", accent = "#ff6b6b" }
+
+[cards.02-vibes]
+template = "store/tmpl/phone.html"
+out = "02-vibes.png"
+width = 1080
+height = 1920
+vars = { shot = "portfolio/shots/picker.jpg", caption = "Deep techno to drum and bass, one tap away.", accent = "#2a9d8f" }
+
+[cards.03-chords]
+template = "store/tmpl/phone.html"
+out = "03-chords.png"
+width = 1080
+height = 1920
+vars = { shot = "docs/archive/2026-12-11-portfolio-before-t3a/shots/chords.jpg", caption = "Chords by mood, not music theory.", accent = "#e9c46a" }
+
+[cards.04-knobs]
+template = "store/tmpl/phone.html"
+out = "04-knobs.png"
+width = 1080
+height = 1920
+vars = { shot = "portfolio/shots/layer.jpg", caption = "Turn the knobs. Shape the synths.", accent = "#9b5de5" }
+
+[cards.05-punch]
+template = "store/tmpl/phone.html"
+out = "05-punch.png"
+width = 1080
+height = 1920
+vars = { shot = "docs/archive/2026-12-11-portfolio-before-t3a/shots/punch.jpg", caption = "Cut, sweep, stutter. Live.", accent = "#457b9d" }
+
+[cards.01-desk]
+template = "store/tmpl/desk.html"
+out = "../tablet/01-desk.png"
+width = 1920
+height = 1080
+vars = { shot = "portfolio/shots/desk.jpg", caption = "On a tablet, it is a desk.", accent = "#ff6b6b" }
+
+[cards.02-dock]
+template = "store/tmpl/dock.html"
+out = "../tablet/02-dock.png"
+width = 1080
+height = 1920
+vars = { shot = "docs/archive/look-before-signature/12-dock-800x1280.png", caption = "Every layer within reach.", accent = "#2a9d8f" }

@@ -1,34 +1,38 @@
 # Token report: style.css
 
+## Themes
+
+`:root` is the set `dark`: color-scheme: dark on :root.
+
 ## Defined values
 
 Every token starts as primitive. Accept or refuse each proposed semantic name by hand.
 
 | Name | Set | Type | Value | Proposed semantic name |
 |---|---|---|---|---|
-| `--bg` | light | color | `#0a0a0c` | color.text.bg |
-| `--card` | light | color | `#18181d` | color.background.card |
-| `--line` | light | color | `#26262d` | color.border.line |
-| `--grid` | light | color | `#1f1f25` | color.background.grid |
-| `--text` | light | color | `#f2f2f4` | color.text.text |
-| `--dim` | light | color | `#8d8d99` | color.text.dim |
-| `--mute` | light | color | `#4a4a55` | color.background.mute |
-| `--coral` | light | color | `#ff6b6b` | color.background.coral |
-| `--orange` | light | color | `#f4a261` | color.background.orange |
-| `--teal` | light | color | `#2a9d8f` | color.background.teal |
-| `--blue` | light | color | `#457b9d` | - |
-| `--purple` | light | color | `#9b5de5` | - |
-| `--yellow` | light | color | `#e9c46a` | color.box-shadow.yellow |
-| `--body` | light | fontFamily | `"DM Sans", sans-serif` | fontFamily.font.body |
-| `--hit` | light | dimension | `48px` | dimension.min-height.hit |
-| `--rowhead` | light | dimension | `76px` | - |
-| `--pad` | light | dimension | `12px` | dimension.space.pad |
-| `--r` | light | dimension | `3px` | dimension.border.r |
-| `--gap` | light | dimension | `2px` | dimension.space.gap |
-| `--group` | light | dimension | `10px` | dimension.space.group |
-| `--p16` | light | number | `-1` | number.opacity.p16 |
-| `--p` | light | number | `0` | number.background.p |
-| `--beat` | light | number | `0` | number.opacity.beat |
+| `--bg` | dark | color | `#0a0a0c` | color.text.bg |
+| `--card` | dark | color | `#18181d` | color.background.card |
+| `--line` | dark | color | `#26262d` | color.border.line |
+| `--grid` | dark | color | `#1f1f25` | color.background.grid |
+| `--text` | dark | color | `#f2f2f4` | color.text.text |
+| `--dim` | dark | color | `#8d8d99` | color.text.dim |
+| `--mute` | dark | color | `#4a4a55` | color.background.mute |
+| `--coral` | dark | color | `#ff6b6b` | color.background.coral |
+| `--orange` | dark | color | `#f4a261` | color.background.orange |
+| `--teal` | dark | color | `#2a9d8f` | color.background.teal |
+| `--blue` | dark | color | `#457b9d` | - |
+| `--purple` | dark | color | `#9b5de5` | - |
+| `--yellow` | dark | color | `#e9c46a` | color.box-shadow.yellow |
+| `--body` | dark | fontFamily | `"DM Sans", sans-serif` | fontFamily.font.body |
+| `--hit` | dark | dimension | `48px` | dimension.min-height.hit |
+| `--rowhead` | dark | dimension | `76px` | - |
+| `--pad` | dark | dimension | `12px` | dimension.space.pad |
+| `--r` | dark | dimension | `3px` | dimension.border.r |
+| `--gap` | dark | dimension | `2px` | dimension.space.gap |
+| `--group` | dark | dimension | `10px` | dimension.space.group |
+| `--p16` | dark | number | `-1` | number.opacity.p16 |
+| `--p` | dark | number | `0` | number.background.p |
+| `--beat` | dark | number | `0` | number.opacity.beat |
 | `--c` | sec | alias | `var(--teal)` | alias.background.c |
 | `--f` | tile | number | `0` | number.opacity.f |
 | `--c` | chip | string | `var(--chip, var(--purple))` | alias.background.c |
@@ -138,42 +142,3 @@ Every token starts as primitive. Accept or refuse each proposed semantic name by
 | fontWeight | `800` | 18 | font-weight | 349, 428, 493, 728, 822, 913, 1008, 1188 … |
 | fontWeight | `400` | 1 | font-weight | 1641 |
 | fontWeight | `900` | 1 | font-weight | 2167 |
-
-## How these files were made
-
-Extractor: `tokens/extract.py` of apcanario/toolkit at commit `cbe32406ccfca3fe1d758e15e541e1f42e0e77ec`.
-One token file per look. One file cannot hold both: each set of the format lies over the one base set, so look 6's aliases would resolve against look 3's values, and `--body` is a font in look 3 and a colour in look 6.
-- Look 3 (default): `extract.py src/style.css --out design` writes `design/tokens.json`.
-- Look 6: the extractor read a copy of `src/look6.css` with its three `:root[data-look="6"] {` lines written as `:root {`, `--out design/look6`; then the selector of the `light` target was set back to `:root[data-look="6"]`. The set `light` there is the base set of look 6, not a light theme.
-Look 6 is an overlay: it relies on `src/style.css` for every rule it does not override.
-
-## Names the two looks define with different values
-
-Look 3 is `src/style.css` (`design/tokens.json`). Look 6 is `src/look6.css` (`design/look6/tokens.json`).
-Compared: the `:root` blocks, and blocks with the same selector once `:root[data-look="6"]` is removed, after `var()` is resolved in each look.
-22 rows.
-
-| Selector | Name | Look 3 | Look 6 | Look 6 resolves to |
-|---|---|---|---|---|
-| `:root` | `--body` | `"DM Sans", sans-serif` | `#d0cdc5` | `#d0cdc5` |
-| `:root` | `--coral` | `#ff6b6b` | `#e27a5e` | `#e27a5e` |
-| `:root` | `--teal` | `#2a9d8f` | `#66ad97` | `#66ad97` |
-| `:root` | `--blue` | `#457b9d` | `#7aa2cc` | `#7aa2cc` |
-| `:root` | `--purple` | `#9b5de5` | `#a48fd0` | `#a48fd0` |
-| `:root` | `--yellow` | `#e9c46a` | `#e2b04a` | `#e2b04a` |
-| `:root` | `--orange` | `#f4a261` | `#e67d45` | `#e67d45` |
-| `:root` | `--bg` | `#0a0a0c` | `var(--body)` | `#d0cdc5` |
-| `:root` | `--card` | `#18181d` | `var(--key)` | `#eeebe4` |
-| `:root` | `--line` | `#26262d` | `var(--track)` | `#c2bfb7` |
-| `:root` | `--grid` | `#1f1f25` | `var(--wline)` | `#4a4944` |
-| `:root` | `--text` | `#f2f2f4` | `var(--ink)` | `#2b2a27` |
-| `:root` | `--dim` | `#8d8d99` | `var(--mut)` | `#524f49` |
-| `:root` | `--mute` | `#4a4a55` | `var(--led)` | `#b3b0a8` |
-| `:root` | `--r` | `3px` | `var(--r6)` | `8px` |
-| `:root` | `--gap` | `2px` | `var(--gap6)` | `6px` |
-| `:root` | `--group` | `10px` | `var(--group6)` | `12px` |
-| `:root` | `--pad` | `12px` | `var(--side6)` | `14px` |
-| `.drop` | `--c` | `var(--yellow)` | `var(--orange)` | `#e67d45` |
-| `.drop` | `--hc` | `var(--yellow)` | `var(--orange)` | `#e67d45` |
-| `.drop.on.pending` | `--hc` | `var(--bg)` | `var(--ink)` | `#2b2a27` |
-| `.xy` | `--hd` | `48px` | `38px` | `38px` |

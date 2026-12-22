@@ -13,7 +13,7 @@ Writes into android/app/src/main/res/:
   mipmap-{...}/ic_launcher.png, ic_launcher_round.png      48 dp legacy icons (API 24-25)
   mipmap-anydpi-v26/ic_launcher.xml, ic_launcher_round.xml  the adaptive icon: background colour + foreground
   values/ic_launcher_background.xml                         the background colour
-`store_icon(size)` gives the full-bleed square Play Store icon (tools/make_store.py writes it).
+`store_icon(size)` gives the full-bleed square Play Store icon; a run with no argument writes store/icon-512.png too.
 Run: python3 tools/make_icon.py [res_dir]   (needs Pillow)
 """
 import os
@@ -161,3 +161,6 @@ if __name__ == "__main__":
     res = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "android", "app", "src", "main", "res")
     for rel in write(res):
         print("icon:", rel)
+    if len(sys.argv) == 1:
+        store_icon(512).save(os.path.join(here, "..", "store", "icon-512.png"), optimize=True)
+        print("icon: store/icon-512.png")
