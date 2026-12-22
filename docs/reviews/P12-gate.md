@@ -20,7 +20,7 @@ A changed file of `src/` ran `check` and one smoke part. `core`, the default, to
 - `+` is one after the other in one lane; a comma is a lane beside it.
 
 ## At night only
-clicks, kick-sweep, drop-1 to drop-6, morph-long and cost: 47 minutes together in the first nightly run, before the cut. Two of them need a quiet machine (kick-sweep, cost). In the row gate's quarantine, because they fail on `main` too: `lab` (backlog 001) and `levels` (backlog 002). `tools/test_smoke_parts.py` (`GateSteps`) fails when a part is in no step, when one file starts two steps, or when a file of the app starts none.
+clicks, kick-sweep, drop-1 to drop-6, morph-long and cost. In the first nightly run, before the cut, the jobs of the drop groups, `morph` and `cost` alone took 57 minutes. Two of them need a quiet machine (kick-sweep, cost). In the row gate's quarantine, because they fail on `main` too: `lab` (backlog 001) and `levels` (backlog 002). `tools/test_smoke_parts.py` (`GateSteps`) fails when a part is in no step, when one file starts two steps, or when a file of the app starts none.
 
 ## The map, tried with planted faults
 Each in a scratch clone, one commit, `python3 .agent/gate.py run --base HEAD~1`:
