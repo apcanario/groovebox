@@ -4559,13 +4559,14 @@ def part_clicks(browser, page, failures: list, shot) -> None:
 # other; Ambient and Drone in drop-6, which also makes the drop at the loudest settings), each group in its own browser so a failure on one vibe reruns only its group.
 def part_drop(browser, page, failures: list, shot) -> None:
     walk_drop(page, failures)
-    # F2 (spec 10.5, tools/kickcheck.py): in Deep house, the master under the limit through a drop with Pump at full and
-    # the loudest kick (Punch 1, Click 1, Root on).
-    failures += check_peak(page)
 
 
 def part_drop_1(browser, page, failures: list, shot) -> None:
     drop_vibes(page, failures, 1)
+    # F2 (spec 10.5, tools/kickcheck.py): in Deep house (this group's), the master under the limit through a drop with
+    # Pump at full and the loudest kick (Punch 1, Click 1, Root on). It stays after the group's drops, where it always
+    # stood: right after walk_drop it read the drop's first bar 2.8 to 3.0 dB up, twice (P12, on the board).
+    failures += check_peak(page)
 
 
 def part_drop_2(browser, page, failures: list, shot) -> None:

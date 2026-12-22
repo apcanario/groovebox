@@ -14,7 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # basscheck.py's smoke check (walk_bass_run, in bass) is reached through smoke.py; the file is not listed, since its
 # hand-run commands (levels, probe) record failures on purpose outside any part.
-# kickcheck.py (F2): its checks run in kick, kick-sweep and drop, so a check added there and left out of a part fails.
+# kickcheck.py (F2): its checks run in kick, kick-sweep and drop-1, so a check added there and left out of a part fails.
 FILES = ["smoke.py", "dropcheck.py", "morphcheck.py", "kickcheck.py"]
 
 

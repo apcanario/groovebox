@@ -69,14 +69,14 @@ class PartFingerprints(unittest.TestCase):
         self.assertEqual(sp.uncovered(), [])
 
     def test_kick_checks_in_their_parts(self):
-        # F2: the kick's Done-when checks (tools/kickcheck.py) run in kick and kick-sweep (P12), its peak in drop.
+        # F2: the kick's Done-when checks (tools/kickcheck.py) run in kick and kick-sweep (P12), its peak in drop-1 (Deep house's group).
         kick, sweep = sp.part_inputs("kick")["tools"], sp.part_inputs("kick-sweep")["tools"]
         for fn in ["check_tune", "check_axes"]:
             self.assertIn(f"kickcheck.py:{fn}", kick)
         for fn in ["check_sweep", "check_others"]:
             self.assertIn(f"kickcheck.py:{fn}", sweep)
         self.assertIn("shots.py:walk_kick_pad", kick)
-        self.assertIn("kickcheck.py:check_peak", sp.part_inputs("drop")["tools"])
+        self.assertIn("kickcheck.py:check_peak", sp.part_inputs("drop-1")["tools"])
         self.assertIn(os.path.join("src", "ui", "tabs", "kick.tsx"), sp.part_inputs("kick")["files"])
 
     def test_unchanged_tree_keeps_every_entry(self):
@@ -125,11 +125,11 @@ class PartFingerprints(unittest.TestCase):
                                       "def walk_morph(page, failures: list) -> None:\n    pass\n"), {"morph"})
         self.assertEqual(self.changed(os.path.join(tools, "morphcheck.py"), "def walk_morph_ten(page, failures: list) -> None:\n",
                                       "def walk_morph_ten(page, failures: list) -> None:\n    pass\n"), {"morph-long"})
-        # The Drop's walk runs in drop only; the drop's measure in it and in every drop group.
+        # The Drop's walk runs in drop only; the drop's measure in every drop group.
         self.assertEqual(self.changed(os.path.join(tools, "dropcheck.py"), "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n",
                                       "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n    pass\n"), {"drop"})
         self.assertEqual(self.changed(os.path.join(tools, "dropcheck.py"), "def one_drop(page, v: dict, failures: list, label: str) -> dict | None:\n",
-                                      "def one_drop(page, v: dict, failures: list, label: str) -> dict | None:\n    pass\n"), {"drop", *DROPS})
+                                      "def one_drop(page, v: dict, failures: list, label: str) -> dict | None:\n    pass\n"), set(DROPS))
         # P9's walk in smoke.py: effects only; its click checks: clicks only.
         self.assertEqual(self.changed(os.path.join(tools, "smoke.py"), "def fx_click_checks(page, failures: list, effects: list) -> None:\n",
                                       "def fx_click_checks(page, failures: list, effects: list) -> None:\n    pass\n"), {"clicks"})
