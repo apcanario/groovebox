@@ -21,7 +21,7 @@ import { measureMelody } from "./melodyMeasure.ts";
 import { scalePitchClasses } from "./scales.ts";
 import { melodyAudit4, type MelodyPhraseAudit } from "./melodyAudit.ts";
 import { marked, unowned } from "./owners.testkit.ts";
-import { LAB_ONLY, afterLockMisses, outside4 } from "./profiles4.testkit.ts";
+import { LAB_ONLY, outside4, profileLines } from "./profiles4.testkit.ts";
 import { STYLES } from "./styles.ts";
 
 export const M6_VIBES = ["progressive", "drumAndBass", "breakbeat", "loFi", "synthwave"] as const;
@@ -75,7 +75,6 @@ const MISSED: Record<string, string[]> = {
   // W2 slice c (`melody.tension` 2.5): Synthwave no longer misses nctShare or steps (kept).
   synthwave: ["motifShape"],
 };
-const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
 const test = marked("m6", UNMET);
 
 const full = (ns: PlayedNote[]): string =>
@@ -169,37 +168,7 @@ describe("version 4 profiles, M6 (MELODY-SPEC 5, 7)", () => {
     }
   });
 
-  for (const id of M6_VIBES)
-    describe(id, () => {
-      if (!LAB_ONLY.includes(id)) {
-        test(id, "bands")(`${AUDIT_SEEDS} seeds' first phrase sit inside every bands4 band and the kept bands`, () => {
-          expect(outside4(melodyAudit4(id), STYLES[id])).toEqual([]);
-        });
-
-        test(id, "bands-lock")("every loop up to the fourth change point, at the style file's Lock and at Lock 0, sits inside them too (7.1)", () => {
-          expect(afterLockMisses(id)).toEqual([]);
-        });
-
-        it("no band misses beyond the ones recorded, first phrase and every loop to the fourth change point at both Locks, and every recorded miss still misses", () => {
-          const names = new Set([...missedNames(outside4(melodyAudit4(id), STYLES[id])), ...missedNames(afterLockMisses(id).map((m) => m.replace(/^L\d+@[\d.]+: /, "")))]);
-          for (const n of names) expect(MISSED[id], id).toContain(n);
-          for (const n of MISSED[id]) expect([...names], `${id}: "${n}" in MISSED no longer misses`).toContain(n);
-        });
-
-        test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {
-          const rows = melodyAudit4(id, AUDIT_SEEDS, { version: 3 });
-          const def = { ...STYLES[id], lead: { ...STYLES[id].lead!, bands: {} } };
-          expect(outside4(rows, def).length).toBeGreaterThan(0);
-        });
-      }
-
-      test(id, "fallback")("the fallback to version 3's planner is used on 0 of 64 seeds", () => {
-        resetMotifFallbacks();
-        melodyAudit4(id, 64);
-        expect(motifFallbacks()).toBe(0);
-      });
-
-    });
+  profileLines(M6_VIBES, MISSED, test);
 
   it("Progressive: Shape Free gives Rise's notes, planned by version 4 (MELODY-SPEC 5: Free keeps the profile's rise)", () => {
     const { gen, song } = auditLead("progressive");

@@ -1401,7 +1401,6 @@ export class Poly extends Instrument {
   }
 }
 
-export type { MixState } from "./song.ts";
 const INSTRUMENT_LIST = ["drums", "bass", "synth", "layer1", "layer2"] as const;
 
 /** Shared sends, the ducked music bus, the drum bus and the master chain. */

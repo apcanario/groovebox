@@ -366,9 +366,6 @@ export const WAVE_LABEL: Record<string, string> = { sawtooth: "Saw", square: "Sq
 
 // ---- Simple (P2): plain words only (spec 8.1) ------------------------------------------
 
-/** The synth's Sound picker in Simple: the four waves by how they sound. */
-export const SIMPLE_WAVE_LABEL: Record<string, string> = { sawtooth: "Buzzy", square: "Hollow", triangle: "Soft", sine: "Pure", fm: "Bell", noise: "Breathy" };
-
 /** Each macro dial's colour, as in docs/design/look/ (Busy purple, Evolve yellow, Bright orange, Space teal). */
 export const MACRO_COLOR: Record<string, string> = {
   busy: "var(--purple)",

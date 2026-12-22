@@ -162,9 +162,8 @@ def measure(page, block: int = BLOCK, bars: int = BARS) -> dict:
 
 # ---- Raw capture: the kick's own samples ------------------------------------------------------------------------
 
-RAW_READ = """async ([seconds, pre]) => {
-  const e = window.__groovebox, d = e.graph.instruments.drums, ctx = d.channel.input.context, raw = ctx.rawContext;
-  const code = `registerProcessor('kick-raw', class extends AudioWorkletProcessor {
+# The raw tap both captures build: the worklet (registered once) and its node, on the context of `ctx` and `raw`.
+RAW_TAP = """  const code = `registerProcessor('kick-raw', class extends AudioWorkletProcessor {
     constructor() { super(); this.on = false; this.x = []; this.t0 = null;
       this.port.onmessage = (m) => { if (m.data === 'go') { this.on = true; this.x = []; this.t0 = null; }
         else { this.on = false; this.port.postMessage({ t0: this.t0, x: this.x }); } }; }
@@ -184,7 +183,11 @@ RAW_READ = """async ([seconds, pre]) => {
   }
   await raw.__kickRaw;
   const node = ctx.createAudioWorkletNode('kick-raw', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
-  const hits = [];
+"""
+
+RAW_READ = """async ([seconds, pre]) => {
+  const e = window.__groovebox, d = e.graph.instruments.drums, ctx = d.channel.input.context, raw = ctx.rawContext;
+""" + RAW_TAP + """  const hits = [];
   const orig = d.trigger;
   d.trigger = function (voice, time, vel, bpm, gap) {
     if (voice === 'kick') hits.push(time);
@@ -353,27 +356,7 @@ def check_peak(page) -> list:
 # kick the sequencer starts from then on is logged) and starts the samples; RAW_STOP returns them with the hits.
 RAW_START = """async () => {
   const e = window.__groovebox, d = e.graph.instruments.drums, ctx = d.channel.input.context, raw = ctx.rawContext;
-  const code = `registerProcessor('kick-raw', class extends AudioWorkletProcessor {
-    constructor() { super(); this.on = false; this.x = []; this.t0 = null;
-      this.port.onmessage = (m) => { if (m.data === 'go') { this.on = true; this.x = []; this.t0 = null; }
-        else { this.on = false; this.port.postMessage({ t0: this.t0, x: this.x }); } }; }
-    process(ins) {
-      if (!this.on) return true;
-      const a = ins[0][0];
-      // t0: the latest currentFrame minus the samples already kept (KICK_READ says why: a read can lag a stall).
-      const o = currentFrame - this.x.length;
-      if (this.t0 === null || o / sampleRate > this.t0) this.t0 = o / sampleRate;
-      for (let i = 0; i < 128; i++) this.x.push(a ? a[i] : 0);
-      return true;
-    }
-  });`;
-  if (!raw.__kickRaw) {
-    const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
-    raw.__kickRaw = raw.audioWorklet.addModule(url);
-  }
-  await raw.__kickRaw;
-  const node = ctx.createAudioWorkletNode('kick-raw', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
-  const hits = [], late = [], orig = d.trigger;
+""" + RAW_TAP + """  const hits = [], late = [], orig = d.trigger;
   d.trigger = function (voice, time, vel, bpm, gap) {
     if (voice === 'kick') { hits.push(time); late.push(ctx.currentTime - time); }
     return orig.call(this, voice, time, vel, bpm, gap);

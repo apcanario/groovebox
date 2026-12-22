@@ -1,15 +1,18 @@
 /**
  * Test-only (imported by m5Profiles.test.ts, m6Profiles.test.ts, m7Profiles.test.ts and n3After.test.ts, never by the
- * app): the band check the profile tests share, and the after-Lock line (row W1). MELODY-SPEC 7.1's rule for `motifShape`'s low end (`floorShape`) lives
+ * app): the band check and the per-vibe lines the profile tests share, and the after-Lock line (row W1). MELODY-SPEC 7.1's rule for `motifShape`'s low end (`floorShape`) lives
  * in `melodyAudit.ts` since row W1; this file holds no copy of it.
  */
+import { describe, expect, it } from "vitest";
 import type { Band, MelodyDef, StyleDef } from "./data.ts";
 import { AUDIT_SEEDS, auditLead } from "./leadAudit.ts";
 import { MEASURES } from "./leadMeasure.ts";
+import { motifFallbacks, resetMotifFallbacks } from "./leadMotif.ts";
 import { changeLoops, profileFrom } from "./leadPlanned.ts";
 import { phraseBars } from "./leadStyles.ts";
-import { melodyAudit4Loops, type MelodyAudit4Opts, type MelodyPhraseAudit } from "./melodyAudit.ts";
+import { melodyAudit4, melodyAudit4Loops, type MelodyAudit4Opts, type MelodyPhraseAudit } from "./melodyAudit.ts";
 import { MELODY_MEASURES } from "./melodyMeasure.ts";
+import type { marked } from "./owners.testkit.ts";
 import { STYLES } from "./styles.ts";
 
 const COUNTED = ["cadencePair", "endClosed"];
@@ -80,4 +83,41 @@ export function outside4(rows: readonly MelodyPhraseAudit[], def: StyleDef): str
     for (const r of rows) check(k, r.lead[k], b, ` seed ${r.seed} (kept)`);
   }
   return out;
+}
+
+/** The measure each miss names, "(kept)" kept, once each. */
+export const missedNames = (out: string[]): string[] => [...new Set(out.map((s) => s.split(" ")[0] + (s.endsWith("(kept)") ? " (kept)" : "")))];
+
+/** The lines every vibe of a profile row holds; `missed` is the file's MISSED, `test` its marked test. */
+export function profileLines(vibes: readonly string[], missed: Record<string, string[]>, test: ReturnType<typeof marked>): void {
+  for (const id of vibes)
+    describe(id, () => {
+      if (!LAB_ONLY.includes(id)) {
+        test(id, "bands")(`${AUDIT_SEEDS} seeds' first phrase sit inside every bands4 band and the kept bands`, () => {
+          expect(outside4(melodyAudit4(id), STYLES[id])).toEqual([]);
+        });
+
+        test(id, "bands-lock")("every loop up to the fourth change point, at the style file's Lock and at Lock 0, sits inside them too (7.1)", () => {
+          expect(afterLockMisses(id)).toEqual([]);
+        });
+
+        it("no band misses beyond the ones recorded, first phrase and every loop to the fourth change point at both Locks, and every recorded miss still misses", () => {
+          const names = new Set([...missedNames(outside4(melodyAudit4(id), STYLES[id])), ...missedNames(afterLockMisses(id).map((m) => m.replace(/^L\d+@[\d.]+: /, "")))]);
+          for (const n of names) expect(missed[id], id).toContain(n);
+          for (const n of missed[id]) expect([...names], `${id}: "${n}" in MISSED no longer misses`).toContain(n);
+        });
+
+        test(id, "v3")("version 3 on the same seeds falls outside at least one bands4 band (7.1)", () => {
+          const rows = melodyAudit4(id, AUDIT_SEEDS, { version: 3 });
+          const def = { ...STYLES[id], lead: { ...STYLES[id].lead!, bands: {} } };
+          expect(outside4(rows, def).length).toBeGreaterThan(0);
+        });
+      }
+
+      test(id, "fallback")("the fallback to version 3's planner is used on 0 of 64 seeds", () => {
+        resetMotifFallbacks();
+        melodyAudit4(id, 64);
+        expect(motifFallbacks()).toBe(0);
+      });
+    });
 }

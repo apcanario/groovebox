@@ -339,51 +339,7 @@ Not scheduled. Each becomes a row when Pedro asks for it.
   - **core, the record timer** (F5, 2 Dec 2026, `docs/reviews/F5.md` "Second fixer"): "record timer shows '0:02' after 3.7 s" failed once, in `core` alone at 8e9eb64 (the second of three F5-era core runs); passed in the other two and in the F5 close's full smoke. F5 touched neither the recorder nor `recordInfo`, and the check runs before every harmony walk. Not reproduced, not diagnosed. A second failure is a finding.
   - **core, lab's fallback box, a cause to try** (F5, 2 Dec 2026): the selection is made in a `useEffect` (`src/lab/LabPage.tsx` 160 to 165), after paint, and the check reads it as soon as the box is in the DOM; `useLayoutEffect` would select it in the same commit. Failed once more in F5 (8e9eb64), passed on the rerun.
   - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
-- **Lean report rows, LR1 to LR45** (22 Dec 2026, `docs/lean-report.md`; findings of priority 20 or more, checked by grep). No behaviour change in any; the gate proves each.
-  - **LR1.** `forgetFits`, `src/ui/tabs/full.ts:94`: nothing reads it: delete.
-  - **LR2.** `MixState`, `src/engine/audio.ts:1404`: no import through this file: drop the export.
-  - **LR3.** `MP3_KBPS`, `src/engine/index.ts:167`: no import through this file: drop the export.
-  - **LR4.** `FX_SLOTS`, `src/engine/index.ts:171`: no import through this file: drop the export.
-  - **LR5.** `EffectDef`, `src/engine/index.ts:173`: no import through this file: drop the export.
-  - **LR6.** `FxKnobDef`, `src/engine/index.ts:175`: no import through this file: drop the export.
-  - **LR7.** `FxRack`, `src/engine/index.ts:177`: no import through this file: drop the export.
-  - **LR8.** `COLOUR_STOPS`, `src/engine/index.ts:66`: no import through this file: drop the export.
-  - **LR9.** `colourMood`, `src/engine/index.ts:66`: no import through this file: drop the export.
-  - **LR10.** `Chord`, `src/engine/index.ts:68`: no import through this file: drop the export.
-  - **LR11.** `CORE_DRUM_VOICES`, `src/engine/index.ts:71`: no import through this file: drop the export.
-  - **LR12.** `DRUM_PATTERNS`, `src/engine/index.ts:72`: no import through this file: drop the export.
-  - **LR13.** `MacroDef`, `src/engine/index.ts:85`: no import through this file: drop the export.
-  - **LR14.** `LOCK_FROZEN`, `src/engine/index.ts:87`: no import through this file: drop the export.
-  - **LR15.** `PHRASE_BARS`, `src/engine/index.ts:87`: no import through this file: drop the export.
-  - **LR16.** `LeadParams`, `src/engine/index.ts:87`: no import through this file: drop the export.
-  - **LR17.** `LeadShape`, `src/engine/index.ts:87`: no import through this file: drop the export.
-  - **LR18.** `LeadStyle`, `src/engine/index.ts:87`: no import through this file: drop the export.
-  - **LR19.** `PhraseBars`, `src/engine/index.ts:87`: no import through this file: drop the export.
-  - **LR20.** `PendingChords`, `src/engine/index.ts:88`: no import through this file: drop the export.
-  - **LR21.** `PendingToggle`, `src/engine/index.ts:88`: no import through this file: drop the export.
-  - **LR22.** `LaneNote`, `src/engine/index.ts:89`: no import through this file: drop the export.
-  - **LR23.** `LaneNotes`, `src/engine/index.ts:89`: no import through this file: drop the export.
-  - **LR24.** `LanePhrase`, `src/engine/index.ts:89`: no import through this file: drop the export.
-  - **LR25.** `FOLLOW_DEFAULT`, `src/engine/index.ts:91`: no import through this file: drop the export.
-  - **LR26.** `LOG_OPS`, `src/engine/index.ts:93`: no import through this file: drop the export.
-  - **LR27.** `LogEvent`, `src/engine/index.ts:93`: no import through this file: drop the export.
-  - **LR28.** `DropBuild`, `src/engine/index.ts:94`: no import through this file: drop the export.
-  - **LR29.** `DropCliff`, `src/engine/index.ts:94`: no import through this file: drop the export.
-  - **LR30.** `DropWind`, `src/engine/index.ts:94`: no import through this file: drop the export.
-  - **LR31.** `WindState`, `src/engine/index.ts:94`: no import through this file: drop the export.
-  - **LR32.** `PUNCH_RULES`, `src/engine/index.ts:96`: no import through this file: drop the export.
-  - **LR33.** `PunchRule`, `src/engine/index.ts:96`: no import through this file: drop the export.
-  - **LR34.** `ROUND2_VERSIONS`, `src/lab/lab.ts:211`: nothing reads it: delete.
-  - **LR35.** `ROUND3_VERSIONS`, `src/lab/lab.ts:377`: nothing reads it: delete.
-  - **LR36.** `CELL_IDS`, `src/music/cells.ts:12`: nothing reads it: delete.
-  - **LR37.** `CELLS`, `src/music/cells.ts:15`: nothing reads it: delete.
-  - **LR38.** `SIMPLE_WAVE_LABEL`, `src/ui/logic.ts:370`: nothing reads it: delete.
-  - **LR39.** Duplicate block: `src/engine/f5fix2.drop.test.ts:24-76` copies `src/engine/f5fix.engine.test.ts:22-74`: share it.
-  - **LR40.** Duplicate block: `src/engine/p10d.test.ts:6-48` copies `src/engine/f5fix2.test.ts:6-48`: share it.
-  - **LR41.** Duplicate block: `src/music/m7Profiles.test.ts:101-130` copies `src/music/m6Profiles.test.ts:172-202`: share it.
-  - **LR42.** Duplicate block: `src/engine/p11release.test.ts:6-31` copies `src/engine/f5fix2.test.ts:6-30`: share it.
-  - **LR43.** Duplicate block: `tools/kickcheck.py:355-376` copies `tools/kickcheck.py:166-187`: share it.
-  - **LR44.** Duplicate block: `src/ui/background.test.ts:6-27` copies `src/engine/record.test.ts:5-26`: share it.
+- **Lean report rows, LR45** (22 Dec 2026, `docs/lean-report.md`). LR1 to LR44 are done (see Done).
   - **LR45. Duplicates of the toolkit** (lane 2). `tools/make_icon.py` and its test stay: the media kit cannot draw the icons. `tools/shots.py` stays: it is the app's screen check, not an image script. Revisit when the kit can do either.
 
 ### Later rows closed or moved
@@ -402,6 +358,7 @@ Kept here so no row disappears without a record.
 
 ## Done
 
+- **LR1 to LR44. Lean rows** (22 Dec 2026, restructure step H3). Sonnet worker, no agents. 38 unused exports and re-exports dropped, 6 duplicate blocks shared. No behaviour change: `docs/lean-report.md`, "Step H3".
 - **L3. The tablet and the lab** (21 Dec 2026, bundle 23). Main chat Opus 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. Look 6 on the desk, the dock and the other tablet sizes (the rail as the tab bar, label blocks, one transport window, the Drums panel, a hairline between drum voices), the punch pads (held filled in its colour with an ink inset outline, tested by pixel with a self-test), Perform on the Y700 (PERFORM_MM passes in both looks), `#lab` (`shots.py --lab --look 6` passes) and the twelve after-pictures in `docs/archive/look-v6/`. 8.13 spacing on the tablet except where a measured limit forbids it (PERFORM_MM reach, paging); tablets under 1200 px keep look 3's spacing (W2), carried in C71. Review: fix, 2 errors, 4 should-fix, 3 minor, applied (W2 and M2 carried).
 - **L2. Every other phone screen and state** (21 Dec 2026, bundle 23). Main chat Opus 5.5, thin; Opus 5.5 agents: builders for slices a, b and c, reviewer, fixer. Look 6 on Chords, Drums, Bass, Synth (every page), Mix, the vibe pickers, the Songs sheet and the other sheets, the harmony pad, the Advanced Play grid (a heading row, the playing column's heading teal and a teal bar with an ink edge on each cell), and every phone state with the motion (Morph on teal; with motion off DROP's fill steps once a bar). New `tools/look6states.py` (51 states, use tests, motion off three ways) in `check`; use tests at 412 x 915 and 390 x 844; `PLAY_OVERLAP` in `shots.py`; `room` walks every Layer page. Review: fix, 3 errors, 6 should-fix, 5 minor, all applied; size changes and cases F1 to F4 carried in C71 for H14.
 - **L1b. L1 fixed against the JPEGs** (21 Dec 2026, bundle 23, from Pedro's H13 notes). Main chat Opus 5.5 (not Sonnet: the chat could not switch its own model), thin; Opus 5.5 agents: builders for slices a and b, reviewer, fixer, C4 investigator. Look 6 only (`src/look6.css`, `src/ui/`): grv wordmark, Songs icon, lighter key labels, Layer title with "section B"; drawn arp and drone icons; sub-tabs as text tabs on a hairline with the orange marker ("pulse" kept: a real page, shown only for the Pulse style); pattern windows inset with short pill notes and a 1.5 px playhead; bigger dials with longer ticks; XY pad given room (Advanced Layer 1 173 px, Simple 234 px at 412 x 915), dot grid and hairline crosshair; sliders on a recess; strip, transport, beat lights, tab bar, Play lanes, DROP and Morph to the JPEGs; weights lowered across the look. 8.13 matched to the JPEGs (each change in `docs/reviews/L1b.md`). Side-by-sides of builders, reviewer and fixer in `docs/archive/look-v6-L1b/`. Review: fix, 4 errors, 6 should-fix, 5 minor, all applied (M4, M5 carried in C71).

@@ -6,72 +6,14 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => {
-  const calls: { path: string; args: unknown[] }[] = [];
-  // A stand-in for any part of the graph: any property is another stand-in, a call is kept and returns a stand-in, and
-  // read as a number it is 0.
-  const make = (path: string): unknown =>
-    new Proxy(function () {}, {
-      get: (_t, k) => {
-        if (k === "then") return undefined;
-        if (k === Symbol.toPrimitive || k === "valueOf") return () => 0;
-        if (k === "toString") return () => path;
-        if (typeof k === "symbol") return undefined;
-        return make(path ? `${path}.${k}` : k);
-      },
-      apply: (_t, _self, args: unknown[]) => {
-        calls.push({ path, args });
-        if (path === "drop.glideHeld") return false;
-        return make(`${path}()`);
-      },
-    });
-  const transport = {
-    state: "stopped" as "started" | "stopped",
-    ticks: 0,
-    PPQ: 192,
-    bpm: { value: 120, rampTo: () => undefined, setValueAtTime: () => undefined },
-    start() {
-      this.state = "started";
-    },
-    stop() {
-      this.state = "stopped";
-    },
-    scheduleRepeat: () => 0,
-  };
-  const ctx = { currentTime: 0, sampleRate: 48000, rawContext: {}, latencyHint: "balanced" };
-  const recorders: { settle: { resolve: (t: unknown) => void } }[] = [];
-  return { calls, make, transport, ctx, recorders };
+const h = await vi.hoisted(async () => {
+  const { fakeClock, fakeRecorder, loggedGraph } = await import("./fakes.testkit.ts");
+  return { ...fakeClock(), ...loggedGraph({ "drop.glideHeld": false }), ...fakeRecorder() };
 });
 
-vi.mock("tone", () => ({
-  setContext: () => undefined,
-  Context: class {},
-  start: async () => undefined,
-  getContext: () => h.ctx,
-  getTransport: () => h.transport,
-  getDraw: () => ({ schedule: () => undefined }),
-  now: () => h.ctx.currentTime,
-}));
-
+vi.mock("tone", () => h.tone);
 vi.mock("./audio.ts", () => ({ Graph: { build: async () => h.make("") } }));
-
-vi.mock("./recorder.ts", () => ({
-  MP3_KBPS: 160,
-  prepareTap: async () => undefined,
-  Recorder: class {
-    node = {};
-    bytes = 0;
-    private done: Promise<unknown>;
-    constructor() {
-      let settle!: { resolve: (t: unknown) => void };
-      this.done = new Promise((resolve) => (settle = { resolve }));
-      h.recorders.push({ settle });
-    }
-    stop(): Promise<unknown> {
-      return this.done;
-    }
-  },
-}));
+vi.mock("./recorder.ts", () => h.recorder);
 
 import { Engine } from "./index.ts";
 
