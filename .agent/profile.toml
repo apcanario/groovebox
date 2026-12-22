@@ -1,0 +1,20 @@
+# Repo profile for groovebox. Format: apcanario/personal-assistant-vault system/pipeline/profile.md. Restructure step D5, 2026-12-22.
+type = "code"
+skills = []                      # docs/RUN.md uses one saved skill (watchdog, 4d); this step was told to list none
+modules = []                     # no doc of this repo lists one
+
+[commands]
+check = "npm run check"          # package.json; AGENTS.md: must pass before any commit
+# .agent/gate.toml with toolkit gate at the commit that gate.toml and full-nightly.yml pin; fetched into .gate/ (git-ignored)
+gate = "test -d .gate/toolkit || git clone -q https://github.com/apcanario/toolkit .gate/toolkit; git -C .gate/toolkit checkout -q cbe32406ccfca3fe1d758e15e541e1f42e0e77ec && python3 .gate/toolkit/gate/gate.py run --base origin/main --config .agent/gate.toml"
+full = "npm run check && npm run smoke"   # docs/RUN.md 4; who runs it: docs/RUN.md "Against the shared process"
+
+[paths]
+spec = "docs/SPEC.md"            # lead lines: docs/MELODY-SPEC.md
+backlog = "docs/BACKLOG.md"
+changelog = "docs/CHANGELOG.md"
+next = "docs/NEXT.md"
+
+[budget]
+full_minutes = 0                 # empty: no source sets a budget (docs/RUN.md 4 records an 80 minute close)
+code_lines = 0                   # empty: no source; 0 = no budget
