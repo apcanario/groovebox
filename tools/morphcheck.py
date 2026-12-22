@@ -89,7 +89,9 @@ def load_ambient(page, failures: list) -> tuple | None:
     if not wait_for(page, f"{E}.getSong().style === 'ambient'", 10.0):
         failures.append("P11: Ambient did not load")
         return None
-    if not page.evaluate(f"{E}.morphPlan().on") or morph_dom(page)["on"] != "on":
+    # The engine has it with the song; the screen draws it up to 50 ms later (measured, P12), so the switch is read as a
+    # tap's is below: on within 2 s.
+    if not page.evaluate(f"{E}.morphPlan().on") or not wait_for(page, "document.querySelector('#morph').dataset.morph === 'on'", 2.0):
         failures.append("P11: Morph is not on by default in Ambient")
     return song, start
 
