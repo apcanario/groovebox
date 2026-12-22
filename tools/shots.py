@@ -849,10 +849,11 @@ def walk_picker(page, failures: list, out_dir: str | None = None) -> int:
     return n
 
 
-def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
-    """Every tab and page, both modes, both sizes, with the song and every section renamed to the longest,
+def walk_frame(page, failures: list, out_dir: str | None = None, sizes: list | None = None) -> int:
+    """Every tab and page, both modes, both sizes (or `sizes` of them: the smoke's parts share them), with the song and every section renamed to the longest,
     widest names the app accepts (spec 8.6: user text fits too). Leaves the app in Simple on the Play tab at 390 x 844,
     with every layer back in the mode it had. Returns the number of screens checked."""
+    sizes = sizes or SIZES
     w = Walk(page, failures, out_dir)
     w.collect = True
     sec = page.evaluate("window.__groovebox.position().section")
@@ -862,7 +863,7 @@ def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
     page.evaluate("""(w) => { const e = window.__groovebox; e.renameSong(w);
       e.getSong().sections.forEach((_, i) => e.renameSection(i, w)); }""", "W" * 64)
     modes = {lid: page.evaluate(f"window.__groovebox.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}
-    for size in SIZES:
+    for size in sizes:
         page.set_viewport_size({"width": size[0], "height": size[1]})
         time.sleep(0.2)
         for mode in ["simple", "advanced"]:
@@ -946,13 +947,13 @@ def walk_frame(page, failures: list, out_dir: str | None = None) -> int:
     # pickers at each size, each paged four names and More at a time (the beats alone 7 pages); if the More chip's
     # mark changed, the walk would check first pages only and pass, so the pages turned must reach that sum.
     data = page.evaluate("window.__data")
-    least = len(SIZES) * sum(-(-len(data[k]) // 4) for k in ("beats", "bass", "synth"))
+    least = len(sizes) * sum(-(-len(data[k]) // 4) for k in ("beats", "bass", "synth"))
     if w.chips < least:
         failures.append(f"the frame walk turned {w.chips} picker pages, expected at least {least} (beats, bass and synth rhythms at each size)")
     print(f"frame walk: {w.chips} picker pages turned (at least {least})")
     # T3 slice b: the Mix tab's Punch page, at each phone size in both modes; absent, the pads went unchecked.
-    if w.punch != 2 * len(SIZES):
-        failures.append(f"the frame walk checked the Mix tab's Punch page {w.punch} times, not {2 * len(SIZES)} (each phone size, both modes)")
+    if w.punch != 2 * len(sizes):
+        failures.append(f"the frame walk checked the Mix tab's Punch page {w.punch} times, not {2 * len(sizes)} (each phone size, both modes)")
     return w.count
 
 
@@ -1906,7 +1907,7 @@ def beside(page, failures: list, where: str, pad_for) -> None:
         failures.append(f"{where}: the pads left the screen while the panel was used")
 
 
-def walk_tablet(page, failures: list, out_dir: str | None) -> int:
+def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | None = None) -> int:
     """T1: the tablet sizes (1280 x 800, 1024 x 768 and 880 x 620 landscape, the desk; 800 x 1280, 768 x 1024 and 600 x 960
     portrait, the dock), in both modes, with every panel of the rail (each layer in each mode) and every page, a pad (or,
     on Simple portrait, an instrument's lane) waiting for the next bar and a section queued. Each screen gets the frame walk's
@@ -1915,7 +1916,9 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     still shows page chips fails, as does one whose XY pad or fader tracks keep less than 8 px over their floor, or that
     lacks a control of its phone pages (T2 review S1, S3). Then, at each size and in both modes, a pad tapped and a panel's dial dragged without changing screen
     (the panel and the layout held), the transport running and the level up throughout.
-    The smoke's core part runs it without screenshots. Leaves the phone at 390 x 844 in Simple, on the Play tab."""
+    The smoke's parts desk and dock run it without screenshots, each on the sizes of one layout (`layout_only`), after
+    walk_frame at 412 x 915, which gives the phone's panels to compare with. Leaves the phone at 390 x 844 in Simple, on the Play tab."""
+    tablets = [t for t in TABLET_SIZES if layout_only in (None, t[1])]
     w = Walk(page, failures, out_dir)
     sec = page.evaluate(f"{E}.position().section")
     modes = {lid: page.evaluate(f"{E}.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}
@@ -1934,7 +1937,7 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
         if not _wait(page, f"{E}.pendingShown().toggles.length === 0", bar_s * 2 + 1):
             failures.append("tablet walk: a pad's toggle never landed")
 
-    for size, orient in TABLET_SIZES:
+    for size, orient in tablets:
         page.set_viewport_size({"width": size[0], "height": size[1]})
         if not _wait(page, f"document.documentElement.dataset.size === {orient!r}", 2.0):
             failures.append(f"{size[0]}x{size[1]}: not the {orient} layout")
@@ -2043,12 +2046,12 @@ def walk_tablet(page, failures: list, out_dir: str | None) -> int:
     _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0)
     page.click('[data-tab="play"]')
     if out_dir:
-        for size, orient in TABLET_SIZES:
+        for size, orient in tablets:
             for label in TABLET_SCREENS[orient]:
                 f = f"{size[0]}x{size[1]}-{label}.png"
                 if not os.path.exists(os.path.join(out_dir, f)):
                     failures.append(f"tablet walk: no screenshot {f}")
-    print(f"tablet walk: {w.count} screens at {len(TABLET_SIZES)} sizes in both modes")
+    print(f"tablet walk: {w.count} screens at {len(tablets)} sizes in both modes")
     return w.count
 
 

@@ -61,9 +61,9 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
-from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SIZES, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
-from morphcheck import walk_morph  # noqa: E402
+from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
 from shots import walk_kick_pad  # noqa: E402
@@ -72,7 +72,7 @@ from shots import E, Fingers, _settle, _wait  # noqa: E402
 from dropcheck import drop_group  # noqa: E402
 
 LAYERS = ["drums", "bass", "synth", "layer1", "layer2"]
-PORT = 4179
+PORT = int(os.environ.get("GROOVEBOX_SMOKE_PORT", "4179"))  # tools/smoke_group.py gives each lane its own
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 
 # Controls whose right edge passes the viewport (clipped, or reachable only by a sideways swipe),
@@ -3188,30 +3188,37 @@ def check_fx_tempo(page, failures: list, where: str) -> int:
     return n
 
 
-def walk_p9(page, failures: list) -> None:
-    """P9 (spec 8.8), on the first song's groove while playing. Every effect on every instrument is audible (its sound
-    after the slots differs from the sound going in) and an off slot is disconnected and passes the sound unchanged;
-    slot 2 the same on Bass. The synced effects follow the tempo. Switching each effect on and off, turning each knob
-    and changing a slot's effect make no click on any instrument (fx_click_checks, on a steady sine), and the check
-    is shown to catch a stepped switch of every effect on every instrument. The cap keeps six slots on, the newest, and
-    its switch-off makes no click. Simple: two on/off buttons per instrument tab named after its slots, and the lo-fi
-    master as one on/off on the Mix tab. Advanced: the FX page of every instrument picks the effect, switches it and
-    turns its three knobs."""
+def fx_song(page, failures: list, sec: int) -> dict:
+    """The song that P9's parts (effects, clicks) play: the first song's groove, Layer 1 an arp, Layer 2 a pad, every slot
+    off. Returns the effects by id with their names."""
     E = "window.__groovebox"
     page.evaluate("(s) => window.__groovebox.loadSong(s)", FIRST_SONG[0])
     if not page.evaluate(f"{E}.playing"):
         page.click("#play")
-    page.evaluate(f"{E}.switchSection(1)")
-    wait_for(page, f"{E}.position().section === 1", 4.0)
-    sec = 1
+    page.evaluate(f"{E}.switchSection({sec})")
+    wait_for(page, f"{E}.position().section === {sec}", 4.0)
     page.evaluate(f"{E}.setLayerMode({sec}, 'layer1', 'arp')")
     page.evaluate(f"{E}.setLayerMode({sec}, 'layer2', 'pad')")
     all_fx_off(page)
     time.sleep(1.0)
     names = page.evaluate(FX_NAMES)
+    if len(names) != 12:
+        failures.append(f"P9: {len(names)} effects, not twelve")
+    return names
+
+
+def walk_p9(page, failures: list) -> None:
+    """P9 (spec 8.8), on the first song's groove while playing. Every effect on every instrument is audible (its sound
+    after the slots differs from the sound going in) and an off slot is disconnected and passes the sound unchanged;
+    slot 2 the same on Bass. The synced effects follow the tempo. The clicks of each switch and knob are the part `clicks`
+    (fx_click_checks). The cap keeps six slots on, the newest, and
+    its switch-off makes no click. Simple: two on/off buttons per instrument tab named after its slots, and the lo-fi
+    master as one on/off on the Mix tab. Advanced: the FX page of every instrument picks the effect, switches it and
+    turns its three knobs."""
+    E = "window.__groovebox"
+    sec = 1
+    names = fx_song(page, failures, sec)
     effects = list(names)
-    if len(effects) != 12:
-        failures.append(f"P9: {len(effects)} effects, not twelve")
     fs = lambda: page.evaluate(f"{E}.fxState()")  # noqa: E731
     # Every effect on every instrument: audible; off: the slot passes the sound unchanged and is disconnected.
     weakest = (9.0, "")
@@ -3294,8 +3301,6 @@ def walk_p9(page, failures: list) -> None:
     print(f"P9: all {len(effects)} effects audible on all five instruments; weakest {weakest[1]} at {weakest[0]:.3f} of the input "
           f"(wanted {FX_AUDIBLE}); every slot off passes the sound unchanged and is disconnected")
 
-    # Mid-jam switching without a click (P9 review E2, S4): on every instrument at once, each fed a steady sine.
-    fx_click_checks(page, failures, effects)
     page.evaluate(f"{E}.setChords({sec}, [{{degree: 0, bars: 2}}])")
     page.evaluate(f"{E}.setLayerMode({sec}, 'layer2', 'drone')")
     page.evaluate(f"{E}.setPad({sec}, 'layer2', {{attack: 0.3, release: 2, swoop: 0.3}})")
@@ -4228,19 +4233,48 @@ def walk_launch_draws(browser, failures: list) -> None:
         ctx.close()
 
 
+def start_groove(page, failures: list) -> None:
+    """Where the old single `core` walk stood after its sound checks, for each part cut out of it (P12): the default song
+    in Advanced, playing, in section B (Groove, every instrument on), on the Play tab."""
+    if not page.evaluate("window.__groovebox.playing"):
+        page.click("#play")
+        wait_for(page, "window.__groovebox.playing", 3.0)
+    page.click('[data-appmode="advanced"]')
+    page.click('[data-tab="play"]')
+    page.evaluate("window.__groovebox.switchSection(1)")
+    if not wait_for(page, "window.__groovebox.position().section === 1", 6.0):
+        failures.append("the part's start: section B did not land")
+
+
+def still_playing(page, failures: list, walk: str) -> None:
+    if not page.evaluate("window.__groovebox.playing"):
+        failures.append(f"the transport stopped during the {walk} walk")
+
+
+def stop_on_the_bar(page, failures: list) -> None:
+    """Stop just after a bar line: nothing scheduled in the lookahead may start after Stop."""
+    wait_for(page, "window.__groovebox.position().step === 0", 3.0)
+    page.click("#play")
+    at_stop = page.evaluate("window.__groovebox.attacks()")
+    time.sleep(1.0)
+    after = page.evaluate("window.__groovebox.attacks()")
+    if after != at_stop:
+        failures.append(f"{after - at_stop} attacks started after Stop")
+    else:
+        print("no attacks after Stop")
+    if page.evaluate("window.__groovebox.playing"):
+        failures.append("transport did not stop")
+
+
+# P12 (22 Dec 2026): `core` was one part of 14 minutes on GitHub. It is now core, levels, controls, layers, songs, screens,
+# desk, dock, hands, harmony and lab: the same walks, each part from start_groove, so that a change runs the walk that it
+# can break and not all of them (.agent/gate.toml).
 def part_core(browser, page, failures: list, shot) -> None:
-    # F3 (spec 10.3): the lab at #lab plays both planners of one seed, and its tally survives a reload.
-    walk_lab(browser, failures)
-    # F1 (spec 10.1): a cold start opens on the Play tab with a top vibe, and one tap on Play sounds.
-    walk_cold_start(browser, failures)
-    # F1 review S2, S3: a tile over the untouched launch jam; the dice while playing and Surprise me stopped.
-    walk_launch_draws(browser, failures)
-    # Sound and switching, then the screens, as one span of the single run (its walks build on one another's state):
-    # the C4 and P5 layer levels, the Now view, the P1b look, P2's modes, a section and three toggles landing on the
-    # bar, the master level and peak, every layer soloed; then in Advanced the G2 shell, G3 and G4 controls, P6's lead
-    # dials, a G5 take, the frame walk, the narrow pass, Stop, G5's songs and the armed take.
-    walk_c4(page, failures)
-    walk_p5(page, failures)
+    # Sound and switching: the Now view, the P1b look, P2's modes, a section and three toggles landing on the bar, the
+    # master level and peak, every layer soloed, Stop. The walks count on section A playing first, as walk_c4 left it.
+    page.evaluate("window.__groovebox.switchSection(0)")
+    if not wait_for(page, "window.__groovebox.position().section === 0", 6.0):
+        failures.append("the part's start: section A did not land")
     walk_now(page, failures)
     walk_look(page, failures)
     walk_p2(page, failures)
@@ -4330,32 +4364,91 @@ def part_core(browser, page, failures: list, shot) -> None:
         if peak < -60:
             failures.append(f"layer {layer} is silent ({peak:.1f} dB)")
     page.evaluate(solo, None)
+    if shot:
+        page.click('[data-tab="layer1"]')
+        page.click('[data-mode="layer1:generative"]')
+        time.sleep(0.3)
+        page.screenshot(path=shot)
+    stop_on_the_bar(page, failures)
+
+
+def part_levels(browser, page, failures: list, shot) -> None:
+    # The C4 and P5 layer levels: each layer in Lead, Arp and Pad, and each lead style, alone.
+    walk_c4(page, failures)
+    walk_p5(page, failures)
+
+
+def part_controls(browser, page, failures: list, shot) -> None:
+    # In Advanced: the G2 shell (tabs, chords, XY pad, section menu), then every G3 control (Drums, Bass, Synth, Mix).
+    start_groove(page, failures)
     walk_shell(page, failures)
     walk_g3(page, failures)
+    still_playing(page, failures, "shell")
+
+
+def part_layers(browser, page, failures: list, shot) -> None:
+    # In Advanced: both layers in every mode (G4), then every lead dial of every style (P6).
+    start_groove(page, failures)
     walk_g4(page, failures)
     walk_p6(page, failures)
+    still_playing(page, failures, "layer")
+
+
+def part_songs(browser, page, failures: list, shot) -> None:
+    # F1 (spec 10.1): a cold start opens on the Play tab with a top vibe, and one tap on Play sounds.
+    walk_cold_start(browser, failures)
+    # F1 review S2, S3: a tile over the untouched launch jam; the dice while playing and Surprise me stopped.
+    walk_launch_draws(browser, failures)
+    # G5: a take while playing, then stopped: songs over a reload and the armed take.
+    start_groove(page, failures)
     walk_g5_record(page, failures)
     if page.locator("#new-jam").is_disabled():
         failures.append("New jam is disabled while playing (P3 enables it: a vibe loads as a new song)")
-    n = walk_frame(page, failures)
-    print(f"frame walk: {n} screens at 360 x 640 and 412 x 915, both modes")
+    stop_on_the_bar(page, failures)
+    walk_g5_songs(page, failures, f"http://localhost:{PORT}/index.html")
+
+
+def part_screens(browser, page, failures: list, shot) -> None:
+    start_groove(page, failures)
+    # The frame walk at its first size; at the second it opens the parts desk and dock.
+    n = walk_frame(page, failures, None, SIZES[:1])
+    print(f"frame walk: {n} screens at {SIZES[0][0]} x {SIZES[0][1]}, both modes")
     # F1 (spec 10.1): the vibe picker at 360 x 640, 412 x 915, 800 x 1280 and 1280 x 800 (tools/shots.py).
     walk_picker(page, failures)
     page.click('[data-appmode="advanced"]')
     narrow_pass(page, failures)
-    if not page.evaluate("window.__groovebox.playing"):
-        failures.append("the transport stopped during the shell walk")
+    still_playing(page, failures, "frame")
     walk_rotate(page, failures)
-    # T1: the six tablet sizes in both modes, every panel and page, each with the frame checks and its layout's own
-    # (the desk in landscape, the dock in portrait), and a pad and a panel's dial used without changing screen.
-    n = walk_tablet(page, failures, None)
-    print(f"tablet walk: {n} screens at 1280 x 800, 1024 x 768, 880 x 620, 800 x 1280, 768 x 1024 and 600 x 960, both modes")
-    # F5 slice c (spec 10.4): every harmony pad the frame and tablet walks opened has its wide lanes at least 48 px.
+    # F5 slice c (spec 10.4): every harmony pad the frame walk opened has its wide lanes at least 48 px.
     failures += harmony_failures(HARMONY_SIZES)
+
+
+def tablet_half(page, failures: list, layout: str) -> None:
+    """T1: the tablet sizes of one layout (the desk in landscape, the dock in portrait) in both modes, every panel and page,
+    each with the frame checks and its layout's own, and a pad and a panel's dial used without changing screen. T2 compares
+    a whole panel with the phone's pages, so the frame walk at 412 x 915 comes first, in this browser."""
+    start_groove(page, failures)
+    n = walk_frame(page, failures, None, SIZES[1:])
+    print(f"frame walk: {n} screens at {SIZES[1][0]} x {SIZES[1][1]}, both modes")
+    n = walk_tablet(page, failures, None, layout)
+    print(f"tablet walk: {n} screens, {layout}, both modes")
+    # F5 slice c (spec 10.4): every harmony pad the walks opened has its wide lanes at least 48 px.
+    failures += harmony_failures(HARMONY_SIZES)
+    still_playing(page, failures, "tablet")
+
+
+def part_desk(browser, page, failures: list, shot) -> None:
+    tablet_half(page, failures, "landscape")
     # F6 slice c (spec 10.6): at the Y700 viewport every performing control 10 mm and inside its thumb's reach.
     walk_perform_mm(page, failures)
-    if not page.evaluate("window.__groovebox.playing"):
-        failures.append("the transport stopped during the tablet walk")
+
+
+def part_dock(browser, page, failures: list, shot) -> None:
+    tablet_half(page, failures, "portrait")
+
+
+def part_hands(browser, page, failures: list, shot) -> None:
+    start_groove(page, failures)
     # T3 slice b: the punch pads on the phone's Mix page and both tablet layouts, a finger held, slid off and lifted.
     walk_punch(page, failures, True)
     # T3 slice c (spec 9.5, 9.6): two dials, an XY pad and a pad, three pads, each its own finger; the pads' pulse and
@@ -4363,33 +4456,28 @@ def part_core(browser, page, failures: list, shot) -> None:
     walk_fingers(page, failures)
     # F5 slice d (spec 9.6): the harmony pad with Cut, DROP and a section pad, each its own finger.
     walk_harmony_fingers(page, failures)
-    # F5 slice e (spec 10.4): a recorded take of a slide across every lane in three vibes, no jump past the line.
-    walk_harmony_slide(page, failures, SLIDE_VIBES, "harmony slide")
-    # walk_harmony_fingers leaves the phone on the Play tab, and walk_harmony_slide puts back the viewport it found.
+    # walk_harmony_fingers leaves the phone on the Play tab.
     # P10d: later taps of Play and Stop in Simple and Advanced, and a Stop during a drop's build, each sampled.
-    walk_play_button(page, failures, "core")
+    walk_play_button(page, failures, "hands")
     page.click('[data-appmode="advanced"]')
-
-    if shot:
-        page.click('[data-tab="layer1"]')
-        page.click('[data-mode="layer1:generative"]')
-        time.sleep(0.3)
-        page.screenshot(path=shot)
-    # Stop just after a bar line: nothing scheduled in the lookahead may start after Stop.
-    wait_for(page, "window.__groovebox.position().step === 0", 3.0)
-    page.click("#play")
-    at_stop = page.evaluate("window.__groovebox.attacks()")
-    time.sleep(1.0)
-    after = page.evaluate("window.__groovebox.attacks()")
-    if after != at_stop:
-        failures.append(f"{after - at_stop} attacks started after Stop")
-    else:
-        print("no attacks after Stop")
-    if page.evaluate("window.__groovebox.playing"):
-        failures.append("transport did not stop")
+    stop_on_the_bar(page, failures)
     # T3 slice b: a punch pad pressed while stopped does nothing visible.
     walk_punch(page, failures, False)
-    walk_g5_songs(page, failures, f"http://localhost:{PORT}/index.html")
+
+
+def part_harmony(browser, page, failures: list, shot) -> None:
+    # F5 slice e (spec 10.4): a recorded take of a slide across every lane, no jump past the line: in three vibes, then
+    # in the first three of drop group 1. walk_harmony_slide puts back the viewport and the song it found.
+    start_groove(page, failures)
+    walk_harmony_slide(page, failures, SLIDE_VIBES, "harmony slide")
+    walk_harmony_slide(page, failures, drop_one_vibes(page)[:3], "harmony slide (drop group 1)")
+    # G7: the phone's pad takes touches at its edges, and Latch a second finger.
+    walk_harmony_phone(page, failures)
+
+
+def part_lab(browser, page, failures: list, shot) -> None:
+    # F3 (spec 10.3): the lab at #lab plays both planners of one seed, and its tally survives a reload.
+    walk_lab(browser, failures)
 
 
 def part_vibes(browser, page, failures: list, shot) -> None:
@@ -4459,23 +4547,29 @@ def part_additions(browser, page, failures: list, shot) -> None:
 
 
 def part_effects(browser, page, failures: list, shot) -> None:
-    # P9's effects: audible, tempo-synced, no clicks, the cap, the Simple and Advanced FX pages.
+    # P9's effects: audible, tempo-synced, the cap, the Simple and Advanced FX pages.
     walk_p9(page, failures)
 
 
-# P10's Drop (spec 8.9, tools/dropcheck.py) in six parts: drop-1 walks the Drop, its button and Drop page, then each
-# part measures its loudness and width in one group of the 25 vibes (five in drop-1, Signature first; four in each
+def part_clicks(browser, page, failures: list, shot) -> None:
+    # P9 review E2, S4: switching each effect on and off, turning each knob and changing a slot's effect make no click on
+    # any instrument, each fed a steady sine, and the check is shown to catch a stepped switch of every effect.
+    fx_click_checks(page, failures, list(fx_song(page, failures, 1)))
+
+
+# P10's Drop (spec 8.9, tools/dropcheck.py): the part `drop` walks the Drop, its button and Drop page; then each of
+# six parts measures its loudness and width in one group of the 25 vibes (five in drop-1, Signature first; four in each
 # other; Ambient and Drone in drop-6, which also makes the drop at the loudest settings), each group in its own browser so a failure on one vibe reruns only its group.
-def part_drop_1(browser, page, failures: list, shot) -> None:
+def part_drop(browser, page, failures: list, shot) -> None:
     walk_drop(page, failures)
+
+
+def part_drop_1(browser, page, failures: list, shot) -> None:
     drop_vibes(page, failures, 1)
     # F2 (spec 10.5, tools/kickcheck.py): in Deep house (this group's), the master under the limit through a drop with
-    # Pump at full and the loudest kick (Punch 1, Click 1, Root on).
+    # Pump at full and the loudest kick (Punch 1, Click 1, Root on). It stays after the group's drops, where it always
+    # stood: right after walk_drop it read the drop's first bar 2.8 to 3.0 dB up, twice (P12, on the board).
     failures += check_peak(page)
-    # F5 slice e (spec 10.4): the harmony slide's take in this group's first three vibes.
-    walk_harmony_slide(page, failures, drop_one_vibes(page)[:3], "harmony slide (drop-1)")
-    # G7: the phone's pad takes touches at its edges, and Latch a second finger.
-    walk_harmony_phone(page, failures)
 
 
 def part_drop_2(browser, page, failures: list, shot) -> None:
@@ -4491,9 +4585,6 @@ def part_drop_4(browser, page, failures: list, shot) -> None:
 
 
 def part_drop_5(browser, page, failures: list, shot) -> None:
-    # F0 review S1, S2, E1, M1 (tools/basscheck.py): the main thread stalled in bass note starts, for the vibe's square,
-    # FM and noise; the old wave set never disposed under its sub; no voice set's start given up.
-    walk_bass_run(page, failures)
     drop_vibes(page, failures, 5)
 
 
@@ -4503,21 +4594,36 @@ def part_drop_6(browser, page, failures: list, shot) -> None:
 
 def part_kick(browser, page, failures: list, shot) -> None:
     # F2 (spec 10.5): the kick quadrant on every size and mode (tools/shots.py), then the kick's own sound
-    # (tools/kickcheck.py): Root's tuning in three keys and C, Punch's and Length's ends, every axis swept while the
-    # kick plays (no step, no retrigger, at once), the ten other vibes against the old voice's fixture.
-    # The sweep needs a quiet machine (F2 review S3): a main-thread stall hands kicks to the audio clock late. Steps are
-    # measured from each kick's onset in the audio; a capture with a late kick is taken again once, and a kick late
-    # in both fails as late, by its own message.
+    # (tools/kickcheck.py): Root's tuning in three keys and C, Punch's and Length's ends.
     walk_kick_pad(page, failures)
     failures += check_tune(page)
     failures += check_axes(page)
+
+
+def part_bass(browser, page, failures: list, shot) -> None:
+    # F0 review S1, S2, E1, M1 (tools/basscheck.py): the main thread stalled in bass note starts, for the vibe's square,
+    # FM and noise; the old wave set never disposed under its sub; no voice set's start given up.
+    walk_bass_run(page, failures)
+
+
+def part_kick_sweep(browser, page, failures: list, shot) -> None:
+    # F2 (spec 10.5, tools/kickcheck.py): every axis swept while the kick plays (no step, no retrigger, at once), the ten
+    # other vibes against the old voice's fixture.
+    # The sweep needs a quiet machine (F2 review S3): a main-thread stall hands kicks to the audio clock late. Steps are
+    # measured from each kick's onset in the audio; a capture with a late kick is taken again once, and a kick late
+    # in both fails as late, by its own message.
     failures += check_sweep(page)
     failures += check_others(page)
 
 
 def part_morph(browser, page, failures: list, shot) -> None:
-    # P11 (spec 8.11): Morph, its controls, and ten minutes of Ambient left to it.
+    # P11 (spec 8.11): Morph, its controls, ten minutes of Signature run dry, a hand, a drop, and Morph off.
     walk_morph(page, failures)
+
+
+def part_morph_long(browser, page, failures: list, shot) -> None:
+    # P11 (spec 8.11): ten minutes of Ambient left to Morph, live, against the seeded journey.
+    walk_morph_ten(page, failures)
 
 
 # T3 slice c (spec 9.5): the page's own thread while the trace runs: the longest gap between animation frames and the
@@ -4626,9 +4732,21 @@ def setup_vibes(page) -> None:
 # checks that every check sits in a part and that DROP_GROUPS matches the drop parts).
 PARTS = [
     ("core", part_core, None),
+    ("levels", part_levels, None),
+    ("controls", part_controls, None),
+    ("layers", part_layers, None),
+    ("songs", part_songs, None),
+    ("screens", part_screens, None),
+    ("desk", part_desk, None),
+    ("dock", part_dock, None),
+    ("hands", part_hands, None),
+    ("harmony", part_harmony, None),
+    ("lab", part_lab, None),
     ("vibes", part_vibes, setup_vibes),
     ("additions", part_additions, None),
     ("effects", part_effects, None),
+    ("clicks", part_clicks, None),
+    ("drop", part_drop, None),
     ("drop-1", part_drop_1, None),
     ("drop-2", part_drop_2, None),
     ("drop-3", part_drop_3, None),
@@ -4636,7 +4754,10 @@ PARTS = [
     ("drop-5", part_drop_5, None),
     ("drop-6", part_drop_6, None),
     ("kick", part_kick, None),
+    ("kick-sweep", part_kick_sweep, None),
+    ("bass", part_bass, None),
     ("morph", part_morph, None),
+    ("morph-long", part_morph_long, None),
     ("cost", part_cost, None),
 ]
 LEDGER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".smoke-ledger.json")

@@ -4,10 +4,14 @@ Every build chat starts from the same two lines, which also resume a chat that s
 
 ```
 Clone apcanario/groovebox (shallow, push access).
-Groovebox, next bundle. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5.5 agent. Read docs/RUN.md and work the next open bundle of docs/BACKLOG.md in full, unattended.
+Groovebox, next bundle. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5.5 agent. Read docs/RUN.md and work the next open item of the board (`python3 .agent/board.py next --agent`) and its bundle in full, unattended.
 ```
 
 Pedro may add a third line starting `Notes:` with what he heard on the phone.
+
+**The board.** One file per item in `backlog/`; `docs/BACKLOG.md` is made from them. The item that `board.py next --agent` gives is the next row; an item that waits for Pedro is not given. In this file "Carried" is the board's inbox and its ready fixes, "By hand" is each item with "For Pedro" in it, "move to Done" is `board.py done <id>`, and each change ends with `board.py view`.
+
+**Branch and pull request** (22 Dec 2026). A row is built on a branch, never on `main`. Its close is a pull request with the checks `gate` and `guard`; the merge deploys. Where this file says push, it is the push of that branch.
 
 **A row marked "Fable chat" in the backlog (a V row) is never worked from this starter.** A chat that finds one as the next open row builds nothing, says so in one line and gives that row's own prompt (section 5, Next). V rows run first: no bundle after an open V row is started.
 
@@ -22,10 +26,10 @@ Pedro may add a third line starting `Notes:` with what he heard on the phone.
 ## 1. The main chat is thin
 
 - It runs on Sonnet 5.5. It records the model it actually ran as.
-- It reads `AGENTS.md`, this file, and the rows of the bundle in `docs/BACKLOG.md`. It does not read source files, the spec or review reports.
+- It reads `AGENTS.md`, this file, and the items of the bundle in `backlog/`. It does not read source files, the spec or review reports.
 - One chat works one whole bundle, row by row, in order.
 - It launches agents one at a time, each a fresh Agent on model `opus`, and reads only each agent's reply (six lines at most) and the output of the scripts.
-- Scripts judge the result, not the chat: `npm run check` and `npm run smoke`. The smoke runs in parts (`PARTS` in `tools/smoke.py`: thirteen: core, vibes, additions, effects, drop-1 to drop-6 (four vibes each), kick, morph, cost; morph plays ten minutes of Ambient), each in its own browser, in order, and passes only when every part is green. Each part that passes is recorded in `.smoke-ledger.json` against its own fingerprint: a hash of the files and check code that part exercises (`python3 tools/smoke_parts.py --files <name>` lists them); a failed or killed part leaves no record. If a restart kills the smoke, run `npm run smoke` again: it skips every part still green on its own fingerprint and reruns the rest, so a change reruns only the parts whose files it touched. `npm run smoke -- --fresh` ignores the ledger. `tools/smoke_parts.py` fails the smoke if a check sits in no part. The full smoke runs once per row, by the main chat at close (section 4). Run one smoke at a time.
+- Scripts judge the result, not the chat: `npm run check` and `npm run smoke`. The smoke runs in parts (`PARTS` in `tools/smoke.py`, 28 since 22 Dec 2026: what was `core` is now core, controls, layers, songs, screens, desk, dock, hands, harmony and lab; effects gave clicks, drop-1 gave drop, morph gave morph-long, the ten minutes of Ambient), each in its own browser, in order, and passes only when every part is green. Each part that passes is recorded in `.smoke-ledger.json` against its own fingerprint: a hash of the files and check code that part exercises (`python3 tools/smoke_parts.py --files <name>` lists them); a failed or killed part leaves no record. If a restart kills the smoke, run `npm run smoke` again: it skips every part still green on its own fingerprint and reruns the rest, so a change reruns only the parts whose files it touched. `npm run smoke -- --fresh` ignores the ledger. `tools/smoke_parts.py` fails the smoke if a check sits in no part. The full smoke runs once per row, by the main chat at close (section 4). Run one smoke at a time.
 - If the session refuses to run the repo's scripts, stop, say so in one line and ask. Never work around it.
 - Where a choice is open, take the most reasonable reading, record it under Choices in the changelog and carry on. Ask only if blocked. Pedro vetoes afterwards; he does not confirm beforehand.
 
@@ -34,7 +38,7 @@ Pedro may add a third line starting `Notes:` with what he heard on the phone.
 Before any row, handle what is waiting:
 
 1. Pedro's `Notes:` line, if there is one.
-2. The **Carried** list at the top of `docs/BACKLOG.md`.
+2. The items of the board's inbox that name the row, and the ready fixes before it (what was the list **Carried**).
 
 Give both to the first builder as fixes to make before the row's own work. A note that is a matter of taste (too loud, too harsh, too busy) is a fix like any other. A note that contradicts `docs/SPEC.md` changes the spec: the builder edits the spec in the same commit and the changelog says so.
 
@@ -42,15 +46,15 @@ Give both to the first builder as fixes to make before the row's own work. A not
 
 For each row of the bundle, in order:
 
-**Smoke parts.** Builder, reviewer and fixer run `npm run check` plus only the smoke part(s) their change touches: `python3 tools/smoke.py dist --part <name>`, with `python3 tools/smoke_parts.py --files <name>` to see what a part hashes. None of them runs the full smoke. The part is chosen by what the change does, not by which fingerprints it clears: a change to `src/` outside `src/ui/` (engine, music, data, styles, store) clears every part's fingerprint, so they run the one part whose checks are nearest the change (for example `src/engine/drop.ts` → drop-1), plus the drop group holding any vibe the row names, at most two parts, one at a time; the full smoke at close covers the rest.
+**Smoke parts.** Builder, reviewer and fixer run `npm run check` plus only the smoke part(s) their change touches: `python3 tools/smoke.py dist --part <name>`, with `python3 tools/smoke_parts.py --files <name>` to see what a part hashes. None of them runs the full smoke. The part is chosen by what the change does, not by which fingerprints it clears: a change to `src/` outside `src/ui/` (engine, music, data, styles, store) clears every part's fingerprint, so they run the one part whose checks are nearest the change (for example `src/engine/drop.ts` → drop), plus the drop group holding any vibe the row names, at most two parts, one at a time; the full smoke at close covers the rest.
 
-**One smoke part per slice, at most, and only where it can matter.** The `core` part takes 20 to 30 minutes, so it counts inside a slice's 45 minutes. A slice that changes no sound, scheduling, UI or saved-song path (pure data, pure functions, tests, docs, tools) runs `npm run check` only and no smoke part; the row's last slice and the close run the smoke. A slice that does touch those paths runs the one nearest part, once. The builder starts it in the background with a timeout of 35 minutes and does not run vitest, builds or anything heavy beside it. No threshold or test changes.
+**One smoke part per slice, at most, and only where it can matter.** A part takes 1 to 5 minutes, except morph-long (17) and drop-6 (8); it counts inside a slice's 45 minutes. A slice that changes no sound, scheduling, UI or saved-song path (pure data, pure functions, tests, docs, tools) runs `npm run check` only and no smoke part; the row's last slice and the close run the smoke. A slice that does touch those paths runs the one nearest part, once. The builder starts it in the background with a timeout of 35 minutes and does not run vitest, builds or anything heavy beside it. No threshold or test changes.
 
-**Known flakes are not investigated by the row.** A failure that matches a flake listed in Carried (C35 and the entries it names) is rerun once. A second failure on the same known check does not start an investigation in the row: the builder records the check, the two runs and the commit in `docs/reviews/<row>.md`, and the chat carries on. The close's full smoke is the judge; if it fails there on the same check, the chat runs ONE paired comparison of that single check against the commit before the row (three runs of the check alone, not the whole part) and records the result. A flake that fails the close three times in a row stops the chat with a report.
+**Known flakes are not investigated by the row.** A failure that matches a known flake (C35 at the top of the board, and K2) is rerun once. A second failure on the same known check does not start an investigation in the row: the builder records the check, the two runs and the commit in `docs/reviews/<row>.md`, and the chat carries on. The close's full smoke is the judge; if it fails there on the same check, the chat runs ONE paired comparison of that single check against the commit before the row (three runs of the check alone, not the whole part) and records the result. A flake that fails the close three times in a row stops the chat with a report.
 
 **Slices.** A row is worked as slices of 45 minutes or less of work (for example a engine, b UI, c the Done-when tests), each a commit with its own tests. Before the first builder the chat splits the row into slices in its notes. It launches one fresh builder per slice, each slice's prompt naming the previous commit. Builders commit every 15 minutes, so a restart loses little.
 
-**Builder.** Prompt it with: the row id and slice; the previous commit; "read `AGENTS.md`, `docs/SPEC.md` and row <id> in `docs/BACKLOG.md`, then build slice <x> in full"; the notes and carried items that apply; "run `npm run check` and the smoke part(s) your change touches until they pass, commit on `main` every 15 minutes without pushing, reply in six lines or fewer: what was built, what was left out and why".
+**Builder.** Prompt it with: the row id and slice; the previous commit; "read `AGENTS.md`, `docs/SPEC.md` and item <id> in `backlog/`, then build slice <x> in full"; the notes and carried items that apply; "run `npm run check` and the smoke part(s) your change touches until they pass, commit on the row's branch every 15 minutes without pushing, reply in six lines or fewer: what was built, what was left out and why".
 
 **Reviewer.** A new agent that has not seen the build. Prompt it with: the row id and the commit before the first slice; "read `AGENTS.md`, `docs/SPEC.md` and the row, then review `git diff <base>..HEAD` against them; run `npm run check` and the smoke part(s) the diff touches; write `docs/reviews/<row>.md` listing every finding as error, should-fix or minor, each with file, line and the fix; end with a verdict: pass, fix or rebuild; change no source file; reply in six lines or fewer with the verdict and the counts". The reviewer looks hardest at: anything in the row's Done-when list that is not true, spec rules broken (section 7 above all), stuck notes and clicks on parameter changes, controls smaller than 48 px, logic without tests.
 
@@ -69,12 +73,12 @@ For each row of the bundle, in order:
 ## 4. Close the row
 
 1. The chat runs `npm run check` and the full smoke (`npm run smoke`) itself, once per row; the ledger skips parts already green on their own fingerprints. Both must pass. In bundle 11g the chat also runs `npm run knobs` and `npm run table` beside `check`, and both must pass (the bundle's rules in `docs/BACKLOG.md`). The smoke is run in the foreground and polled until it ends, or by one fresh agent whose whole job it is; never detached: a process the chat leaves running dies a few minutes after its reply (bundle 11e lost two full smokes that way). A close can take 80 minutes of polling; if a restart kills it, run it again and the ledger keeps the green parts.
-2. Update `docs/BACKLOG.md`: move the row to Done. Add anything found but not fixed to **Carried**, with the row it belongs to.
+2. Update the board: `python3 .agent/board.py done <id>`, then `view`. Add anything found but not fixed as an item (`board.py add`), with the row it belongs to.
 3. Update `README.md` as `AGENTS.md` says: what the app does today, and the status table. A row that changes anything stated in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md.
 4. Add the row to `docs/CHANGELOG.md`: date, row, models that ran, what changed, script results, choices taken.
    Close of a row: write `docs/NEXT.md`.
-5. Commit and push `main`. Check the Pages deploy if the session can see it; if it cannot, say it is unverified.
-6. Start the next row of the bundle. Each row is pushed before the next begins.
+5. Commit, push the branch and open the pull request. After the merge, check the Pages deploy if the session can see it; if it cannot, say it is unverified.
+6. Start the next row of the bundle on the same branch. Each row is pushed before the next begins.
 
 ## 4b. Close the bundle
 

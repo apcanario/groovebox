@@ -183,9 +183,11 @@ describe("no mark without an owner (MELODY-SPEC 7.1)", () => {
     for (const [k, v] of Object.entries(OWNERS)) expect(["V3"], k).toContain(v);
   });
 
-  it("C60 in docs/BACKLOG.md names every key owned by V3 (7.1; W4 slice c)", () => {
-    const backlog = readFileSync((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.C60_BACKLOG ?? "docs/BACKLOG.md", "utf8");
-    const c60 = backlog.split("\n").find((l) => l.startsWith("- **C60.")) ?? "";
+  it("C60 in backlog/ names every key owned by V3 (7.1; W4 slice c)", () => {
+    // One file per item since step P12; docs/BACKLOG.md is made from them.
+    const file = readdirSync("backlog").find((f) => /^\d+-c60-/.test(f)) ?? "";
+    const c60 = readFileSync((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.C60_BACKLOG ?? `backlog/${file}`, "utf8")
+      .split("\n").find((l) => l.startsWith("**C60.")) ?? "";
     const keys = Object.keys(OWNERS).filter((k) => OWNERS[k] === "V3");
     expect(keys.filter((k) => !c60.includes(`\`${k}\``))).toEqual([]);
   });

@@ -1,8 +1,11 @@
 name: Full nightly gate
 
-# Adapted from apcanario/toolkit workflows/full-nightly.yml (v0.8.0). Runs `npm run check` and every smoke part of
-# tools/smoke.py through toolkit/gate with .agent/gate.toml, one part per matrix cell. It deploys nothing and never
-# runs on a pull request. On a failed step it opens or updates one issue, "Full run failed".
+# From apcanario/toolkit workflows/full-nightly.yml at the commit in TOOLKIT_REF. Two things are this repo's own: that
+# pin, and the install step (requirements.txt and Chromium in both jobs: a unit test plays a page too).
+# Runs `npm run check` and every smoke part of tools/smoke.py, one part per matrix cell; it deploys nothing.
+# Runs the full suite (GATE_TIER=full, including quarantined checks and slow tests)
+# in a matrix of smoke parts, uploads the merged .gate/ledger.json, and opens or
+# updates one GitHub issue named "Full run failed" when any step fails.
 
 on:
   schedule:
@@ -22,17 +25,13 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: full-nightly-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  # toolkit v0.8.0, pinned by commit (the tag does not exist)
-  TOOLKIT_REF: cbe32406ccfca3fe1d758e15e541e1f42e0e77ec
-  # what `check` and the smoke import beside the standard library
-  PIP_PACKAGES: playwright==1.66.1 pillow==13.0.0 pyyaml==6.0.3 numpy==2.5.5
+  TOOLKIT_REF: 7fe836b48ce248d5f18b114f90e2e13dae2f762e # toolkit v0.26.1 (no tag)
   NODE_VERSION: '22'
   PYTHON_VERSION: '3.12'
   GATE_CONFIG: .agent/gate.toml
@@ -45,17 +44,31 @@ jobs:
       parts: ${{ steps.plan.outputs.parts }}
       has_parts: ${{ steps.plan.outputs.has_parts }}
       has_unit: ${{ steps.plan.outputs.has_unit }}
+      started: ${{ steps.clock.outputs.started }}
+      budget: ${{ steps.plan.outputs.budget }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Start the clock
+        id: clock
+        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Checkout toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: apcanario/toolkit
           ref: ${{ env.TOOLKIT_REF }}
           path: .toolkit
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      # actions/checkout cannot write outside the workspace. Left there, the repo's own test runner collects the
+      # toolkit's tests (vitest: .toolkit/tokens/build.test.mjs) and the run is red for a reason that is not the repo's.
+      - name: Move the toolkit out of the workspace
+        run: rm -rf "$RUNNER_TEMP/toolkit" && mv .toolkit "$RUNNER_TEMP/toolkit"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -65,9 +78,11 @@ jobs:
           INPUT_PART: ${{ github.event_name == 'workflow_dispatch' && inputs.part || '' }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess
+          import json, os, pathlib, subprocess, tomllib
 
-          cmd = ["python3", ".toolkit/gate/gate.py", "plan", "--full", "--config", os.environ["GATE_CONFIG"]]
+          profile = pathlib.Path(".agent/profile.toml")
+          budget = tomllib.loads(profile.read_text()).get("budget", {}).get("full_minutes", 0) if profile.is_file() else 0
+          cmd = ["python3", os.path.join(os.environ["RUNNER_TEMP"], "toolkit", "gate", "gate.py"), "plan", "--full", "--config", os.environ["GATE_CONFIG"]]
           part = os.environ.get("INPUT_PART", "").strip()
           if part:
               cmd += ["--part", part]
@@ -80,6 +95,7 @@ jobs:
               fh.write(f"parts={json.dumps(parts)}\n")
               fh.write(f"has_parts={'true' if parts else 'false'}\n")
               fh.write(f"has_unit={'true' if has_unit else 'false'}\n")
+              fh.write(f"budget={budget}\n")
           PY
 
   unit:
@@ -89,31 +105,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Checkout toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: apcanario/toolkit
           ref: ${{ env.TOOLKIT_REF }}
           path: .toolkit
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      # actions/checkout cannot write outside the workspace. Left there, the repo's own test runner collects the
+      # toolkit's tests (vitest: .toolkit/tokens/build.test.mjs) and the run is red for a reason that is not the repo's.
+      - name: Move the toolkit out of the workspace
+        run: rm -rf "$RUNNER_TEMP/toolkit" && mv .toolkit "$RUNNER_TEMP/toolkit"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install dependencies
         run: |
           npm ci
-          pip install $PIP_PACKAGES
+          pip install -r requirements.txt
           python3 -m playwright install --with-deps chromium
 
       - name: Restore gate ledger for this run
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .gate
           key: gate-ledger-unit-${{ github.run_id }}-${{ github.run_attempt }}
@@ -126,7 +150,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, sys
-          sys.path.insert(0, ".toolkit/gate")
+          sys.path.insert(0, os.path.join(os.environ["RUNNER_TEMP"], "toolkit", "gate"))
           import gate
 
           cfg = gate.load_config(os.environ["GATE_CONFIG"])
@@ -140,7 +164,7 @@ jobs:
 
       - name: Upload unit ledger
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gate-ledger-unit
           path: .gate/ledger.json
@@ -159,31 +183,39 @@ jobs:
       matrix:
         part: ${{ fromJson(needs.plan.outputs.parts) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Checkout toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: apcanario/toolkit
           ref: ${{ env.TOOLKIT_REF }}
           path: .toolkit
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      # actions/checkout cannot write outside the workspace. Left there, the repo's own test runner collects the
+      # toolkit's tests (vitest: .toolkit/tokens/build.test.mjs) and the run is red for a reason that is not the repo's.
+      - name: Move the toolkit out of the workspace
+        run: rm -rf "$RUNNER_TEMP/toolkit" && mv .toolkit "$RUNNER_TEMP/toolkit"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install dependencies
         run: |
           npm ci
-          pip install $PIP_PACKAGES
+          pip install -r requirements.txt
           python3 -m playwright install --with-deps chromium
 
       - name: Restore gate ledger for this run
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .gate
           key: gate-ledger-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -199,11 +231,11 @@ jobs:
           if [ "$FRESH" = "true" ]; then
             EXTRA="--fresh"
           fi
-          python3 .toolkit/gate/gate.py run --full --part "$PART" --config "$GATE_CONFIG" $EXTRA
+          python3 "$RUNNER_TEMP/toolkit/gate/gate.py" run --full --part "$PART" --config "$GATE_CONFIG" $EXTRA
 
       - name: Upload part ledger
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gate-ledger-${{ matrix.part }}
           path: .gate/ledger.json
@@ -216,10 +248,12 @@ jobs:
     needs: [plan, unit, parts]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # the issue "Full run failed"
     steps:
       - name: Download part ledgers
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: gate-ledger-*
           path: .gate-parts
@@ -233,6 +267,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SHA: ${{ github.sha }}
           REF_NAME: ${{ github.ref_name }}
+          STARTED: ${{ needs.plan.outputs.started }}
+          BUDGET: ${{ needs.plan.outputs.budget }}
         run: |
           python3 - <<'PY'
           import glob, json, os, time
@@ -261,6 +297,9 @@ jobs:
           }
           any_job_failed = any(v in ("failure", "cancelled") for v in job_results.values())
           failed = any_job_failed or bool(failed_steps)
+          started, budget = int(os.environ["STARTED"] or 0), int(os.environ["BUDGET"] or 0)   # budget.full_minutes
+          minutes = round((time.time() - started) / 60) if started else 0
+          over = budget > 0 and minutes > budget
 
           date = time.strftime("%Y-%m-%d", time.gmtime())
           lines = [
@@ -278,6 +317,13 @@ jobs:
                   lines.append(f"| `{name}` | {info.get('result', '?')} | {info.get('seconds', '?')} |")
               lines.append("")
 
+          if over:
+              slowest = max(merged, key=lambda n: merged[n].get("seconds", 0), default="unknown")
+              lines += [f"**Over budget:** {minutes} min, `budget.full_minutes` is {budget}. Slowest step: `{slowest}`.",
+                        "The next session writes the prune item: "
+                        f'`python3 .agent/board.py add "Prune the full run: {slowest}" --size S '
+                        f'--done-when "full run under {budget} minutes"`', ""]
+
           summary_md = "\n".join(lines)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
               fh.write(summary_md + "\n")
@@ -290,7 +336,10 @@ jobs:
               "Quarantine rule (`toolkit/workflows/quarantine.md`): a check goes into `[quarantine]` "
               "in `.agent/gate.toml` only with a dated line and two failing runs.\n"
           )
-          comment_body = f"- **{date}** (`{os.environ['SHA'][:7]}`): failed {failed_names} — {os.environ['RUN_URL']}\n"
+          what = f"failed {failed_names}" if failed else ""
+          if over:
+              what = "; ".join(filter(None, [what, f"took {minutes} min, over the budget of {budget}"]))
+          comment_body = f"- **{date}** (`{os.environ['SHA'][:7]}`): {what} — {os.environ['RUN_URL']}\n"
 
           with open(".gate/issue-body.md", "w") as fh:
               fh.write(issue_body)
@@ -298,11 +347,11 @@ jobs:
               fh.write(comment_body)
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-              fh.write(f"failed={'true' if failed else 'false'}\n")
+              fh.write(f"failed={'true' if failed or over else 'false'}\n")
           PY
 
       - name: Upload merged ledger
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gate-ledger
           path: .gate/ledger.json
@@ -311,7 +360,7 @@ jobs:
 
       - name: Open or update "Full run failed" issue
         if: steps.summarize.outputs.failed == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const fs = require('fs');

@@ -2,12 +2,14 @@
 
 walk_morph: the Morph switch beside DROP on the Simple Play tab (off on a song without a vibe, a tap turns it on and
 off, 48 px or more); Morph off changes nothing (no move, the song document unchanged over eight bars); the Speed dial
-on the Simple Mix tab and the Morph page in Advanced (five switches, Speed and Depth). Then ten minutes of Ambient,
-loaded mid-jam with Morph on by default: no 16-bar stretch repeats exactly (each bar's notes and every value Morph
-moves), no note leaves the key, the master never clips, and the live engine's journey is the seeded one: its moves and
-its bars equal those the same song gives played without audio (window.__morphDry), so the same seed gives the same ten
-minutes. F7: ten minutes of Signature (Morph on by default) run dry in the page, no stretch repeated, in key. Then a hand on the synth's Bright dial: Morph leaves it alone for 16 bars; a drop holds Morph from the press
-to its end; and Morph switched off makes no move.
+on the Simple Mix tab and the Morph page in Advanced (five switches, Speed and Depth). Then Ambient, loaded mid-jam
+with Morph on by default. F7: ten minutes of Signature (Morph on by default) run dry in the page, no stretch repeated,
+in key. Then a hand on the synth's Bright dial: Morph leaves it alone for 16 bars; a drop holds Morph from the press to
+its end; and Morph switched off makes no move.
+walk_morph_ten (the part morph-long, P12): ten minutes of Ambient live: no 16-bar stretch repeats exactly (each bar's
+notes and every value Morph moves), no note leaves the key, the master never clips, and the live engine's journey is the
+seeded one: its moves and its bars equal those the same song gives played without audio (window.__morphDry), so the same
+seed gives the same ten minutes.
 It checks what is scheduled and that sound comes out. It cannot judge how it sounds.
 """
 import json
@@ -76,6 +78,22 @@ def morph_dom(page) -> dict | None:
         right: q.right, left: r.left, text: b.textContent, icon: !!b.querySelector('svg[data-icon="all_inclusive"]'),
         turn: ic ? getComputedStyle(ic).transform : 'none' }; }"""
     )
+
+
+def load_ambient(page, failures: list) -> tuple | None:
+    """Ambient loaded mid-jam, Morph on by default, the journey traced from its first bar: (song, section it starts on)."""
+    start = page.evaluate("window.__vibes.find(v => v.id === 'ambient').start")
+    song = page.evaluate("window.__vibeSong('ambient')")
+    page.evaluate(f"{E}.morphTraceOn(true)")
+    page.evaluate(f"(s) => {E}.loadAtBar(s, {start})", song)
+    if not wait_for(page, f"{E}.getSong().style === 'ambient'", 10.0):
+        failures.append("P11: Ambient did not load")
+        return None
+    # The engine has it with the song; the screen draws it up to 50 ms later (measured, P12), so the switch is read as a
+    # tap's is below: on within 2 s.
+    if not page.evaluate(f"{E}.morphPlan().on") or not wait_for(page, "document.querySelector('#morph').dataset.morph === 'on'", 2.0):
+        failures.append("P11: Morph is not on by default in Ambient")
+    return song, start
 
 
 def walk_morph(page, failures: list) -> None:
@@ -148,70 +166,9 @@ def walk_morph(page, failures: list) -> None:
     page.click('[data-appmode="simple"]')
     page.click('[data-tab="play"]')
 
-    # Ten minutes of Ambient, loaded mid-jam: Morph on by default, the journey traced from its first bar.
-    start = page.evaluate("window.__vibes.find(v => v.id === 'ambient').start")
-    song = page.evaluate("window.__vibeSong('ambient')")
-    page.evaluate(f"{E}.morphTraceOn(true)")
-    page.evaluate(f"(s) => {E}.loadAtBar(s, {start})", song)
-    if not wait_for(page, f"{E}.getSong().style === 'ambient'", 10.0):
-        return failures.append("P11: Ambient did not load")
-    if not page.evaluate(f"{E}.morphPlan().on") or morph_dom(page)["on"] != "on":
-        failures.append("P11: Morph is not on by default in Ambient")
-    bars = int(-(-MINUTES * 60 // bar_s(page)))
-    t0 = time.time()
-    peak = 0.0
-    loud = -999.0
-    while page.evaluate(f"{E}.morphTrace.length") < bars + 1 and time.time() - t0 < MINUTES * 60 + 60:
-        time.sleep(2.0)
-        pk = page.evaluate(f"{E}.peak()")
-        lv = page.evaluate(f"{E}.level()")
-        if pk is not None and pk > -200:
-            peak = max(peak, 10 ** (pk / 20))
-        if lv is not None:
-            loud = max(loud, lv)
-    trace = page.evaluate(f"{E}.morphTrace.slice(0, {bars})")
-    moves = page.evaluate(f"{E}.morphMoves.filter(m => m.bar < {bars})")
-    mins = (time.time() - t0) / 60
-    if len(trace) < bars:
-        return failures.append(f"P11: only {len(trace)} of {bars} bars of Ambient traced in {mins:.1f} min")
-    sigs = [t["sig"] for t in trace]
-    rep = repeats(sigs)
-    # P11 review S2: the notes alone, for the record (the Done-when line counts the notes and every value Morph moves).
-    tune = [t["tune"] for t in trace]
-    tune_rep = repeats(tune)
-    out = [n for t in trace for n in t["out"]]
-    notes = sum(t["notes"] for t in trace)
-    ops = {}
-    for m in moves:
-        ops[m["op"]] = ops.get(m["op"], 0) + 1
-    print(f"P11: {bars} bars of Ambient ({mins:.1f} min) with Morph on: {notes} notes, {len(out)} out of key, "
-          f"{len(rep)} 16-bar stretches repeated (the notes alone: {len(tune_rep)} repeated, {len(set(tune))} distinct bars), moves {ops}, master peak {20 * __import__('math').log10(max(peak, 1e-9)):.1f} dBFS, loudest {loud:.1f} dB")
-    if rep:
-        failures.append(f"P11: ten minutes of Ambient repeat a 16-bar stretch exactly, from bars {rep[:8]}")
-    if out:
-        failures.append(f"P11: ten minutes of Ambient leave the key: notes {out[:8]}")
-    if notes < bars:
-        failures.append(f"P11: ten minutes of Ambient played only {notes} notes")
-    if not (ops.get("setMacro") and ops.get("setPad")):
-        failures.append(f"P11: Morph did not move the macros and the voicings in ten minutes of Ambient: {ops}")
-    if peak >= 1.0:
-        failures.append("P11: the master clips during ten minutes of Morph")
-    if loud < -40:
-        failures.append(f"P11: ten minutes of Ambient are too quiet ({loud:.1f} dB)")
-    key = page.evaluate(f"[{E}.getSong().key, {E}.getSong().mood]")
-    if key != ["E", "major"]:
-        failures.append(f"P11: Ambient's key moved to {key}")
-    # The same seed gives the same ten minutes: the live journey is the one the song gives without audio.
-    dry = page.evaluate(f"(a) => window.__morphDry(a[0], a[1], {bars})", [song, start])
-    if dry["moves"] != moves:
-        first = next((i for i, (a, b) in enumerate(zip(dry["moves"], moves)) if a != b), min(len(moves), len(dry["moves"])))
-        failures.append(f"P11: the live journey is not the seeded one: {len(moves)} moves live, {len(dry['moves'])} without audio, "
-                        f"first difference at {first}: {moves[first] if first < len(moves) else None} / {dry['moves'][first] if first < len(dry['moves']) else None}")
-    elif [t["sig"] for t in dry["trace"]] != sigs:
-        first = next(i for i, (a, b) in enumerate(zip([t["sig"] for t in dry["trace"]], sigs)) if a != b)
-        failures.append(f"P11: the live bars are not the seeded ones from bar {first}")
-    else:
-        print(f"P11: the live journey equals the seeded one, move for move ({len(moves)}) and bar for bar ({bars})")
+    # Ambient, loaded mid-jam: Morph on by default. Its ten live minutes are walk_morph_ten, a part of their own.
+    if not load_ambient(page, failures):
+        return
 
     # F7 review S1 (spec 10.2): ten minutes of Signature with Morph on by default, run dry in the page (no audio; the
     # live-equals-dry proof above for Ambient stands for the live engine): no 16-bar stretch repeated, no note out of key.
@@ -313,4 +270,71 @@ def walk_morph(page, failures: list) -> None:
     after_off = page.evaluate(f"{E}.morphMoves.filter(m => m.bar >= {off_at})")
     if after_off:
         failures.append(f"P11: Morph switched off still moved: {after_off[:3]}")
+    page.evaluate(f"{E}.morphTraceOn(false)")
+
+
+def walk_morph_ten(page, failures: list) -> None:
+    """Spec 8.11's Done-when, live: ten minutes of Ambient left to Morph, and the journey the song gives without audio."""
+    page.click('[data-tab="play"]')
+    if not page.evaluate(f"{E}.playing"):
+        page.click("#play")
+    got = load_ambient(page, failures)
+    if not got:
+        return
+    song, start = got
+    bars = int(-(-MINUTES * 60 // bar_s(page)))
+    t0 = time.time()
+    peak = 0.0
+    loud = -999.0
+    while page.evaluate(f"{E}.morphTrace.length") < bars + 1 and time.time() - t0 < MINUTES * 60 + 60:
+        time.sleep(2.0)
+        pk = page.evaluate(f"{E}.peak()")
+        lv = page.evaluate(f"{E}.level()")
+        if pk is not None and pk > -200:
+            peak = max(peak, 10 ** (pk / 20))
+        if lv is not None:
+            loud = max(loud, lv)
+    trace = page.evaluate(f"{E}.morphTrace.slice(0, {bars})")
+    moves = page.evaluate(f"{E}.morphMoves.filter(m => m.bar < {bars})")
+    mins = (time.time() - t0) / 60
+    if len(trace) < bars:
+        return failures.append(f"P11: only {len(trace)} of {bars} bars of Ambient traced in {mins:.1f} min")
+    sigs = [t["sig"] for t in trace]
+    rep = repeats(sigs)
+    # P11 review S2: the notes alone, for the record (the Done-when line counts the notes and every value Morph moves).
+    tune = [t["tune"] for t in trace]
+    tune_rep = repeats(tune)
+    out = [n for t in trace for n in t["out"]]
+    notes = sum(t["notes"] for t in trace)
+    ops = {}
+    for m in moves:
+        ops[m["op"]] = ops.get(m["op"], 0) + 1
+    print(f"P11: {bars} bars of Ambient ({mins:.1f} min) with Morph on: {notes} notes, {len(out)} out of key, "
+          f"{len(rep)} 16-bar stretches repeated (the notes alone: {len(tune_rep)} repeated, {len(set(tune))} distinct bars), moves {ops}, master peak {20 * __import__('math').log10(max(peak, 1e-9)):.1f} dBFS, loudest {loud:.1f} dB")
+    if rep:
+        failures.append(f"P11: ten minutes of Ambient repeat a 16-bar stretch exactly, from bars {rep[:8]}")
+    if out:
+        failures.append(f"P11: ten minutes of Ambient leave the key: notes {out[:8]}")
+    if notes < bars:
+        failures.append(f"P11: ten minutes of Ambient played only {notes} notes")
+    if not (ops.get("setMacro") and ops.get("setPad")):
+        failures.append(f"P11: Morph did not move the macros and the voicings in ten minutes of Ambient: {ops}")
+    if peak >= 1.0:
+        failures.append("P11: the master clips during ten minutes of Morph")
+    if loud < -40:
+        failures.append(f"P11: ten minutes of Ambient are too quiet ({loud:.1f} dB)")
+    key = page.evaluate(f"[{E}.getSong().key, {E}.getSong().mood]")
+    if key != ["E", "major"]:
+        failures.append(f"P11: Ambient's key moved to {key}")
+    # The same seed gives the same ten minutes: the live journey is the one the song gives without audio.
+    dry = page.evaluate(f"(a) => window.__morphDry(a[0], a[1], {bars})", [song, start])
+    if dry["moves"] != moves:
+        first = next((i for i, (a, b) in enumerate(zip(dry["moves"], moves)) if a != b), min(len(moves), len(dry["moves"])))
+        failures.append(f"P11: the live journey is not the seeded one: {len(moves)} moves live, {len(dry['moves'])} without audio, "
+                        f"first difference at {first}: {moves[first] if first < len(moves) else None} / {dry['moves'][first] if first < len(dry['moves']) else None}")
+    elif [t["sig"] for t in dry["trace"]] != sigs:
+        first = next(i for i, (a, b) in enumerate(zip([t["sig"] for t in dry["trace"]], sigs)) if a != b)
+        failures.append(f"P11: the live bars are not the seeded ones from bar {first}")
+    else:
+        print(f"P11: the live journey equals the seeded one, move for move ({len(moves)}) and bar for bar ({bars})")
     page.evaluate(f"{E}.morphTraceOn(false)")

@@ -1,0 +1,11 @@
+# Written by copier. Do not edit: `copier update` reads it (toolkit template/README.md).
+_commit: v0.23.0-27-g7fe836b
+_src_path: gh:apcanario/toolkit
+adopt: true
+app_id: com.apcanario.groovebox
+description: ''
+name: groovebox
+targets:
+- web
+- android
+title: groovebox
