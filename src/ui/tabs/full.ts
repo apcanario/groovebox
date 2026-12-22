@@ -90,11 +90,6 @@ export function fitKey(panel: string, width: number, height: number): string {
   return `${panel}|${width}x${height}`;
 }
 
-/** Forget every decision (tests). */
-export function forgetFits(): void {
-  decided.clear();
-}
-
 export interface Full {
   /** The whole panel is shown (or probed). */
   full: boolean;

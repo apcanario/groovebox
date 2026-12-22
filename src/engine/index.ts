@@ -63,13 +63,11 @@ import type { PunchState } from "./punch.ts";
 
 export * from "./song.ts";
 import { colourMoods, songColour } from "../music/colour.ts";
-export { COLOUR_STOPS, colourMoods, colourMood, songColour } from "../music/colour.ts";
+export { colourMoods, songColour } from "../music/colour.ts";
 export { MOODS, MOOD_TABLE, NOTE_NAMES, type KeyName, type Mood } from "../music/scales.ts";
-export { degreeChords, type Chord } from "../music/chords.ts";
+export { degreeChords } from "../music/chords.ts";
 export {
   BASS_PRESETS,
-  CORE_DRUM_VOICES,
-  DRUM_PATTERNS,
   DRUM_PRESETS,
   DRUM_VOICES,
   SEQ_STEPS,
@@ -82,18 +80,18 @@ export {
   type SynthPreset,
 } from "../music/presets.ts";
 export { ARP_DIRECTIONS, type ArpDirection, type ArpParams } from "../music/arp.ts";
-export { MACROS, type MacroDef, type MacroId, type MacroInstrument } from "../music/macros.ts";
+export { MACROS, type MacroId, type MacroInstrument } from "../music/macros.ts";
 export { macroPosition } from "./macro.ts";
-export { LEAD_SHAPES, LEAD_STYLES, LOCK_FROZEN, PHRASE_BARS, type LeadParams, type LeadShape, type LeadStyle, type PhraseBars } from "../music/lead.ts";
-export type { Pending, PendingChords, PendingToggle } from "./queue.ts";
-export type { LaneBar, LaneNote, LaneNotes, LanePhrase } from "./sequencer.ts";
+export { LEAD_SHAPES, LEAD_STYLES } from "../music/lead.ts";
+export type { Pending } from "./queue.ts";
+export type { LaneBar } from "./sequencer.ts";
 export { chordAt } from "./sequencer.ts";
-export { FOLLOW_DEFAULT, WIDE_WEIGHT, harmonyLanes, laneBands, laneIndexAt, type HarmonyFollow, type HarmonyPos, type Lane } from "../music/harmony.ts";
+export { WIDE_WEIGHT, harmonyLanes, laneBands, laneIndexAt, type HarmonyFollow, type HarmonyPos, type Lane } from "../music/harmony.ts";
 export { scalePitchClasses } from "../music/scales.ts";
-export { LOG_OPS, type LogEvent, type LogOp } from "./eventlog.ts";
-export { DROP_BUILDS, DROP_CLIFFS, DROP_WINDS, windSteps, type WindBar, type WindState, type DropBuild, type DropCliff, type DropIntent, type DropPhase, type DropRecipe, type DropSettings, type DropWind } from "../music/drop.ts";
+export type { LogOp } from "./eventlog.ts";
+export { DROP_BUILDS, DROP_CLIFFS, DROP_WINDS, windSteps, type WindBar, type DropIntent, type DropPhase, type DropRecipe, type DropSettings } from "../music/drop.ts";
 export type { Energy } from "./continuity.ts";
-export { PUNCH_PADS, PUNCH_RULES, type PunchPad, type PunchRule } from "../music/punch.ts";
+export { PUNCH_PADS, type PunchPad } from "../music/punch.ts";
 export type { PunchState } from "./punch.ts";
 export { FILTER_SWEEP_BEATS } from "./punch.ts";
 export { HANDS_BARS, MORPH_THINGS, VOICING_STEPS, voicingShift, type MorphPlan, type MorphSettings, type MorphThing } from "../music/morph.ts";
@@ -164,17 +162,13 @@ const TRACK_RANGE_DB = 3;
 const MORPH_KEEP = 1200;
 
 const DROP_OFF: DropBar = { phase: "off", index: 0, length: 0, impact: false, cliff: false, end: false, cancelled: false };
-export { MP3_KBPS, type Take } from "./recorder.ts";
+export type { Take } from "./recorder.ts";
 export {
   EFFECTS,
   EFFECT_DEFS,
-  FX_SLOTS,
   MAX_ACTIVE_FX,
-  type EffectDef,
   type EffectId,
-  type FxKnobDef,
   type FxKnobs,
-  type FxRack,
   type FxSlot,
 } from "../music/effects.ts";
 

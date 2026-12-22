@@ -207,8 +207,6 @@ export function tallyLine(store: LabStore, vibes: readonly string[], name: (id: 
 
 /** The stream of round 2's order draws, apart from LAB_STREAM (labSeeds is not touched). */
 export const LAB_STREAM2 = 7302;
-/** The versions round 2 plays, each on one of A, B and C. */
-export const ROUND2_VERSIONS: readonly LeadVersion[] = [1, 3, 4];
 export type Side3 = "A" | "B" | "C";
 export const SIDES3: readonly Side3[] = ["A", "B", "C"];
 /** A round 2 order: the version on A, on B and on C. */
@@ -373,8 +371,6 @@ export const LAB_STREAM3 = 7303;
 export const SHORT_SEEDS = 3;
 /** Bars a side plays in the short round before it stops. */
 export const SHORT_BARS = 8;
-/** The versions the short round plays, one on each of A and B. */
-export const ROUND3_VERSIONS: readonly LeadVersion[] = [3, 4];
 /**
  * The top vibes the short round leaves out: no band (lab only, C41) or version 3's planner either way (MELODY-SPEC 5);
  * F7's Signature plays "v3", so it is out too and the round keeps its 30 pairs.

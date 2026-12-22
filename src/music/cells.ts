@@ -8,11 +8,5 @@ import { LEAD_STYLES } from "./lead.ts";
 
 const cells = readData<CellDef>(import.meta.glob("../data/cells/*.ts", { eager: true }), (c) => checkCell(c, LEAD_STYLES));
 
-/** Every cell id, in order. */
-export const CELL_IDS: readonly string[] = cells.ids;
-
-/** Every cell by id. */
-export const CELLS: Readonly<Record<string, CellDef>> = cells.byId;
-
 /** Every cell, in order. */
 export const CELL_LIST: readonly CellDef[] = cells.ids.map((id) => cells.byId[id]);
