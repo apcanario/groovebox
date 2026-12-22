@@ -5,8 +5,8 @@ modules = []                     # no doc of this repo lists one
 
 [commands]
 check = "npm run check"          # package.json; AGENTS.md: must pass before any commit
-# .agent/gate.toml with toolkit gate at the commit that gate.toml and full-nightly.yml pin; fetched into .gate/ (git-ignored)
-gate = "test -d .gate/toolkit || git clone -q https://github.com/apcanario/toolkit .gate/toolkit; git -C .gate/toolkit checkout -q cbe32406ccfca3fe1d758e15e541e1f42e0e77ec && python3 .gate/toolkit/gate/gate.py run --base origin/main --config .agent/gate.toml"
+# .agent/gate.toml with toolkit gate at the commit that gate.toml and full-nightly.yml pin; fetched outside the repo, where vitest does not see its tests
+gate = "d=\"${TMPDIR:-/tmp}/groovebox-toolkit\"; test -d \"$d\" || git clone -q https://github.com/apcanario/toolkit \"$d\"; git -C \"$d\" checkout -q cbe32406ccfca3fe1d758e15e541e1f42e0e77ec && python3 \"$d/gate/gate.py\" run --base origin/main --config .agent/gate.toml"
 full = "npm run check && npm run smoke"   # docs/RUN.md 4; who runs it: docs/RUN.md "Against the shared process"
 
 [paths]
