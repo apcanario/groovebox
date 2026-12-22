@@ -1,0 +1,5 @@
+# What `npm run check` and the smoke import beside the standard library. The check `gate` and full-nightly.yml install it.
+playwright==1.66.1
+pillow==13.0.0
+pyyaml==6.0.3
+numpy==2.5.5

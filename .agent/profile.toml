@@ -5,16 +5,25 @@ modules = []                     # no doc of this repo lists one
 
 [commands]
 check = "npm run check"          # package.json; AGENTS.md: must pass before any commit
-# .agent/gate.toml with toolkit gate at the commit that gate.toml and full-nightly.yml pin; fetched outside the repo, where vitest does not see its tests
-gate = "d=\"${TMPDIR:-/tmp}/groovebox-toolkit\"; test -d \"$d\" || git clone -q https://github.com/apcanario/toolkit \"$d\"; git -C \"$d\" checkout -q cbe32406ccfca3fe1d758e15e541e1f42e0e77ec && python3 \"$d/gate/gate.py\" run --base origin/main --config .agent/gate.toml"
+gate = "python3 .agent/gate.py run --base origin/main"   # .agent/gate.toml; the tool is the toolkit's copy
 full = "npm run check && npm run smoke"   # docs/RUN.md 4; who runs it: docs/RUN.md "Against the shared process"
 
 [paths]
 spec = "docs/SPEC.md"            # lead lines: docs/MELODY-SPEC.md
-backlog = "docs/BACKLOG.md"
+backlog = "backlog/"             # docs/BACKLOG.md is made from it
 changelog = "docs/CHANGELOG.md"
 next = "docs/NEXT.md"
 
 [budget]
 full_minutes = 0                 # empty: no source sets a budget (docs/RUN.md 4 records an 80 minute close)
 code_lines = 65073               # docs/lean-report.md, 22 Dec 2026: today plus 5 %
+
+# The release path (toolkit release/README.md).
+[release]
+enabled = true
+versions = ["package.json"]      # android/app/build.gradle reads the version from it
+android = "android"
+build = "npm run build:android"
+code_base = 1000                 # above the highest run number of apk.yml, which is its versionCode
+upload = false
+track = "internal"

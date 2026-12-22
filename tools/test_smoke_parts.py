@@ -62,18 +62,21 @@ class PartFingerprints(unittest.TestCase):
                 fh.write(text)
 
     def test_parts_named(self):
-        self.assertEqual(self.names, ["core", "vibes", "additions", "effects"] + DROPS + ["kick", "morph", "cost"])
+        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "tablet", "hands", "harmony", "lab", "vibes",
+                                      "additions", "effects", "clicks", "drop"] + DROPS + ["kick", "kick-sweep", "bass", "morph", "morph-long", "cost"])
 
     def test_every_check_in_a_part(self):
         self.assertEqual(sp.uncovered(), [])
 
     def test_kick_checks_in_their_parts(self):
-        # F2: the kick's Done-when checks (tools/kickcheck.py) run in the kick part, its peak in drop-1 (Deep house's group).
-        kick = sp.part_inputs("kick")["tools"]
-        for fn in ["check_tune", "check_axes", "check_sweep", "check_others"]:
+        # F2: the kick's Done-when checks (tools/kickcheck.py) run in kick and kick-sweep (P12), its peak in drop.
+        kick, sweep = sp.part_inputs("kick")["tools"], sp.part_inputs("kick-sweep")["tools"]
+        for fn in ["check_tune", "check_axes"]:
             self.assertIn(f"kickcheck.py:{fn}", kick)
+        for fn in ["check_sweep", "check_others"]:
+            self.assertIn(f"kickcheck.py:{fn}", sweep)
         self.assertIn("shots.py:walk_kick_pad", kick)
-        self.assertIn("kickcheck.py:check_peak", sp.part_inputs("drop-1")["tools"])
+        self.assertIn("kickcheck.py:check_peak", sp.part_inputs("drop")["tools"])
         self.assertIn(os.path.join("src", "ui", "tabs", "kick.tsx"), sp.part_inputs("kick")["files"])
 
     def test_unchanged_tree_keeps_every_entry(self):
@@ -87,12 +90,12 @@ class PartFingerprints(unittest.TestCase):
             self.assertNotIn(n, gone)
 
     def test_tab_the_part_opens_clears_it(self):
-        # The Mix tab: drop-1 opens its Drop and Audio pages, morph its Master and Morph pages, cost (T3) the whole Mix
+        # The Mix tab: drop opens its Drop and Audio pages, morph its Master and Morph pages, cost (T3) the whole Mix
         # at the desk for the motion measure; the vibe groups do not.
         gone = self.changed(os.path.join("src", "ui", "tabs", "MixTab.tsx"))
-        for n in ["core", "drop-1", "morph", "cost"]:
+        for n in ["core", "drop", "morph", "cost"]:
             self.assertIn(n, gone)
-        for n in DROPS[1:] + ["additions"]:
+        for n in DROPS + ["additions"]:
             self.assertNotIn(n, gone)
         # The Layer tab's file is imported by the Simple Synth tab, which morph opens; the drop never opens it.
         gone = self.changed(os.path.join("src", "ui", "tabs", "LayerTab.tsx"))
@@ -120,12 +123,16 @@ class PartFingerprints(unittest.TestCase):
         # Morph's walk: morph alone.
         self.assertEqual(self.changed(os.path.join(tools, "morphcheck.py"), "def walk_morph(page, failures: list) -> None:\n",
                                       "def walk_morph(page, failures: list) -> None:\n    pass\n"), {"morph"})
-        # The Drop's walk runs in drop-1 only; the drop's measure in every drop group.
+        self.assertEqual(self.changed(os.path.join(tools, "morphcheck.py"), "def walk_morph_ten(page, failures: list) -> None:\n",
+                                      "def walk_morph_ten(page, failures: list) -> None:\n    pass\n"), {"morph-long"})
+        # The Drop's walk runs in drop only; the drop's measure in it and in every drop group.
         self.assertEqual(self.changed(os.path.join(tools, "dropcheck.py"), "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n",
-                                      "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n    pass\n"), {"drop-1"})
+                                      "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n    pass\n"), {"drop"})
         self.assertEqual(self.changed(os.path.join(tools, "dropcheck.py"), "def one_drop(page, v: dict, failures: list, label: str) -> dict | None:\n",
-                                      "def one_drop(page, v: dict, failures: list, label: str) -> dict | None:\n    pass\n"), set(DROPS))
-        # P9's walk in smoke.py: effects only.
+                                      "def one_drop(page, v: dict, failures: list, label: str) -> dict | None:\n    pass\n"), {"drop", *DROPS})
+        # P9's walk in smoke.py: effects only; its click checks: clicks only.
+        self.assertEqual(self.changed(os.path.join(tools, "smoke.py"), "def fx_click_checks(page, failures: list, effects: list) -> None:\n",
+                                      "def fx_click_checks(page, failures: list, effects: list) -> None:\n    pass\n"), {"clicks"})
         self.assertEqual(self.changed(os.path.join(tools, "smoke.py"), "def walk_p9(page, failures: list) -> None:\n",
                                       "def walk_p9(page, failures: list) -> None:\n    pass\n"), {"effects"})
         # A shared helper (every part opens the app) and module-level code: every part.
@@ -183,25 +190,25 @@ class PartFingerprints(unittest.TestCase):
         # A check that holds a Now tile or taps a row head on the Play tab opens an instrument or layer tab by goTab.
         ui = os.path.join("src", "ui", "tabs")
         want = {os.path.join(ui, "InstrumentTab.tsx"), os.path.join(ui, "LayerTab.tsx"), os.path.join(ui, "SimpleTab.tsx")}
-        self.assertFalse(want & set(sp.part_inputs("drop-1", self.tmp)["files"]))
+        self.assertFalse(want & set(sp.part_inputs("drop", self.tmp)["files"]))
         head = "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n"
         with self.edited([(os.path.join("tools", "dropcheck.py"), head, head + "    page.locator('[data-now=\"bass\"]')\n")]):
-            self.assertTrue(want <= set(sp.part_inputs("drop-1", self.tmp)["files"]))
+            self.assertTrue(want <= set(sp.part_inputs("drop", self.tmp)["files"]))
         with self.edited([(os.path.join("tools", "dropcheck.py"), head, head + "    page.locator('[data-row=\"layer1\"]')\n")]):
-            self.assertTrue(want <= set(sp.part_inputs("drop-1", self.tmp)["files"]))
+            self.assertTrue(want <= set(sp.part_inputs("drop", self.tmp)["files"]))
 
     def test_check_threshold_clears_its_parts(self):
         self.assertTrue(set(DROPS) <= self.changed(os.path.join("tools", "dropcheck.py"), "LEVEL_DROP_DB = 3.0", "LEVEL_DROP_DB = 3.5"))
 
     def test_functions_named_in_a_constant_are_reached(self):
-        # walk_drop uses a module constant naming a function: that function is in drop-1's check code, not in morph's.
+        # walk_drop uses a module constant naming a function: that function is in drop's check code, not in morph's.
         rel = os.path.join("tools", "dropcheck.py")
         head = "def walk_drop(page, failures: list, vibe_song: str = \"deepHouse\") -> None:\n"
         with open(os.path.join(self.tmp, rel)) as fh:
             text = fh.read()
         with self.edited([(rel, None, text + "\n\ndef zz_hook(page):\n    pass\n\n\nZZ_HOOKS = [zz_hook]\n")]):
             with self.edited([(rel, head, head + "    ZZ_HOOKS\n")]):
-                self.assertIn("dropcheck.py:zz_hook", sp.part_inputs("drop-1", self.tmp)["tools"])
+                self.assertIn("dropcheck.py:zz_hook", sp.part_inputs("drop", self.tmp)["tools"])
                 self.assertNotIn("dropcheck.py:zz_hook", sp.part_inputs("morph", self.tmp)["tools"])
 
     def test_old_ledger_is_not_trusted(self):
@@ -209,6 +216,62 @@ class PartFingerprints(unittest.TestCase):
         self.assertEqual(sp.valid_green({"fingerprint": "x", "green": {"core": {"seconds": 1}}}, fps), {})
         self.assertEqual(sp.valid_green({"green": {"gone": {"fingerprint": "x"}}}, fps), {})
         self.assertEqual(sp.valid_green([], fps), {})
+
+
+class GateSteps(unittest.TestCase):
+    """P12: .agent/gate.toml against the smoke. No part is left out of the gate, and a change of one file starts one
+    row step, so that a normal change stays under ten minutes."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tomllib
+
+        import smoke_group
+
+        cls.group = smoke_group
+        with open(os.path.join(ROOT, ".agent", "gate.toml"), "rb") as fh:
+            cls.cfg = tomllib.load(fh)
+        sys.path.insert(0, os.path.join(ROOT, ".agent"))
+        import gate
+
+        cls.gate = gate
+        cls.loaded = gate.load_config(os.path.join(ROOT, ".agent", "gate.toml"))
+        cls.files = [f for top in ("src", "tools", "public") for f in sp._files(ROOT, top)]
+
+    def steps(self, rel: str) -> list:
+        return self.gate.make_plan(self.loaded, [rel])["parts"]
+
+    def test_every_part_is_in_one_step(self):
+        played = [p for step in self.cfg["smoke"]["parts"] for p in self.group.parts_of(step)]
+        self.assertEqual(sorted(played), sorted(sp.part_names()))
+
+    def test_every_group_is_a_step(self):
+        self.assertEqual(set(self.group.GROUPS) - set(self.cfg["smoke"]["parts"]), set())
+
+    def test_one_file_starts_one_row_step(self):
+        rows = set(self.group.GROUPS)
+        for f in self.files:
+            got = self.steps(f)
+            self.assertLessEqual(len(got), 1, f"{f} starts {got}")
+            self.assertLessEqual(set(got), rows, f"{f} starts {got}, a part of the night")
+
+    def test_the_map_names_files_that_exist(self):
+        every = self.gate.repo_files(ROOT)
+        for g in self.cfg["smoke"]["map"]:
+            self.assertTrue([f for f in every if self.gate.matches(f, [g])], f"gate.toml smoke.map names {g}: no such file")
+
+    def test_the_app_never_goes_unplayed(self):
+        # A file that is in the build starts a step, or stands here with its reason.
+        lab_only = {f for f in self.files if f.startswith("src/lab/")}       # lab is quarantined; #lab is not the app
+        no_sound = {g for g, parts in self.cfg["smoke"]["map"].items() if not parts}   # measures and prints for the tests
+        for f in self.files:
+            if not f.startswith("src/") or f in lab_only or self.gate.matches(f, no_sound):
+                continue
+            self.assertTrue(self.steps(f), f"{f} starts no step")
+
+    def test_what_everything_is_built_from_runs_every_row_step(self):
+        for f in ("package.json", "package-lock.json", "vite.config.ts", "tsconfig.json", "index.html"):
+            self.assertEqual(set(self.steps(f)), set(self.group.GROUPS), f)
 
 
 class DropGroups(unittest.TestCase):

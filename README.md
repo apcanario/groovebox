@@ -156,11 +156,11 @@ npm run dev      # local server
 npm run check    # type-check, unit tests, build
 npm run knobs    # every version 4 knob line through the harness at 64 seeds (not in check)
 npm run table    # docs/reviews/melody-table.md against the code, knob column included (not in check)
-npm run smoke    # build, then play it in headless Chrome in thirteen resumable parts (a ledger skips green ones; --fresh runs all)
+npm run smoke    # build, then play it in headless Chrome in 25 resumable parts (a ledger skips green ones; --fresh runs all)
 npm run record-test   # a ten-minute take: checks the MP3 and that memory stays flat
 ```
 
-A push to `main` deploys to GitHub Pages. The smoke test needs Python with Playwright and Chrome.
+A merge to `main` deploys to GitHub Pages; the checks `gate` and `guard` run on each pull request, and every smoke part runs each night. The smoke test needs `pip install -r requirements.txt` and Chrome.
 
 The scripts' switch: with `groovebox.fixedSong` set to `1` in local storage, a tile and the arrows open the vibe's fixed song (the style file's, as `#lab` and the audits play it), and the launch, the dice and "Surprise me" open that song with only its key and bpm rolled (as before S2), instead of a fresh take. The smoke, `tools/shots.py` and every other tool that opens the app (`cost.py`, `basscheck.py`, `record_long.py`, `driftjump.py`) set it on every page they open (`FIXED_SONG` in `tools/shots.py`; a unit test fails on a page that does not), so their measurements do not change from draw to draw.
 
@@ -184,7 +184,7 @@ Each row of the backlog is built by a thin Sonnet chat that launches three fresh
 |---|---|
 | `docs/SPEC.md` | What the app is. Sections 1 to 7 are phase 1, section 8 phase 2, section 9 phase 3, section 10 phase 4. |
 | `docs/MELODY-SPEC.md` | Lead version 4, the motif planner of bundles 11c and 11d; `docs/SPEC.md` wins where the two differ. |
-| `docs/BACKLOG.md` | The queue: bundles of rows, fixes carried forward, tasks for Pedro. |
+| `backlog/`, `docs/BACKLOG.md` | The queue: one file per item, and the page made from them. Work, known fixes, tasks for Pedro. |
 | `docs/CHANGELOG.md` | One line per row built, newest first. |
 | `docs/RUN.md` | How a build chat works a row. |
 | `docs/design/` | Mockups the screens are built from. |

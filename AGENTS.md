@@ -17,7 +17,7 @@ A phone groovebox: a web app (later wrapped in an APK) for jamming deep house, c
 ## Read first
 - `docs/SPEC.md` is what the app is. Decisions there are settled; do not reopen them.
 - `docs/RUN.md` is how a chat works a row. Follow it.
-- `docs/BACKLOG.md` is the queue. `docs/CHANGELOG.md` is the record.
+- `backlog/` is the queue, one file per item; `docs/BACKLOG.md` is made from it (`python3 .agent/board.py view`), never edited. `docs/CHANGELOG.md` is the record.
 
 ## Stack
 TypeScript, Vite, Tone.js. Preact from row G2. No other runtime dependency without a line in the changelog saying why.
@@ -25,16 +25,20 @@ TypeScript, Vite, Tone.js. Preact from row G2. No other runtime dependency witho
 ## Commands
 - `npm ci` installs.
 - `npm run check` type-checks and builds (from G1 it also runs the unit tests). It must pass before any commit.
-- `npm run smoke` is the full smoke: it builds, then plays the app in headless Chrome and checks that every layer makes sound. The main chat runs it once per row, at close; it must pass before any push.
-- `python3 tools/smoke.py dist --part <name>` runs one smoke part. Builders, reviewers and fixers run only the part(s) their change touches (`python3 tools/smoke_parts.py --files <name>` lists what a part hashes), never the full smoke. An engine change (`src/` outside `src/ui/`) touches every part's fingerprint, so they run the one part nearest the change (for example `src/engine/drop.ts` → drop-1), at most two; the full smoke at close covers the rest.
+- `python3 .agent/board.py next` shows what waits for Pedro; `next --agent` gives the item an agent works. `claim <id>` before the work, `done <id>` after it, then `view`: `check` fails on a view that is behind.
+- `npm run gate` runs `check` and the smoke parts that the changed files can break (`.agent/gate.toml`); a docs-only change runs nothing. `sh scripts/guard/verify.sh` is what the check `gate` runs on a pull request: changelog, guard files, board, secrets, workflows, gate.
+- `pip install -r requirements.txt` gives `check` and the smoke what they import; they need Chrome or Chromium.
+- `npm run smoke` is the full smoke: it builds, then plays the app in headless Chrome and checks that every layer makes sound. The main chat runs it once per row, at close; it must pass before any merge.
+- `python3 tools/smoke.py dist --part <name>` runs one smoke part. Builders, reviewers and fixers run only the part(s) their change touches (`python3 tools/smoke_parts.py --files <name>` lists what a part hashes), never the full smoke. An engine change (`src/` outside `src/ui/`) touches every part's fingerprint, so they run the one part nearest the change (for example `src/engine/drop.ts` → drop), at most two; the full smoke at close covers the rest.
 - `npm run knobs` runs every version 4 knob line through the harness at 64 seeds (about 80 s); `npm run table` checks the whole of `docs/reviews/melody-table.md`, knob column included, against the code (about 65 s; `MELODY_TABLE=write npm run table` regenerates it). Neither is in `check`; bundle 11g runs both beside it.
 - `npm run dev` serves locally.
+- `python3 scripts/release/release.py open --bump minor --dry-run` shows the next release; without `--dry-run` it opens its pull request, and Pedro's merge of that releases it. Settings: `[release]` in `.agent/profile.toml`.
 
 ## Rules
-- Work on `main`. A push to `main` deploys to GitHub Pages.
+- Work on a branch and open a pull request: the checks `gate` and `guard` run there. A merge to `main` deploys to GitHub Pages and builds the APK.
 - Never push with `check` or `smoke` failing.
 - `.watchdog` is never committed.
-- Every push that changes the app also updates `docs/BACKLOG.md` and `docs/CHANGELOG.md` in the same commit. Backlog: done rows leave the queue, nothing is worked that is not a row, Carried holds every known fix. Changelog: one line per row, newest first, no essays.
+- Every pull request that changes the app also updates `backlog/` and `docs/CHANGELOG.md`. Backlog: nothing is worked that is not an item, no done item stays open, every known fix is an item. Changelog: one line per row, newest first, no essays. What a user notices also gets one plain line under `[Unreleased]`: the release notes are made from it.
 - `README.md` says what the app is and does. A row that changes what the app does updates the README's "What it does today" and "Status" in the same commit, and moves anything it built out of "Where it is going".
 - The smoke test proves sound comes out. It cannot judge how it sounds. Only Pedro's ears do that, so never claim a sound is good.
 - All audio code sits behind the engine layer in `src/engine/`. UI code never imports Tone.js.

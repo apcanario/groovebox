@@ -57,6 +57,7 @@ async function boot(): Promise<void> {
   // T1 (spec 9.1): the layout follows the screen's size live; `?size=` or `__size.force` holds one for smoke and shots.
   const sizes = startSizeWatch();
   render(<App engine={engine} hint={hint} keeper={keeper} sizes={sizes} />, document.querySelector<HTMLDivElement>("#app")!);
+  console.log("release: page ready"); // the first screen is drawn (scripts/release/smoke.sh reads it)
   // Exposed for automated smoke tests.
   const w = window as unknown as {
     __groovebox: Engine;

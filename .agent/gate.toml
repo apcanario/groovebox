@@ -1,27 +1,42 @@
-# Gate config for toolkit/gate (v0.8.0, commit cbe32406ccfca3fe1d758e15e541e1f42e0e77ec). Paths are from the repo root.
-# The unit step is `npm run check`; a smoke step is one part of tools/smoke.py. The nightly runs all of them.
-# `npm run smoke` and its .smoke-ledger.json are unchanged and stay the close of a row (docs/RUN.md).
+# Gate config for the toolkit gate (.agent/gate.py, a locked copy). Paths are from the repo root.
+# The unit step is `npm run check`. A smoke step is a group of parts of tools/smoke.py that play side by side
+# (tools/smoke_group.py), or one part alone. `npm run smoke` stays the close of a row (docs/RUN.md).
+#
+# Time (GitHub, 22 Dec 2026): see docs/reviews/P12-gate.md. Two limits: under 10 minutes for a normal change, and under 20
+# minutes when every row step runs (the guard fails the job there). So each file runs `check` and the one step that it can
+# break, and these parts run at night only, because they do not fit:
+#   clicks       every switch and knob of 12 effects, 3 turns each    drop-1 to drop-6  the drop measured in 25 vibes
+#   kick-sweep   each kick axis swept; it needs a quiet machine       morph-long        ten live minutes of Ambient
+#   cost         the audio load; it needs a quiet machine
 
 [gate]
-docs = ["**/*.md", "docs/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**"]
-# Empty on purpose: no file forces every part in a row gate. CLAUDE.md: the full smoke runs at close.
+docs = ["**/*.md", "docs/**", "portfolio/**", "store/**", "fastlane/**", "design/**", "media.toml", "media.lock", ".agent/**",
+  ".agents/**", ".claude/**", "backlog/**", "marketing/**", "scripts/guard/**", "scripts/release/**", ".copier-answers.yml",
+  ".gitignore", ".gitleaks.toml", ".gitleaksignore",
+  # actionlint and zizmor of verify.sh read these; no test of the repo does (it reads apk.yml and pages.yml)
+  ".github/dependabot.yml", ".github/workflows/gate.yml", ".github/workflows/guard.yml", ".github/workflows/release.yml",
+  ".github/workflows/full-nightly.yml"]
+# Empty on purpose: `force` runs every part, the night ones too (over an hour). What can break everything is in smoke.map
+# with every row step.
 force = []
-# a change here runs `npm run check`; the docs listed are files a unit test reads
-source = ["src/**", "tools/**", "index.html", "public/**", "package.json", "package-lock.json", "vite.config.ts",
-  "tsconfig.json", "docs/SPEC.md", "docs/BACKLOG.md", "docs/reviews/melody-table.md", "docs/reviews/M1-before.md",
-  "docs/reviews/F3-before.md", "docs/reviews/F3-after.md", "docs/reviews/F4-after.md"]
+# A change here runs `npm run check`. The docs named are files that a unit test reads (unit.map).
+source = ["src/**", "tools/**", "index.html", "public/**", "package.json", "package-lock.json", "requirements.txt",
+  "vite.config.ts", "tsconfig.json", "capacitor.config.ts", "android/**", ".github/workflows/apk.yml", ".github/workflows/pages.yml",
+  "docs/SPEC.md", "docs/reviews/melody-table.md", "docs/reviews/M1-before.md", "docs/reviews/F3-before.md",
+  "docs/reviews/F3-after.md", "docs/reviews/F4-after.md"]
 shared = ["index.html", "public/**", "tools/*.py"]
 
 [unit]
 # `check` type-checks, runs vitest, the tools tests, the build and the offline check. The `sh -c` drops the file names
-# the gate appends, so a change always runs the whole of it (CLAUDE.md: it must pass before any commit).
+# the gate appends, so a change always runs the whole of it (AGENTS.md: it must pass before any commit).
 related = "sh -c 'npm run check' check"
 full = "sh -c 'npm run check' check"
 
 # docs that a test reads by path: a change there is not docs-only
 [unit.map]
 "docs/SPEC.md" = ["docs/SPEC.md"]
-"docs/BACKLOG.md" = ["docs/BACKLOG.md"]
+"backlog/*-c60-*.md" = ["src/music/w1Harness.test.ts"]
+".agent/gate.toml" = ["tools/test_smoke_parts.py"]
 "docs/reviews/melody-table.md" = ["docs/reviews/melody-table.md"]
 "docs/reviews/M1-before.md" = ["docs/reviews/M1-before.md"]
 "docs/reviews/F3-before.md" = ["docs/reviews/F3-before.md"]
@@ -30,44 +45,116 @@ full = "sh -c 'npm run check' check"
 
 [smoke]
 build = "npx vite build"
-command = "sh -c 'python3 tools/smoke.py dist --part \"$GROOVEBOX_SMOKE_PART\"'"
+command = "sh -c 'python3 tools/smoke_group.py dist \"$GROOVEBOX_SMOKE_PART\"'"
 parts_env = "GROOVEBOX_SMOKE_PART"
-# PARTS in tools/smoke.py, in its order
-parts = ["core", "vibes", "additions", "effects", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6",
-  "kick", "morph", "cost"]
-default = ["core"]
-default_for = ["src/**", "index.html", "public/**", "package.json", "package-lock.json", "vite.config.ts",
-  "tsconfig.json"]
+# The first four are the row steps. tools/test_smoke_parts.py: each part of tools/smoke.py is in exactly one step.
+parts = ["pages", "play", "sound", "low", "levels", "lab",
+  "clicks", "kick-sweep", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6", "morph-long", "cost"]
+default = ["play"]
+default_for = ["src/**"]
 timeout_minutes = 45
 
-# changed file -> the part nearest it (CLAUDE.md). Anything else in default_for runs `core`.
+# changed file -> the step whose checks it can break. A file of src/ that no line names runs `play`.
 [smoke.map]
+# tests and text: `check` runs them, no smoke plays them
 "src/**/*.test.ts" = []
-"src/**/*.test.tsx" = []
 "src/**/*.testkit.ts" = []
-"src/engine/drop.ts" = ["drop-1"]
-"src/music/drop.ts" = ["drop-1"]
-"src/ui/drop.tsx" = ["drop-1"]
-"src/engine/bassRun.ts" = ["drop-5"]
-"src/engine/kick.ts" = ["kick"]
-"src/music/kick.ts" = ["kick"]
-"src/ui/tabs/kick.tsx" = ["kick"]
-"src/music/morph.ts" = ["morph"]
-"src/ui/morph.tsx" = ["morph"]
-"src/engine/fx.ts" = ["effects"]
-"src/music/effects.ts" = ["effects"]
-"src/ui/tabs/fx.tsx" = ["effects"]
-"src/styles/**" = ["vibes"]
-"src/data/patches/**" = ["additions"]
-"tools/smoke.py" = ["core"]
-"tools/shots.py" = ["core"]
-"tools/mp3check.py" = ["core"]
-"tools/dropcheck.py" = ["drop-1"]
-"tools/basscheck.py" = ["drop-5"]
-"tools/morphcheck.py" = ["morph"]
-"tools/kickcheck.py" = ["kick"]
+"src/**/fixtures/**" = []
+"src/lab/**" = ["lab"]
+"src/music/leadAudit.ts" = []
+"src/music/leadMeasure.ts" = []
+"src/music/leadPrint.ts" = []
+"src/music/melodyAudit.ts" = []
+"src/music/melodyMeasure.ts" = []
+# what everything is built from
+"package.json" = ["pages", "play", "sound", "low"]
+"package-lock.json" = ["pages", "play", "sound", "low"]
+"vite.config.ts" = ["pages", "play", "sound", "low"]
+"tsconfig.json" = ["pages", "play", "sound", "low"]
+"index.html" = ["pages", "play", "sound", "low"]
+# screens: each file by name, because a file that two lines match runs the steps of both (no `src/ui/**` line)
+"src/ui/App.tsx" = ["pages"]
+"src/ui/background.ts" = ["pages"]
+"src/ui/components.tsx" = ["pages"]
+"src/ui/desk.ts" = ["pages"]
+"src/ui/drop.tsx" = ["sound"]
+"src/ui/fit.ts" = ["pages"]
+"src/ui/harmony.tsx" = ["play"]
+"src/ui/harmonyPad.ts" = ["play"]
+"src/ui/icon-paths.ts" = ["pages"]
+"src/ui/icons.tsx" = ["pages"]
+"src/ui/keepAwake.ts" = ["pages"]
+"src/ui/lanes.tsx" = ["pages"]
+"src/ui/logic.ts" = ["pages"]
+"src/ui/lookSwitch.ts" = ["pages"]
+"src/ui/mode.ts" = ["pages"]
+"src/ui/morph.tsx" = ["play"]
+"src/ui/motion.ts" = ["pages"]
+"src/ui/picker.ts" = ["play"]
+"src/ui/punch.tsx" = ["sound"]
+"src/ui/sheets.tsx" = ["play"]
+"src/ui/size.ts" = ["pages"]
+"src/ui/tabs/ChordsTab.tsx" = ["pages"]
+"src/ui/tabs/DeskPads.tsx" = ["pages"]
+"src/ui/tabs/InstrumentTab.tsx" = ["pages"]
+"src/ui/tabs/LayerTab.tsx" = ["pages"]
+"src/ui/tabs/MixTab.tsx" = ["pages"]
+"src/ui/tabs/PlayTab.tsx" = ["pages"]
+"src/ui/tabs/SimpleChords.tsx" = ["pages"]
+"src/ui/tabs/SimpleTab.tsx" = ["pages"]
+"src/ui/tabs/full.ts" = ["pages"]
+"src/ui/tabs/fx.tsx" = ["sound"]
+"src/ui/tabs/kick.tsx" = ["low"]
+"src/ui/tabs/lead.tsx" = ["pages"]
+"src/ui/takeOut.ts" = ["pages"]
+"src/ui/theme.tsx" = ["pages"]
+"src/ui/vibes.tsx" = ["play"]
+"src/style.css" = ["pages"]
+"src/look6.css" = ["pages"]
+"src/assets/**" = ["pages"]
+# sound
+"src/engine/audio.ts" = ["sound"]
+"src/engine/fx.ts" = ["sound"]
+"src/engine/mods.ts" = ["sound"]
+"src/engine/drop.ts" = ["sound"]
+"src/engine/punch.ts" = ["sound"]
+"src/engine/continuity.ts" = ["sound"]
+"src/music/effects.ts" = ["sound"]
+"src/music/drop.ts" = ["sound"]
+"src/music/punch.ts" = ["sound"]
+"src/music/sound.ts" = ["sound"]
+"src/data/patches/**" = ["sound"]
+"src/engine/bassRun.ts" = ["low"]
+"src/engine/kick.ts" = ["low"]
+"src/music/kick.ts" = ["low"]
+# leads: every vibe plays them (play); their level is `levels`, version 4 is `lab` (both quarantined, see below)
+"src/music/lead.ts" = ["play", "levels"]
+"src/music/leadDrift.ts" = ["play", "levels"]
+"src/music/leadHook.ts" = ["play", "levels"]
+"src/music/leadKit.ts" = ["play", "levels"]
+"src/music/leadMotif.ts" = ["play", "lab"]
+"src/music/leadMotifLock.ts" = ["play", "lab"]
+"src/music/leadPhrase.ts" = ["play", "levels"]
+"src/music/leadPlanned.ts" = ["play", "levels"]
+"src/music/leadRoll.ts" = ["play", "levels"]
+"src/music/leadStyles.ts" = ["play", "levels"]
+# the smoke's own code: the step that plays it
+"tools/smoke.py" = ["play"]
+"tools/smoke_group.py" = ["play"]
+"tools/mp3check.py" = ["play"]
+"tools/morphcheck.py" = ["play"]
+"tools/shots.py" = ["pages"]
+"tools/dropcheck.py" = ["sound"]
+"tools/basscheck.py" = ["low"]
+"tools/kickcheck.py" = ["low"]
+"requirements.txt" = ["play"]
 
 [quarantine]
-# a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md)
-parts = []
+# a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
+# The night still runs both.
+# 22 Dec 2026, lab: "the fallback box is not the stored string". Failed in the nightly run 51036530547 and in the gate of
+#   step H3 the same day (docs/CHANGELOG.md, LR1 to LR44), on main's build too. Item: backlog/001.
+# 22 Dec 2026, levels: C4, "layer1 generative +7.9 dB from the median" (line 6). Failed in the nightly run 51036530547, and
+#   at the close of bundle 23's player pass, three runs in a row, 21 Dec 2026 (C72). Item: backlog/002.
+parts = ["lab", "levels"]
 tests = []
