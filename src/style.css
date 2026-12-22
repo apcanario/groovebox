@@ -18,30 +18,6 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0a0a0c;
-  --card: #18181d;
-  --line: #26262d;
-  --grid: #1f1f25;
-  --text: #f2f2f4;
-  --dim: #8d8d99;
-  --mute: #4a4a55;
-  --coral: #ff6b6b;
-  --orange: #f4a261;
-  --teal: #2a9d8f;
-  --blue: #457b9d;
-  --purple: #9b5de5;
-  --yellow: #e9c46a;
-  --body: "DM Sans", sans-serif;
-  --hit: 48px; /* smallest touch target */
-  --rowhead: 76px; /* the Play grid's row labels, and the strip's indent under them */
-  --pad: 12px; /* side margin of the frame */
-  --r: 3px; /* every tile, button, chip and pad */
-  --gap: 2px; /* tiles in a group: one panel */
-  --group: 10px; /* between groups */
-  /* Motion (src/ui/motion.ts): playhead in steps, fraction of the bar, fraction of the beat. */
-  --p16: -1;
-  --p: 0;
-  --beat: 0;
 }
 
 * {
@@ -168,7 +144,7 @@ button:disabled {
   left: 0;
   right: 0;
   z-index: -1;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--c), #fff 32%) 50%, transparent 90%) no-repeat;
+  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--c), var(--white) 32%) 50%, transparent 90%) no-repeat;
   background-size: 50% 100%;
   background-position: calc(var(--p) * 300% - 100%) 0;
   pointer-events: none;
@@ -185,7 +161,7 @@ button:disabled {
 .tile.off:not(.pending),
 .cell.off:not(.pending),
 .tog.off:not(.pending) {
-  box-shadow: inset 4px 0 0 var(--c);
+  box-shadow: inset var(--stroke-edge) 0 0 var(--c);
   color: var(--dim);
 }
 
@@ -214,7 +190,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   border-radius: var(--r);
-  padding: 5px;
+  padding: var(--space-5);
   background: repeating-linear-gradient(-45deg, var(--c) 0 5px, transparent 5px 10px);
   background-size: 14.142px 14.142px;
   background-position: calc(var(--p) * 8 * 14.142px) 0;
@@ -231,7 +207,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   border-radius: var(--r);
-  border: 2px solid var(--c);
+  border: var(--stroke-line) solid var(--c);
   opacity: calc(0.75 * (1 - var(--beat)));
   pointer-events: none;
 }
@@ -254,14 +230,14 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 2fr);
   gap: var(--gap);
-  padding: 8px var(--pad) 0;
+  padding: var(--space-8) var(--pad) 0;
 }
 .hdr .btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 8px;
+  gap: var(--space-6);
+  padding: 0 var(--space-8);
   min-width: 0;
 }
 #new-jam .ic {
@@ -271,7 +247,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
-  margin-left: 8px;
+  margin-left: var(--space-8);
 }
 .modesw .btn {
   color: var(--dim);
@@ -280,7 +256,7 @@ button:disabled {
   box-shadow: none;
   background: var(--coral);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 /* ---- transport ---- */
@@ -289,7 +265,7 @@ button:disabled {
   display: flex;
   align-items: stretch;
   gap: var(--gap);
-  padding: var(--gap) var(--pad) 8px;
+  padding: var(--gap) var(--pad) var(--space-8);
 }
 .play,
 .rec {
@@ -312,7 +288,7 @@ button:disabled {
   border-left: 18px solid var(--bg);
   border-top: 11px solid transparent;
   border-bottom: 11px solid transparent;
-  margin-left: 4px;
+  margin-left: var(--space-4);
 }
 .play.on i {
   width: 18px;
@@ -335,7 +311,7 @@ button:disabled {
   min-width: 56px;
   border-radius: var(--r);
   background: var(--card);
-  padding: 0 10px;
+  padding: 0 var(--space-10);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -345,16 +321,16 @@ button:disabled {
 }
 /* Large numbers: weight 800, tight; tabular, in a fixed box so they never shift. */
 .pill b {
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--type-22);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;
   line-height: 1.05;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .pill span {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-11);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
 }
@@ -379,7 +355,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--space-4);
 }
 .beats i {
   width: 11px;
@@ -402,8 +378,8 @@ button:disabled {
 }
 .seclabel {
   align-self: center;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-11);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
   white-space: nowrap;
@@ -413,7 +389,6 @@ button:disabled {
   height: 64px;
 }
 .sec {
-  --c: var(--teal);
   height: 52px;
   touch-action: manipulation;
   border-radius: var(--r);
@@ -424,8 +399,8 @@ button:disabled {
   min-width: var(--hit);
 }
 .sec b {
-  font-size: 24px;
-  font-weight: 800;
+  font-size: var(--type-24);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;
   line-height: 1;
 }
@@ -433,11 +408,11 @@ button:disabled {
   font-size: 28px;
 }
 .sec span {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
-  padding: 0 4px;
+  padding: 0 var(--space-4);
 }
 .sec.playing,
 .sec.playing span {
@@ -447,7 +422,7 @@ button:disabled {
   opacity: 0.8;
 }
 .sec.edit:not(.pending) {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
 }
 .sec.edit:not(.pending) span {
   color: var(--yellow);
@@ -465,7 +440,7 @@ button:disabled {
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
-  padding: 8px var(--pad) 0;
+  padding: var(--space-8) var(--pad) 0;
   display: flex;
   flex-direction: column;
 }
@@ -489,19 +464,19 @@ button:disabled {
 }
 /* Names: weight 800, tight. */
 .head {
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--type-22);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-10);
   min-width: 0;
 }
 .head .sub {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
   min-width: 0;
@@ -512,7 +487,7 @@ button:disabled {
   font-style: normal;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .head em .ic {
   width: 26px;
@@ -524,20 +499,20 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-10);
 }
 /* A group heading over a chip row (small labels): one line, sentence case. */
 .glabel {
   flex: none;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-11);
+  font-weight: var(--weight-semibold);
   line-height: 14px;
   letter-spacing: 0.02em;
   color: var(--dim);
   white-space: nowrap;
 }
 .roomy .glabel {
-  margin-top: 4px;
+  margin-top: var(--space-4);
 }
 /* Its icon beside the word, at the heading's size (P1b review M2). */
 .glabel:not(.split) {
@@ -547,7 +522,7 @@ button:disabled {
 .glabel .gl {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
   min-width: 0;
 }
 .glabel .ic,
@@ -558,7 +533,7 @@ button:disabled {
 .glabel.split {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .group {
   display: flex;
@@ -567,25 +542,25 @@ button:disabled {
   min-width: 0;
 }
 .note {
-  font-size: 12px;
+  font-size: var(--type-12);
   line-height: 1.3;
   color: var(--dim);
 }
 .err {
   color: var(--coral);
-  font-size: 13px;
-  margin-bottom: 10px;
+  font-size: var(--type-13);
+  margin-bottom: var(--space-10);
 }
 
 /* Buttons and chips: 600, 700 when on, 12.5 to 15 px. */
 .btn {
   min-height: var(--hit);
   min-width: var(--hit);
-  padding: 0 14px;
+  padding: 0 var(--space-14);
   border-radius: var(--r);
   background: var(--card);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--type-15);
+  font-weight: var(--weight-semibold);
 }
 .btn.wide {
   width: 100%;
@@ -673,11 +648,11 @@ button:disabled {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: var(--space-8);
+  padding: 0 var(--space-12);
   background: var(--c);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 /* ---- Play tab: Simple "Now" lanes, Advanced "Song" grid sitting on the strip ---- */
@@ -705,7 +680,6 @@ button:disabled {
   z-index: 2;
 }
 .tile {
-  --f: 0;
   min-height: var(--hit);
   min-width: 0;
   border-radius: var(--r);
@@ -713,8 +687,8 @@ button:disabled {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 4px;
-  padding: 0 12px 0 14px;
+  gap: var(--space-4);
+  padding: 0 var(--space-12) 0 var(--space-14);
   text-align: left;
   touch-action: manipulation;
   position: relative;
@@ -723,15 +697,15 @@ button:disabled {
 .tile b {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 19px;
-  font-weight: 800;
+  gap: var(--space-8);
+  font-size: var(--type-19);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 .tile > span {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
 }
 .tile.on {
@@ -750,7 +724,7 @@ button:disabled {
 .tile .flash {
   position: absolute;
   inset: 0;
-  background: #fff;
+  background: var(--white);
   opacity: calc(var(--f) * 0.22);
   pointer-events: none;
   z-index: -1;
@@ -774,13 +748,13 @@ button:disabled {
   border-radius: var(--r);
   background: var(--card);
   color: var(--c);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--type-13);
+  font-weight: var(--weight-bold);
   text-align: left;
-  padding: 0 8px;
+  padding: 0 var(--space-8);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-5);
 }
 .rowhead .ic {
   width: 18px;
@@ -792,14 +766,14 @@ button:disabled {
   border-radius: var(--r);
 }
 .cell.live:not(.on):not(.pending) {
-  box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1px var(--line);
+  box-shadow: inset var(--stroke-edge) 0 0 var(--c), inset 0 0 0 var(--stroke-hair) var(--line);
 }
 
 /* ---- sheet (section options, songs, take) ---- */
 .shade {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--shade);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -810,16 +784,16 @@ button:disabled {
   max-width: 480px;
   max-height: 100%;
   background: var(--bg);
-  border-top: 1px solid var(--line);
+  border-top: var(--stroke-hair) solid var(--line);
   border-radius: var(--r) var(--r) 0 0;
-  padding: 18px 14px 24px;
+  padding: 18px var(--space-14) 24px;
   display: flex;
   flex-direction: column;
   gap: var(--group);
 }
 .sheet h2 {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--type-20);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -836,14 +810,14 @@ button:disabled {
   min-height: var(--hit);
   border-radius: var(--r);
   background: var(--card);
-  padding: 0 14px;
-  font-size: 16px;
+  padding: 0 var(--space-14);
+  font-size: var(--type-16);
   user-select: text;
   -webkit-user-select: text;
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 var(--stroke-hair) var(--line);
 }
 .rename input:focus {
-  outline: 2px solid var(--yellow);
+  outline: var(--stroke-line) solid var(--yellow);
 }
 .menu {
   display: grid;
@@ -851,24 +825,20 @@ button:disabled {
   gap: var(--gap);
 }
 .btn.on {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
 }
 
 /* ---- chips ---- */
 .chip {
-  --c: var(--chip, var(--purple));
   min-height: var(--hit);
   min-width: 0;
   border-radius: var(--r);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--type-14);
+  font-weight: var(--weight-semibold);
   color: var(--dim);
 }
 .chip.on {
-  font-weight: 700;
-}
-.chordtab {
-  --chip: var(--yellow);
+  font-weight: var(--weight-bold);
 }
 .row5 {
   display: grid;
@@ -905,19 +875,19 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-2);
 }
 .degree b,
 .step b {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--type-20);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 .degree span,
 .step span {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-11);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
 }
@@ -928,7 +898,7 @@ button:disabled {
   flex: 0 1 126px;
   min-height: 0;
   gap: var(--gap);
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .step {
   background: var(--yellow);
@@ -941,7 +911,7 @@ button:disabled {
 .step.on {
   background: var(--card);
   color: var(--yellow);
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
 }
 .step.on span {
   color: var(--yellow);
@@ -953,15 +923,15 @@ button:disabled {
   max-width: 52%;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 8px 0 12px;
-  font-weight: 700;
+  gap: var(--space-4);
+  padding: 0 var(--space-8) 0 var(--space-12);
+  font-weight: var(--weight-bold);
 }
 .btn.cvibe span {
   min-width: 0;
 }
 .btn.cvibe.borrowed {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
   color: var(--yellow);
 }
 .feels {
@@ -973,8 +943,8 @@ button:disabled {
 }
 /* Two rows of three at every size, as groovebox-3 (P4 review M5). */
 .feels .chip {
-  padding: 0 2px;
-  font-size: 14px;
+  padding: 0 var(--space-2);
+  font-size: var(--type-14);
 }
 /* The feel and page over the cards (groovebox-3's "Dreamy · 1 of 2"). */
 .glabel.cardline {
@@ -997,15 +967,15 @@ button:disabled {
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "name word" "blocks blocks";
   align-items: center;
-  gap: 6px 8px;
-  padding: 10px 12px 10px 14px;
+  gap: var(--space-6) var(--space-8);
+  padding: var(--space-10) var(--space-12) var(--space-10) var(--space-14);
 }
 .tile.card b {
   grid-area: name;
   display: block;
   min-width: 0;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--type-16);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -1017,7 +987,7 @@ button:disabled {
   max-height: 34px;
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: var(--space-3);
 }
 .card .blocks i {
   flex-basis: 0;
@@ -1026,8 +996,8 @@ button:disabled {
 }
 .card small {
   grid-area: word;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--type-11);
+  font-weight: var(--weight-bold);
   letter-spacing: 0.02em;
   color: var(--c);
 }
@@ -1040,7 +1010,7 @@ button:disabled {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "name blocks word";
-    padding: 0 12px 0 14px;
+    padding: 0 var(--space-12) 0 var(--space-14);
   }
   .card .blocks {
     align-self: center;
@@ -1060,7 +1030,7 @@ button:disabled {
   margin-top: calc(var(--group) - var(--gap));
 }
 .cardtools .btn {
-  padding: 0 6px;
+  padding: 0 var(--space-6);
 }
 .cardtools .more {
   color: var(--yellow);
@@ -1071,19 +1041,19 @@ button:disabled {
   gap: var(--gap);
 }
 .seqtools .btn {
-  padding: 0 6px;
-  font-size: 14px;
+  padding: 0 var(--space-6);
+  font-size: var(--type-14);
 }
 
 /* ---- On / Off of an instrument ---- */
 .tog {
   min-width: 72px;
   height: var(--hit);
-  padding: 0 14px;
+  padding: 0 var(--space-14);
   border-radius: var(--r);
   flex: none;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--type-15);
+  font-weight: var(--weight-bold);
 }
 .tog.on {
   color: var(--bg);
@@ -1120,7 +1090,7 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 4px 6px;
+  padding: var(--space-6) var(--space-4) var(--space-6);
   position: relative;
   touch-action: none;
   overflow: hidden;
@@ -1166,7 +1136,7 @@ button:disabled {
   stroke-width: 8;
 }
 .dial .track {
-  stroke: #2c2c34;
+  stroke: var(--unlit);
 }
 .dial .ticks {
   stroke: var(--dim);
@@ -1184,8 +1154,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
-  font-weight: 800;
+  font-size: var(--type-19);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1196,19 +1166,18 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--space-3);
   max-width: 100%;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   line-height: 1.2;
-  margin-top: 3px;
+  margin-top: var(--space-3);
   pointer-events: none;
 }
 
 /* ---- XY pad (spec 8.12): dot grid, hairline crosshairs, readout in the corner ---- */
 .xy {
-  --hd: 48px;
   position: relative;
   flex: 1 1 0;
   min-height: 120px;
@@ -1225,7 +1194,7 @@ button:disabled {
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: #34343e;
+  fill: var(--xy-dot);
 }
 .xy .hx,
 .xy .hy {
@@ -1262,11 +1231,11 @@ button:disabled {
   position: absolute;
   z-index: 1;
   left: 8px;
-  padding: 1px 4px;
+  padding: var(--space-1) var(--space-4);
   border-radius: var(--r);
   background: color-mix(in srgb, var(--card) 85%, transparent);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
 }
@@ -1282,11 +1251,11 @@ button:disabled {
   z-index: 1;
   right: 8px;
   top: 6px;
-  padding: 2px 4px;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--r);
   background: color-mix(in srgb, var(--card) 85%, transparent);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--type-13);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--orange);
 }
@@ -1306,9 +1275,9 @@ button:disabled {
   overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 0 var(--space-12);
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   touch-action: none;
 }
@@ -1326,8 +1295,8 @@ button:disabled {
 }
 .send b {
   margin-left: auto;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--type-14);
+  font-weight: var(--weight-heavy);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1345,33 +1314,33 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-8);
   min-height: var(--hit);
   border-radius: var(--r);
   background: var(--card);
   color: var(--dim);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--type-14);
+  font-weight: var(--weight-semibold);
   min-width: 0;
-  padding: 0 4px;
+  padding: 0 var(--space-4);
 }
 .seg button.on {
   background: var(--text);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .seg button.armed {
-  box-shadow: inset 0 0 0 2px var(--coral);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--coral);
   color: var(--coral);
 }
 .roomy .pager {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .pager button {
-  font-size: 14px;
+  font-size: var(--type-14);
 }
 .pager button {
-  gap: 4px;
+  gap: var(--space-4);
 }
 .pager button .ic {
   width: 16px;
@@ -1380,7 +1349,6 @@ button:disabled {
 
 /* ---- Tab bar: icon over word; the marker slides to the chosen tab ---- */
 .tabs {
-  --ti: 0;
   flex: none;
   position: relative;
   display: grid;
@@ -1412,9 +1380,9 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
+  gap: var(--space-5);
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0;
   color: var(--dim);
   white-space: nowrap;
@@ -1425,7 +1393,7 @@ button:disabled {
 }
 .tab.on {
   color: var(--text);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .tab.on .ic {
   color: var(--c);
@@ -1437,7 +1405,7 @@ button:disabled {
   }
   .tab {
     min-height: 52px;
-    gap: 3px;
+    gap: var(--space-3);
   }
   .tab .ic {
     width: 22px;
@@ -1458,7 +1426,7 @@ button:disabled {
   gap: var(--gap);
 }
 .chips .chip {
-  padding: 0 4px;
+  padding: 0 var(--space-4);
 }
 .drumseq {
   flex: none;
@@ -1467,11 +1435,10 @@ button:disabled {
   gap: var(--gap);
 }
 .drumseq .cell {
-  --c: var(--coral);
   min-height: var(--hit);
   min-width: 0;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--type-13);
+  font-weight: var(--weight-bold);
   color: var(--dim);
   box-shadow: none;
 }
@@ -1479,7 +1446,7 @@ button:disabled {
   color: var(--bg);
 }
 .drumseq .cell.now {
-  box-shadow: inset 0 0 0 2px var(--text);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--text);
 }
 .meter {
   flex: none;
@@ -1490,9 +1457,9 @@ button:disabled {
   overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 0 var(--space-12);
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
 }
 /* T3 review S2: drawn by the motion loop (src/ui/motion.ts) as transforms only: the fill scaled from the left, the
@@ -1532,8 +1499,8 @@ button:disabled {
 }
 .meter b {
   margin-left: auto;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--type-14);
+  font-weight: var(--weight-heavy);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1563,18 +1530,18 @@ button:disabled {
 .mode {
   min-height: var(--hit);
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 var(--space-6);
   border-radius: var(--r);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--type-15);
+  font-weight: var(--weight-semibold);
   color: var(--dim);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .mode.on {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .arprow {
   flex: none;
@@ -1592,8 +1559,8 @@ button:disabled {
 .rec.finishing {
   width: auto;
   min-width: 56px;
-  padding: 0 10px;
-  gap: 6px;
+  padding: 0 var(--space-10);
+  gap: var(--space-6);
   background: var(--coral);
 }
 /* Recording: the dot pulses with the beat. */
@@ -1613,8 +1580,8 @@ button:disabled {
   opacity: 0.5;
 }
 .rec b {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--type-14);
+  font-weight: var(--weight-heavy);
   font-variant-numeric: tabular-nums;
   color: var(--bg);
   white-space: nowrap;
@@ -1630,20 +1597,20 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-10);
   text-align: left;
 }
 .btn.song span {
   min-width: 0;
 }
 .btn.song small {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--type-12);
+  font-weight: var(--weight-regular);
   color: var(--dim);
   flex: none;
 }
 .btn.song.on {
-  box-shadow: inset 0 0 0 2px var(--yellow);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
 }
 
 /* ---- Simple instrument tabs (P2, spec 8.3): picker, four macro dials, XY pad lowest ---- */
@@ -1689,8 +1656,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 10px;
+  gap: var(--space-8);
+  padding: 0 var(--space-10);
   min-width: 0;
 }
 .btn.seedbtn:disabled {
@@ -1698,8 +1665,8 @@ button:disabled {
 }
 .lanerow .btn.seedbtn {
   flex: none;
-  padding: 0 10px;
-  gap: 6px;
+  padding: 0 var(--space-10);
+  gap: var(--space-6);
 }
 
 /* ---- vibes (P3, spec 8.2 and 8.6): the picker that opens the app, the vibe control on Simple Play ---- */
@@ -1712,7 +1679,7 @@ button:disabled {
   margin-bottom: var(--group);
 }
 .vibectl .vdice {
-  margin-right: 6px;
+  margin-right: var(--space-6);
 }
 /* F1: with the dice beside the arrows, a phone under 400 px wide drops "All 25 vibes", so the vibe's name keeps its size. */
 @media (max-width: 399.98px) {
@@ -1736,10 +1703,10 @@ button:disabled {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .vibectl .vmain b {
-  font-size: 22px;
+  font-size: var(--type-22);
   min-width: 0;
 }
 .vibectl .vmain > span {
@@ -1767,12 +1734,12 @@ button:disabled {
 @media (max-height: 647.98px) {
   .vibes,
   .vibes .vibegrid {
-    gap: 1px;
+    gap: var(--space-1);
   }
 }
 @media (min-height: 720px) {
   .vibes {
-    padding: 8px var(--pad) 10px;
+    padding: var(--space-8) var(--pad) var(--space-10);
     gap: var(--group);
   }
 }
@@ -1781,14 +1748,14 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  box-shadow: inset 0 0 0 2px var(--teal);
-  font-size: 17px;
+  gap: var(--space-8);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--teal);
+  font-size: var(--type-17);
 }
 .btn.vcont small {
   color: var(--teal);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--type-13);
+  font-weight: var(--weight-bold);
 }
 /*
  * F7 (spec 8.6): with 25 vibes the borrowing picker's "This jam's vibe" is the grid's first cell, beside Signature, so
@@ -1800,9 +1767,9 @@ button:disabled {
   align-items: flex-start;
   justify-content: center;
   gap: 0;
-  padding: 0 12px 0 16px;
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 var(--space-12) 0 16px;
+  font-size: var(--type-15);
+  font-weight: var(--weight-bold);
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -1815,17 +1782,16 @@ button:disabled {
 }
 /* Spec 8.12: names at 800, tight; off is a dark tile with a 4 px edge of its colour, on is filled. */
 .vibe {
-  --c: var(--coral);
   min-height: var(--hit);
   min-width: 0;
   border-radius: var(--r);
   background: var(--card);
-  box-shadow: inset 4px 0 0 var(--c);
+  box-shadow: inset var(--stroke-edge) 0 0 var(--c);
   display: flex;
   align-items: center;
-  padding: 0 12px 0 16px;
-  font-size: 17px;
-  font-weight: 800;
+  padding: 0 var(--space-12) 0 16px;
+  font-size: var(--type-17);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   text-align: left;
 }
@@ -1853,7 +1819,7 @@ button:disabled {
  * title row, 48 px tile rows with 2 px gaps, 10 px between parts, a 28 px line (48 px when it carries "More").
  */
 .sheet.vpick {
-  padding: 12px var(--pad);
+  padding: var(--space-12) var(--pad);
   gap: var(--group);
 }
 .vphead {
@@ -1868,8 +1834,8 @@ button:disabled {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 700;
+  gap: var(--space-8);
+  font-weight: var(--weight-bold);
 }
 .vpick .vibegrid {
   flex: none;
@@ -1877,8 +1843,8 @@ button:disabled {
   align-content: start;
 }
 .vother .vibe {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--type-15);
+  font-weight: var(--weight-bold);
 }
 .vline {
   flex: none;
@@ -1887,8 +1853,8 @@ button:disabled {
   align-items: center;
   gap: var(--group);
   color: var(--dim);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-12);
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 .vline.swap {
@@ -1905,11 +1871,11 @@ button:disabled {
   /* One width for "More" and "Back", so the switch does not move when it flips. */
   min-width: 72px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .chip.more {
   color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 var(--stroke-hair) var(--line);
 }
 
 /* ---- Lead screens (P6, spec 8.5 and 8.6) ---- */
@@ -1921,7 +1887,7 @@ button:disabled {
   bottom: 2px;
   height: 3px;
   display: flex;
-  gap: 2px;
+  gap: var(--space-2);
   pointer-events: none;
 }
 /* Unlit segments in --dim, so the row of the phrase's bars reads as a row, not one beat marker (P6 review M2). */
@@ -1944,9 +1910,9 @@ button:disabled {
 }
 /* Short screen: Back and New idea beside the lane, as narrow as their words, so the lane gets the room. */
 .layertab.adv .lanerow .btn.seedbtn {
-  padding: 0 8px;
-  gap: 4px;
-  font-size: 13px;
+  padding: 0 var(--space-8);
+  gap: var(--space-4);
+  font-size: var(--type-13);
 }
 .layertab.adv .lanerow .btn.seedbtn .ic {
   width: 16px;
@@ -1988,14 +1954,14 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-8);
   min-width: 0;
   width: 100%;
-  padding: 0 10px;
-  font-size: 15px;
+  padding: 0 var(--space-10);
+  font-size: var(--type-15);
 }
 .tog.fxbtn.off {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .fxslots button span {
   white-space: nowrap;
@@ -2012,18 +1978,18 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 4px;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
   min-width: 0;
 }
 .btn.fxpick span {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   color: var(--dim);
 }
 .btn.fxpick b {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--type-15);
+  font-weight: var(--weight-heavy);
 }
 /* The effect picker sheet: twelve tiles, three across. */
 .fxgrid {
@@ -2035,8 +2001,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 6px;
+  gap: var(--space-6);
+  padding: 0 var(--space-6);
 }
 /* Simple on a short phone: the two effect buttons stacked beside the XY pad. */
 .xyrow {
@@ -2061,9 +2027,9 @@ button:disabled {
 }
 .seedrow.withfx .btn.seedbtn,
 .seedrow.withfx .tog.fxbtn {
-  padding: 0 4px;
-  gap: 4px;
-  font-size: 13px;
+  padding: 0 var(--space-4);
+  gap: var(--space-4);
+  font-size: var(--type-13);
 }
 .seedrow.withfx .ic {
   width: 16px;
@@ -2072,15 +2038,15 @@ button:disabled {
 /* Seven page chips (Drums with FX, a Pulse lead with FX, on a short phone): the row takes the side margins and each
    chip sets its icon over its word, as the tab bar does, so every chip stays 48 px wide. */
 .pager.many {
-  margin-left: calc(6px - var(--pad));
-  margin-right: calc(6px - var(--pad));
-  gap: 1px;
+  margin-left: calc(var(--space-6) - var(--pad));
+  margin-right: calc(var(--space-6) - var(--pad));
+  gap: var(--space-1);
 }
 .pager.many button {
   flex-direction: column;
-  gap: 1px;
-  padding: 0 2px;
-  font-size: 11.5px;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: var(--type-11-5);
 }
 .pager.many button .ic {
   width: 15px;
@@ -2094,8 +2060,8 @@ button:disabled {
    chip's edge. */
 .pager.six button {
   flex-direction: column;
-  gap: 1px;
-  font-size: 12px;
+  gap: var(--space-1);
+  font-size: var(--type-12);
 }
 .pager.six button .ic {
   width: 15px;
@@ -2104,8 +2070,8 @@ button:disabled {
 @media (max-width: 399px) {
   .pager.five button {
     flex-direction: column;
-    gap: 1px;
-    font-size: 12px;
+    gap: var(--space-1);
+    font-size: var(--type-12);
   }
   .pager.five button .ic {
     width: 15px;
@@ -2140,9 +2106,6 @@ button:disabled {
   margin-top: calc(var(--group) - var(--gap));
 }
 .drop {
-  --c: var(--yellow);
-  --hc: var(--yellow);
-  --p: 0;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -2154,8 +2117,8 @@ button:disabled {
   color: var(--bg);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 14px;
+  gap: var(--space-12);
+  padding: 0 var(--space-14);
   touch-action: manipulation;
 }
 .drop .ic {
@@ -2171,8 +2134,8 @@ button:disabled {
 .drop .dleft {
   font-style: normal;
   margin-left: auto;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--type-22);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   min-width: 1.3em;
@@ -2181,7 +2144,7 @@ button:disabled {
 .drop .segs {
   margin-left: auto;
   display: flex;
-  gap: 3px;
+  gap: var(--space-3);
   height: 28px;
 }
 .drop .dleft + .segs {
@@ -2207,7 +2170,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   border-radius: var(--r);
-  border: 2px solid var(--hc);
+  border: var(--stroke-line) solid var(--hc);
   opacity: 0;
   pointer-events: none;
 }
@@ -2218,13 +2181,13 @@ button:disabled {
   color: var(--text);
 }
 .drop.build .dfill {
-  background: repeating-linear-gradient(-45deg, var(--yellow) 0 8px, color-mix(in srgb, var(--yellow), #000 40%) 8px 16px);
+  background: repeating-linear-gradient(-45deg, var(--yellow) 0 8px, color-mix(in srgb, var(--yellow), var(--black) 40%) 8px 16px);
   background-size: 22.627px 22.627px;
   background-position: calc(var(--p) * 4 * 22.627px) 0;
   transform: translateX(calc(((var(--di) + var(--p)) / var(--dl) - 1) * 100%));
 }
 .drop.wind .dfill {
-  background: color-mix(in srgb, var(--yellow), #000 25%);
+  background: color-mix(in srgb, var(--yellow), var(--black) 25%);
   transform: translateX(calc(-1 * (var(--di) + var(--p)) / var(--dl) * 100%));
 }
 .running .drop.on::before {
@@ -2233,19 +2196,16 @@ button:disabled {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--yellow), #fff 45%) 50%, transparent 90%) no-repeat;
+  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--yellow), var(--white) 45%) 50%, transparent 90%) no-repeat;
   background-size: 60% 100%;
   background-position: calc((var(--db) + var(--p)) / 4 * 400% - 150%) 0;
-}
-.drop.on.pending {
-  --hc: var(--bg);
 }
 .drop.pending::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--r);
-  padding: 5px;
+  padding: var(--space-5);
   background: repeating-linear-gradient(-45deg, var(--hc) 0 5px, transparent 5px 10px);
   background-size: 14.142px 14.142px;
   background-position: calc(var(--p) * 8 * 14.142px) 0;
@@ -2273,20 +2233,20 @@ button:disabled {
   height: 56px;
   min-height: var(--hit);
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: var(--space-1);
   touch-action: manipulation;
 }
 .tog.morph .mword {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 15px;
-  font-weight: 700;
+  gap: var(--space-5);
+  font-size: var(--type-15);
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 .tog.morph .ic {
@@ -2294,8 +2254,8 @@ button:disabled {
   height: 18px;
 }
 .tog.morph small {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
 }
@@ -2364,7 +2324,7 @@ button:disabled {
  */
 @media (max-height: 699px) {
   .shell.now .body {
-    padding-top: 4px;
+    padding-top: var(--space-4);
   }
   .shell.now .vibectl {
     margin-bottom: 0;
@@ -2384,7 +2344,7 @@ button:disabled {
     height: 52px;
   }
   .shell.atplay .sec b {
-    font-size: 24px;
+    font-size: var(--type-24);
   }
 }
 
@@ -2415,13 +2375,13 @@ button:disabled {
   gap: var(--group);
 }
 .tablet.landscape .inst {
-  padding-top: 8px;
+  padding-top: var(--space-8);
   /* T1 review M1: the instrument half keeps the 8 px the pads half has under its deck; the 4 px it costs come from
      the gap under the rail (the rail's own bottom edge marks the panel's top). */
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
 }
 .tablet.landscape .inst .body {
-  padding-top: 4px;
+  padding-top: var(--space-4);
 }
 .tablet.portrait .desk {
   flex-direction: column;
@@ -2431,7 +2391,7 @@ button:disabled {
 }
 .tablet.portrait .pads {
   order: 1;
-  border-top: 1px solid var(--line);
+  border-top: var(--stroke-hair) solid var(--line);
 }
 .rail {
   flex: none;
@@ -2453,10 +2413,6 @@ button:disabled {
  * rows, the strip as the grid's column labels, then DROP with Morph and the transport bar side by side. The pads of the
  * playing section draw their notes; motion is the phone's (the band, the hatched frame, the playhead) from one loop.
  */
-.tablet.landscape {
-  --rowhead: clamp(124px, 12vw, 160px);
-  --punch: 56px;
-}
 .tablet.landscape .pads {
   flex: 58 1 0;
 }
@@ -2468,7 +2424,7 @@ button:disabled {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.6fr) minmax(0, 2.6fr) minmax(0, 1.6fr);
 }
 .tablet .hdr .vibectl {
-  margin: 0 0 0 8px;
+  margin: 0 0 0 var(--space-8);
   min-width: 0;
 }
 .tablet .hdr .vibectl .varrow,
@@ -2476,7 +2432,7 @@ button:disabled {
   min-height: var(--hit);
 }
 .tablet .hdr .vibectl .vmain b {
-  font-size: 19px;
+  font-size: var(--type-19);
 }
 .deskpads {
   flex: 1 1 0;
@@ -2501,16 +2457,16 @@ button:disabled {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 3px;
-  padding: 0 10px 0 12px;
-  box-shadow: inset 4px 0 0 var(--c);
+  gap: var(--space-3);
+  padding: 0 var(--space-10) 0 var(--space-12);
+  box-shadow: inset var(--stroke-edge) 0 0 var(--c);
 }
 .rowhead.deskrow b {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: var(--type-17);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--text);
@@ -2519,8 +2475,8 @@ button:disabled {
   color: var(--c);
 }
 .rowhead.deskrow > span {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
 }
@@ -2542,7 +2498,7 @@ button:disabled {
 }
 /* The column a section switch lands on: an outline in the strip's colour until the bar line. */
 .deskgrid .cell.nextcol:not(.pending) {
-  outline: 2px solid var(--teal);
+  outline: var(--stroke-line) solid var(--teal);
   outline-offset: -2px;
 }
 /* T3 (spec 9.5): a pad of the playing section pulses with its instrument's level meter (--m, from the motion loop). */
@@ -2584,7 +2540,7 @@ button:disabled {
   flex: none;
   display: flex;
   gap: var(--gap);
-  padding: var(--gap) var(--pad) 8px;
+  padding: var(--gap) var(--pad) var(--space-8);
 }
 .deck .droprow {
   flex: 1 1 0;
@@ -2597,11 +2553,11 @@ button:disabled {
   height: 52px;
 }
 .deck .drop {
-  gap: 8px;
-  padding: 0 10px;
+  gap: var(--space-8);
+  padding: 0 var(--space-10);
 }
 .deck .drop b {
-  font-size: 22px;
+  font-size: var(--type-22);
 }
 .deck .top {
   padding: 0;
@@ -2616,11 +2572,6 @@ button:disabled {
  * lanes (Simple) or the labelled pad grid (Advanced) in rows of 48 to 64 px, DROP with Morph, the strip (the grid's
  * column labels in Advanced), the transport bar and the rail of seven as the tab bar.
  */
-.tablet.portrait {
-  --rowhead: clamp(124px, 17vw, 160px);
-  --punch: 56px;
-  --dockrow: clamp(48px, 4.7vh, 64px);
-}
 .tablet.portrait .pads.dock {
   flex: none;
 }
@@ -2653,7 +2604,7 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "name word" "blocks blocks";
-  padding: 10px 12px 10px 14px;
+  padding: var(--space-10) var(--space-12) var(--space-10) var(--space-14);
 }
 .tablet.portrait .card .blocks {
   align-self: stretch;
@@ -2666,7 +2617,7 @@ button:disabled {
  * 1 px, "Next bar" at line height 1.1: 33 px, 7 px above and below.
  */
 .dock .nowlist .tile {
-  gap: 1px;
+  gap: var(--space-1);
 }
 .dock .nowlist .tile b {
   line-height: 1;
@@ -2686,14 +2637,11 @@ button:disabled {
  * the Beat page's lane 32 px).
  */
 @media (max-height: 999.98px) {
-  .tablet.portrait {
-    --punch: 48px;
-  }
   .shell.tablet.portrait .sec {
     height: 52px;
   }
   .shell.tablet.portrait .sec b {
-    font-size: 24px;
+    font-size: var(--type-24);
   }
   .tablet.portrait .dock .droprow {
     margin-top: 0;
@@ -2736,8 +2684,8 @@ button:disabled {
   /* The instrument half is a phone's width: five page chips take the phone's narrow form (icon over word). */
   .tablet.landscape .pager.five button {
     flex-direction: column;
-    gap: 1px;
-    font-size: 12px;
+    gap: var(--space-1);
+    font-size: var(--type-12);
   }
   .tablet.landscape .pager.five button .ic {
     width: 15px;
@@ -2803,11 +2751,11 @@ button:disabled {
 }
 .whole .dial {
   min-height: 0;
-  padding: 4px 4px 3px;
+  padding: var(--space-4) var(--space-4) var(--space-3);
 }
 /* A 64 px dial gives its ring every pixel it can, so values like "0.40" fit inside it. */
 .whole .dial label {
-  margin-top: 1px;
+  margin-top: var(--space-1);
 }
 /* T2 review S1: a lead with Pulse on the desk keeps FIT_SLACK to spare: its Notes, Feel and Pulse dials in 62 px rows,
    both effect slots' in 60 px (the Sound dials keep 64 px, so a value such as "2000" fits its ring). */
@@ -2921,16 +2869,16 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px 4px 6px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-6);
   background: var(--card);
   border-radius: var(--r);
 }
 .fader .fval {
   flex: none;
   text-align: center;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--type-15);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -2941,7 +2889,7 @@ button:disabled {
   position: relative;
   overflow: hidden;
   border-radius: var(--r);
-  background: #2c2c34;
+  background: var(--unlit);
   touch-action: none;
 }
 .fader .ffill {
@@ -2970,10 +2918,10 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--space-3);
   min-width: 0;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -3016,17 +2964,17 @@ button:disabled {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--space-1);
 }
 .drumwhole .dvoice {
   flex: 2 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--space-1);
 }
 .drumwhole .dvoice + .dvoice {
-  margin-top: 2px;
+  margin-top: var(--space-2);
 }
 .drumwhole .drow {
   flex: 1 1 0;
@@ -3038,8 +2986,8 @@ button:disabled {
 .drumwhole .drow .cell {
   min-width: 0;
   min-height: var(--hit);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-12);
+  font-weight: var(--weight-bold);
   color: var(--dim);
   border-radius: var(--r);
 }
@@ -3054,10 +3002,10 @@ button:disabled {
   background: var(--card);
 }
 .drumwhole .dvoice.alt .drow .cell:not(.on) {
-  background: #2a2a31;
+  background: var(--unlit-alt);
 }
 .drumwhole .drow .cell.now {
-  box-shadow: inset 0 0 0 2px var(--text);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--text);
 }
 .drumwhole .drow .dials {
   display: contents;
@@ -3067,8 +3015,8 @@ button:disabled {
   min-height: 0;
   flex-direction: row;
   justify-content: flex-start;
-  gap: 5px;
-  padding: 2px 6px 2px 2px;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
 }
 .drumwhole .drow .dial .knob {
   flex: none;
@@ -3097,7 +3045,7 @@ button:disabled {
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  font-size: 17px;
+  font-size: var(--type-17);
 }
 .drumwhole .dright .headrow > .tog {
   flex: 0 0 56px;
@@ -3144,14 +3092,14 @@ button:disabled {
   gap: var(--gap);
 }
 .drumwhole .sends .send {
-  padding: 0 8px;
+  padding: 0 var(--space-8);
 }
 .drumwhole .xy {
   flex: 1 1 0;
   min-height: 96px;
 }
 .drumwhole .dright .headrow {
-  gap: 6px;
+  gap: var(--space-6);
 }
 
 /*
@@ -3165,7 +3113,7 @@ button:disabled {
 /* T2 review E2, S1: a whole panel drawn only to be measured (src/ui/tabs/full.ts) has FIT_SLACK (8 px) less height, so
    a panel is whole only where it fits with that to spare. */
 .body > section[data-probe] {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-8);
 }
 
 /*
@@ -3216,31 +3164,31 @@ button:disabled {
   min-width: 0;
   height: auto;
   min-height: var(--hit);
-  padding: 0 6px;
+  padding: 0 var(--space-6);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  font-size: 15px;
+  gap: var(--space-5);
+  font-size: var(--type-15);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 .tog.punchpad b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 .tog.punchpad.held {
-  box-shadow: inset 0 0 0 2px var(--text);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--text);
 }
 .tog.punchpad.off.held:not(.pending) {
-  box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 2px var(--text);
+  box-shadow: inset var(--stroke-edge) 0 0 var(--c), inset 0 0 0 var(--stroke-line) var(--text);
 }
 .punchslot .tog.punchpad {
   font-size: 13.5px;
-  gap: 3px;
-  padding: 0 4px;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
 }
 .punchslot .tog.punchpad .ic {
   width: 16px;
@@ -3293,17 +3241,17 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 0 4px;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
   color: var(--text);
 }
 .rootsw b {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--type-15);
+  font-weight: var(--weight-bold);
 }
 .rootsw span {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-12);
+  font-weight: var(--weight-semibold);
   color: var(--dim);
 }
 .rootsw.on {
@@ -3326,7 +3274,6 @@ button:disabled {
   gap: var(--gap);
 }
 .drumwhole .xypair .xy {
-  --hd: 30px;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
@@ -3341,17 +3288,17 @@ button:disabled {
   position: fixed;
   inset: 0;
   overflow-y: auto;
-  padding: 12px;
+  padding: var(--space-12);
   background: var(--bg);
   color: var(--text);
   touch-action: pan-y;
 }
 .lab h1,
 .lab h2 {
-  margin: 16px 0 6px;
+  margin: 16px 0 var(--space-6);
 }
 .lab p {
-  margin: 6px 0;
+  margin: var(--space-6) 0;
   line-height: 1.4;
 }
 .lab-note,
@@ -3359,22 +3306,22 @@ button:disabled {
   color: var(--dim);
 }
 .lab-tally {
-  padding: 8px;
-  border: 1px solid var(--line);
+  padding: var(--space-8);
+  border: var(--stroke-hair) solid var(--line);
 }
 .lab-warn {
-  color: #ff8a7a;
+  color: var(--warn);
 }
 .lab-vibe {
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
+  border-top: var(--stroke-hair) solid var(--line);
+  padding-top: var(--space-4);
 }
 .lab-seed {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: 8px 0;
+  gap: var(--space-6);
+  margin: var(--space-8) 0;
 }
 .lab-seed-n {
   width: 100%;
@@ -3382,14 +3329,14 @@ button:disabled {
 }
 .lab-side {
   display: flex;
-  gap: 4px;
+  gap: var(--space-4);
   flex: 1 1 160px;
 }
 .lab-btn {
   flex: 1 1 0;
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid var(--line);
+  border: var(--stroke-hair) solid var(--line);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -3404,8 +3351,8 @@ button:disabled {
 .lab-copy {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0;
+  gap: var(--space-6);
+  margin: var(--space-8) 0;
 }
 .lab-best {
   flex-basis: 100%;
@@ -3414,10 +3361,10 @@ button:disabled {
 .lab-pair {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 8px 0;
-  padding: 8px;
-  border: 1px solid var(--line);
+  gap: var(--space-6);
+  margin: var(--space-8) 0;
+  padding: var(--space-8);
+  border: var(--stroke-hair) solid var(--line);
 }
 .lab-pair .lab-side {
   flex: none;
@@ -3438,7 +3385,7 @@ button:disabled {
 .lab-manual {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-4);
   width: 100%;
 }
 .lab-manual-box {
@@ -3447,14 +3394,14 @@ button:disabled {
   box-sizing: border-box;
   background: transparent;
   color: var(--text);
-  border: 1px solid var(--line);
+  border: var(--stroke-hair) solid var(--line);
   font: inherit;
 }
 .lab-reach-box {
   position: relative;
   height: 60vh;
   min-height: 240px;
-  border: 1px solid var(--line);
+  border: var(--stroke-hair) solid var(--line);
   touch-action: none;
   background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px), var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
@@ -3475,7 +3422,7 @@ button:disabled {
   height: 56px;
   min-height: var(--hit);
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 var(--space-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3486,13 +3433,13 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  font-size: 12.5px;
-  font-weight: 600;
+  gap: var(--space-1);
+  font-size: var(--type-12-5);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 .tog.harm.on .mword {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .tog.harm .ic {
   width: 16px;
@@ -3521,8 +3468,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 0 10px;
+  gap: var(--space-10);
+  padding: 0 var(--space-10);
   border-radius: var(--r);
   background: var(--card);
   white-space: nowrap;
@@ -3531,18 +3478,18 @@ button:disabled {
 .hstrip span {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--space-6);
   min-width: 0;
 }
 .hstrip small {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: var(--type-11-5);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: var(--dim);
 }
 .hstrip b {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--type-16);
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
 }
 .hbeats {
@@ -3560,26 +3507,25 @@ button:disabled {
   width: 56px;
   display: flex;
   flex-direction: column-reverse;
-  gap: 2px;
+  gap: var(--space-2);
 }
 .hstop {
-  --c: var(--teal);
   flex: 1 1 0;
   min-height: 0;
-  padding: 0 2px;
+  padding: 0 var(--space-2);
   border-radius: var(--r);
   background: color-mix(in srgb, var(--card) calc(60% - var(--k) * 15%), var(--c));
   color: var(--text);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-11);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
   overflow: hidden;
   touch-action: manipulation;
 }
 .hstop.on {
-  outline: 2px solid var(--text);
+  outline: var(--stroke-line) solid var(--text);
   outline-offset: -2px;
-  font-weight: 800;
+  font-weight: var(--weight-heavy);
 }
 .hstop.pending {
   background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 9px);
@@ -3635,21 +3581,21 @@ button:disabled {
   min-height: 0;
   display: flex;
   align-items: center;
-  padding: 0 10px;
-  box-shadow: inset 0 1px 0 var(--line);
+  padding: 0 var(--space-10);
+  box-shadow: inset 0 var(--stroke-hair) 0 var(--line);
   background: var(--grid);
 }
 .hlane.wide {
   background: color-mix(in srgb, var(--teal) 22%, var(--bg));
-  box-shadow: inset 0 1px 0 var(--bg);
+  box-shadow: inset 0 var(--stroke-hair) 0 var(--bg);
 }
 .hlane.hit {
   background: var(--teal);
   color: var(--bg);
 }
 .hlane span {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--type-13);
+  font-weight: var(--weight-bold);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -3659,7 +3605,7 @@ button:disabled {
   height: 22px;
   margin: 0 0 -11px -11px;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: var(--stroke-line) solid var(--white);
   pointer-events: none;
 }
 .hchips {
@@ -3669,22 +3615,18 @@ button:disabled {
   gap: var(--gap);
 }
 .hchips .chip {
-  --c: var(--teal);
   min-width: 0;
   height: var(--hit);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 0 2px;
+  font-size: var(--type-13);
+  font-weight: var(--weight-semibold);
+  padding: 0 var(--space-2);
   white-space: nowrap;
 }
 .hchips .chip.on {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .hchips .chip.locked {
   opacity: 0.45;
-}
-.hchips .chip.latch {
-  --c: var(--yellow);
 }
 
 /*
@@ -3694,10 +3636,6 @@ button:disabled {
  * the section columns at most --deskcol, set by deskColumnPx); the harmony pad's lanes take a box of --lanes-h by
  * --lanes-w (deskLanes) in the bottom right corner against the Colour column, under the right thumb. Only the desk.
  */
-.tablet.landscape {
-  --perform: 68px;
-  --punch: var(--perform);
-}
 .tablet.landscape .sec {
   height: var(--perform);
 }
@@ -3706,7 +3644,7 @@ button:disabled {
   height: var(--perform);
 }
 .tablet.landscape .secs .seclabel {
-  padding-left: 10px;
+  padding-left: var(--space-10);
 }
 .tablet.landscape .rowhead.deskrow {
   box-shadow: inset -4px 0 0 var(--c);
@@ -3729,7 +3667,7 @@ button:disabled {
  * the left thumb; the grid, the strip and the deck take the rest, the section columns at most --deskcolp wide.
  */
 .tablet.landscape .pads > .punchslot {
-  margin: 8px var(--pad) calc(var(--group) - 8px);
+  margin: var(--space-8) var(--pad) calc(var(--group) - var(--space-8));
 }
 @media (min-width: 1280px) {
   .tablet.landscape .pads > .padsbody {
@@ -3742,7 +3680,6 @@ button:disabled {
   }
   .tablet.landscape .pads > * {
     grid-column: 2;
-    --deskcol: var(--deskcolp);
   }
   .tablet.landscape .pads > .secs {
     grid-row: 2;
@@ -3755,7 +3692,7 @@ button:disabled {
     grid-row: 1 / 4;
     align-self: end;
     height: auto;
-    margin: 0 0 8px var(--pad);
+    margin: 0 0 var(--space-8) var(--pad);
     grid-template-columns: var(--perform);
     grid-template-rows: repeat(6, var(--perform));
     grid-auto-rows: var(--perform);
@@ -3795,8 +3732,8 @@ button:disabled {
   }
   .tablet.landscape .pads > .punchslot .tog.punchpad {
     flex-direction: column;
-    gap: 2px;
-    padding: 0 2px;
-    font-size: 12px;
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    font-size: var(--type-12);
   }
 }

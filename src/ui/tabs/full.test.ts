@@ -5,7 +5,7 @@ import { DRUM_VOICES, LAYER_MODES, defaultSong, type Song } from "../../engine/i
 import type { Ctx } from "../App.tsx";
 import mixSrc from "./MixTab.tsx?raw";
 import motionSrc from "../motion.ts?raw";
-import styleCss from "../../style.css?raw";
+import { styleCss } from "../css.testkit.ts";
 
 describe("a whole panel takes pages when it overflows (T2, spec 9.1)", () => {
   it("fits when the content is no larger than the body, a pixel of rounding allowed", () => {

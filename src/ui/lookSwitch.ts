@@ -4,6 +4,7 @@
  * it for that visit without storing it. Look 6 sets `data-look="6"` on the root, which scopes every rule of
  * src/look6.css; look 3 (Classic, spec 8.12) is the default until L4 and sets no attribute.
  */
+import "../look6.tokens.css";
 import "../look6.css";
 
 export type Look = 3 | 6;

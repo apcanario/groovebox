@@ -111,6 +111,8 @@ timeout_minutes = 45
 "src/ui/vibes.tsx" = ["play"]
 "src/style.css" = ["pages"]
 "src/look6.css" = ["pages"]
+"src/tokens.css" = ["pages"]
+"src/look6.tokens.css" = ["pages"]
 "src/assets/**" = ["pages"]
 # sound
 "src/engine/audio.ts" = ["sound"]

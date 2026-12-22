@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
-import look6Css from "../look6.css?raw";
+import { look6Css, look6Rules } from "./css.testkit.ts";
 import { currentLook, hashLook } from "./lookSwitch.ts";
 import { DialFace, TICKS11 } from "./components.tsx";
 import type { VNode } from "preact";
@@ -47,16 +47,15 @@ function specTokens(): Map<string, string> {
   return out;
 }
 
-/** The stylesheet split at its token block. */
-const BLOCK = /\/\* tokens: begin \*\/([\s\S]*?)\/\* tokens: end \*\//;
-const block = (): string => BLOCK.exec(look6Css)?.[1] ?? "";
-/** The stylesheet without comments, and without its token block. */
-const outside = (): string => look6Css.replace(BLOCK, "").replace(/\/\*[\s\S]*?\*\//g, "");
+/** The first built block (src/look6.tokens.css): the :root of look 6. */
+const block = (): string => /:root\[data-look="6"\] \{([\s\S]*?)\n\}/.exec(look6Css)?.[1] ?? "";
+/** src/look6.css alone, without comments: no token block, so no colour. */
+const outside = (): string => look6Rules.replace(/\/\*[\s\S]*?\*\//g, "");
 const noComments = (): string => look6Css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 function cssTokens(): Map<string, string> {
   const out = new Map<string, string>();
-  for (const m of block().matchAll(/(--[a-z]+):\s*([^;]+);/g)) out.set(m[1], m[2].trim());
+  for (const m of block().matchAll(/(--[a-z]+):\s*(#[0-9a-f]+);/g)) out.set(m[1], m[2].trim());
   return out;
 }
 
@@ -99,7 +98,7 @@ describe("tokens (spec 8.13)", () => {
       ["--body", "--key", "--win", "--track", "--ink", "--mut", "--wtx", "--wmut", "--wline", "--led", "--coral", "--teal", "--blue", "--purple", "--yellow", "--orange", "--red"].sort(),
     );
   });
-  it("src/look6.css defines exactly the tokens of 8.13 with their values", () => {
+  it("src/look6.tokens.css defines exactly the colour tokens of 8.13 with their values", () => {
     expect(Object.fromEntries(cssTokens())).toEqual(Object.fromEntries(specTokens()));
   });
   it("no colour appears outside the token block: no hex, rgb( or hsl(", () => {

@@ -1,38 +1,8 @@
 /*
  * Look 6 (spec 8.13), built behind the Look switch (L1 to L3). Every rule here sits under [data-look="6"], so look 3
- * (src/style.css, spec 8.12) renders as before while the switch says Classic. The token block below is the only place
- * a colour appears in this file (tested by src/ui/look6.test.ts); every rule after it uses the tokens.
+ * (src/style.css, spec 8.12) renders as before while the switch says Classic. No colour appears in this file (tested by
+ * src/ui/look6.test.ts): the tokens are design/look6/tokens.json, built into src/look6.tokens.css.
  */
-
-/* tokens: begin */
-:root[data-look="6"] {
-  --body: #d0cdc5;
-  --key: #eeebe4;
-  --win: #3c3b37;
-  --track: #c2bfb7;
-  --ink: #2b2a27;
-  --mut: #524f49;
-  --wtx: #e6e3da;
-  --wmut: #b3b0a6;
-  --wline: #4a4944;
-  --led: #b3b0a8;
-  --coral: #e27a5e;
-  --teal: #66ad97;
-  --blue: #7aa2cc;
-  --purple: #a48fd0;
-  --yellow: #e2b04a;
-  --orange: #e67d45;
-  --red: #c9503f;
-}
-/* tokens: end */
-
-/* The one radius (spec 8.13, Shapes) and the spacing it names. Slices b and c use these. */
-:root[data-look="6"] {
-  --r6: 8px;
-  --side6: 14px;
-  --gap6: 6px;
-  --group6: 12px;
-}
 
 /*
  * The name clash: in look 3 `--body` is the typeface (src/style.css, `html, body { font-family: var(--body) }`); in
@@ -46,25 +16,6 @@
 /* ======================================================================================================================
  * Slice b: the shared parts (spec 8.13). Every selector below starts at :root[data-look="6"]; look 3 is untouched.
  * ==================================================================================================================== */
-
-/*
- * The look-3 tokens style.css's rules read, pointed at look 6's, so a part this file does not restyle still lands on
- * look 6's grounds: the old dark card becomes a key, the old page the body, the old text ink. The one radius and the
- * spacing of 8.13 replace 8.12's (3 px; tiles 2 px apart; groups 10 px; a 12 px side margin).
- */
-:root[data-look="6"] {
-  --bg: var(--body);
-  --card: var(--key);
-  --line: var(--track);
-  --grid: var(--wline);
-  --text: var(--ink);
-  --dim: var(--mut);
-  --mute: var(--led);
-  --r: var(--r6);
-  --gap: var(--gap6);
-  --group: var(--group6);
-  --pad: var(--side6);
-}
 
 /* ---- key: it can be pressed. Light key, ink text; no shadow, no edge. ---- */
 :root[data-look="6"] .btn,
@@ -90,18 +41,18 @@
 :root[data-look="6"] .chip.on,
 :root[data-look="6"] .mode.on {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 /* A page chip or a segment belongs to its tab: the instrument's colour there, teal (On) where the tab has none. */
 :root[data-look="6"] .seg button.on {
   background: var(--chip, var(--teal));
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 /* 8.12's yellow inset line on a button (editing; the songs sheet's open song) as an inset outline, never a shadow. */
 :root[data-look="6"] .btn.on {
   box-shadow: none;
-  outline: 2px solid var(--yellow);
+  outline: var(--stroke-line) solid var(--yellow);
   outline-offset: -2px;
 }
 /* The two-way switch's chosen side is a key, not an editing line (it is a .btn.on too). */
@@ -110,9 +61,6 @@
 }
 /* An instrument's On switch: teal for On (8.13, States), not the instrument's colour. A solid fill: the wipe is slice c's. */
 /* Slice c (motion): the teal rides on --c, so the On fill arrives with style.css's quick wipe, in teal (case 9). */
-:root[data-look="6"] .tog[data-toggle] {
-  --c: var(--teal) !important;
-}
 /* No travelling band: look 6 has no gradient but the hatch and the dot grid (8.13, Motion replaces 8.12's band). */
 :root[data-look="6"].running .sec.playing:not(.pending)::before,
 :root[data-look="6"].running .tile.on:not(.pending)::before,
@@ -141,13 +89,13 @@
 :root[data-look="6"] .seg.two button {
   background: var(--track);
   color: var(--mut);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .modesw .btn.on,
 :root[data-look="6"] .seg.two button.on {
   background: var(--key);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 /* ---- next bar: 8.12's hatched frame in the colour (style.css draws it) around a key-coloured centre; no ring ---- */
@@ -172,7 +120,7 @@
 /* ---- LED: round; off is --led, lit is ink (DROP's four bar segments) ---- */
 :root[data-look="6"] .drop .segs {
   align-items: center;
-  gap: 6px;
+  gap: var(--space-6);
 }
 :root[data-look="6"] .drop .segs i {
   width: 10px;
@@ -239,7 +187,7 @@
   background: none;
   min-height: var(--hit);
   min-width: var(--hit);
-  padding: 2px 2px 4px;
+  padding: var(--space-2) var(--space-2) var(--space-4);
   color: var(--ink);
 }
 :root[data-look="6"] .dial .knob {
@@ -264,14 +212,14 @@
   inset: auto;
   flex: none;
   max-width: 100%;
-  margin-top: 2px;
-  font-size: 17px;
-  font-weight: 700;
+  margin-top: var(--space-2);
+  font-size: var(--type-17);
+  font-weight: var(--weight-bold);
   letter-spacing: -0.02em;
   line-height: 1.35;
 }
 :root[data-look="6"] .dial label {
-  margin-top: 1px;
+  margin-top: var(--space-1);
   color: var(--mut);
 }
 :root[data-look="6"] .dial.dim .val {
@@ -368,7 +316,7 @@
 }
 :root[data-look="6"] .drop b {
   letter-spacing: 0;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .sec b,
 :root[data-look="6"] .dial .val,
@@ -397,11 +345,11 @@
 :root[data-look="6"] .vibectl .vmain.pending {
   background: var(--win);
   color: var(--wtx);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .vibectl .vmain b {
   color: var(--wtx);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .vibectl .vmain > span,
 :root[data-look="6"] .vibectl .vmain.pending > span {
@@ -427,7 +375,7 @@
 }
 :root[data-look="6"] .sec.edit:not(.pending) {
   box-shadow: none;
-  outline: 2px solid var(--yellow);
+  outline: var(--stroke-line) solid var(--yellow);
   outline-offset: -2px;
 }
 :root[data-look="6"] .sec {
@@ -505,7 +453,7 @@
   color: var(--wmut);
 }
 :root[data-look="6"] .beats {
-  gap: 8px;
+  gap: var(--space-8);
 }
 :root[data-look="6"] .beats i {
   width: 10px;
@@ -605,8 +553,6 @@
 /* ---- DROP: orange, ink; four round LEDs, off --led, lit ink. In the build the key fills from the left with a marching
  * orange hatch and the LEDs light one per bar; on wind-down the orange drains. No ring, no travelling band. ---- */
 :root[data-look="6"] .drop {
-  --c: var(--orange);
-  --hc: var(--orange);
   background: var(--orange);
   color: var(--ink);
 }
@@ -615,9 +561,6 @@
 :root[data-look="6"] .drop.off.pending {
   background: var(--key);
   color: var(--ink);
-}
-:root[data-look="6"] .drop.on.pending {
-  --hc: var(--ink);
 }
 :root[data-look="6"] .drop.build .dfill {
   background: repeating-linear-gradient(-45deg, var(--orange) 0 8px, transparent 8px 16px);
@@ -631,12 +574,6 @@
   display: none;
 }
 
-/* ---- Morph and Harmony: keys; on, filled teal (On), ink ---- */
-:root[data-look="6"] .tog.morph,
-:root[data-look="6"] .tog.harm {
-  --c: var(--teal);
-}
-
 /* ---- Play, Advanced: row heads are keys; a cell on is its colour, off a key. The playing column: a 3 px teal bar on
  * each cell's top edge; its heading (the strip's tile) filled teal. ---- */
 :root[data-look="6"] .rowhead {
@@ -645,12 +582,12 @@
   /* C71 M5: "layer 2" touched the block's right edge at 412 (13 px 700). The names 600 as on Simple Play (8.13, Type),
    * 12.5 px (look 3's size for "layer 2" there), the icon 6 px from the left and 4 px from the name: each name ends
    * 8 px or more from the right edge. */
-  font-weight: 600;
-  padding-left: 6px;
-  gap: 4px;
+  font-weight: var(--weight-semibold);
+  padding-left: var(--space-6);
+  gap: var(--space-4);
 }
 :root[data-look="6"] .grid .rowhead span {
-  font-size: 12.5px;
+  font-size: var(--type-12-5);
 }
 :root[data-look="6"] .cell.live {
   position: relative;
@@ -690,7 +627,7 @@
  * as look 3), so PLAY_PLACE's band (header box to the tab's content) stays 8 px; the header's top margin gives the
  * 4 px (8.12: 8 px), so the tab body starts where look 3's does (review E2). */
 :root[data-look="6"] .shell:not(.tablet) .body {
-  padding-top: 8px;
+  padding-top: var(--space-8);
 }
 :root[data-look="6"] .shell:not(.tablet) .top {
   padding-top: var(--group6);
@@ -708,18 +645,18 @@
   background: var(--key);
 }
 :root[data-look="6"] .shell:not(.tablet) .hdr {
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 /* Play: the 12 px from the lanes, the grid or the harmony pad to DROP is 2 px of that block's own box and 10 px of
  * margin and gap, so PLAY_PLACE measures 10 (look 3: 10) and what they draw stands 12 px from DROP (review E2). */
 :root[data-look="6"] .shell:not(.tablet) .playtab .grid,
 :root[data-look="6"] .shell:not(.tablet) .playtab .nowlist,
 :root[data-look="6"] .shell:not(.tablet) .playtab .hpad {
-  padding-bottom: 2px;
+  padding-bottom: var(--space-2);
 }
 :root[data-look="6"] .shell:not(.tablet) .droprow {
-  margin-top: calc(var(--group6) - var(--gap6) - 2px);
+  margin-top: calc(var(--group6) - var(--gap6) - var(--space-2));
 }
 /* Advanced Layer on a phone: the XY pad (a window, not a key) gives the 8.13 gaps their room: 96 px at least, as the
  * Lead pages already have in look 3 (review E1). */
@@ -752,7 +689,6 @@
   text-transform: none;
 }
 
-
 /* ======================================================================================================================
  * L1b slice a (Pedro's H13 notes 1 to 8 and 19; docs/reviews/L1b.md): the header, the layer controls and the dials
  * fixed against the v6 reference images, which win over 8.12's weight table and any 8.13 line they contradict.
@@ -764,7 +700,7 @@
 :root[data-look="6"] .chip,
 :root[data-look="6"] .mode,
 :root[data-look="6"] .seg button {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 /* ---- header (notes 1 to 3): the grv wordmark at the left, keys at 14 px medium, the Songs key with its list icon,
@@ -774,25 +710,25 @@
 }
 :root[data-look="6"] .hdr .wordmark {
   align-self: center;
-  margin-right: 8px;
+  margin-right: var(--space-8);
   font-size: 23px;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.04em;
   line-height: 1;
   color: var(--ink);
 }
 :root[data-look="6"] .shell:not(.tablet) .hdr .btn {
-  gap: 5px;
-  padding: 0 6px;
-  font-size: 14px;
-  font-weight: 500;
+  gap: var(--space-5);
+  padding: 0 var(--space-6);
+  font-size: var(--type-14);
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .shell:not(.tablet) .modesw .btn {
-  padding: 0 4px;
-  font-weight: 400;
+  padding: 0 var(--space-4);
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .shell:not(.tablet) .modesw .btn.on {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .hdr .ic {
   width: 18px;
@@ -803,20 +739,20 @@
 
 /* ---- the layer title row (note 4): the name larger, 600; "section B" beside it in regular grey ---- */
 :root[data-look="6"] .head {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .head em .nm {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--type-20);
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
 }
 :root[data-look="6"] .head .sub {
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--type-14);
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   color: var(--mut);
   text-transform: none;
-  margin-top: 3px;
+  margin-top: var(--space-3);
 }
 
 /* ---- mode and style chips (note 5): medium, the chosen 700; the icons 18 px line icons in ink ---- */
@@ -830,7 +766,7 @@
  * its label 700 in ink and a short orange marker on the hairline under it. Phone only. ---- */
 :root[data-look="6"] .shell:not(.tablet) .pager {
   gap: 0;
-  border-bottom: 1px solid var(--led);
+  border-bottom: var(--stroke-hair) solid var(--led);
   margin-left: 0;
   margin-right: 0;
 }
@@ -838,16 +774,16 @@
 :root[data-look="6"] .shell:not(.tablet) .pager button.on {
   position: relative;
   flex-direction: row;
-  gap: 6px;
-  padding: 0 2px;
+  gap: var(--space-6);
+  padding: 0 var(--space-2);
   background: none;
   color: var(--mut);
-  font-size: 15px;
-  font-weight: 400;
+  font-size: var(--type-15);
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .shell:not(.tablet) .pager button.on {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .shell:not(.tablet) .pager button .ic {
   width: 16px;
@@ -870,8 +806,8 @@
  * before. */
 :root[data-look="6"] .shell:not(.tablet) .pager.six button {
   flex-direction: column;
-  gap: 1px;
-  font-size: 13px;
+  gap: var(--space-1);
+  font-size: var(--type-13);
 }
 :root[data-look="6"] .shell:not(.tablet) .pager.six button .ic {
   width: 14px;
@@ -879,13 +815,13 @@
 }
 /* Five tabs on a narrower phone: the words and gap shrink with the width (15 px at 412), so each keeps its padding. */
 :root[data-look="6"] .shell:not(.tablet) .pager.five button {
-  gap: min(6px, 1.2vw);
+  gap: min(var(--space-6), 1.2vw);
   font-size: min(15px, 3.6vw);
 }
 :root[data-look="6"] .shell:not(.tablet) .pager.many button {
   flex-direction: column;
-  gap: 1px;
-  font-size: 12px;
+  gap: var(--space-1);
+  font-size: var(--type-12);
 }
 
 /* ---- windows (note 7): notes, beat lines and playhead in a box inset from the edges (lanes.tsx Inset); notes are
@@ -938,13 +874,13 @@
   stroke-linecap: round;
 }
 :root[data-look="6"] .dial .val {
-  font-weight: 500;
-  font-size: 17px;
+  font-weight: var(--weight-medium);
+  font-size: var(--type-17);
   /* DM Sans's line box is 1.302 em: under that the text passes the edge of its box (shots.py, slice b) */
   line-height: 1.31;
 }
 :root[data-look="6"] .dial label {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 /* ---- the Sound page's own heading repeats the sub-tab shown above it (C71 M1); the reference has none ---- */
@@ -960,10 +896,6 @@
 /* ---- XY pad (notes 9, 10): a dot grid clearly seen (13 px pitch, about 26 at 2x), 1 px grey hairline crosshairs, an
  * orange dot of 38 px; the axis names regular --wmut at the left corners, the value at the bottom right, no backing.
  * The pad takes the room the dial block leaves (the layout rules below). ---- */
-:root[data-look="6"] .xy {
-  --hd: 38px;
-  --dotc: color-mix(in srgb, var(--wline) 72%, var(--wmut) 28%);
-}
 /* The grid itself is the pad's own pattern (components.tsx XYPad: 13 px pitch in look 6, 20 in look 3). */
 :root[data-look="6"] .xy .dots {
   fill: var(--dotc);
@@ -977,9 +909,9 @@
 :root[data-look="6"] .xy .rv {
   /* the window's own colour behind the words, so the dot never hides them (bundle 10 S1); unseen on the window */
   background: color-mix(in srgb, var(--win) 85%, transparent);
-  padding: 1px 3px;
-  font-size: 13px;
-  font-weight: 400;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--type-13);
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   line-height: 1.2;
 }
@@ -998,7 +930,7 @@
   top: auto;
   bottom: 10px;
   right: 12px;
-  font-size: 14px;
+  font-size: var(--type-14);
   color: var(--wtx);
 }
 
@@ -1007,10 +939,10 @@
 :root[data-look="6"] .send {
   background: none;
   overflow: visible;
-  gap: 10px;
-  padding: 0 2px;
-  font-size: 14px;
-  font-weight: 400;
+  gap: var(--space-10);
+  padding: 0 var(--space-2);
+  font-size: var(--type-14);
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   color: var(--ink);
 }
@@ -1034,8 +966,8 @@
   flex: none;
   min-width: 2ch;
   text-align: right;
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--type-14);
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .send .fill,
 :root[data-look="6"] .layertab .send .fill {
@@ -1048,32 +980,32 @@
   right: -8px;
   width: 16px;
   box-sizing: border-box;
-  border: 1px solid var(--led);
+  border: var(--stroke-hair) solid var(--led);
   border-radius: var(--r6);
 }
 
 /* ---- section strip (note 12): harmony's icon above its word; labels regular, the section letters bold ---- */
 :root[data-look="6"] .sec span,
 :root[data-look="6"] .sec.playing span {
-  font-size: 11px;
-  font-weight: 400;
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
 }
 :root[data-look="6"] .sec b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.01em;
 }
 :root[data-look="6"] .tog.harm .mword {
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 400;
+  gap: var(--space-4);
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .tog.harm .mword b {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .tog.harm.on .mword,
 :root[data-look="6"] .tog.harm.on .mword b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .tog.harm .ic {
   width: 20px;
@@ -1084,12 +1016,12 @@
  * four bigger beat lights, the off ones dim graphite ---- */
 :root[data-look="6"] .pill {
   display: block;
-  padding: 0 clamp(6px, calc(100vw - 404px), 8px);
+  padding: 0 clamp(var(--space-6), calc(100vw - 404px), var(--space-8));
   line-height: 52px;
   text-wrap-mode: nowrap;
 }
 :root[data-look="6"] .pill span {
-  margin-left: 5px;
+  margin-left: var(--space-5);
 }
 :root[data-look="6"] .pill b {
   display: inline-block;
@@ -1102,13 +1034,13 @@
 }
 :root[data-look="6"] .pill b {
   font-size: clamp(18px, calc(100vw * 0.0485), 20px);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   letter-spacing: -0.01em;
   line-height: 1;
 }
 :root[data-look="6"] .pill span {
-  font-size: 11px;
-  font-weight: 400;
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   line-height: 1;
 }
@@ -1117,11 +1049,11 @@
 }
 :root[data-look="6"] .beats {
   /* Fluid, so the three readouts fit the window on every phone: 88 px with 12 px padding at 412, 48 at 360. */
-  gap: clamp(4px, calc((100vw - 360px) / 16 + 4px), 7px);
+  gap: clamp(var(--space-4), calc((100vw - 360px) / 16 + var(--space-4)), 7px);
   min-width: clamp(48px, calc(100vw - 324px), 88px);
   justify-content: flex-end;
   /* 8 px at least, so no light is cut by the window's edge at 390 px (L1b review S2) */
-  padding-right: clamp(8px, calc((100vw - 400px) + 8px), 12px);
+  padding-right: clamp(var(--space-8), calc((100vw - 400px) + var(--space-8)), var(--space-12));
 }
 :root[data-look="6"] .beats i {
   width: clamp(9px, calc((100vw - 360px) / 17 + 9px), 12px);
@@ -1140,19 +1072,19 @@
  * the filled outline down to about weight 300); labels regular, the tab shown bold; the orange marker on the hairline ---- */
 :root[data-look="6"] .tabs {
   background: var(--body);
-  border-top: 1px solid var(--led);
+  border-top: var(--stroke-hair) solid var(--led);
 }
 :root[data-look="6"] .tab,
 :root[data-look="6"] .tab.on {
   background: var(--body);
 }
 :root[data-look="6"] .tab {
-  font-size: 11px;
-  font-weight: 400;
-  gap: 6px;
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
+  gap: var(--space-6);
 }
 :root[data-look="6"] .tab.on {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .tab .ic {
   width: 22px;
@@ -1180,14 +1112,14 @@
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-content: center;
-  column-gap: 12px;
-  row-gap: 2px;
+  column-gap: var(--space-12);
+  row-gap: var(--space-2);
   padding-left: 22px;
 }
 :root[data-look="6"] .tile.now-tile b {
   display: contents;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--type-16);
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .tile.now-tile b .ic {
   grid-row: 1 / span 2;
@@ -1199,16 +1131,16 @@
 :root[data-look="6"] .tile.now-tile b .nm {
   grid-row: 1;
   grid-column: 2;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--type-16);
+  font-weight: var(--weight-semibold);
   line-height: 1.2;
   min-width: 0;
 }
 :root[data-look="6"] .tile.now-tile > span {
   grid-row: 2;
   grid-column: 2;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--type-12);
+  font-weight: var(--weight-regular);
   line-height: 1.2;
   letter-spacing: 0;
   min-width: 0;
@@ -1227,7 +1159,7 @@
 
 /* ---- DROP (note 18): its four LEDs dark orange on the orange (lit ink); the double chevron bigger ---- */
 :root[data-look="6"] .drop .segs {
-  gap: 6px;
+  gap: var(--space-6);
 }
 :root[data-look="6"] .drop .segs i {
   width: 9px;
@@ -1251,14 +1183,14 @@
   stroke-width: 14px;
 }
 :root[data-look="6"] .drop b {
-  font-size: 22px;
+  font-size: var(--type-22);
 }
 
 /* ---- the two-way switch (slice a's F3): the chosen side a key inset 4 px in the recess, drawn by a clear 4 px border
  * (the button's box, and so its 48 px, is unchanged; only the key's paint is inset) ---- */
 :root[data-look="6"] .modesw .btn.on,
 :root[data-look="6"] .seg.two button.on {
-  border: 4px solid transparent;
+  border: var(--stroke-edge) solid transparent;
   background-clip: padding-box;
   border-radius: var(--r6);
 }
@@ -1274,9 +1206,9 @@
   grid-template-rows: auto auto;
   justify-content: start;
   align-content: center;
-  column-gap: 8px;
-  row-gap: 1px;
-  padding: 0 14px 0 12px;
+  column-gap: var(--space-8);
+  row-gap: var(--space-1);
+  padding: 0 var(--space-14) 0 var(--space-12);
   position: relative;
 }
 :root[data-look="6"] .tog.morph .mword {
@@ -1292,22 +1224,22 @@
 :root[data-look="6"] .tog.morph b {
   grid-row: 1;
   grid-column: 2;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--type-15);
+  font-weight: var(--weight-medium);
   line-height: 1.2;
 }
 :root[data-look="6"] .tog.morph small {
   grid-row: 2;
   grid-column: 2;
   justify-self: start;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--type-12);
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   line-height: 1.2;
   color: var(--mut);
 }
 :root[data-look="6"] .tog.morph.on b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .tog.morph.on small {
   color: var(--ink);
@@ -1339,14 +1271,14 @@
   grid-auto-rows: minmax(64px, 88px);
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial {
-  padding: 0 2px 1px;
+  padding: 0 var(--space-2) var(--space-1);
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial .knob {
   max-height: 51px;
 }
 :root[data-look="6"] .shell:not(.tablet) .insttab .dial .val {
   margin-top: 0;
-  font-size: 14px;
+  font-size: var(--type-14);
   /* the value's line box at 15 px: under 1.4 the text passes its box's edge (shots.py --look 6) */
   line-height: 1.4;
 }
@@ -1369,7 +1301,7 @@
 }
 /* The sub-tab row stands the 12 px group gap under the pattern window (6 px gap and 6 px margin; was 14). */
 :root[data-look="6"] .shell:not(.tablet) .layertab .pager {
-  margin-top: 6px;
+  margin-top: var(--space-6);
 }
 /* The Layer title: when the name and "section B" do not fit beside back and new idea, "section B" drops under the
  * name rather than being cut (E3). */
@@ -1393,8 +1325,8 @@
  * case, its icon in the instrument's colour. The colour comes inline on the <em>, so it is overridden. ---- */
 :root[data-look="6"] .chordtab.simple .head em {
   color: var(--ink) !important;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--type-20);
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
   text-transform: lowercase;
 }
@@ -1405,7 +1337,7 @@
  * under 4.5 to 1). */
 :root[data-look="6"] .btn.cvibe.borrowed {
   box-shadow: none;
-  outline: 2px solid var(--yellow);
+  outline: var(--stroke-line) solid var(--yellow);
   outline-offset: -2px;
   color: var(--ink);
 }
@@ -1418,14 +1350,14 @@
   color: var(--ink);
 }
 :root[data-look="6"] .card.playing:not(.pending) b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .tile.card b {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .card small {
   color: var(--ink);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   text-transform: lowercase;
 }
 
@@ -1440,7 +1372,7 @@
 :root[data-look="6"] .degree span {
   color: var(--mut);
   opacity: 1;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .step.on {
   background: var(--yellow);
@@ -1452,10 +1384,10 @@
 }
 :root[data-look="6"] .degree b,
 :root[data-look="6"] .step b {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 :root[data-look="6"] .step.on b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .chordtab .note {
   color: var(--mut);
@@ -1487,7 +1419,7 @@
 /* The sub-tab row stands the 12 px group gap under the pattern window, as on the Layer tabs (L1b fixer); where the
  * tab is roomy (look 3 gives it 8 px there; on a short phone none, and none is added). */
 :root[data-look="6"] .shell:not(.tablet) .insttab.roomy .pager {
-  margin-top: 6px;
+  margin-top: var(--space-6);
 }
 
 /* ==== L2 slice b: Mix, the sheets and pickers, the harmony pad, the Advanced Play grid ==== */
@@ -1505,14 +1437,14 @@
   min-width: 0;
   border-radius: var(--r6);
   color: var(--mut);
-  font-size: 13px;
-  font-weight: 400;
+  font-size: var(--type-13);
+  font-weight: var(--weight-regular);
   line-height: 1;
 }
 :root[data-look="6"] .colhead.live {
   background: var(--teal);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .shell.tablet .colhead {
   display: none;
@@ -1531,17 +1463,17 @@
 }
 :root[data-look="6"] .hstrip small {
   color: var(--wmut);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
 }
 :root[data-look="6"] .hstrip b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: 0;
 }
 :root[data-look="6"] .hlane {
   background: var(--win);
   box-shadow: none;
-  border-top: 1px solid var(--wline);
+  border-top: var(--stroke-hair) solid var(--wline);
 }
 :root[data-look="6"] .hlane.wide {
   background: color-mix(in srgb, var(--teal) 22%, var(--win));
@@ -1552,7 +1484,7 @@
   color: var(--ink);
 }
 :root[data-look="6"] .hlane span {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .hdot {
   border-color: var(--wtx);
@@ -1560,12 +1492,12 @@
 :root[data-look="6"] .hstop:not(:disabled) {
   background-color: var(--key);
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .hstop.on:not(:disabled) {
   background-color: var(--teal);
   outline: none;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 /* L3 fixer (review S4, case U1): a colour stop the vibe does not fill is not drawn. As a wordless disabled key it said
  * it could not be pressed but not what it was; look 3 drew it dark on dark, unseen. Its box keeps its place and size,
@@ -1574,10 +1506,10 @@
   visibility: hidden;
 }
 :root[data-look="6"] .hchips .chip {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .hchips .chip.on {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .hchips .chip.locked {
   opacity: 1;
@@ -1591,26 +1523,21 @@
 }
 :root[data-look="6"] .meter > span {
   color: var(--wmut);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   text-transform: lowercase;
 }
 :root[data-look="6"] .meter > b {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .meter .pk {
   background: var(--orange);
-}
-/* Mix, Morph page: the five switches are On switches, so teal for On (8.13, States), as Morph on Play; not Layer 1's
- * purple. */
-:root[data-look="6"] .morphthings .tog {
-  --c: var(--teal) !important;
 }
 /* The borrowing picker's "This jam's vibe": a key with ink text; its small line --mut (teal text on a key is under
  * 4.5 to 1). Look 3's teal inset line kept (case B2). */
 :root[data-look="6"] .btn.vcont small {
   color: var(--mut);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 /* The Songs sheet: the song open is the chosen one of the list (8.13, States: chosen is filled), in yellow, the colour
  * look 3 marks it with (8.12's editing line); ink, 700; its date ink. Case B3. */
@@ -1618,7 +1545,7 @@
   outline: none;
   background: var(--yellow);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .btn.song.on small {
   color: var(--ink);
@@ -1634,7 +1561,7 @@
 }
 :root[data-look="6"] .vline {
   color: var(--mut);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 /* ---- C71 E1 (bundle 22 player): at 360 x 640 (not a phone target, D6) Simple Play's DROP row covered layer 2. Under
@@ -1643,16 +1570,16 @@
  * every tab (so the frame does not move between tabs). The lanes keep 48 px. Case B5. ---- */
 @media (max-height: 699px) {
   :root[data-look="6"] .shell.now:not(.tablet) .body {
-    padding-top: 4px;
+    padding-top: var(--space-4);
   }
   :root[data-look="6"] .shell.now:not(.tablet) .vibectl {
     margin-bottom: 0;
   }
   :root[data-look="6"] .shell.now:not(.tablet) .playtab {
-    gap: 2px;
+    gap: var(--space-2);
   }
   :root[data-look="6"] .shell.atplay:not(.tablet) .playtab .nowlist {
-    gap: 2px;
+    gap: var(--space-2);
     padding-bottom: 0;
   }
   :root[data-look="6"] .shell.atplay:not(.tablet) .droprow {
@@ -1671,9 +1598,6 @@
 /* ---- L2 slice c (states and motion, 8.13 States and Motion) ---- */
 /* Morph on is teal (8.13: teal for On; L1's Morph and Harmony rule). Morph's markup sets --c to purple inline, so the
  * look-6 value needs !important, as the On switch's (.tog[data-toggle]) does. */
-:root[data-look="6"] .tog.morph {
-  --c: var(--teal) !important;
-}
 /* Motion off (the Still switch or reduce-motion): the DROP's fill steps once a bar, with its LEDs, and does not creep
  * with the playhead. The build shows the bars begun (half at the first of two), the wind-down the bars left. */
 :root[data-look="6"].still .drop.build .dfill {
@@ -1706,7 +1630,7 @@
 :root[data-look="6"] .cell.live::after,
 :root[data-look="6"] .cell.live.pending::after {
   box-sizing: content-box;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: var(--stroke-hair) solid var(--ink);
 }
 
 /* ---- L2 fixer (review S3): the master meter's words sit on the window, never on the teal fill (8.13: text on a colour
@@ -1721,19 +1645,19 @@
  * 700 when chosen (8.13, Type); the family edge a 4 px border in the vibe's colour, not an inset shadow (8.13: no
  * shadow). ---- */
 :root[data-look="6"] .vibe {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   letter-spacing: 0;
   box-shadow: none;
-  border-left: 4px solid var(--c);
-  padding-left: 12px;
+  border-left: var(--stroke-edge) solid var(--c);
+  padding-left: var(--space-12);
 }
 :root[data-look="6"] .vibe.on {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 /* ---- L2 fixer (review M2): a sheet's title is 600, as the Layer tab's name (8.13, Type); its words as written. ---- */
 :root[data-look="6"] .sheet h2 {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 /* ---- L2 fixer (review S5): on Mix the master meter (a window) and the sub-tab row are two groups: 12 px of body
@@ -1823,12 +1747,12 @@
   width: 4px;
 }
 :root[data-look="6"] .rowhead.deskrow b {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   letter-spacing: 0;
   color: var(--ink);
 }
 :root[data-look="6"] .rowhead.deskrow > span {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
   color: var(--mut);
 }
@@ -1836,35 +1760,24 @@
  * the other 400, as the phone's. The wordmark is not added: it would move the header's keys (case T1 in
  * docs/reviews/L3.md). */
 :root[data-look="6"] .shell.tablet .hdr .btn {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--type-14);
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .shell.tablet .modesw .btn {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"] .shell.tablet .modesw .btn.on {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 /* The desk strip's word "sections": a small label on the body (8.13, Type: secondary text 400, lower case, --mut). */
 :root[data-look="6"] .tablet .secs .seclabel {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   text-transform: lowercase;
   color: var(--mut);
 }
-/* A whole panel on a tablet (spec 9.2, 9.3; T2's PAGELESS sizes) keeps look 3's spacing inside it, keys 2 px apart and
- * groups 10 px, and so does the dock's pad grid and its group gaps: at 8.13's 6 and 12 px the Layer panels at
- * 1280 x 800 and Bass, Synth and Mix on the dock at 800 x 1280 no longer fit and fall to pages, which would change what
- * the panel does (a reskin changes no behaviour). Case W1 in docs/reviews/L3.md, carried for Pedro at H14. */
-:root[data-look="6"] .shell.tablet .inst [data-whole] {
-  --gap: 2px;
-  --group: 10px;
-}
-:root[data-look="6"] .tablet.portrait .pads.dock {
-  --group: 10px;
-}
 :root[data-look="6"] .tablet.portrait .dock .deskgrid,
 :root[data-look="6"] .tablet.portrait .dock .nowlist {
-  gap: 2px;
+  gap: var(--space-2);
 }
 /* The whole Drums panel on the desk (T2, spec 9.2). Its steps are keys in both voices of a pair: look 3 draws every
  * other voice on a darker ground, which in look 6 would be a window (8.13: a key is --key). The voices stay apart by
@@ -1895,7 +1808,7 @@
   pointer-events: none;
 }
 :root[data-look="6"] .drumwhole .drow .cell {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--mut);
 }
 :root[data-look="6"] .drumwhole .drow .cell.beat:not(.on),
@@ -1907,9 +1820,9 @@
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-content: center;
-  column-gap: 4px;
+  column-gap: var(--space-4);
   row-gap: 0;
-  padding: 2px 2px 2px 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
 }
 :root[data-look="6"] .drumwhole .drow .dial .knob {
   grid-row: 1 / span 2;
@@ -1922,14 +1835,14 @@
   grid-row: 1;
   grid-column: 2;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--type-15);
   text-align: left;
 }
 :root[data-look="6"] .drumwhole .drow .dial label {
   grid-row: 2;
   grid-column: 2;
   margin: 0;
-  font-size: 11px;
+  font-size: var(--type-11);
   line-height: 1.31;
 }
 /* The desk's Drums column is 150 px: each send is 74 px, too narrow for the slider's label, recess and value in one
@@ -1939,10 +1852,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 8px;
   align-content: center;
-  row-gap: 10px;
-  column-gap: 4px;
-  padding: 0 8px;
-  font-size: 12px;
+  row-gap: var(--space-10);
+  column-gap: var(--space-4);
+  padding: 0 var(--space-8);
+  font-size: var(--type-12);
 }
 :root[data-look="6"] .drumwhole .sends .send span {
   grid-row: 1;
@@ -1951,7 +1864,7 @@
 :root[data-look="6"] .drumwhole .sends .send b {
   grid-row: 1;
   grid-column: 2;
-  font-size: 12px;
+  font-size: var(--type-12);
 }
 :root[data-look="6"] .drumwhole .sends .send .trk {
   grid-row: 2;
@@ -1995,51 +1908,37 @@
   top: 30px;
   bottom: auto;
 }
-/* L3 slice b (P1, E2): the desk's two Drums XY pads are 74 px wide. 8.13's 38 px dot was over half the kick quadrant's
- * short side (bundle 10 S1: at most half), so here it keeps look 3's 30 px; and the readout starts 30 px down, clear of
- * the top name on its backing (12 to 29 px), as look 3 keeps it clear (case X1 in docs/reviews/L3.md). */
-:root[data-look="6"] .drumwhole .xy {
-  --hd: 30px;
-}
 /* Morph in the desk's deck is 88 px wide: "morph" at 700 (on) did not fit beside its icon at the phone's padding. The
  * padding and the gap come down and the word is 14 px, so it fits; its order (icon, word over on or off) is the
  * phone's. */
 :root[data-look="6"] .tablet.landscape .deck .tog.morph {
-  padding: 0 6px 0 8px;
-  column-gap: 6px;
+  padding: 0 var(--space-6) 0 var(--space-8);
+  column-gap: var(--space-6);
 }
 :root[data-look="6"] .tablet.landscape .deck .tog.morph b {
-  font-size: 14px;
+  font-size: var(--type-14);
 }
 /* The dock's strip stays under the grid's columns (spec 9.3): its tiles 2 px apart, as the grid's (W1), in Advanced only;
  * in Simple there is no grid over it and its tiles are 6 px apart (L3 fixer, review S2). */
 :root[data-look="6"] .tablet.portrait .dock:has(.deskgrid) .secs {
-  gap: 2px;
+  gap: var(--space-2);
 }
-/* The smaller tablets (the desk under 1200 px wide, the dock under 1200 px tall: 1024 x 768, 880 x 620, 768 x 1024,
- * 600 x 960) keep look 3's spacing and side margin throughout: at 8.13's 6, 12 and 14 px their panels and pads no
- * longer fit and controls are cut off or scroll (case W2 in docs/reviews/L3.md, carried for Pedro at H14). */
 @media (orientation: landscape) and (max-width: 1199.98px), (orientation: portrait) and (max-height: 1199.98px) {
-  :root[data-look="6"] .shell.tablet {
-    --gap: 2px;
-    --group: 10px;
-    --pad: 12px;
-  }
   /* DROP in the deck at 1024 x 768 (115 px wide) did not hold its icon, word and four LEDs at the phone's sizes: the
    * same parts, smaller (W2). */
   :root[data-look="6"] .shell.tablet .deck .drop {
-    gap: 4px;
-    padding: 0 6px;
+    gap: var(--space-4);
+    padding: 0 var(--space-6);
   }
   :root[data-look="6"] .shell.tablet .deck .drop > svg {
     width: 22px;
     height: 22px;
   }
   :root[data-look="6"] .shell.tablet .deck .drop b {
-    font-size: 16px;
+    font-size: var(--type-16);
   }
   :root[data-look="6"] .shell.tablet .deck .drop .segs {
-    gap: 3px;
+    gap: var(--space-3);
   }
   :root[data-look="6"] .shell.tablet .deck .drop .segs i {
     width: 7px;
@@ -2048,8 +1947,8 @@
   /* Morph in the deck is 82 px wide here: "morph" over "on" at 700 overflowed by 3 px (L3 slice b, shots). The same
    * parts, 2 px closer to the edges and to each other (W2). */
   :root[data-look="6"] .shell.tablet.landscape .deck .tog.morph {
-    padding: 0 4px 0 6px;
-    column-gap: 4px;
+    padding: 0 var(--space-4) 0 var(--space-6);
+    column-gap: var(--space-4);
   }
 }
 /* New idea, when it cannot be pressed (a layer whose mode has none to draw; found on the tablet's Layer 2): disabled as
@@ -2058,25 +1957,6 @@
   background: var(--body);
 }
 
-/* ---- L3 slice b (spec 10.6, Perform on the Y700): from 1280 px wide the desk is the performing surface, sized in
- * millimetres and by the thumbs' reach (PERFORM_MM). Look 6 keeps 8.13's 12 px between groups there, and 6 px between the punch pads and between the deck's keys (L3 fixer, review S2 and E1). Two places keep look
- * 3's 2 px between keys, each for a limit measured at 1280 x 800 (case W3 in docs/reviews/L3.md, for Pedro at H14):
- * the grid and the strip (at 6 px section pad 4's centre is 449 px from the left corner, the reach 439 px; the strip
- * stays under the grid's columns, spec 9.2), the pads' half's side margin 12 px (at 14 px section pad 4 is 441 px from
- * the corner), and the harmony pad (at 6 px wide lane 4's centre is 442 px from the right
- * corner, the reach 439 px). ---- */
-@media (orientation: landscape) and (min-width: 1280px) {
-  :root[data-look="6"] .shell.tablet.landscape .pads,
-  :root[data-look="6"] .shell.tablet.landscape .hpad {
-    --gap: 2px;
-  }
-  :root[data-look="6"] .shell.tablet.landscape .pads {
-    --pad: 12px;
-  }
-  :root[data-look="6"] .shell.tablet.landscape .pads .deck {
-    --gap: 6px;
-  }
-}
 /* The harmony lanes' 1 px line (8.13: beat lines in --wline; look 3 draws it as an inset line) took a pixel from each
  * lane's share as a border, so the wide lanes came to 67.6 px at 1280 x 800. On the tablet the line is drawn instead
  * (an unpositioned absolute box at the lane's top, the lanes' window as wide as each lane), so every lane keeps look 3's
@@ -2101,21 +1981,21 @@
   /* The transport window in the deck: its readouts and lights a little closer, so the deck's two halves keep look 3's
    * widths (DROP 210 px, Play where look 3 puts it). */
   :root[data-look="6"] .shell.tablet.landscape .deck .pill {
-    padding: 0 5px;
+    padding: 0 var(--space-5);
   }
   :root[data-look="6"] .shell.tablet.landscape .deck .beats {
-    gap: 4px;
-    padding-right: 4px;
+    gap: var(--space-4);
+    padding-right: var(--space-4);
     min-width: 64px;
   }
   /* L3 fixer (review E1): the strip and the deck 12 px apart on the body (8.13). The 10 px come from the grid's rows
    * above (2.5 px a row), so DROP, Morph and the transport keep look 3's place and size. */
   :root[data-look="6"] .shell.tablet.landscape .pads .deck {
-    padding-top: 12px;
+    padding-top: var(--space-12);
   }
   /* L3 fixer (review S2): the punch column's pads 6 px apart (8.13, keys of one group). */
   :root[data-look="6"] .shell.tablet.landscape .pads .punchpads {
-    gap: 6px;
+    gap: var(--space-6);
   }
 }
 /* E1 (L3 slice a's open item): on the dock at 800 x 1280 the transport row's 6 px top took 4 px from the panel above,
@@ -2123,30 +2003,22 @@
  * top there, so the panel keeps look 3's height (case W3). */
 @media (orientation: portrait) and (min-height: 1200px) {
   :root[data-look="6"] .shell.tablet.portrait .dock > .top {
-    padding-top: 12px;
-    padding-bottom: 12px;
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-12);
   }
   :root[data-look="6"] .shell.tablet.portrait .dock > .top::before {
     top: 12px;
     bottom: 12px;
   }
-  /* L3 fixer (review E1): the dock's groups 12 px apart on the body (8.13): the lanes or grid and DROP's row, the strip
-   * and the transport, the transport and the rail. The 22 px they take more come from the dock's five rows (4.4 px
-   * each, 60.2 to 55.8 px at 800 x 1280), not from the panel above, so the whole Mix panel's fader tracks keep their
-   * 57.3 px (W3's E1). */
-  :root[data-look="6"] .shell.tablet.portrait .pads.dock {
-    --dockrow: calc(clamp(48px, 4.7vh, 64px) - 8.4px);
-    --group: 12px;
-  }
-  /* The dock's grid or lanes and the strip under it: keys 6 px apart (8.13), the strip still under the grid's columns
+    /* The dock's grid or lanes and the strip under it: keys 6 px apart (8.13), the strip still under the grid's columns
    * (spec 9.3) as both take the same gap (L3 fixer, review S2). */
   :root[data-look="6"] .tablet.portrait .dock .deskgrid,
   :root[data-look="6"] .tablet.portrait .dock .nowlist,
   :root[data-look="6"] .tablet.portrait .dock:has(.deskgrid) .secs {
-    gap: 6px;
+    gap: var(--space-6);
   }
   :root[data-look="6"] .shell.tablet.portrait .dock .droprow {
-    margin-top: 12px;
+    margin-top: var(--space-12);
   }
 }
 /* ---- L3 slice b: the punch pads (spec 9.4) are keys (8.13, three grounds). The label a key's, 500; a pad that is
@@ -2155,32 +2027,22 @@
  * stopped; look 3's 2 px inset ring that tells held from in becomes a 2 px ink inset outline, as 8.12's inset lines
  * do in look 6 (no shadow). Case H1 in docs/reviews/L3.md. ---- */
 :root[data-look="6"] .tog.punchpad b {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 :root[data-look="6"] .tog.punchpad.on b,
 :root[data-look="6"] .tog.punchpad.held b {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 :root[data-look="6"] .tog.punchpad.held,
 :root[data-look="6"] .tog.punchpad.off.held:not(.pending) {
   background-position: 0 0;
   color: var(--ink);
   box-shadow: none;
-  outline: 2px solid var(--ink);
+  outline: var(--stroke-line) solid var(--ink);
   outline-offset: -2px;
 }
 :root[data-look="6"] .tog.punchpad.held.pending {
   background: var(--c);
-}
-/* The vibe picker on the desk from 1200 px wide (800 px tall): at 8.13's 6, 12 and 14 px its 25 tiles need 815 px and
- * the sheet scrolls (F1's Done-when: no scroll). It keeps look 3's 2, 10 and 12 px there, as the smaller tablets do
- * (W2; found by shots.py --look 6, L3 slice b). */
-@media (orientation: landscape) and (min-width: 1200px) {
-  :root[data-look="6"] .sheet.vpick {
-    --gap: 2px;
-    --group: 10px;
-    --pad: 12px;
-  }
 }
 
 /* ======================================================================================================================
@@ -2198,7 +2060,7 @@
   border-color: var(--key);
   border-radius: var(--r6);
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 /* Chosen (the round shown, Lead forward and bright on, a verdict given, the side playing, Copied): teal, ink, 700. The
    lab's sets belong to no instrument, so the On colour (case L1). */
@@ -2206,7 +2068,7 @@
   background: var(--teal);
   border-color: var(--teal);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 /* The tallies are readouts: a window, its text --wtx (case L2). */
 :root[data-look="6"] .lab-tally {
@@ -2285,10 +2147,10 @@
 /* M1: the bar readout follows the bpm readout, as the JPEG's "122 bpm  38.1 bar": the padding between the two comes
  * down (each readout keeps its 52 px height; the bpm readout is still a 48 px drag area). */
 :root[data-look="6"] .pill.drag {
-  padding-right: 2px;
+  padding-right: var(--space-2);
 }
 :root[data-look="6"] .pill.bar {
-  padding-left: 2px;
+  padding-left: var(--space-2);
 }
 :root[data-look="6"] .pill.bar b {
   min-width: 0;
@@ -2299,7 +2161,7 @@
 :root[data-look="6"]:not(.running) .colhead.live {
   background: none;
   color: var(--mut);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 :root[data-look="6"]:not(.running) .cell.live::after,
 :root[data-look="6"]:not(.running) .cell.live.pending::after {
