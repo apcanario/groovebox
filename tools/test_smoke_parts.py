@@ -62,7 +62,7 @@ class PartFingerprints(unittest.TestCase):
                 fh.write(text)
 
     def test_parts_named(self):
-        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "desk", "dock", "hands", "harmony", "lab", "vibes",
+        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "text", "desk", "dock", "hands", "harmony", "lab", "vibes",
                                       "additions", "effects", "clicks", "drop"] + DROPS + ["kick", "kick-sweep", "bass", "morph", "morph-long", "cost"])
 
     def test_every_check_in_a_part(self):

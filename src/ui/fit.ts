@@ -1,6 +1,8 @@
 /**
  * Text always fits its tile (spec 8.6): on every control, text that is too wide is drawn smaller until
  * it fits, down to 10 px. Controls never wrap (white-space: nowrap in style.css). Display only.
+ * On a key the words keep ROOM_PX to the edge, and so does an icon before them, as the pair is centred (L4, Pedro:
+ * "Make sure that texts and paddings are ok"; tools/textroom.py measures it).
  */
 import { fitSize } from "./logic.ts";
 
@@ -8,13 +10,21 @@ import { fitSize } from "./logic.ts";
 export const FIT_CONTROLS = "button, .pill, .dial, .dial .val, .send, .meter, .tile, .sheet h2";
 
 const MIN_PX = 10;
+const ROOM_PX = 6;
+/** A word that would go under SMALL_PX for that room keeps TIGHT_PX instead: a narrow picker chip stays readable. */
+const SMALL_PX = 11.5;
+const TIGHT_PX = 4;
+/** What draws no box of its own (tabs, the dial, a slider) or shares one (the transport window), and the phone's header
+ * and the mode switch, whose keys share the room out by themselves: there the text only stays inside. */
+const NO_ROOM = ".tabs *, .shell:not(.tablet) .pager *, .shell:not(.tablet) .hdr *, .modesw *, .pill, .dial, .dial .val, .send, .meter, h2";
 const done = new WeakMap<Element, string>();
 
 /** Elements inside `c` (or `c` itself) that hold text directly. */
 function leaves(c: Element): HTMLElement[] {
   const out: HTMLElement[] = [];
   const walk = (el: Element): void => {
-    if (!(el instanceof HTMLElement) || el.getClientRects().length === 0) return;
+    // A `display: contents` element has no box, but its words have (Morph's word and its On or Off).
+    if (!(el instanceof HTMLElement) || (el.getClientRects().length === 0 && getComputedStyle(el).display !== "contents")) return;
     for (const n of el.childNodes) {
       if (n.nodeType === Node.TEXT_NODE && n.textContent && n.textContent.trim()) {
         out.push(el);
@@ -34,14 +44,15 @@ function textRect(el: HTMLElement): DOMRect | null {
   return b.width || b.height ? b : null;
 }
 
-/** Whether any text of the control passes its edge. */
-export function overflows(c: HTMLElement, ls: HTMLElement[] = leaves(c)): boolean {
+/** Whether any text of the control passes its edge, or leaves it less than its room. */
+export function overflows(c: HTMLElement, ls: HTMLElement[] = leaves(c), roomPx = ROOM_PX): boolean {
   if (c.scrollWidth > c.clientWidth + 0.5) return true;
   const box = c.getBoundingClientRect();
+  const room = c.matches(".rail *") ? 2 : c.matches(NO_ROOM) ? -0.5 : roomPx - 0.05;
   for (const l of ls) {
     if (l !== c && l.scrollWidth > l.clientWidth + 0.5 && getComputedStyle(l).display !== "inline") return true;
     const t = textRect(l);
-    if (t && (t.left < box.left - 0.5 || t.right > box.right + 0.5)) return true;
+    if (t && (t.left < box.left - 0.5 || t.right > box.right - room)) return true;
   }
   return false;
 }
@@ -60,19 +71,49 @@ function fit(c: HTMLElement): void {
   const ls = leaves(c);
   for (const l of ls) l.style.fontSize = "";
   if (overflows(c, ls)) {
-    // The widest text gives way first; then the others, until the control fits.
-    const order = [...ls].sort((a, b) => (textRect(b)?.width ?? 0) - (textRect(a)?.width ?? 0));
+    // The widest text gives way first; then the others, until the control fits. The vibe's name goes after its caption.
+    const last = c.classList.contains("vmain") ? "B" : "";
+    const order = [...ls].sort((a, b) => Number(a.tagName === last) - Number(b.tagName === last) || (textRect(b)?.width ?? 0) - (textRect(a)?.width ?? 0));
     for (const l of order) {
       const start = parseFloat(getComputedStyle(l).fontSize);
       const px = fitSize(start, (p) => {
         l.style.fontSize = `${p}px`;
-        return !overflows(c, ls);
+        return !overflows(c, ls, p < SMALL_PX ? TIGHT_PX : ROOM_PX);
       }, MIN_PX);
       l.style.fontSize = `${px}px`;
-      if (!overflows(c, ls)) break;
+      if (!overflows(c, ls, px < SMALL_PX ? TIGHT_PX : ROOM_PX)) break;
     }
   }
   done.set(c, keyOf(c));
+}
+
+/** The least room between a header key's edge and what stands in it, on the tighter side. */
+function headerRoom(h: HTMLElement): number {
+  let room = Infinity;
+  for (const b of h.querySelectorAll<HTMLElement>(":scope > .btn")) {
+    const box = b.getBoundingClientRect();
+    const word = textRect(b.querySelector("span") ?? b);
+    if (!word) continue;
+    const icon = b.querySelector("svg")?.getBoundingClientRect();
+    room = Math.min(room, (icon?.width ? icon.left : word.left) - box.left, box.right - word.right);
+  }
+  return room;
+}
+
+const headers = new WeakMap<HTMLElement, string>();
+/**
+ * L4: the header's icons show only where 8 px are left beside them (6 on a tablet), and the wordmark only where the words
+ * stay inside. Measured, so it follows the phone's own text size and the moment the font arrives. Read again only when
+ * the row's width or a word's width changes.
+ */
+function fitHeader(h: HTMLElement): void {
+  const key = `${h.clientWidth}|${[...h.querySelectorAll<HTMLElement>(".btn")].map((b) => textRect(b.querySelector("span") ?? b)?.width.toFixed(1)).join()}`;
+  if (headers.get(h) === key) return;
+  headers.set(h, key);
+  delete h.dataset.tight;
+  const need = h.closest(".tablet") ? ROOM_PX : 8;
+  if (headerRoom(h) < need - 0.05) h.dataset.tight = "icons";
+  if (h.dataset.tight && headerRoom(h) < 0.5) h.dataset.tight = "all";
 }
 
 /**
@@ -80,6 +121,7 @@ function fit(c: HTMLElement): void {
  * last fitted, and is only measured again when one of them changes.
  */
 export function fitAll(root: ParentNode = document): void {
+  for (const h of root.querySelectorAll<HTMLElement>(".hdr")) fitHeader(h);
   for (const c of root.querySelectorAll<HTMLElement>(FIT_CONTROLS)) fit(c);
 }
 

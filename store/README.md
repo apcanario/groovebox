@@ -1,6 +1,6 @@
 # grv on Google Play
 
-Everything the Play Console asks for in the store listing, ready to paste or upload. The graphics are drawn by the shared media kit from `media.toml` and `tmpl/` (`npm run media:cards`), the icon by `npm run icon`. Play, Vibes, Knobs and Desk here hold older shots than `portfolio/shots/`, so a run changes those four.
+Everything the Play Console asks for in the store listing, ready to paste or upload. The graphics are drawn by the shared media kit from `media.toml` and `tmpl/` (`npm run media:cards`), the icon by `npm run icon`. Play, Vibes, Knobs and Desk show `portfolio/shots/`; Chords, Punch and Dock show `store/shots/`; all are of the app as of 22 Dec 2026 (L4).
 
 ## Graphics
 

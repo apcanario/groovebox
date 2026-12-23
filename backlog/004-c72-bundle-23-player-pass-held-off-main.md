@@ -2,7 +2,7 @@
 id: 004-c72-bundle-23-player-pass-held-off-main
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: the changes of branch bundle-23-player are on main by a merged pull request with `gate` green, and smoke part `core` passed on it
 claim:
+closed: 2026-12-22
 ---
 
 # C72. Bundle 23 player pass, held off main

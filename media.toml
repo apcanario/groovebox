@@ -35,7 +35,7 @@ template = "store/tmpl/phone.html"
 out = "03-chords.png"
 width = 1080
 height = 1920
-vars = { shot = "docs/archive/2026-12-11-portfolio-before-t3a/shots/chords.jpg", caption = "Chords by mood, not music theory.", accent = "#e9c46a" }
+vars = { shot = "store/shots/chords.jpg", caption = "Chords by mood, not music theory.", accent = "#e9c46a" }
 
 [cards.04-knobs]
 template = "store/tmpl/phone.html"
@@ -49,7 +49,7 @@ template = "store/tmpl/phone.html"
 out = "05-punch.png"
 width = 1080
 height = 1920
-vars = { shot = "docs/archive/2026-12-11-portfolio-before-t3a/shots/punch.jpg", caption = "Cut, sweep, stutter. Live.", accent = "#457b9d" }
+vars = { shot = "store/shots/punch.jpg", caption = "Cut, sweep, stutter. Live.", accent = "#457b9d" }
 
 [cards.01-desk]
 template = "store/tmpl/desk.html"
@@ -63,4 +63,4 @@ template = "store/tmpl/dock.html"
 out = "../tablet/02-dock.png"
 width = 1080
 height = 1920
-vars = { shot = "docs/archive/look-before-signature/12-dock-800x1280.png", caption = "Every layer within reach.", accent = "#2a9d8f" }
+vars = { shot = "store/shots/dock.jpg", caption = "Every layer within reach.", accent = "#2a9d8f" }

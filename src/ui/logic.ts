@@ -155,7 +155,7 @@ export function fitSize(start: number, fits: (px: number) => boolean, min = 10, 
 // ---- Chord sequence edits (each returns a new array, or the same one when refused) ----
 
 /** Each chord of the key by colour, its place in the key fixing it (Simple draws chords as coloured blocks, spec 8.4). */
-export const CHORD_COLOR: readonly string[] = ["var(--coral)", "var(--orange)", "var(--yellow)", "var(--teal)", "var(--blue)", "var(--purple)", "var(--text)"];
+export const CHORD_COLOR: readonly string[] = ["var(--coral)", "var(--orange)", "var(--yellow)", "var(--teal)", "var(--blue)", "var(--purple)", "var(--ink)"];
 
 export function addChord(seq: ChordStep[], degree: number): ChordStep[] {
   if (seq.length >= MAX_CHORDS) return seq;
@@ -365,19 +365,6 @@ export function presetName(kind: PresetKind, id: string, simple = false): string
 export const WAVE_LABEL: Record<string, string> = { sawtooth: "Saw", square: "Square", triangle: "Tri", sine: "Sine", fm: "FM", noise: "Noise" };
 
 // ---- Simple (P2): plain words only (spec 8.1) ------------------------------------------
-
-/** Each macro dial's colour, as in docs/design/look/ (Busy purple, Evolve yellow, Bright orange, Space teal). */
-export const MACRO_COLOR: Record<string, string> = {
-  busy: "var(--purple)",
-  evolve: "var(--yellow)",
-  bright: "var(--orange)",
-  space: "var(--teal)",
-  punch: "var(--coral)",
-  hats: "var(--yellow)",
-  swing: "var(--purple)",
-  weight: "var(--blue)",
-  level: "var(--teal)",
-};
 
 // ---- The kick quadrant (F2, spec 10.5) ----------------------------------------------------
 

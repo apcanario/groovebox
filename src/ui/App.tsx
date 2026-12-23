@@ -8,7 +8,7 @@ import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Position, type RecordInfo, type Song, type Take } from "../engine/index.ts";
 import type { Keeper } from "../store/keeper.ts";
-import { Sheet, useLongPress, useLook, useVerticalDrag } from "./components.tsx";
+import { Sheet, useLongPress, useVerticalDrag } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdNativeKeepAwake } from "./keepAwake.ts";
 import { stopInBackground } from "./background.ts";
@@ -105,7 +105,7 @@ function StripTile({
       {...press}
     >
       <b>{sectionLetter(i)}</b>
-      {/* L1 review S2: the section's own name (stored, as a song name is) is marked, so look 6 does not lower-case it. */}
+      {/* L1 review S2: the section's own name (stored, as a song name is) is marked, so the stylesheet does not lower-case it. */}
       <span data-name={view.sub === stripWord(name) ? "" : undefined}>{view.sub}</span>
     </button>
   );
@@ -394,7 +394,6 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   };
   const [held, setHeld] = useState<number | null>(null);
   const [songs, setSongs] = useState(false);
-  const look = useLook();
   // F1 (spec 10.1): the app opens on the Play tab with the launch jam loaded; the picker opens only when asked.
   const [vibes, setVibes] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -519,14 +518,14 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   // The pieces every layout shares (T1): the phone stacks them as spec 8.6 says; a tablet arranges them by spec 9.2 and 9.3.
   const header = (
     <header class="hdr">
-      {/* L1b (spec 8.13): look 6's header leads with the grv wordmark; look 3 has none. */}
-      {look === 6 && !tablet && (
+      {/* L1b (spec 8.12): on a phone the header leads with the grv wordmark. */}
+      {!tablet && (
         <b class="wordmark" aria-hidden="true">
           grv
         </b>
       )}
       <button
-        class="btn hb"
+        class="btn"
         id="new-jam"
         aria-label="New jam: pick a vibe; this jam stays in Songs"
         onClick={() => setVibes(true)}
@@ -534,8 +533,8 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         <Icon thing="New jam" />
         <span>New jam</span>
       </button>
-      <button class="btn hb" id="songs-open" aria-label={`Songs: ${song.name}`} onClick={() => setSongs(true)}>
-        {look === 6 && <DrawnIcon name="queue" />}
+      <button class="btn" id="songs-open" aria-label={`Songs: ${song.name}`} onClick={() => setSongs(true)}>
+        <DrawnIcon name="queue" />
         <span>Songs</span>
       </button>
       {/* T1 (spec 9.2, and the portrait reference image): on a tablet the header carries the vibe control. */}
@@ -695,7 +694,6 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
           "--ti": TABS.indexOf(ptab),
           "--ti4x": TABS.indexOf(ptab) % 4,
           "--ti4y": Math.floor(TABS.indexOf(ptab) / 4),
-          "--tc": TAB_COLOR[ptab],
         }}
       >
         <i class="marker" aria-hidden="true" />

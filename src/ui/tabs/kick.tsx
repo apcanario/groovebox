@@ -8,7 +8,6 @@ import type { Ctx } from "../App.tsx";
 import { Dial, XYPad } from "../components.tsx";
 import { KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobPos, knobText, simpleXYReadout } from "../logic.ts";
 import { kickSetting } from "../../music/kick.ts";
-import { INST_COLOR } from "../theme.tsx";
 
 /** The kick quadrant: up is Punch, right is Length. Its readout is Length · Punch, 0..100, as the other pads read. */
 export function KickPad({ ctx }: { ctx: Ctx }) {
@@ -41,7 +40,6 @@ export function ClickDial({ ctx }: { ctx: Ctx }) {
       min={0}
       max={1}
       display={knobText(KICK_CLICK_KNOB, v)}
-      color={INST_COLOR.drums}
       onChange={(p) => ctx.engine.setParam("drums", "kickClick", p)}
     />
   );

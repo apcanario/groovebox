@@ -108,7 +108,6 @@ function FxSlotRow({ ctx, inst, slot }: { ctx: Ctx; inst: InstrumentId; slot: nu
             min={0}
             max={1}
             display={k.text(s.knobs[i])}
-            color={INST_COLOR[inst]}
             onChange={(v) => set(i, v)}
           />
         ))}

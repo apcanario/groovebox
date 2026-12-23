@@ -10,7 +10,7 @@
 import { useState } from "preact/hooks";
 import { ARP_DIRECTIONS, LAYER_MODES, VOICING_STEPS, WAVES, voicingShift, type ArpDirection, type LayerInstrument } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
-import { Chips, Dial, GroupLabel, Pager, useLook } from "../components.tsx";
+import { Chips, Dial, GroupLabel, Pager } from "../components.tsx";
 import {
   ARP_DIRECTION_LABEL,
   ARP_OCTAVES,
@@ -86,7 +86,6 @@ function Arp({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
           min={0.1}
           max={1}
           display={String(Math.round(arp.gate * 100))}
-          color={INST_COLOR[id]}
           onChange={(v) => engine.setArp(edit, id, { gate: v })}
         />
       </div>
@@ -130,7 +129,6 @@ function Pad({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
             min={0}
             max={1}
             display={knobText(k, value(k))}
-            color={INST_COLOR[id]}
             onChange={(p) => engine.setPad(edit, id, { [k.key]: knobValue(k, p) })}
           />
         ))}
@@ -143,7 +141,6 @@ function Pad({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
           max={1}
           step={1 / (2 * VOICING_STEPS)}
           display={voicingText(pad.voicing)}
-          color={INST_COLOR[id]}
           onChange={(v) => engine.setPad(edit, id, { voicing: Math.round(v * 2 * VOICING_STEPS) / (2 * VOICING_STEPS) })}
         />
       </div>
@@ -174,7 +171,6 @@ function Mod({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
             min={0}
             max={1}
             display={knobText(k, patch[k.key])}
-            color={INST_COLOR[id]}
             onChange={(p) => ctx.engine.setParam(id, k.key, knobValue(k, p))}
           />
         ))}
@@ -203,7 +199,6 @@ function Sound({ ctx, id, mode, whole = false }: { ctx: Ctx; id: LayerInstrument
             min={0}
             max={1}
             display={knobText(k, patch[k.key])}
-            color={INST_COLOR[id]}
             onChange={(p) => engine.setParam(id, k.key, knobValue(k, p))}
           />
         ))}
@@ -218,9 +213,8 @@ type LayerPage = "pattern" | LeadPage | "sound" | "mod" | "fx" | "filter";
 export function ModeRow({ ctx, id, toggle }: { ctx: Ctx; id: LayerInstrument; toggle: boolean }) {
   const { engine, edit } = ctx;
   const layer = ctx.song.sections[edit][id];
-  // L1b (spec 8.13, Icons): look 6 draws Arp's stair-step and Drone's three lines.
-  const look = useLook();
-  const drawn = look === 6 ? ({ arp: "steps", drone: "lines3" } as Partial<Record<string, DrawnName>>) : {};
+  // L1b (spec 8.12, Icons): the app's own stair-step for Arp and three lines for Drone.
+  const drawn: Partial<Record<string, DrawnName>> = { arp: "steps", drone: "lines3" };
   return (
     <div class={`modes${toggle ? " withtog" : ""}`}>
       <div class="modegroup" role="radiogroup" aria-label="Mode">
@@ -275,8 +269,8 @@ function WholeLayer({ ctx, id, f }: { ctx: Ctx; id: LayerInstrument; f: Full }) 
   const patch = ctx.song.patches[id];
   const sends = (
     <div class="sends" data-grp="sends">
-      <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(v) => ctx.engine.setParam(id, "delay", v)} />
-      <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(v) => ctx.engine.setParam(id, "reverb", v)} />
+      <SendBar label="Delay" value={patch.delay} onChange={(v) => ctx.engine.setParam(id, "delay", v)} />
+      <SendBar label="Reverb" value={patch.reverb} onChange={(v) => ctx.engine.setParam(id, "reverb", v)} />
     </div>
   );
   return (
@@ -290,7 +284,7 @@ function WholeLayer({ ctx, id, f }: { ctx: Ctx; id: LayerInstrument; f: Full }) 
       <ModeRow ctx={ctx} id={id} toggle />
       {lead && <LeadStyles ctx={ctx} id={id} />}
       <div class="lanerow">
-        <Lane id={id} lanes={ctx.lanes} playhead section={edit} />
+        <Lane id={id} lanes={ctx.lanes} section={edit} />
         <SeedButtons ctx={ctx} id={id} />
       </div>
       <div class="cols">
@@ -369,10 +363,10 @@ function PagedLayer({ ctx, id, sref, chosen, setPage }: { ctx: Ctx; id: LayerIns
       <ModeRow ctx={ctx} id={id} toggle />
       {lead && <LeadStyles ctx={ctx} id={id} />}
       {roomy ? (
-        <Lane id={id} lanes={ctx.lanes} playhead section={edit} />
+        <Lane id={id} lanes={ctx.lanes} section={edit} />
       ) : (
         <div class="lanerow">
-          <Lane id={id} lanes={ctx.lanes} playhead section={edit} />
+          <Lane id={id} lanes={ctx.lanes} section={edit} />
           <SeedButtons ctx={ctx} id={id} />
         </div>
       )}

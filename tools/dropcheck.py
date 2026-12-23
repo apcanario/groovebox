@@ -86,14 +86,15 @@ def db(e: dict) -> float:
 
 
 def drop_dom(page) -> dict:
-    """The button as drawn: its state attributes, lit segments, the fill's offset (-1: empty, 0: full) and the countdown."""
+    """The button as drawn: its state attributes, whether it is filled in DROP's orange, a plain fill (spec 8.12), lit segments, the fill's offset (-1: empty, 0: full) and the countdown."""
     return page.evaluate(
         """() => { const b = document.querySelector('#drop'); if (!b) return null;
       const f = b.querySelector('.dfill'); const m = new DOMMatrix(getComputedStyle(f).transform);
       const r = b.getBoundingClientRect();
       return { phase: b.dataset.drop, intent: b.dataset.intent, cls: b.className, lit: b.querySelectorAll('.segs i.lit').length,
         fill: m.m41 / Math.max(1, b.clientWidth), left: (b.querySelector('.dleft') || {}).textContent ?? null,
-        band: getComputedStyle(b, '::before').content !== 'none' && getComputedStyle(b, '::before').display !== 'none',
+        filled: ((i) => { i.style.color = 'var(--orange)'; b.append(i); const c = getComputedStyle(i).color; i.remove();
+          const s = getComputedStyle(b); return s.backgroundColor === c && s.backgroundImage === 'none'; })(document.createElement('i')),
         w: r.width, h: r.height, top: r.top, bottom: r.bottom, vw: document.documentElement.clientWidth,
         over: b.scrollWidth > b.clientWidth + 1, icon: !!b.querySelector('svg[data-icon="keyboard_double_arrow_down"]') }; }"""
     )
@@ -169,8 +170,8 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
     impact = [m for m in marks if m["impact"]]
     if not impact or impact[0]["bar"] != b + 2 or [m["phase"] for m in marks[:2]] != ["build", "build"]:
         failures.append(f"P10: no impact on the bar line after the two-bar build: {marks}")
-    if d4["phase"] != "on" or d4["lit"] != 4 or d4["left"] is not None or not d4["band"] or "pending" in d4["cls"]:
-        failures.append(f"P10: the drop is not lit with its band while on: {d4}")
+    if d4["phase"] != "on" or d4["lit"] != 4 or d4["left"] is not None or not d4["filled"] or "pending" in d4["cls"]:
+        failures.append(f"P10: the drop is not lit in its colour while on: {d4}")
     # It stays on: six more bars, no press.
     next_bar(page, 6)
     if shown(page)["phase"] != "on":
@@ -211,14 +212,15 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
         print(f"P10 drop: every level halved during the drop: master down {fell:.2f} dB, follower's gain moved {moved:+.2f} dB")
     if shown(page)["phase"] != "on":
         failures.append("P10: the drop did not stay on through the knob checks")
-    # Still: the band stops; the state reads by fill alone.
+    # Still: nothing of it moves; the state reads by fill and LEDs.
     page.click('[data-tab="mix"]')
     page.click('[data-page="mix:audio"]')
     page.click('[data-motion="off"]')
     page.click('[data-tab="play"]')
     time.sleep(0.2)
     ds = drop_dom(page)
-    if ds["band"] or ds["lit"] != 4:
+    time.sleep(0.4)
+    if not ds["filled"] or ds["lit"] != 4 or drop_dom(page) != ds:
         failures.append(f"P10: with motion off the drop still moves, or its state is unreadable: {ds}")
     page.click('[data-tab="mix"]')
     page.click('[data-page="mix:audio"]')

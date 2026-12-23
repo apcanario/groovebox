@@ -44,7 +44,7 @@ export const MORPH_NAME: Record<MorphThing, string> = {
 /** The Speed dial (Simple shows it on the Mix tab's Master page; Advanced on the Morph page). */
 export function MorphSpeed({ engine, label = "Speed" }: { engine: Engine; label?: string }) {
   const p = engine.morphPlan();
-  return <Dial id="morphSpeed" label={label} value={p.speed} min={0} max={1} color="var(--purple)" onChange={(v) => engine.setMorph({ speed: Math.round(v * 100) / 100 })} />;
+  return <Dial id="morphSpeed" label={label} value={p.speed} min={0} max={1} onChange={(v) => engine.setMorph({ speed: Math.round(v * 100) / 100 })} />;
 }
 
 /** The Morph page (Advanced): a switch per thing it may move, the speed and the depth. */
@@ -70,7 +70,7 @@ export function MorphPage({ engine }: { engine: Engine }) {
       </div>
       <div class="dials n2">
         <MorphSpeed engine={engine} />
-        <Dial id="morphDepth" label="Depth" value={p.depth} min={0} max={1} color="var(--purple)" onChange={(v) => engine.setMorph({ depth: Math.round(v * 100) / 100 })} />
+        <Dial id="morphDepth" label="Depth" value={p.depth} min={0} max={1} onChange={(v) => engine.setMorph({ depth: Math.round(v * 100) / 100 })} />
       </div>
       <p class="note" id="morph-help">{morphHelp(p.moves.sections, p.recipe.sections)}</p>
     </div>

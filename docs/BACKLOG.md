@@ -48,20 +48,6 @@ Paste: sh guard/ruleset.sh --apply groovebox
 You see: The script says that the ruleset is set.
 Minutes: 5
 
-### 010-h14-approve-look-6-or-not · H14. Approve look 6, or not (S · needs Pedro)
-
-**H14. Approve look 6, or not** (20 Dec 2026, V6; open once bundle 23 is pushed). The whole app in look 6, phone and tablet, behind the same switch. Send `Notes: look approved` to make it the app (bundle 24), notes to fix first (they are worked as a G7-style row before L4), or `Notes: look withdrawn` to have the switch and `src/look6.css` removed and the study closed.
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: phone, then tablet
-App: Chrome
-Button: Open https://apcanario.github.io/groovebox/#look=6 and jam for ten minutes.
-Paste: Notes: look approved (send it in a chat on apcanario/groovebox). Or: Notes: look withdrawn. Or: Notes: <what to change first>
-You see: The app in the new flat look.
-Minutes: 15
-
 ### 012-h8-the-listen-list · H8. The listen list (S · needs Pedro)
 
 **H8. The listen list** (27 Nov 2026; replaces H3 and the listen items of C1 to C30, whose full text is in `docs/archive/backlog-to-phase-4.md`). Play on the phone at https://apcanario.github.io/groovebox/ or in the APK and send what you hear in a `Notes:` line; G7 works it. Open until Pedro says done.
@@ -135,6 +121,18 @@ Section: Later
 
 Waits for the media kit of `apcanario/toolkit`.
 
+### 146-tag-look-3-last · Tag look-3-last (S · needs Pedro)
+
+L4. A tag push from the cloud is refused.
+
+#### For Pedro
+Device: laptop
+App: terminal
+Button: open a clone of apcanario/groovebox
+Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3992b442 && git push origin look-3-last
+You see: [new tag] look-3-last
+Minutes: 2
+
 ## Ready
 
 ### 001-lab-the-fallback-box-is-not-the-stored-string · Lab: the fallback box is not the stored string (S)
@@ -168,14 +166,6 @@ Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). F
 
 The line is 2.5. K2 holds the older failures, about one run in three. Smoke part `clicks`.
 
-### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S)
-
-**C72. Bundle 23 player pass, held off `main`** (21 Dec 2026). The player's fixes (dial cap 42.8 px, meter peak, beat lights, readouts, stopped grid, effect LEDs, the tablet bar readout) are on branch `bundle-23-player`, not on `main`: the close's smoke part `core` failed three runs in a row, every time on known flakes only (C4 at the edge of its 6 dB line: +6.0, +6.6 dB and -7.5/-6.2 dB; harmony fingers C63 e), and RUN §3 stops the chat on that. `check`, `look6use.py --tablet` and `shots.py --look 6` (no failure on a target) passed on it. Next chat: rerun `python3 tools/smoke.py dist --part core` on the branch; if green, fast-forward `main` to it and push. C4's spread at the edge of its line is K2's, for Pedro (C65 f, g).
-
-Section: Carried
-
-Since 22 Dec 2026 `main` takes a pull request, not a push: merge `main` into the branch, open one. Part `core` was cut into smaller parts the same day; the flaky check C4 is still in `core`, now under 3 minutes.
-
 ### 005-android-the-version-name-holds-the-run-number · Android: the version name holds the run number (S)
 
 `scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
@@ -187,33 +177,6 @@ Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at fu
 ### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S)
 
 `release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
-
-### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not)
-
-Runs only when `Notes:` says "look approved" (H14); any other notes in the line are worked first. Before the first commit, tag the commit `look-3-last`. Three slices: (a) the default flips and the old look goes: `src/look6.css` becomes the stylesheet (its rules no longer scoped), `src/style.css`'s look rules, the look-3 branches of the components, the switch, `#look` and `look.test.ts` are removed, `look6.test.ts` becomes the look's test; `theme-color`, the Capacitor `backgroundColor` and the splash follow `--body`. (b) the record: spec 8.12 takes the text of 8.13 (8.12 as it stood goes to `docs/archive/` word for word, 8.13 is removed), README's "The look" and Status, `docs/design/look/` noted as `v6` being the reference. (c) the pictures: `tools/make_store.py` retakes the store screenshots and the feature graphic's screen; the six shots of `portfolio/shots/` retaken; `portfolio/case.toml` gains the look as a change of course, written to `apcanario/portfolio`'s `docs/CONTRACT.md` and `docs/TONE.md` from the dated lines of `portfolio/notes.md`, and checked with its `tools/check.py`. The launcher icon is not changed (V6's choice, for his veto).
-
-**Done when:** no `data-look`, `look6` or look-3 rule remains in `src/` (tested); every Done-when test of L1 to L3 passes on the unscoped stylesheet; spec 8.12 is the look the app shows and 8.13 is gone; the portfolio's `tools/check.py` on `portfolio/` gives 0 errors; `tools/release_check.py` passes; `check` and the full `smoke` pass; the APK workflow is green or said to be unverified.
-
-#### The rules of bundles 22 to 24
-
-Written by V6 (20 Dec 2026). **They run before bundle 13** (the same reason as bundle 15: no retouch is spent on a look about to change), from the usual starter. Read spec 8.13 in full, then 8.12, `docs/reviews/V6.md`, the `v6` set in `docs/design/look/` and "What failed" and "What the process missed" in `docs/archive/2026-12-07-ui-study-signature-look/README.md`.
-
-**Why a switch.** The signature look was built across the whole app overnight and reverted after a few minutes on the phone. Look 6 is built beside the old one: `src/style.css` is not edited, every rule of look 6 lives in `src/look6.css` under `[data-look="6"]`, and the default is the old look until L4. Pedro uses it after bundle 22 (H13) and again after bundle 23 (H14). Withdrawing it at any point is deleting one stylesheet and one switch.
-
-**Gates.** Bundle 23 runs only when the starter carries a `Notes:` line (H13). Bundle 24 runs only when the `Notes:` line says "look approved" (H14). A chat that finds bundle 23 or 24 next without its line builds nothing, says so in one line and repeats H13 or H14. `Notes: look withdrawn` is worked as one slice: remove `src/look6.css`, the switch and the look-6 branches of the components, close the bundles as withdrawn, archive as a study.
-
-**Rules for the four rows.**
-- A reskin, one to one (spec 8.13). No control moves, changes size or changes behaviour, except the dial (a cap with the value under it; its touch area stays 48 px or more) and the side margin and gaps 8.13 names. DROP and Morph keep their place: the `PLAY_PLACE` check stays as it is and passes in both looks.
-- No sound changes. No file under `src/engine/`, `src/music/`, `src/data/` or `src/styles/` is touched. A row that finds it must touch one stops and says why.
-- **The old look does not change** until L4: `git diff <commit before L1>..HEAD -- src/style.css` stays empty, and with look 3 `python3 tools/shots.py` passes as it does today. A component that needs different markup in look 6 (the dial) branches on the look; it does not change what look 3 renders.
-- Where the build cannot follow 8.13, or 8.13 does not say how a state looks, the row records the case in its review file with a screenshot and carries it. It does not invent a look.
-- **Use before style.** Every reviewer and the player answer, for each screen of the row, from its look-6 screenshot and in the review file: what can be pressed, where each group ends, what is on, playing or queued. A screen where one has no clear answer is an error, whatever the style tests say.
-- **Pictures.** Before L1's first commit, the twelve screens of `python3 tools/shots.py` in look 3 go to `docs/archive/look-before-v6/` (the same twelve as `look-before-signature/`), with a row in `docs/archive/README.md`. Each row commits its look-6 screens to `docs/archive/look-v6-<row>/` at its close; L3 commits all twelve as `docs/archive/look-v6/`.
-- **A lighter close for L1, L2 and L3**, as bundle 15 had on Pedro's instruction of 7 Dec 2026 ("skip the full smoke on U1 and U2, keep one at U3"); proposed here by V6 for the same reason and open to his veto. These rows change no sound. They close on `npm run check`, `python3 tools/shots.py` in both looks and the one smoke part `core`, and push on those. Inside a slice, builders, reviewers and fixers run `check` and `shots.py` only. **L4 closes on the full smoke**, all thirteen parts, before the APK.
-- **The guard:** at each close the chat runs `git diff --name-only <commit before the row>..HEAD -- src index.html`; every path must be `src/look6.css`, `index.html`, under `src/assets/` or under `src/ui/` (in L4 also `src/style.css`). Any other path means the row is not a reskin, and it closes on the full smoke like any row.
-- No chain: each bundle ends with a reply and waits for Pedro.
-
-Section: Bundle 24
 
 ### 016-g7-retouch · G7. Retouch (M · blocked by 012-h8-the-listen-list, 011-l4-look-6-becomes-the-app)
 
@@ -386,11 +349,15 @@ Section: Carried
 
 Section: Carried
 
+**After L4 (22 Dec 2026).** Pedro approved the look as built (H14), so the 6 px between blocks inside a tab body is accepted. The overflows at 360 x 640 are gone: a phone under 384 px wide keeps the old look's spacing (`design/tokens.json`). Open: the four smaller tablets in the use test (`tools/lookuse.py --tablet`), and the `it.todo` of `src/ui/lookStyle.test.ts`. In this text look 6 is now the app's look, `src/look6.css` is `src/style.css`, `look6use.py` is `lookuse.py` and spec 8.13 is 8.12.
+
 ### 036-c71-what-l1-left-in-docs-reviews-l1-md · C71. What L1 left in docs/reviews/L1.md
 
 **C71. What L1 left in `docs/reviews/L1.md`** (20 Dec 2026, L1 close). For L2 unless a line names another owner: the cases where 8.13 does not say how a state looks (Play stopped, the LED "steps", DROP queued off, recording) and what was built for each; markup the reskin could not reach without new elements (the grv wordmark, the Songs icon, Morph's LED, "section" in the Layer head, "4 bars"); page chips built as keys, not tabs; whether word values on a dial ("Open") are lower-cased; Play's block to DROP drawn 12 px but measured 10 px by `PLAY_PLACE` (the block's own box takes 2 px). `shots.py --look 6` passes for this row's screens; the L2 and L3 screens still fail it, by design. **From the bundle 22 player pass (`docs/reviews/bundle-22.md`):** E1, at 360 x 640 (not a phone target, D6) in look 6 Simple Play the DROP row covers the bottom of layer 2's label key and lane and Morph's word is cut (`src/look6.css` about 715 to 717, the `.droprow` margin against the 12 px group gaps); `shots.py` has no overlap check for the phone Play rows, add one; S2, Advanced Play's grid has no heading row, so "the column's heading is filled teal" (8.13 States) is not met and the teal bar is invisible on the teal bass cell: L2 slice b; M1, on Advanced Layer the chosen page chip and the heading under it repeat the same word; M2, run `tools/look6use.py` at 360 x 640 for pressable at least. **From the L1b review (`docs/reviews/L1b-review.md`):** M4, at 390 px the mode chips lose their icons in look 6 (`src/style.css` `.modes.withtog .mode .ic`, from before L1b, not L1b's file); in look 6 the drawn icons would fit if the chips' padding came down: L2. M5, Advanced Play: "layer 2" in the grid's label block touches the block's right edge at 412: L2. **From the L2 review (`docs/reviews/L2-review.md`, fixer 21 Dec 2026), for Pedro at H14:** the size changes L2 kept, each forced by a Done-when line: the Advanced grid's cells about 6 px shorter for the teal heading row (102 px at 412 x 915), the XY pad's floor 96 px on an instrument tab (look 3 120); case F1 (Advanced Lead's Notes and Feel dials one row of six and no "Wave" heading on Mod, under 880 px of height); F2 (the playing column's teal bar with a 1 px ink edge, review S1, so it shows on the teal cell; to be seen in a picture); F3 (DROP's word on the marching hatch hard to read in the build); F4 (Advanced Chords shows no step playing). `builder-c-editing.png` in `docs/archive/look-v6-L2/` shows the old tapped state: retake in the bundle 23 player pass (`look6states.py` passed on the final L2 build, 21 Dec 2026). **From the L3 fixer (`docs/reviews/L3.md`, Fixer; 21 Dec 2026), for Pedro at H14:** where look 3's spacing stays on the tablet, each with its measured limit: W3a the desk's grid and strip keys 2 px (at 6 px section pad 4 is 449 px from the left corner, the reach 439); W3b the pads' half's side margin 12 px (at 14 px, 441 px); W3c the harmony pad's keys 2 px (at 6 px wide lane 4 is 442 px from the right corner); W1 inside whole panels 2 / 10 px (panels would page), with M1 (dial caps of 14 to 20 px there); W2 every tablet under 1200 px and the desk's vibe picker, still wholesale (not narrowed in the fixer's budget: measure each size and keep look 3's spacing only where a control is cut off or a page scrolls). One named exemption of `look6use.py --tablet`: A4, the dock's Simple Drums, Bass and Synth, the two effect keys 106.1 px apart with body between (look 3's column beside the XY pad). The dock's five rows are 51.8 px (60.2 in look 3) to give its groups 12 px. **From the bundle 23 player pass, fixer (`docs/reviews/bundle-23.md`, Fixer; 21 Dec 2026), for Pedro at H14:** M2, on the desk (1280 x 800, Advanced Layer 1) the XY pad's orange dot passes under the readout's backing when resonance is low (the words over the dot, bundle 10 S1), so only its top half shows there; whether the desk's short pad should draw a smaller dot or move its readout goes with X1. The dial cap on a phone's instrument tabs is now 42.8 px in the 88 px row (E1 fixed, the XY pad's room kept), so no dial trade is carried.
 
 Section: Carried
+
+**After L4 (22 Dec 2026).** Every line above that says "for Pedro at H14" is accepted as built. Open: an overlap check in `tools/shots.py` for the phone Play rows. In this text look 6 is now the app's look, `src/look6.css` is `src/style.css`, `look6use.py` is `lookuse.py`, `look6states.py` is `lookstates.py` and spec 8.13 is 8.12.
 
 ### 037-l1 · L1
 
@@ -443,6 +410,16 @@ Section: Later
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 
 Section: Later
+
+### 144-the-chosen-vibe-s-name-is-light-on-its-colour · The chosen vibe's name is light on its colour (S)
+
+L4, 22 Dec 2026. In the vibe picker the chosen tile's name is drawn in --body on the vibe's colour (coral: 1.8 to 1). Spec 8.12 says text on a colour fill is ink. It was so in look 6 as Pedro approved it, and L4 changed no picture, so it stays. Fix: .vibe.on takes color: var(--ink) in src/style.css (base layer), and tools/lookuse.py reads the colour of a chosen item's text.
+
+The same light text is in two more places, also from before L4: `.rootsw.on` (the kick's Root switch, on its instrument's colour) and `.err` ("recording failed", 13 px coral on the body, 1.84 to 1). `color-scheme: dark` on `:root` is also older than L4: the look is light, so `light` is right, but a phone that forces dark pages may then recolour the app; try it on the phone first.
+
+### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
+
+L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
 
 ## Done
 
@@ -1087,6 +1064,55 @@ Section: Carried
 **C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13** (29 Nov 2026, K1). Each choice these items held is an entry under "Decisions for Pedro". The full text of every Carried item K1 closed, as it stood before K1, is in `docs/archive/backlog-carried-k1.md`.
 
 Section: Carried
+
+### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not · closed 2026-12-22)
+
+Runs only when `Notes:` says "look approved" (H14); any other notes in the line are worked first. Before the first commit, tag the commit `look-3-last`. Three slices: (a) the default flips and the old look goes: `src/look6.css` becomes the stylesheet (its rules no longer scoped), `src/style.css`'s look rules, the look-3 branches of the components, the switch, `#look` and `look.test.ts` are removed, `look6.test.ts` becomes the look's test; `theme-color`, the Capacitor `backgroundColor` and the splash follow `--body`. (b) the record: spec 8.12 takes the text of 8.13 (8.12 as it stood goes to `docs/archive/` word for word, 8.13 is removed), README's "The look" and Status, `docs/design/look/` noted as `v6` being the reference. (c) the pictures: `tools/make_store.py` retakes the store screenshots and the feature graphic's screen; the six shots of `portfolio/shots/` retaken; `portfolio/case.toml` gains the look as a change of course, written to `apcanario/portfolio`'s `docs/CONTRACT.md` and `docs/TONE.md` from the dated lines of `portfolio/notes.md`, and checked with its `tools/check.py`. The launcher icon is not changed (V6's choice, for his veto).
+
+**Done when:** no `data-look`, `look6` or look-3 rule remains in `src/` (tested); every Done-when test of L1 to L3 passes on the unscoped stylesheet; spec 8.12 is the look the app shows and 8.13 is gone; the portfolio's `tools/check.py` on `portfolio/` gives 0 errors; `tools/release_check.py` passes; `check` and the full `smoke` pass; the APK workflow is green or said to be unverified.
+
+#### The rules of bundles 22 to 24
+
+Written by V6 (20 Dec 2026). **They run before bundle 13** (the same reason as bundle 15: no retouch is spent on a look about to change), from the usual starter. Read spec 8.13 in full, then 8.12, `docs/reviews/V6.md`, the `v6` set in `docs/design/look/` and "What failed" and "What the process missed" in `docs/archive/2026-12-07-ui-study-signature-look/README.md`.
+
+**Why a switch.** The signature look was built across the whole app overnight and reverted after a few minutes on the phone. Look 6 is built beside the old one: `src/style.css` is not edited, every rule of look 6 lives in `src/look6.css` under `[data-look="6"]`, and the default is the old look until L4. Pedro uses it after bundle 22 (H13) and again after bundle 23 (H14). Withdrawing it at any point is deleting one stylesheet and one switch.
+
+**Gates.** Bundle 23 runs only when the starter carries a `Notes:` line (H13). Bundle 24 runs only when the `Notes:` line says "look approved" (H14). A chat that finds bundle 23 or 24 next without its line builds nothing, says so in one line and repeats H13 or H14. `Notes: look withdrawn` is worked as one slice: remove `src/look6.css`, the switch and the look-6 branches of the components, close the bundles as withdrawn, archive as a study.
+
+**Rules for the four rows.**
+- A reskin, one to one (spec 8.13). No control moves, changes size or changes behaviour, except the dial (a cap with the value under it; its touch area stays 48 px or more) and the side margin and gaps 8.13 names. DROP and Morph keep their place: the `PLAY_PLACE` check stays as it is and passes in both looks.
+- No sound changes. No file under `src/engine/`, `src/music/`, `src/data/` or `src/styles/` is touched. A row that finds it must touch one stops and says why.
+- **The old look does not change** until L4: `git diff <commit before L1>..HEAD -- src/style.css` stays empty, and with look 3 `python3 tools/shots.py` passes as it does today. A component that needs different markup in look 6 (the dial) branches on the look; it does not change what look 3 renders.
+- Where the build cannot follow 8.13, or 8.13 does not say how a state looks, the row records the case in its review file with a screenshot and carries it. It does not invent a look.
+- **Use before style.** Every reviewer and the player answer, for each screen of the row, from its look-6 screenshot and in the review file: what can be pressed, where each group ends, what is on, playing or queued. A screen where one has no clear answer is an error, whatever the style tests say.
+- **Pictures.** Before L1's first commit, the twelve screens of `python3 tools/shots.py` in look 3 go to `docs/archive/look-before-v6/` (the same twelve as `look-before-signature/`), with a row in `docs/archive/README.md`. Each row commits its look-6 screens to `docs/archive/look-v6-<row>/` at its close; L3 commits all twelve as `docs/archive/look-v6/`.
+- **A lighter close for L1, L2 and L3**, as bundle 15 had on Pedro's instruction of 7 Dec 2026 ("skip the full smoke on U1 and U2, keep one at U3"); proposed here by V6 for the same reason and open to his veto. These rows change no sound. They close on `npm run check`, `python3 tools/shots.py` in both looks and the one smoke part `core`, and push on those. Inside a slice, builders, reviewers and fixers run `check` and `shots.py` only. **L4 closes on the full smoke**, all thirteen parts, before the APK.
+- **The guard:** at each close the chat runs `git diff --name-only <commit before the row>..HEAD -- src index.html`; every path must be `src/look6.css`, `index.html`, under `src/assets/` or under `src/ui/` (in L4 also `src/style.css`). Any other path means the row is not a reskin, and it closes on the full smoke like any row.
+- No chain: each bundle ends with a reply and waits for Pedro.
+
+Section: Bundle 24
+
+### 010-h14-approve-look-6-or-not · H14. Approve look 6, or not (S · closed 2026-12-22)
+
+**H14. Approve look 6, or not** (20 Dec 2026, V6; open once bundle 23 is pushed). The whole app in look 6, phone and tablet, behind the same switch. Send `Notes: look approved` to make it the app (bundle 24), notes to fix first (they are worked as a G7-style row before L4), or `Notes: look withdrawn` to have the switch and `src/look6.css` removed and the study closed.
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: phone, then tablet
+App: Chrome
+Button: Open https://apcanario.github.io/groovebox/#look=6 and jam for ten minutes.
+Paste: Notes: look approved (send it in a chat on apcanario/groovebox). Or: Notes: look withdrawn. Or: Notes: <what to change first>
+You see: The app in the new flat look.
+Minutes: 15
+
+### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S · closed 2026-12-22)
+
+**C72. Bundle 23 player pass, held off `main`** (21 Dec 2026). The player's fixes (dial cap 42.8 px, meter peak, beat lights, readouts, stopped grid, effect LEDs, the tablet bar readout) are on branch `bundle-23-player`, not on `main`: the close's smoke part `core` failed three runs in a row, every time on known flakes only (C4 at the edge of its 6 dB line: +6.0, +6.6 dB and -7.5/-6.2 dB; harmony fingers C63 e), and RUN §3 stops the chat on that. `check`, `look6use.py --tablet` and `shots.py --look 6` (no failure on a target) passed on it. Next chat: rerun `python3 tools/smoke.py dist --part core` on the branch; if green, fast-forward `main` to it and push. C4's spread at the edge of its line is K2's, for Pedro (C65 f, g).
+
+Section: Carried
+
+Since 22 Dec 2026 `main` takes a pull request, not a push: merge `main` into the branch, open one. Part `core` was cut into smaller parts the same day; the flaky check C4 is still in `core`, now under 3 minutes.
 
 ## Dropped
 

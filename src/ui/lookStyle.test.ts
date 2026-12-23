@@ -1,12 +1,14 @@
 /**
- * L1 (spec 8.13): look 6 behind the switch. The Done-when tests of row L1: the switch, the tokens, the contrast floors,
- * the stylesheet rules, the shared parts, and the three use tests on the rendered screens (tools/look6use.py). One
- * stays `it.todo`: 12 px between the blocks inside a Layer tab body (case 12, carried as C70).
+ * The look (spec 8.12; rows L1 to L4): the tokens, the contrast floors, the stylesheet rules, the shared parts, and the
+ * three use tests on the rendered screens (tools/lookuse.py). One stays `it.todo`: 12 px between the blocks inside a
+ * Layer tab body (case 12, carried as C70).
  */
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
-import { look6Css, look6Rules } from "./css.testkit.ts";
-import { currentLook, hashLook } from "./lookSwitch.ts";
+import indexHtml from "../../index.html?raw";
+import capacitor from "../../capacitor.config.ts?raw";
+import splash from "../../android/app/src/main/res/drawable/splash.xml?raw";
+import { layoutRules, lookCss, lookRules } from "./css.testkit.ts";
 import { DialFace, TICKS11 } from "./components.tsx";
 import type { VNode } from "preact";
 import { execFileSync } from "node:child_process";
@@ -32,28 +34,28 @@ function walk(v: unknown, depth = 0, out: Node[] = []): Node[] {
 }
 const shape = (nodes: Node[]): string[] => nodes.map((n) => `${"  ".repeat(n.depth)}${n.tag}${n.cls ? "." + n.cls : ""}`);
 
-/** Section 8.13 of the spec, up to the next section. */
-const spec813 = ((): string => {
-  const start = specText.indexOf("### 8.13 ");
+/** Section 8.12 of the spec, up to the next section. */
+const spec812 = ((): string => {
+  const start = specText.indexOf("### 8.12 ");
   const end = specText.indexOf("\n## ", start);
   return specText.slice(start, end);
 })();
 
-/** Every `--token` with its hex value in 8.13's two token tables (the grounds and "The other tokens"). */
+/** Every `--token` with its hex value in 8.12's two token tables (the grounds and "The other tokens"). */
 function specTokens(): Map<string, string> {
   const out = new Map<string, string>();
-  for (const m of spec813.matchAll(/^\|[^|\n]*\|\s*`(--[a-z]+)`\s*\|\s*`(#[0-9a-f]{6})`\s*\|/gm)) out.set(m[1], m[2]);
-  for (const m of spec813.matchAll(/^\|\s*`(--[a-z]+)`\s*\|\s*`(#[0-9a-f]{6})`\s*\|/gm)) out.set(m[1], m[2]);
+  for (const m of spec812.matchAll(/^\|[^|\n]*\|\s*`(--[a-z]+)`\s*\|\s*`(#[0-9a-f]{6})`\s*\|/gm)) out.set(m[1], m[2]);
+  for (const m of spec812.matchAll(/^\|\s*`(--[a-z]+)`\s*\|\s*`(#[0-9a-f]{6})`\s*\|/gm)) out.set(m[1], m[2]);
   return out;
 }
 
-/** src/look6.css alone, without comments: no token block, so no colour. */
-const outside = (): string => look6Rules.replace(/\/\*[\s\S]*?\*\//g, "");
-const noComments = (): string => look6Css.replace(/\/\*[\s\S]*?\*\//g, "");
+/** The look's rules alone, without comments: no token block, so no colour. */
+const outside = (): string => lookRules.replace(/\/\*[\s\S]*?\*\//g, "");
+const noComments = (): string => lookCss.replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** Every declaration of a colour in look 6, built blocks and rules: [name, value]. */
+/** Every declaration of a colour in the look, built blocks and rules: [name, value]; but the black film behind a sheet. */
 function colourDecls(): [string, string][] {
-  return [...noComments().matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m): [string, string] => [m[1], m[2].trim()]).filter(([, v]) => /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?:white|black)\b/i.test(v));
+  return [...noComments().matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m): [string, string] => [m[1], m[2].trim()]).filter(([k, v]) => k !== "--shade" && /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?:white|black)\b/i.test(v));
 }
 
 /** WCAG 2 relative luminance and contrast ratio. */
@@ -66,36 +68,35 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-describe("the switch (spec 8.13)", () => {
-  it("reads #look=6 and #look=3 from the address, and nothing else", () => {
-    expect(hashLook("#look=6")).toBe(6);
-    expect(hashLook("#look=3")).toBe(3);
-    expect(hashLook("")).toBeNull();
-    expect(hashLook("#lab")).toBeNull();
-    expect(hashLook("#look=5")).toBeNull();
-    expect(hashLook("#look=66")).toBeNull();
+describe("one look (L4)", () => {
+  /** Every file of the app and the page, tests aside. */
+  const SOURCES = {
+    ...(import.meta.glob(["../**/*.{ts,tsx,css}", "!../**/*.test.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>),
+    "index.html": indexHtml,
+  };
+  it("no data-look rule, no look6 or look-3 name and no switch is left in src/", () => {
+    expect(Object.keys(SOURCES).length).toBeGreaterThan(100);
+    for (const [p, text] of Object.entries(SOURCES)) {
+      // A punch pad's own state attribute (src/ui/punch.tsx, data-look="off|pending|on|ending") is not the switch.
+      const t = p.endsWith("/punch.tsx") ? text.replace("data-look={look}", "") : text;
+      expect(t, p).not.toMatch(/data-look|dataset\.look|look-?6|look-?3|look [36]\b|lookSwitch|useLook|groovebox\.look|#look=/i);
+    }
   });
-  it("the address overrides the stored choice for the visit; with neither, Classic", () => {
-    expect(currentLook("#look=6", 3)).toBe(6);
-    expect(currentLook("#look=3", 6)).toBe(3);
-    expect(currentLook("", 6)).toBe(6);
-    expect(currentLook("", 3)).toBe(3);
-  });
-  it("every rule of look 6 is scoped under [data-look=\"6\"]", () => {
-    // L2 slice b: an @media block's prelude is not a selector; every rule inside it is still checked.
-    const selectors = [...noComments().matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((sel) => !sel.startsWith("@media"));
-    expect(selectors.length).toBeGreaterThan(0);
-    for (const sel of selectors) for (const part of sel.split(",")) expect(part.trim(), part).toMatch(/^:root\[data-look="6"\]/);
+  it("the browser bar, the APK's window and its splash are the body colour", () => {
+    const body = specTokens().get("--body")!;
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${body}">`);
+    expect(capacitor).toContain(`backgroundColor: "${body}"`);
+    expect(splash.toLowerCase()).toContain(`<solid android:color="${body}" />`);
   });
 });
 
-describe("tokens (spec 8.13)", () => {
+describe("tokens (spec 8.12)", () => {
   it("the spec's tables hold the seventeen tokens", () => {
     expect([...specTokens().keys()].sort()).toEqual(
       ["--body", "--key", "--win", "--track", "--ink", "--mut", "--wtx", "--wmut", "--wline", "--led", "--coral", "--teal", "--blue", "--purple", "--yellow", "--orange", "--red"].sort(),
     );
   });
-  it("src/look6.tokens.css defines exactly the colour tokens of 8.13 with their values", () => {
+  it("src/tokens.css defines exactly the colour tokens of 8.12 with their values", () => {
     expect(colourDecls().length).toBe(specTokens().size); // none twice
     expect(Object.fromEntries(colourDecls())).toEqual(Object.fromEntries(specTokens()));
   });
@@ -108,7 +109,7 @@ describe("tokens (spec 8.13)", () => {
   });
 });
 
-describe("contrast, from the token values (spec 8.13)", () => {
+describe("contrast, from the token values (spec 8.12)", () => {
   const t = specTokens();
   const v = (k: string): string => t.get(k)!;
   it("ink on key, on body and on each colour fill but red is 4.5 or more", () => {
@@ -127,12 +128,11 @@ describe("contrast, from the token values (spec 8.13)", () => {
   });
 });
 
-describe("the stylesheet's rules (spec 8.13, Shapes)", () => {
-  /** The gradients look 6 may use: the hatch (hard stops) and the dot grid, by the class (or state) that carries each. */
+describe("the stylesheet's rules (spec 8.12, Shapes)", () => {
+  /** The gradients the look may use: the hatch (hard stops) and the dot grid, by the class (or state) that carries each. */
   const GRADIENT_CLASSES: Record<string, "hatch" | "dots"> = { ".drop.build .dfill": "hatch" };
   it("no box-shadow, text-shadow, filter, backdrop-filter or blur", () => {
-    // `box-shadow: none` is allowed: it takes away a shadow style.css draws (look 3's edges and inset lines), and adds none.
-    const css = noComments().replace(/box-shadow:\s*none;/g, "");
+    const css = noComments();
     for (const word of ["box-shadow", "text-shadow", "backdrop-filter", "blur"]) expect(css, word).not.toContain(word);
     expect(css).not.toMatch(/(^|[\s;{])filter\s*:/);
   });
@@ -155,29 +155,50 @@ describe("the stylesheet's rules (spec 8.13, Shapes)", () => {
   });
   it("every border-radius is the one radius variable (8 px) or 50%", () => {
     const css = noComments();
-    expect(css).toMatch(/--r6:\s*8px;/);
-    for (const m of css.matchAll(/border(?:-[a-z]+)?-radius\s*:\s*([^;]+);/g)) expect(["var(--r6)", "50%"], m[0]).toContain(m[1].trim());
+    expect(css).toMatch(/--r:\s*8px;/);
+    for (const m of css.matchAll(/border(?:-[a-z]+)?-radius\s*:\s*([^;]+);/g)) expect(["var(--r)", "50%"], m[0]).toContain(m[1].trim());
+  });
+});
+
+describe("the layout's rules, which stand before the look's (L4)", () => {
+  /** The selectors of the layout whose rule has a declaration that `re` matches, each once. */
+  const having = (re: RegExp): string[] =>
+    [...layoutRules.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => re.test(m[2])).map((m) => m[1].trim().replace(/\s+/g, " "));
+  it("draws four inset lines as a shadow (spec 8.12: no shadow), and no other: a new one fails", () => {
+    expect(having(/box-shadow:/)).toEqual([".rename input", ".drumseq .cell.now", ".btn.vcont", ".drumwhole .drow .cell.now"]);
+    for (const m of layoutRules.matchAll(/box-shadow:\s*([^;]+);/g)) expect(m[1]).toMatch(/^inset 0 0 0 var\(--stroke-/);
+    expect(having(/(?:^|[;\s])(?:text-shadow|backdrop-filter|filter):|blur\(/)).toEqual([]);
+  });
+  it("has gradients for the wipe of a fill, the hatch, its mask and the chosen half of the lab, with hard stops", () => {
+    const kinds = [...layoutRules.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([a-z-]*gradient)\(/g)].map((m) => m[1]);
+    expect(new Set(kinds)).toEqual(new Set(["linear-gradient", "repeating-linear-gradient"]));
+    // A soft stop (a colour, one position, then the next colour at another one) would be a shade: none is there.
+    for (const m of layoutRules.matchAll(/linear-gradient\(([^;]*?)\)(?=[;,\s])/g)) expect(m[1]).not.toMatch(/10%|90%|100deg/);
+  });
+  it("every radius is the one variable, a circle, or the 2 px of a chord card's small blocks", () => {
+    for (const m of layoutRules.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;]+);/g)) for (const r of m[1].trim().split(/\s+/)) expect(["var(--r)", "50%", "2px", "0"], m[0]).toContain(r);
+    expect(having(/border-radius:\s*2px/)).toEqual([".card .blocks i"]);
   });
 });
 
 describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple and Advanced, at 412 x 915 and 390 x 844)", () => {
-  // Slice c: tools/look6use.py walks the four screens in look 6 with the transport playing, on a fresh build of this
+  // Slice c: tools/lookuse.py walks the four screens with the transport playing, on a fresh build of this
   // tree (not dist, which may be stale or in use), and returns each test's failures. The exemptions it makes are spec
-  // 8.13's own rules, each stated in its docstring and recorded in docs/reviews/L1.md: the dial is pressed by its cap
+  // 8.12's own rules, each stated in its docstring and recorded in docs/reviews/L1.md: the dial is pressed by its cap
   // (case 2), a send or fader by its thumb (case 4), the bpm readout and the vibe name are windows (case 13); a two-way
   // switch's chosen side is a key (case 3), the tab bar's chosen tab is its orange marker (case 14), a label block shows
   // On by its bar. Thresholds are the Done-when's: 6 px inside a group, 12 px or more of --body between groups.
   let res: Record<string, string[]> | null = null;
   const run = (): Record<string, string[]> => {
     if (res) return res;
-    const out = mkdtempSync(join(tmpdir(), "look6use-"));
+    const out = mkdtempSync(join(tmpdir(), "lookuse-"));
     execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
     // L2 fixer (review E2): the use tests run at both phone sizes shots.py walks, 412 x 915 and 390 x 844 (the second
     // without the room walk, which already covers both sizes); a failure is named with its size.
     const one = (args: string[]): Record<string, string[]> => {
       let text: string;
       try {
-        text = execFileSync("python3", ["tools/look6use.py", ...args, out], { encoding: "utf8" });
+        text = execFileSync("python3", ["tools/lookuse.py", ...args, out], { encoding: "utf8" });
       } catch (e) {
         text = String((e as { stdout?: string }).stdout ?? "");
       }
@@ -200,7 +221,7 @@ describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple 
   it("areas end: two controls of one group are 6 px apart; the frame's groups (header, tab body, strip, transport, tab bar) are 12 px or more of --body apart", { timeout: 420_000 }, () => {
     expect(run().areas).toEqual([]);
   });
-  // The exemptions of the pressable and chosen tests, each granted by a sentence of spec 8.13 (named in row L1's
+  // The exemptions of the pressable and chosen tests, each granted by a sentence of spec 8.12 (named in row L1's
   // Done-when): the bpm readout and the vibe name are windows ("--win ... It shows something: lanes, readouts, the vibe
   // name"); a two-way switch's chosen side is a key ("A two-way switch (Simple and Advanced): a --track recess with the
   // chosen side a key"); the tab shown carries the orange marker ("The one accent: ... the active tab's marker"); a label
@@ -219,15 +240,15 @@ describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple 
 });
 
 describe("every state with motion moving, with the Still switch and with reduce-motion (L2 Done-when; review S4)", () => {
-  // tools/look6states.py walks the 17 states of L2 slice c three times on a fresh build of this tree (about 2 minutes),
+  // tools/lookstates.py walks the 17 states of L2 slice c three times on a fresh build of this tree (about 2 minutes),
   // as tools/dropcheck.py's motion-off check runs in the smoke: the use tests on each, each state's sign (editing
   // included: a section edited with its yellow outline, review E3), and nothing moving with motion off.
   it("every state reads by fill, bar and hatch, and nothing moves with motion off", { timeout: 420_000 }, () => {
-    const out = mkdtempSync(join(tmpdir(), "look6states-"));
+    const out = mkdtempSync(join(tmpdir(), "lookstates-"));
     execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
     let text: string;
     try {
-      text = execFileSync("python3", ["tools/look6states.py", out], { encoding: "utf8" });
+      text = execFileSync("python3", ["tools/lookstates.py", out], { encoding: "utf8" });
     } catch (e) {
       text = String((e as { stdout?: string }).stdout ?? "");
     }
@@ -243,7 +264,7 @@ describe("the shared parts (L1 slice b)", () => {
   const rules = (): [string, string][] => [...noComments().matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
   const ruleFor = (part: string): string =>
     rules()
-      .filter(([sel]) => sel.split(",").some((s) => s.trim() === `:root[data-look="6"] ${part}`))
+      .filter(([sel]) => sel.split(",").some((s) => s.trim() === part))
       .map(([, b]) => b)
       .join("\n");
 
@@ -260,26 +281,23 @@ describe("the shared parts (L1 slice b)", () => {
     for (const [sel, body] of rules()) if (/\.n\b/.test(sel)) expect(body, sel).not.toMatch(/background:\s*var\(--wtx\)/);
   });
 
-  it("the dial in look 6 has a cap, a pointer, eleven ticks and its value outside the cap; in look 3 its markup is as before", () => {
-    const six = walk(DialFace({ look: 6, f: 0.3, color: "var(--coral)", text: "160", label: "Decay" }));
-    expect(shape(six)).toEqual(["div.knob", "  svg", "    path.ticks", "    circle.cap", "    path.pointer", "  i.ghost", "div.val", "label"]);
+  it("the dial has a cap, a pointer, eleven ticks and its value outside the cap", () => {
+    const dial = walk(DialFace({ f: 0.3, text: "160", label: "Decay" }));
+    expect(shape(dial)).toEqual(["div.knob", "  svg", "    path.ticks", "    circle.cap", "    path.pointer", "  i.ghost", "div.val", "label"]);
     // Eleven ticks: eleven strokes in the tick path; the first, middle and last longer than the rest.
     const lens = [...TICKS11.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map((m) => Math.hypot(+m[3] - +m[1], +m[4] - +m[2]));
     expect(lens).toHaveLength(11);
     const long = lens.flatMap((l, i) => (l > Math.min(...lens) + 1 ? [i] : []));
     expect(long).toEqual([0, 5, 10]);
     // The value sits outside the cap (beside the knob, not inside it) and the name under the value.
-    const val = six.find((n) => n.cls === "val")!;
+    const val = dial.find((n) => n.cls === "val")!;
     expect(val.depth).toBe(0);
-    expect(six.findIndex((n) => n.tag === "label")).toBeGreaterThan(six.indexOf(val));
+    expect(dial.findIndex((n) => n.tag === "label")).toBeGreaterThan(dial.indexOf(val));
     // The pointer is orange, the cap a key; the touch box is 48 px or more each way.
     expect(ruleFor(".dial .pointer")).toMatch(/stroke:\s*var\(--orange\);/);
     expect(ruleFor(".dial .cap")).toMatch(/fill:\s*var\(--key\);/);
     expect(ruleFor(".dial")).toMatch(/min-height:\s*var\(--hit\);/);
     expect(ruleFor(".dial")).toMatch(/min-width:\s*var\(--hit\);/);
-    // Look 3: 8.12's dial as built before L1 (arc on a track, three ticks, pointer, value inside the ring, name under).
-    const three = walk(DialFace({ look: 3, f: 0.3, color: "var(--coral)", text: "160", label: "Decay" }));
-    expect(shape(three)).toEqual(["div.knob", "  svg", "    path.ticks", "    path.track", "    path.arc", "    path.pointer", "  div.val", "  i.ghost", "label"]);
   });
 
   it("lower case comes from the stylesheet; a song name with capitals renders as typed", () => {
@@ -288,6 +306,6 @@ describe("the shared parts (L1 slice b)", () => {
     for (const part of [".btn.song span", ".rename input", ".sec b", ".sec span[data-name]", ".dial .val", ".xy .rv"]) expect(ruleFor(part), part).toMatch(/text-transform:\s*none;/);
     // (Set on the span itself, so it wins over the case the button passes down.)
     // No word is put in by the stylesheet in place of a label.
-    expect(look6Css).not.toMatch(/content:\s*"[^"]/);
+    expect(lookCss).not.toMatch(/content:\s*"[^"]/);
   });
 });

@@ -89,7 +89,7 @@ export function SectionSheet({ ctx, index, advanced, chosen, onChoose, onClose }
           Add section
         </button>
         <button
-          class="btn danger"
+          class="btn"
           id="section-delete"
           disabled={last || busy}
           onClick={() => {
@@ -176,7 +176,7 @@ export function SongsSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
           New song
         </button>
         <button
-          class="btn danger"
+          class="btn"
           id="song-delete"
           disabled={busy || !idle}
           onClick={() => (sure ? void act(() => keeper.remove(keeper.id)) : setSure(true))}

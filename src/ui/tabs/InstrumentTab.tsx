@@ -22,7 +22,7 @@ import {
   type InstrumentId,
 } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
-import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, useLook, XYPad } from "../components.tsx";
+import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, XYPad } from "../components.tsx";
 import { SoundPicker } from "./SimpleTab.tsx";
 import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, simpleXYReadout, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
 import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
@@ -54,7 +54,6 @@ function Knobs({ ctx, inst, knobs, children, cls }: { ctx: Ctx; inst: Instrument
             min={0}
             max={1}
             display={rooted ? "Root" : knobText(k, patch[k.key])}
-            color={INST_COLOR[inst]}
             dim={rooted}
             onChange={(p) => ctx.engine.setParam(inst, k.key, knobValue(k, p))}
           />
@@ -101,8 +100,8 @@ export function FilterPanel({ ctx, inst, pad }: { ctx: Ctx; inst: InstrumentId; 
     <>
       {pad ?? <FilterXY ctx={ctx} inst={inst} />}
       <div class="sends">
-        <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(v) => engine.setParam(inst, "delay", v)} />
-        <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(v) => engine.setParam(inst, "reverb", v)} />
+        <SendBar label="Delay" value={patch.delay} onChange={(v) => engine.setParam(inst, "delay", v)} />
+        <SendBar label="Reverb" value={patch.reverb} onChange={(v) => engine.setParam(inst, "reverb", v)} />
       </div>
     </>
   );
@@ -143,17 +142,14 @@ export function HeadName({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
   const { song, edit, pending } = ctx;
   const on = song.sections[edit].on[inst];
   const queued = pending.toggles.some((t) => t.section === edit && t.instrument === inst);
-  // L1b (spec 8.13, the v6 reference): look 6 names the edited section as "section B" in regular grey beside the name.
-  const look = useLook();
+  // L1b (spec 8.12, the v6 reference): the edited section is named as "section B" in regular grey beside the name.
   return (
       <h1 class="head">
         <em style={{ color: INST_COLOR[inst] }}>
           <InstName id={inst} />
         </em>
         <span class="sub">
-          {look === 6
-            ? `section ${sectionLetter(edit)}${queued ? (on ? " · off at the next bar" : " · on at the next bar") : ""}`
-            : `${sectionLetter(edit)} · ${queued ? (on ? "off at the next bar" : "on at the next bar") : song.sections[edit].name}`}
+          {`section ${sectionLetter(edit)}${queued ? (on ? " · off at the next bar" : " · on at the next bar") : ""}`}
         </span>
       </h1>
   );
@@ -283,7 +279,6 @@ function SwingDial({ ctx }: { ctx: Ctx }) {
       min={0}
       max={MAX_SWING}
       display={String(Math.round(v * 100))}
-      color={INST_COLOR.drums}
       onChange={(x) => engine.setSwing(edit, x)}
     />
   );
@@ -353,7 +348,7 @@ function WholeInstrument({ ctx, inst, f }: { ctx: Ctx; inst: InstrumentId; f: Fu
     <section ref={f.ref} {...probeProps(f)} class="insttab whole" data-whole={inst} style={{ "--c": INST_COLOR[inst], "--chip": INST_COLOR[inst] }}>
       <div class="headrow wholehead">
         <HeadName ctx={ctx} inst={inst} />
-        <Lane id={inst} lanes={ctx.lanes} playhead />
+        <Lane id={inst} lanes={ctx.lanes} />
         <InstToggle ctx={ctx} inst={inst} />
       </div>
       <div class="cols">
@@ -364,8 +359,8 @@ function WholeInstrument({ ctx, inst, f }: { ctx: Ctx; inst: InstrumentId; f: Fu
           </div>
           <FxSlots ctx={ctx} inst={inst} />
           <div class="sends" data-grp="sends">
-            <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(v) => ctx.engine.setParam(inst, "delay", v)} />
-            <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(v) => ctx.engine.setParam(inst, "reverb", v)} />
+            <SendBar label="Delay" value={patch.delay} onChange={(v) => ctx.engine.setParam(inst, "delay", v)} />
+            <SendBar label="Reverb" value={patch.reverb} onChange={(v) => ctx.engine.setParam(inst, "reverb", v)} />
           </div>
         </div>
         <div class="col playcol">
@@ -395,7 +390,6 @@ function VoiceDial({ ctx, k, name }: { ctx: Ctx; k: KnobSpec; name: string }) {
       min={0}
       max={1}
       display={knobText(k, v)}
-      color={INST_COLOR.drums}
       onChange={(p) => ctx.engine.setParam("drums", k.key, knobValue(k, p))}
     />
   );
@@ -485,7 +479,7 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
           <HeadName ctx={ctx} inst="drums" />
           <InstToggle ctx={ctx} inst="drums" />
         </div>
-        <Lane id="drums" lanes={ctx.lanes} playhead />
+        <Lane id="drums" lanes={ctx.lanes} />
         <div class="dpick">
           <SoundButton ctx={ctx} />
           <button
@@ -505,8 +499,8 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
         </Knobs>
         <FxSlots ctx={ctx} inst="drums" />
         <div class="sends" data-grp="sends">
-          <SendBar label="Delay" value={patch.delay} color="var(--blue)" onChange={(x) => engine.setParam("drums", "delay", x)} />
-          <SendBar label="Reverb" value={patch.reverb} color="var(--teal)" onChange={(x) => engine.setParam("drums", "reverb", x)} />
+          <SendBar label="Delay" value={patch.delay} onChange={(x) => engine.setParam("drums", "delay", x)} />
+          <SendBar label="Reverb" value={patch.reverb} onChange={(x) => engine.setParam("drums", "reverb", x)} />
         </div>
         {/* F2 (spec 10.5): the kick quadrant, lowest in thumb reach, with the drums' filter pad beside it (review S4). */}
         <div class="xypair">
@@ -529,7 +523,7 @@ function PagedInstrument({ ctx, inst, sref, chosen, setPage }: { ctx: Ctx; inst:
   return (
     <section ref={sref} class={`insttab${roomy ? " roomy" : ""}`} style={{ "--c": INST_COLOR[inst], "--chip": INST_COLOR[inst] }}>
       <HeadRow ctx={ctx} inst={inst} />
-      <Lane id={inst} lanes={ctx.lanes} playhead />
+      <Lane id={inst} lanes={ctx.lanes} />
       <Pager id={inst} pages={pages} page={page} onPage={setPage} />
       {page !== "filter" && (
         <div class="page" data-shown={`${inst}:${page}`}>

@@ -1,17 +1,8 @@
 /** Reusable controls: Dial, XYPad, SendBar, Toggle, and the drag and long-press hooks. No hover states. */
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
 import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
-import { lookShown, onLook, type Look } from "./lookSwitch.ts";
-
-/** L1 (spec 8.13): the look on screen, re-rendering the caller when the Look switch changes it. */
-export function useLook(): Look {
-  const [look, setLook] = useState<Look>(lookShown);
-  useEffect(() => onLook(() => setLook(lookShown())), []);
-  return look;
-}
-
 
 type PE = PointerEvent & { currentTarget: HTMLElement };
 
@@ -169,23 +160,15 @@ export function useLongPress(onTap: () => void, onLong: () => void, ms = 500) {
 
 // ---- Dial -------------------------------------------------------------------------
 
-/** Ring radius and centre in the dial's 78 x 78 drawing. */
-const R = 30;
+/** The centre of the dial's drawing. */
 const C = 39;
-const pt = (a: number, r = R): [number, number] => [C + r * Math.cos((a * Math.PI) / 180), C + r * Math.sin((a * Math.PI) / 180)];
-function arc(a0: number, a1: number): string {
-  const [x0, y0] = pt(a0);
-  const [x1, y1] = pt(a1);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-}
+const pt = (a: number, r: number): [number, number] => [C + r * Math.cos((a * Math.PI) / 180), C + r * Math.sin((a * Math.PI) / 180)];
 /** A short radial line at angle `a` from radius r0 to r1. */
 function tick(a: number, r0: number, r1: number): string {
   const [x0, y0] = pt(a, r0);
   const [x1, y1] = pt(a, r1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
-/** The three tick marks (minimum, middle, maximum), outside the ring. */
-const TICKS = [135, 270, 405].map((a) => tick(a, R + 5, R + 9)).join("");
 
 export interface DialProps {
   label: string;
@@ -193,12 +176,9 @@ export interface DialProps {
   min: number;
   max: number;
   step?: number;
-  /** Text in the middle; defaults to the value as 0..100. */
+  /** Text under the cap; defaults to the value as 0..100. */
   display?: string;
-  color: string;
   onChange: (v: number) => void;
-  /** Draw the arc from the middle (for bipolar values such as the filter sweep). */
-  bipolar?: boolean;
   id?: string;
   /** The name under the dial when it is more than its label's words (an instrument's icon and name). */
   name?: ComponentChildren;
@@ -208,12 +188,10 @@ export interface DialProps {
 
 /**
  * A large dial turned by dragging up and down from anywhere on it, never by tracing a circle. Drawn as
- * spec 8.12 says: a square-cut arc on a dark track, three ticks, a short white pointer at the value,
- * the value in the middle and the name under it.
+ * spec 8.12 says (DialFace): a flat cap with a pointer, the value and the name under it.
  */
-export function Dial({ label, value, min, max, step = 0, display, color, onChange, bipolar, id, name, dim }: DialProps) {
+export function Dial({ label, value, min, max, step = 0, display, onChange, id, name, dim }: DialProps) {
   const drag = useVerticalDrag(value, min, max, onChange, step);
-  const look = useLook();
   const f = fraction(value, min, max);
   const text = display ?? String(Math.round(f * 100));
   return (
@@ -229,58 +207,37 @@ export function Dial({ label, value, min, max, step = 0, display, color, onChang
       data-dial={id ?? label.toLowerCase()}
       {...drag}
     >
-      <DialFace look={look} f={f} bipolar={bipolar} color={color} text={text} label={name ?? label} />
+      <DialFace f={f} text={text} label={name ?? label} />
     </div>
   );
 }
 
-/** Look 6's dial (spec 8.13): eleven ticks outside the cap, the first, middle and last longer. */
+/** The dial (spec 8.12): eleven ticks outside the cap, the first, middle and last longer. */
 const CAP = 26;
 // Bundle 23 player E1: the ticks stand 2.5 units off the rim, 6.5 long for the first, middle and last and 4.5 for the
-// rest, and the drawing is cut to what it holds (VIEW6: no room under the cap, where no tick is), so the cap fills
+// rest, and the drawing is cut to what it holds (VIEW: no room under the cap, where no tick is), so the cap fills
 // more of the knob: about 42 px in a phone's 88 px dial row (Pedro's note 8), with the XY pad's room kept.
-/** Look 6's drawing: 68 x 62 units around the cap and its ticks (the knob's aspect ratio in src/look6.css). */
-export const VIEW6 = "5 3 68 62";
+/** The drawing: 68 x 62 units around the cap and its ticks (the knob's aspect ratio in src/style.css). */
+const VIEW = "5 3 68 62";
 export const TICKS11 = Array.from({ length: 11 }, (_, i) => tick(135 + 27 * i, CAP + 2.5, CAP + (i % 5 === 0 ? 9 : 7))).join("");
 
 /**
- * What a dial draws, by look (no hooks, so a test can read its markup). Look 3 (spec 8.12): a square-cut arc on a
- * dark track, three ticks, a short white pointer at the value, the value in the middle, the name under it. Look 6
- * (spec 8.13): a flat round cap, an orange pointer line from near the rim toward the centre, eleven ticks outside the
- * cap; the value under the cap and the name under the value.
+ * What a dial draws (no hooks, so a test can read its markup; spec 8.12): a flat round cap, an orange pointer line from
+ * near the rim toward the centre, eleven ticks outside the cap; the value under the cap and the name under the value.
  */
-export function DialFace({ look, f, bipolar, color, text, label }: { look: Look; f: number; bipolar?: boolean; color: string; text: string; label: ComponentChildren }) {
-  const end = 135 + 270 * f;
-  if (look === 6)
-    return (
-      <>
-        <div class="knob">
-          <svg viewBox={VIEW6} aria-hidden="true">
-            <path d={TICKS11} class="ticks" />
-            <circle cx={C} cy={C} r={CAP} class="cap" />
-            <path d={tick(end, CAP - 5, CAP - 17)} class="pointer" />
-          </svg>
-          <i class="ghost" aria-hidden="true" />
-        </div>
-        <div class="val">{text}</div>
-        <label>{label}</label>
-      </>
-    );
-  const from = bipolar ? Math.min(270, end) : 135;
-  const to = bipolar ? Math.max(270, end) : end;
+export function DialFace({ f, text, label }: { f: number; text: string; label: ComponentChildren }) {
   return (
     <>
       <div class="knob">
-        <svg viewBox="0 0 78 78" aria-hidden="true">
-          <path d={TICKS} class="ticks" />
-          <path d={arc(135, 405)} class="track" />
-          {to - from > 0.5 && <path d={arc(from, to)} style={{ stroke: color }} class="arc" />}
-          <path d={tick(end, R - 5, R + 5)} class="pointer" />
+        <svg viewBox={VIEW} aria-hidden="true">
+          <path d={TICKS11} class="ticks" />
+          <circle cx={C} cy={C} r={CAP} class="cap" />
+          <path d={tick(135 + 270 * f, CAP - 5, CAP - 17)} class="pointer" />
         </svg>
-        <div class="val">{text}</div>
         {/* T3 (spec 9.5): where a punch pad or the filter LFO moves this dial now; shown by the motion loop only. */}
         <i class="ghost" aria-hidden="true" />
       </div>
+      <div class="val">{text}</div>
       <label>{label}</label>
     </>
   );
@@ -301,8 +258,8 @@ export interface XYPadProps {
 /** Filter cutoff (x) and resonance (y), both 0..1. Acts at once while the finger moves. */
 export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProps) {
   const active = useRef<number | null>(null);
-  const six = useLook() === 6;
-  const pitch = six ? 13 : 20;
+  // L1b: the grid is 13 px (about 26 at 2x, as the v6 reference).
+  const pitch = 13;
   const move = (e: PE): void => {
     const r = e.currentTarget.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
@@ -330,9 +287,8 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
     >
       <svg class="dots" aria-hidden="true">
         <defs>
-          {/* L1b: look 6's grid is 13 px (about 26 at 2x, as the v6 reference); look 3 keeps 20. */}
           <pattern id={`xy-dots-${id ?? "pad"}`} width={pitch} height={pitch} patternUnits="userSpaceOnUse">
-            <circle cx={pitch / 2} cy={pitch / 2} r={six ? 1 : 1.1} />
+            <circle cx={pitch / 2} cy={pitch / 2} r={1} />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#xy-dots-${id ?? "pad"})`} />
@@ -352,19 +308,16 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
 export interface SendBarProps {
   label: string;
   value: number; // 0..1
-  color: string;
   onChange: (v: number) => void;
   id?: string;
 }
 
 /** A horizontal amount: touch or drag anywhere on the bar to set it. */
-export function SendBar({ label, value, color, onChange, id }: SendBarProps) {
+export function SendBar({ label, value, onChange, id }: SendBarProps) {
   const active = useRef<number | null>(null);
   const set = (e: PE): void => {
-    // L1b: look 6 draws the amount in a track between the label and the value (.trk); the finger is read against
-    // that track there. In look 3 the track has no box (width 0), so the whole bar is read, as before.
-    const t = e.currentTarget.querySelector(".trk")?.getBoundingClientRect();
-    const r = t && t.width > 0 ? t : e.currentTarget.getBoundingClientRect();
+    // L1b: the amount is drawn in a track between the label and the value (.trk); the finger is read against that track.
+    const r = (e.currentTarget.querySelector(".trk") ?? e.currentTarget).getBoundingClientRect();
     onChange(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100) / 100);
   };
   return (
@@ -388,7 +341,7 @@ export function SendBar({ label, value, color, onChange, id }: SendBarProps) {
       onPointerCancel={() => (active.current = null)}
     >
       <i class="trk">
-        <div class="fill" style={{ width: `${value * 100}%`, background: color }} />
+        <div class="fill" style={{ width: `${value * 100}%` }} />
       </i>
       <span>{label}</span>
       <b>{Math.round(value * 100)}</b>

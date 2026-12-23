@@ -11,7 +11,7 @@ import { LeadStyles } from "./lead.tsx";
 import { ModeRow } from "./LayerTab.tsx";
 import { Icon } from "../icons.tsx";
 import { Lane } from "../lanes.tsx";
-import { MACRO_COLOR, patchName, patchOf, presetName, seedHeard, simpleXYReadout } from "../logic.ts";
+import { patchName, patchOf, presetName, seedHeard, simpleXYReadout } from "../logic.ts";
 import { INST_COLOR } from "../theme.tsx";
 import { HeadRow } from "./InstrumentTab.tsx";
 import { FxButtons } from "./fx.tsx";
@@ -33,7 +33,6 @@ function Macros({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
             min={0}
             max={1}
             display={String(Math.round(pos * 100))}
-            color={MACRO_COLOR[m.id]}
             onChange={(p) => engine.setMacro(edit, inst, m.id, p)}
           />
         );
@@ -136,7 +135,7 @@ export function SimpleInstrumentTab({ ctx, inst }: { ctx: Ctx; inst: "drums" | "
   return (
     <section class={`insttab simple${roomy ? " roomy" : ""}`} style={{ "--c": INST_COLOR[inst], "--chip": INST_COLOR[inst] }} data-simple={inst}>
       <HeadRow ctx={ctx} inst={inst} />
-      <Lane id={inst} lanes={ctx.lanes} playhead />
+      <Lane id={inst} lanes={ctx.lanes} />
       <Picker ctx={ctx} inst={inst} />
       <Macros ctx={ctx} inst={inst} />
       {roomy && <FxButtons ctx={ctx} inst={inst} />}
@@ -194,7 +193,7 @@ export function SimpleLayerTab({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
       {roomy && <HeadRow ctx={ctx} inst={id} />}
       <ModeRow ctx={ctx} id={id} toggle={!roomy} />
       {layer.mode === "generative" && <LeadStyles ctx={ctx} id={id} />}
-      <Lane id={id} lanes={ctx.lanes} playhead section={edit} />
+      <Lane id={id} lanes={ctx.lanes} section={edit} />
       <Macros ctx={ctx} inst={id} />
       {/* P9: on a short phone the two effect buttons share Back and New idea's row. */}
       <div class={`seedrow${roomy ? "" : " withfx"}`}>

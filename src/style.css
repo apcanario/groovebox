@@ -1,13 +1,3 @@
-/*
- * Groovebox: the look (P1b, spec 8.12). A hardware faceplate, flat, in the existing colours: 3 px corners,
- * tiles 2 px apart, groups 10 px apart, no shadows, no glow, no gradients but the moving band. One typeface,
- * DM Sans, shipped with the app. Every control at least 48 px; no hover states; nothing scrolls.
- *
- * States (spec 8.12): on = filled with the colour, black text; off = dark with a 4 px edge of the colour;
- * next bar = a hatched frame in the colour around a dark centre, with the words "Next bar"; playing
- * section = filled teal; editing = a yellow inset line. Motion comes from the custom properties set by
- * src/ui/motion.ts (--p, --p16, --beat, --f-*); with the root class "still" nothing moves.
- */
 @font-face {
   font-family: "DM Sans";
   font-style: normal;
@@ -15,6 +5,13 @@
   font-display: block;
   src: url("./assets/dm-sans-latin-wght.woff2") format("woff2-variations"), url("./assets/dm-sans-latin-wght.woff2") format("woff2");
 }
+
+@layer base {
+/*
+ * Groovebox: the layout and the parts (P1b on). Every control at least 48 px; no hover states; nothing scrolls. It stands
+ * in a cascade layer, so the look's rules at the end of this file win over it. Motion comes from the custom properties
+ * set by src/ui/motion.ts (--p, --p16, --beat, --f-*); with the root class "still" nothing moves.
+ */
 
 :root {
   color-scheme: dark;
@@ -30,9 +27,9 @@
 html,
 body {
   height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--body);
+  background: var(--body);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
   overscroll-behavior: none;
   overflow: hidden;
   user-select: none;
@@ -65,7 +62,6 @@ button,
   white-space: nowrap;
 }
 button:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -89,20 +85,16 @@ button:disabled {
 
 /* ---- the states, shared by every tile that has them -------------------------------- */
 
-/*
- * On: filled with the colour. The fill arrives with a quick wipe from the left (background position),
- * and anything sounding carries a lighter band of its colour that travels across once per bar.
- */
+/* On: filled with the colour. The fill arrives with a quick wipe from the left (background position). */
 .tile.on,
 .cell.on,
 .tog.on,
 .sec.playing,
 .chip.on,
 .mode.on {
-  background: linear-gradient(90deg, var(--c) 50%, var(--card) 50%);
+  background: linear-gradient(90deg, var(--c) 50%, var(--key) 50%);
   background-size: 220% 100%;
   background-position: 0 0;
-  color: var(--bg);
 }
 .tile,
 .cell,
@@ -111,7 +103,7 @@ button:disabled {
 .chip,
 .mode {
   /* Twice the tile and a bit, so the half not shown never shows a sliver at the edge. */
-  background: linear-gradient(90deg, var(--c, var(--card)) 50%, var(--card) 50%);
+  background: linear-gradient(90deg, var(--c, var(--key)) 50%, var(--key) 50%);
   background-size: 220% 100%;
   background-position: 100% 0;
   transition: background-position 0.14s ease-out;
@@ -133,54 +125,21 @@ button:disabled {
   overflow: hidden;
   isolation: isolate;
 }
-.running .sec.playing::before,
-.running .tile.on:not(.pending)::before,
-.running .cell.on.live:not(.pending)::before,
-.running .tog.on:not(.pending)::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: -1;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--c), var(--white) 32%) 50%, transparent 90%) no-repeat;
-  background-size: 50% 100%;
-  background-position: calc(var(--p) * 300% - 100%) 0;
-  pointer-events: none;
-}
-/* Motion off: no band. Only the band: a queued tile's ::before is its hatched frame, which stays (P1b review E1). */
-.still .sec.playing:not(.pending)::before,
-.still .tile.on:not(.pending)::before,
-.still .cell.on:not(.pending)::before,
-.still .tog.on:not(.pending)::before {
-  display: none;
-}
 
-/* Off: dark, with a 4 px edge of its colour. */
 .tile.off:not(.pending),
-.cell.off:not(.pending),
-.tog.off:not(.pending) {
-  box-shadow: inset var(--stroke-edge) 0 0 var(--c);
-  color: var(--dim);
+.cell.off:not(.pending) {
+  color: var(--mut);
 }
 
-/*
- * Next bar: a hatched frame in the colour (::before, masked to a 5 px frame) around a dark centre, and a
- * ring that pulses on each beat (::after). The hatching marches with the bar.
- */
+/* Next bar: a hatched frame in the colour (::before, masked to a 5 px frame) that marches with the bar. */
 .sec.pending,
-.sec.playing.pending,
-.tile.pending,
-.tile.on.pending,
-.cell.pending,
-.cell.on.pending,
-.tog.pending,
-.tog.on.pending {
+ .tile.pending,
+ .tile.on.pending,
+ .cell.pending,
+ .cell.on.pending,
+ .tog.pending,
+ .tog.on.pending {
   position: relative;
-  background-position: 100% 0;
-  box-shadow: none;
-  color: var(--c);
 }
 .sec.pending::before,
 .tile.pending::before,
@@ -199,29 +158,11 @@ button:disabled {
   mask-composite: exclude;
   pointer-events: none;
 }
-.sec.pending::after,
-.tile.pending::after,
-.cell.pending::after,
-.tog.pending::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r);
-  border: var(--stroke-line) solid var(--c);
-  opacity: calc(0.75 * (1 - var(--beat)));
-  pointer-events: none;
-}
 .still .sec.pending::before,
 .still .tile.pending::before,
 .still .cell.pending::before,
 .still .tog.pending::before {
   background-position: 0 0;
-}
-.still .sec.pending::after,
-.still .tile.pending::after,
-.still .cell.pending::after,
-.still .tog.pending::after {
-  opacity: 0;
 }
 
 /* ---- header: New jam, Songs, Simple / Advanced ---- */
@@ -240,23 +181,10 @@ button:disabled {
   padding: 0 var(--space-8);
   min-width: 0;
 }
-#new-jam .ic {
-  color: var(--coral);
-}
 .modesw {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
   margin-left: var(--space-8);
-}
-.modesw .btn {
-  color: var(--dim);
-}
-.modesw .btn.on {
-  box-shadow: none;
-  background: var(--coral);
-  color: var(--bg);
-  font-weight: var(--weight-bold);
 }
 
 /* ---- transport ---- */
@@ -279,13 +207,12 @@ button:disabled {
 }
 .play {
   width: 68px;
-  background: var(--coral);
 }
 .play i {
   display: block;
   width: 0;
   height: 0;
-  border-left: 18px solid var(--bg);
+  border-left: 18px solid var(--body);
   border-top: 11px solid transparent;
   border-bottom: 11px solid transparent;
   margin-left: var(--space-4);
@@ -294,11 +221,10 @@ button:disabled {
   width: 18px;
   height: 18px;
   border: 0;
-  background: var(--bg);
   margin: 0;
 }
 .rec {
-  background: var(--card);
+  background: var(--key);
 }
 .rec i {
   width: 20px;
@@ -310,9 +236,6 @@ button:disabled {
   height: 52px;
   min-width: 56px;
   border-radius: var(--r);
-  background: var(--card);
-  padding: 0 var(--space-10);
-  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
@@ -321,52 +244,22 @@ button:disabled {
 }
 /* Large numbers: weight 800, tight; tabular, in a fixed box so they never shift. */
 .pill b {
-  font-size: var(--type-22);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.pill span {
-  font-size: var(--type-11);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
 }
 .pill.drag {
   touch-action: none;
 }
 .pill.bar {
   flex: 1 1 0;
-  max-width: 96px;
   min-width: 64px;
 }
-.pill.bar b {
-  min-width: 3.6ch;
-}
-/* Four square beat lights; they step on each beat, the first brighter. */
+/* Four beat lights; they step on each beat, the first brighter. */
 .beats {
   flex: 1 1 0;
-  min-width: 48px;
   height: 52px;
   border-radius: var(--r);
-  background: var(--card);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-}
-.beats i {
-  width: 11px;
-  height: 11px;
-  background: var(--line);
-}
-.beats i.on {
-  background: var(--dim);
-}
-.beats i.on.one {
-  background: var(--text);
 }
 
 /* ---- section strip ---- */
@@ -381,7 +274,7 @@ button:disabled {
   font-size: var(--type-11);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: var(--mut);
   white-space: nowrap;
 }
 /* P10d: the Play tab's strip is taller in both modes, so DROP's row sits on it at one place (spec 8.6). */
@@ -400,38 +293,13 @@ button:disabled {
 }
 .sec b {
   font-size: var(--type-24);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.03em;
   line-height: 1;
 }
 .shell.atplay .sec b {
   font-size: 28px;
 }
 .sec span {
-  font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
   padding: 0 var(--space-4);
-}
-.sec.playing,
-.sec.playing span {
-  color: var(--bg);
-}
-.sec.playing span {
-  opacity: 0.8;
-}
-.sec.edit:not(.pending) {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
-}
-.sec.edit:not(.pending) span {
-  color: var(--yellow);
-}
-.sec.pending span {
-  color: var(--teal);
-}
-.sec.pending b {
-  color: var(--text);
 }
 
 /* ---- tab body ---- */
@@ -465,7 +333,6 @@ button:disabled {
 /* Names: weight 800, tight. */
 .head {
   font-size: var(--type-22);
-  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -475,10 +342,6 @@ button:disabled {
   min-width: 0;
 }
 .head .sub {
-  font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -508,7 +371,6 @@ button:disabled {
   font-weight: var(--weight-semibold);
   line-height: 14px;
   letter-spacing: 0.02em;
-  color: var(--dim);
   white-space: nowrap;
 }
 .roomy .glabel {
@@ -544,7 +406,7 @@ button:disabled {
 .note {
   font-size: var(--type-12);
   line-height: 1.3;
-  color: var(--dim);
+  color: var(--mut);
 }
 .err {
   color: var(--coral);
@@ -558,24 +420,17 @@ button:disabled {
   min-width: var(--hit);
   padding: 0 var(--space-14);
   border-radius: var(--r);
-  background: var(--card);
+  background: var(--key);
   font-size: var(--type-15);
-  font-weight: var(--weight-semibold);
 }
 .btn.wide {
   width: 100%;
-  color: var(--dim);
-}
-.btn.danger {
-  color: var(--coral);
 }
 
 /* ---- lanes (spec 8.12): the bar as notes, a faint line every beat, one playhead ---- */
 .lane {
   position: relative;
   min-width: 0;
-  border-radius: var(--r);
-  background: var(--card);
   overflow: hidden;
 }
 .lane .bl {
@@ -583,23 +438,12 @@ button:disabled {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--line);
 }
 .lane .n {
   position: absolute;
-  background: var(--c);
   min-width: 2px;
-  /* A note brightens while the playhead is over it. */
-  opacity: calc(0.62 + 0.38 * clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
 }
-.still .lane .n {
-  opacity: 1;
-}
-.lane.off .n {
-  background: var(--mute);
-  opacity: 0.7;
-}
-/* The playhead: a track the width of the lanes, moved by --p, holding a 2 px line at its left edge. */
+/* The playhead: a track the width of the lanes, moved by --p, holding the line at its left edge. */
 .ph {
   position: absolute;
   inset: 0;
@@ -612,11 +456,8 @@ button:disabled {
 }
 .ph i {
   position: absolute;
-  left: -1px;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background: var(--text);
 }
 /* On instrument tabs the lane sits above the controls. */
 /* 40 px tall, so the drum lane's three rows read (P1b review M5). */
@@ -650,9 +491,6 @@ button:disabled {
   align-items: center;
   gap: var(--space-8);
   padding: 0 var(--space-12);
-  background: var(--c);
-  color: var(--bg);
-  font-weight: var(--weight-bold);
 }
 
 /* ---- Play tab: Simple "Now" lanes, Advanced "Song" grid sitting on the strip ---- */
@@ -669,16 +507,6 @@ button:disabled {
   grid-column: 2;
 }
 /* One playhead over all five lanes: the lanes' column, the full height. */
-.phcol {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(38% + var(--gap));
-  right: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
 .tile {
   min-height: var(--hit);
   min-width: 0;
@@ -692,7 +520,7 @@ button:disabled {
   text-align: left;
   touch-action: manipulation;
   position: relative;
-  color: var(--text);
+  color: var(--ink);
 }
 .tile b {
   display: flex;
@@ -708,9 +536,6 @@ button:disabled {
   font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
 }
-.tile.on {
-  color: var(--bg);
-}
 .tile.on > span {
   opacity: 0.8;
 }
@@ -718,22 +543,9 @@ button:disabled {
   color: var(--c);
 }
 .tile.pending b {
-  color: var(--text);
+  color: var(--ink);
 }
 /* The label brightens briefly on each note it plays (--f from the motion loop). */
-.tile .flash {
-  position: absolute;
-  inset: 0;
-  background: var(--white);
-  opacity: calc(var(--f) * 0.22);
-  pointer-events: none;
-  z-index: -1;
-}
-.tile.off .flash,
-.tile.pending .flash,
-.still .tile .flash {
-  display: none;
-}
 /* P10d (C23 M1): the grid fills the tab above DROP's row, so no empty band is left above it; rows never under 48. */
 .grid {
   flex: 1 1 0;
@@ -746,15 +558,11 @@ button:disabled {
   min-height: var(--hit);
   min-width: 0;
   border-radius: var(--r);
-  background: var(--card);
-  color: var(--c);
   font-size: var(--type-13);
-  font-weight: var(--weight-bold);
   text-align: left;
   padding: 0 var(--space-8);
   display: flex;
   align-items: center;
-  gap: var(--space-5);
 }
 .rowhead .ic {
   width: 18px;
@@ -764,9 +572,6 @@ button:disabled {
   min-height: var(--hit);
   min-width: var(--hit);
   border-radius: var(--r);
-}
-.cell.live:not(.on):not(.pending) {
-  box-shadow: inset var(--stroke-edge) 0 0 var(--c), inset 0 0 0 var(--stroke-hair) var(--line);
 }
 
 /* ---- sheet (section options, songs, take) ---- */
@@ -783,8 +588,8 @@ button:disabled {
   width: 100%;
   max-width: 480px;
   max-height: 100%;
-  background: var(--bg);
-  border-top: var(--stroke-hair) solid var(--line);
+  background: var(--body);
+  border-top: var(--stroke-hair) solid var(--track);
   border-radius: var(--r) var(--r) 0 0;
   padding: 18px var(--space-14) 24px;
   display: flex;
@@ -793,7 +598,6 @@ button:disabled {
 }
 .sheet h2 {
   font-size: var(--type-20);
-  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -809,12 +613,12 @@ button:disabled {
   min-width: 0;
   min-height: var(--hit);
   border-radius: var(--r);
-  background: var(--card);
+  background: var(--key);
   padding: 0 var(--space-14);
   font-size: var(--type-16);
   user-select: text;
   -webkit-user-select: text;
-  box-shadow: inset 0 0 0 var(--stroke-hair) var(--line);
+  box-shadow: inset 0 0 0 var(--stroke-hair) var(--track);
 }
 .rename input:focus {
   outline: var(--stroke-line) solid var(--yellow);
@@ -824,9 +628,6 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
-.btn.on {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
-}
 
 /* ---- chips ---- */
 .chip {
@@ -834,20 +635,10 @@ button:disabled {
   min-width: 0;
   border-radius: var(--r);
   font-size: var(--type-14);
-  font-weight: var(--weight-semibold);
-  color: var(--dim);
-}
-.chip.on {
-  font-weight: var(--weight-bold);
 }
 .row5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--gap);
-}
-.row2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
 .row6 {
@@ -870,7 +661,7 @@ button:disabled {
   min-height: var(--hit);
   min-width: var(--hit);
   border-radius: var(--r);
-  background: var(--card);
+  background: var(--key);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -880,16 +671,13 @@ button:disabled {
 .degree b,
 .step b {
   font-size: var(--type-20);
-  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 .degree span,
 .step span {
   font-size: var(--type-11);
-  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
-  color: var(--dim);
 }
 .seq {
   display: grid;
@@ -900,22 +688,6 @@ button:disabled {
   gap: var(--gap);
   margin-top: var(--space-8);
 }
-.step {
-  background: var(--yellow);
-  color: var(--bg);
-}
-.step span {
-  color: var(--bg);
-  opacity: 0.75;
-}
-.step.on {
-  background: var(--card);
-  color: var(--yellow);
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
-}
-.step.on span {
-  color: var(--yellow);
-}
 /* ---- Simple Chords (P4, spec 8.4): feel, four cards, Lower / More chords / Higher ---- */
 .btn.cvibe {
   flex: 0 1 auto;
@@ -925,14 +697,9 @@ button:disabled {
   align-items: center;
   gap: var(--space-4);
   padding: 0 var(--space-8) 0 var(--space-12);
-  font-weight: var(--weight-bold);
 }
 .btn.cvibe span {
   min-width: 0;
-}
-.btn.cvibe.borrowed {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
-  color: var(--yellow);
 }
 .feels {
   flex: none;
@@ -975,7 +742,6 @@ button:disabled {
   display: block;
   min-width: 0;
   font-size: var(--type-16);
-  font-weight: var(--weight-heavy);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -997,9 +763,7 @@ button:disabled {
 .card small {
   grid-area: word;
   font-size: var(--type-11);
-  font-weight: var(--weight-bold);
   letter-spacing: 0.02em;
-  color: var(--c);
 }
 @media (min-height: 760px) {
   .cards {
@@ -1016,9 +780,6 @@ button:disabled {
     align-self: center;
     height: 60%;
   }
-}
-.card.playing:not(.pending) {
-  box-shadow: inset 0 0 0 3px var(--c);
 }
 .row3 {
   display: grid;
@@ -1055,11 +816,8 @@ button:disabled {
   font-size: var(--type-15);
   font-weight: var(--weight-bold);
 }
-.tog.on {
-  color: var(--bg);
-}
 
-/* ---- Dial (spec 8.12): square-cut arc, three ticks, white pointer, value 800, name under ---- */
+/* ---- Dial (spec 8.12) ---- */
 /* Dials fill the rows they get: from 64 px (a short phone) up to 120 px. */
 .dials {
   display: grid;
@@ -1082,15 +840,11 @@ button:disabled {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .dial {
-  background: var(--card);
   border-radius: var(--r);
-  min-height: 64px;
-  min-width: var(--hit);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6) var(--space-4) var(--space-6);
   position: relative;
   touch-action: none;
   overflow: hidden;
@@ -1099,9 +853,7 @@ button:disabled {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  max-height: 82px;
   max-width: 100%;
-  aspect-ratio: 1;
 }
 .dial .knob svg {
   display: block;
@@ -1117,12 +869,10 @@ button:disabled {
 .dial .ghost {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 46%;
   height: 3px;
   margin-top: -1.5px;
   box-sizing: border-box;
-  border-right: 9px solid var(--text);
+  border-right: 9px solid var(--ink);
   transform-origin: 0 50%;
   transform: rotate(calc(135deg + 270deg * var(--mv, 0)));
   opacity: calc(var(--mo, 0) * 0.7);
@@ -1131,32 +881,10 @@ button:disabled {
 .still .dial .ghost {
   display: none;
 }
-.dial .track,
-.dial .arc {
-  stroke-width: 8;
-}
-.dial .track {
-  stroke: var(--unlit);
-}
-.dial .ticks {
-  stroke: var(--dim);
-  stroke-width: 2;
-}
-.dial .pointer {
-  stroke: var(--text);
-  stroke-width: 2.5;
-}
-/* The value sits inside the ring: its box is the ring's inner square, and text is fitted to it. */
 .dial .val {
-  position: absolute;
-  /* Across: inside the ring's hole at the text's height (P1b review S2); down: room for the line. */
-  inset: 14% 21%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--type-19);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
@@ -1169,10 +897,8 @@ button:disabled {
   gap: var(--space-3);
   max-width: 100%;
   font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   line-height: 1.2;
-  margin-top: var(--space-3);
   pointer-events: none;
 }
 
@@ -1181,8 +907,6 @@ button:disabled {
   position: relative;
   flex: 1 1 0;
   min-height: 120px;
-  border-radius: var(--r);
-  background: var(--card);
   overflow: hidden;
   touch-action: none;
 }
@@ -1194,12 +918,10 @@ button:disabled {
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: var(--xy-dot);
 }
 .xy .hx,
 .xy .hy {
   position: absolute;
-  background: var(--orange);
 }
 .xy .hx {
   left: 0;
@@ -1223,41 +945,20 @@ button:disabled {
   height: var(--hd);
   margin: calc(var(--hd) / -2) 0 0 calc(var(--hd) / -2);
   border-radius: 50%;
-  background: var(--orange);
 }
-/* The axis names, like the readout, sit on a dark backing above the dot, so the dot never hides them (bundle 10 S1). */
+/* The axis names, like the readout, sit on a backing above the dot, so the dot never hides them (bundle 10 S1). */
 .xy .lx,
 .xy .ly {
   position: absolute;
   z-index: 1;
-  left: 8px;
-  padding: var(--space-1) var(--space-4);
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--card) 85%, transparent);
-  font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
 }
-.xy .lx {
-  bottom: 8px;
-}
-.xy .ly {
-  top: 9px;
-}
-/* The readout sits in the top corner, on a dark backing, so the dot never hides it. */
+/* The readout sits in the top corner, on a backing, so the dot never hides it. */
 .xy .rv {
   position: absolute;
   z-index: 1;
-  right: 8px;
-  top: 6px;
-  padding: var(--space-2) var(--space-4);
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--card) 85%, transparent);
-  font-size: var(--type-13);
-  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
-  color: var(--orange);
 }
 
 /* ---- Send bars ---- */
@@ -1268,17 +969,11 @@ button:disabled {
   gap: var(--gap);
 }
 .send {
-  background: var(--card);
   border-radius: var(--r);
   height: var(--hit);
   position: relative;
-  overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 0 var(--space-12);
-  font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
   touch-action: none;
 }
 .send .fill {
@@ -1294,9 +989,6 @@ button:disabled {
   pointer-events: none;
 }
 .send b {
-  margin-left: auto;
-  font-size: var(--type-14);
-  font-weight: var(--weight-heavy);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1317,21 +1009,10 @@ button:disabled {
   gap: var(--space-8);
   min-height: var(--hit);
   border-radius: var(--r);
-  background: var(--card);
-  color: var(--dim);
+  background: var(--key);
   font-size: var(--type-14);
-  font-weight: var(--weight-semibold);
   min-width: 0;
   padding: 0 var(--space-4);
-}
-.seg button.on {
-  background: var(--text);
-  color: var(--bg);
-  font-weight: var(--weight-bold);
-}
-.seg button.armed {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--coral);
-  color: var(--coral);
 }
 .roomy .pager {
   margin-top: var(--space-8);
@@ -1353,15 +1034,12 @@ button:disabled {
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
-  background: var(--card);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs .marker {
   position: absolute;
-  top: 0;
   left: 0;
   width: 12.5%;
-  height: 3px;
   display: flex;
   justify-content: center;
   transform: translateX(calc(var(--ti) * 100%));
@@ -1370,8 +1048,6 @@ button:disabled {
 }
 .tabs .marker::before {
   content: "";
-  width: 36%;
-  background: var(--tc);
 }
 .tab {
   min-height: 64px;
@@ -1380,23 +1056,8 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-5);
-  font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
   letter-spacing: 0;
-  color: var(--dim);
   white-space: nowrap;
-}
-.tab .ic {
-  width: 26px;
-  height: 26px;
-}
-.tab.on {
-  color: var(--text);
-  font-weight: var(--weight-bold);
-}
-.tab.on .ic {
-  color: var(--c);
 }
 /* Under 384 px eight 48 px tabs do not fit in a row: two rows of four, all visible. */
 @media (max-width: 383px) {
@@ -1405,16 +1066,10 @@ button:disabled {
   }
   .tab {
     min-height: 52px;
-    gap: var(--space-3);
-  }
-  .tab .ic {
-    width: 22px;
-    height: 22px;
   }
   /* Two rows: the marker underlines the chosen tab, so it never reads as the tab above. */
   .tabs .marker {
     width: 25%;
-    top: 49px;
     transform: translate(calc(var(--ti4x) * 100%), calc(var(--ti4y) * 52px));
   }
 }
@@ -1439,21 +1094,16 @@ button:disabled {
   min-width: 0;
   font-size: var(--type-13);
   font-weight: var(--weight-bold);
-  color: var(--dim);
-  box-shadow: none;
-}
-.drumseq .cell.on {
-  color: var(--bg);
+  color: var(--mut);
 }
 .drumseq .cell.now {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--text);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--ink);
 }
 .meter {
   flex: none;
   position: relative;
   height: var(--hit);
   border-radius: var(--r);
-  background: var(--card);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1474,22 +1124,17 @@ button:disabled {
 .meter .fill {
   position: absolute;
   left: 0;
-  top: 0;
   bottom: 0;
   width: 100%;
   background: var(--teal);
-  opacity: 0.55;
   transform-origin: left;
   transform: scaleX(0);
   pointer-events: none;
 }
 .meter .pk {
   position: absolute;
-  top: 0;
-  bottom: 0;
   left: 0;
   width: 2px;
-  background: var(--coral);
   transform: translateX(0);
   pointer-events: none;
 }
@@ -1533,15 +1178,10 @@ button:disabled {
   padding: 0 var(--space-6);
   border-radius: var(--r);
   font-size: var(--type-15);
-  font-weight: var(--weight-semibold);
-  color: var(--dim);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-8);
-}
-.mode.on {
-  font-weight: var(--weight-bold);
 }
 .arprow {
   flex: none;
@@ -1552,7 +1192,6 @@ button:disabled {
 
 /* ---- Record and songs (G5) ---- */
 .rec.armed i {
-  background: var(--coral);
   opacity: 0.45;
 }
 .rec.recording,
@@ -1561,7 +1200,6 @@ button:disabled {
   min-width: 56px;
   padding: 0 var(--space-10);
   gap: var(--space-6);
-  background: var(--coral);
 }
 /* Recording: the dot pulses with the beat. */
 .rec.recording i,
@@ -1569,7 +1207,6 @@ button:disabled {
   width: 12px;
   height: 12px;
   border: 0;
-  background: var(--bg);
   opacity: calc(0.35 + 0.65 * (1 - var(--beat)));
 }
 .rec.finishing i,
@@ -1583,7 +1220,6 @@ button:disabled {
   font-size: var(--type-14);
   font-weight: var(--weight-heavy);
   font-variant-numeric: tabular-nums;
-  color: var(--bg);
   white-space: nowrap;
 }
 .songlist {
@@ -1606,11 +1242,8 @@ button:disabled {
 .btn.song small {
   font-size: var(--type-12);
   font-weight: var(--weight-regular);
-  color: var(--dim);
+  color: var(--mut);
   flex: none;
-}
-.btn.song.on {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--yellow);
 }
 
 /* ---- Simple instrument tabs (P2, spec 8.3): picker, four macro dials, XY pad lowest ---- */
@@ -1724,7 +1357,7 @@ button:disabled {
   z-index: 20;
   max-width: 480px;
   margin: 0 auto;
-  background: var(--bg);
+  background: var(--body);
   padding: 0 var(--pad);
   display: flex;
   flex-direction: column;
@@ -1753,9 +1386,7 @@ button:disabled {
   font-size: var(--type-17);
 }
 .btn.vcont small {
-  color: var(--teal);
   font-size: var(--type-13);
-  font-weight: var(--weight-bold);
 }
 /*
  * F7 (spec 8.6): with 25 vibes the borrowing picker's "This jam's vibe" is the grid's first cell, beside Signature, so
@@ -1769,7 +1400,6 @@ button:disabled {
   gap: 0;
   padding: 0 var(--space-12) 0 16px;
   font-size: var(--type-15);
-  font-weight: var(--weight-bold);
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -1780,19 +1410,15 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
-/* Spec 8.12: names at 800, tight; off is a dark tile with a 4 px edge of its colour, on is filled. */
 .vibe {
   min-height: var(--hit);
   min-width: 0;
   border-radius: var(--r);
-  background: var(--card);
-  box-shadow: inset var(--stroke-edge) 0 0 var(--c);
+  background: var(--key);
   display: flex;
   align-items: center;
   padding: 0 var(--space-12) 0 16px;
   font-size: var(--type-17);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.02em;
   text-align: left;
 }
 /* F7 (spec 10.1): Signature's tile, first in the picker, a row of its own across both columns. */
@@ -1801,8 +1427,7 @@ button:disabled {
 }
 .vibe.on {
   background: var(--c);
-  box-shadow: none;
-  color: var(--bg);
+  color: var(--body);
 }
 .vnote {
   flex: none;
@@ -1835,16 +1460,15 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  font-weight: var(--weight-bold);
 }
 .vpick .vibegrid {
   flex: none;
   grid-auto-rows: var(--hit);
   align-content: start;
 }
+/* The class is built in vibes.tsx (`v${name}`): the vibes under "More vibes". */
 .vother .vibe {
   font-size: var(--type-15);
-  font-weight: var(--weight-bold);
 }
 .vline {
   flex: none;
@@ -1852,9 +1476,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: var(--group);
-  color: var(--dim);
   font-size: var(--type-12);
-  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 .vline.swap {
@@ -1864,28 +1486,17 @@ button:disabled {
   flex: 1 1 0;
   min-width: 0;
   height: 1px;
-  background: var(--line);
 }
 .btn.vmore {
   flex: none;
   /* One width for "More" and "Back", so the switch does not move when it flips. */
   min-width: 72px;
-  color: var(--text);
-  font-weight: var(--weight-bold);
-}
-.chip.more {
-  color: var(--text);
-  box-shadow: inset 0 0 0 var(--stroke-hair) var(--line);
 }
 
 /* ---- Lead screens (P6, spec 8.5 and 8.6) ---- */
 /* The step row's phrase: one segment per bar of the phrase along the lane's foot, the bar playing lit. */
 .lane .phr {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: 2px;
-  height: 3px;
   display: flex;
   gap: var(--space-2);
   pointer-events: none;
@@ -1893,10 +1504,6 @@ button:disabled {
 /* Unlit segments in --dim, so the row of the phrase's bars reads as a row, not one beat marker (P6 review M2). */
 .lane .phr i {
   flex: 1 1 0;
-  background: var(--dim);
-}
-.lane .phr i.on {
-  background: var(--text);
 }
 /* Advanced Layer, tall screen: Back and New idea on the name row (docs/design/look/ phone 3). */
 .headrow .seedpair {
@@ -1985,7 +1592,7 @@ button:disabled {
 .btn.fxpick span {
   font-size: var(--type-12);
   font-weight: var(--weight-semibold);
-  color: var(--dim);
+  color: var(--mut);
 }
 .btn.fxpick b {
   font-size: var(--type-15);
@@ -2092,10 +1699,9 @@ button:disabled {
 
 /* ---- P10: the DROP button (spec 8.9, 8.12) ---- */
 /*
- * A full-width yellow tile with its icon and four bar segments. Build: a dark tile filling from the left with marching
- * stripes, segments and number counting down. On: lit, with a slow wide band (once over four bars). Wind-down: the
- * fill drains. Queued for the next bar (armed, cancel, wind-down called): the hatched frame and the beat ring. Only
- * transforms, opacity and background position move.
+ * A wide key with its icon and four bar LEDs. Build: it fills from the left with a marching hatch, LEDs and number
+ * counting. Wind-down: the fill drains. Queued for the next bar (armed, cancel, wind-down called): the hatched frame.
+ * Only transforms, opacity and background position move.
  */
 .droprow {
   flex: none;
@@ -2113,22 +1719,13 @@ button:disabled {
   min-height: var(--hit);
   min-width: 0;
   border-radius: var(--r);
-  background: var(--yellow);
-  color: var(--bg);
   display: flex;
   align-items: center;
   gap: var(--space-12);
   padding: 0 var(--space-14);
   touch-action: manipulation;
 }
-.drop .ic {
-  width: 26px;
-  height: 26px;
-}
 .drop b {
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: 0.24em;
   line-height: 1;
 }
 .drop .dleft {
@@ -2144,20 +1741,10 @@ button:disabled {
 .drop .segs {
   margin-left: auto;
   display: flex;
-  gap: var(--space-3);
   height: 28px;
 }
 .drop .dleft + .segs {
   margin-left: 0;
-}
-.drop .segs i {
-  width: 9px;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.25;
-}
-.drop .segs i.lit {
-  opacity: 1;
 }
 .drop .dfill {
   position: absolute;
@@ -2166,39 +1753,11 @@ button:disabled {
   pointer-events: none;
   transform: translateX(-100%);
 }
-.drop .dring {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r);
-  border: var(--stroke-line) solid var(--hc);
-  opacity: 0;
-  pointer-events: none;
-}
-.drop.build,
-.drop.wind,
-.drop.off.pending {
-  background: var(--card);
-  color: var(--text);
-}
 .drop.build .dfill {
-  background: repeating-linear-gradient(-45deg, var(--yellow) 0 8px, color-mix(in srgb, var(--yellow), var(--black) 40%) 8px 16px);
-  background-size: 22.627px 22.627px;
-  background-position: calc(var(--p) * 4 * 22.627px) 0;
   transform: translateX(calc(((var(--di) + var(--p)) / var(--dl) - 1) * 100%));
 }
 .drop.wind .dfill {
-  background: color-mix(in srgb, var(--yellow), var(--black) 25%);
   transform: translateX(calc(-1 * (var(--di) + var(--p)) / var(--dl) * 100%));
-}
-.running .drop.on::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--yellow), var(--white) 45%) 50%, transparent 90%) no-repeat;
-  background-size: 60% 100%;
-  background-position: calc((var(--db) + var(--p)) / 4 * 400% - 150%) 0;
 }
 .drop.pending::after {
   content: "";
@@ -2214,18 +1773,8 @@ button:disabled {
   mask-composite: exclude;
   pointer-events: none;
 }
-.running .drop.pending .dring {
-  opacity: calc(0.75 * (1 - var(--beat, 0)));
-}
-.still .drop.on::before {
-  display: none;
-}
-.still .drop.build .dfill,
 .still .drop.pending::after {
   background-position: 0 0;
-}
-.still .drop .dring {
-  opacity: 0;
 }
 
 /* ---- P11: the Morph switch beside DROP (spec 8.11, 8.12): its word and icon over On or Off; on, the icon turns slowly ---- */
@@ -2233,34 +1782,16 @@ button:disabled {
   height: 56px;
   min-height: var(--hit);
   min-width: 0;
-  padding: 0 var(--space-6);
-  display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
   touch-action: manipulation;
 }
 .tog.morph .mword {
-  display: flex;
   align-items: center;
   gap: var(--space-5);
   font-size: var(--type-15);
   font-weight: var(--weight-bold);
   white-space: nowrap;
-}
-.tog.morph .ic {
-  width: 18px;
-  height: 18px;
-}
-.tog.morph small {
-  font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
-}
-.tog.morph.on small {
-  color: inherit;
 }
 /* A quarter turn a bar, with the clock (`--mb` the bar of four, `--p` the place in it). */
 .running .tog.morph.on .ic {
@@ -2311,9 +1842,6 @@ button:disabled {
   flex-direction: column;
   gap: var(--gap);
   min-width: 0;
-}
-.droplow .dial {
-  min-height: 64px;
 }
 
 /*
@@ -2391,14 +1919,13 @@ button:disabled {
 }
 .tablet.portrait .pads {
   order: 1;
-  border-top: var(--stroke-hair) solid var(--line);
+  border-top: var(--stroke-hair) solid var(--track);
 }
 .rail {
   flex: none;
   display: grid;
   grid-template-columns: repeat(8, minmax(var(--hit), 1fr));
   gap: var(--gap);
-  background: var(--card);
 }
 .tablet.landscape .rail {
   margin: 0 var(--pad);
@@ -2457,39 +1984,20 @@ button:disabled {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: var(--space-3);
   padding: 0 var(--space-10) 0 var(--space-12);
-  box-shadow: inset var(--stroke-edge) 0 0 var(--c);
 }
 .rowhead.deskrow b {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: var(--type-17);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.02em;
   line-height: 1.1;
-  color: var(--text);
 }
 .rowhead.deskrow b .ic {
   color: var(--c);
 }
 .rowhead.deskrow > span {
   font-size: var(--type-12);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
-}
-.rowhead.deskrow .flash {
-  position: absolute;
-  inset: 0;
-  background: var(--c);
-  opacity: calc(var(--f) * 0.18);
-  pointer-events: none;
-  z-index: -1;
-}
-.still .rowhead.deskrow .flash {
-  display: none;
 }
 .deskgrid .cell {
   position: relative;
@@ -2497,15 +2005,11 @@ button:disabled {
   touch-action: manipulation;
 }
 /* The column a section switch lands on: an outline in the strip's colour until the bar line. */
-.deskgrid .cell.nextcol:not(.pending) {
-  outline: var(--stroke-line) solid var(--teal);
-  outline-offset: -2px;
-}
 /* T3 (spec 9.5): a pad of the playing section pulses with its instrument's level meter (--m, from the motion loop). */
 .deskgrid .cell .pulse {
   position: absolute;
   inset: 0;
-  background: var(--text);
+  background: var(--ink);
   opacity: calc(var(--m, 0) * 0.32);
   pointer-events: none;
 }
@@ -2523,11 +2027,11 @@ button:disabled {
 .padnotes .n {
   position: absolute;
   min-width: 2px;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  background: color-mix(in srgb, var(--body) 62%, transparent);
   opacity: calc(0.62 + 0.38 * clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
 }
 .cell.off .padnotes .n {
-  background: var(--mute);
+  background: var(--led);
 }
 .cell.pending .padnotes .n {
   background: var(--c);
@@ -2555,9 +2059,6 @@ button:disabled {
 .deck .drop {
   gap: var(--space-8);
   padding: 0 var(--space-10);
-}
-.deck .drop b {
-  font-size: var(--type-22);
 }
 .deck .top {
   padding: 0;
@@ -2749,23 +2250,15 @@ button:disabled {
   flex: none;
   grid-auto-rows: 64px;
 }
-.whole .dial {
-  min-height: 0;
-  padding: var(--space-4) var(--space-4) var(--space-3);
-}
-/* A 64 px dial gives its ring every pixel it can, so values like "0.40" fit inside it. */
-.whole .dial label {
-  margin-top: var(--space-1);
-}
 /* T2 review S1: a lead with Pulse on the desk keeps FIT_SLACK to spare: its Notes, Feel and Pulse dials in 62 px rows,
-   both effect slots' in 60 px (the Sound dials keep 64 px, so a value such as "2000" fits its ring). */
+   both effect slots' in 60 px (the Sound dials keep 64 px). */
 .tablet.landscape .layertab.whole.lead .playcol .grp .dials {
   grid-auto-rows: 62px;
 }
 .tablet.landscape .layertab.whole .fxboth .dials {
   grid-auto-rows: 60px;
 }
-/* Bass and Synth have the height to spare: their dials are taller, so every value reads (".004" fits its ring). */
+/* Bass and Synth have the height to spare: their dials are taller, so every value reads. */
 .insttab.whole:not(.layertab) .grp .dials {
   grid-auto-rows: 84px;
 }
@@ -2854,9 +2347,6 @@ button:disabled {
 .mixtab.whole .droplow {
   flex: none;
 }
-.mixtab.whole .droplow .dial {
-  min-height: 0;
-}
 .faders {
   flex: 1 1 0;
   min-height: 0;
@@ -2871,7 +2361,6 @@ button:disabled {
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-4) var(--space-6);
-  background: var(--card);
   border-radius: var(--r);
 }
 .fader .fval {
@@ -2889,7 +2378,6 @@ button:disabled {
   position: relative;
   overflow: hidden;
   border-radius: var(--r);
-  background: var(--unlit);
   touch-action: none;
 }
 .fader .ffill {
@@ -2906,7 +2394,7 @@ button:disabled {
   right: 0;
   bottom: 0;
   width: 7px;
-  background: var(--text);
+  background: var(--ink);
   opacity: 0.8;
   transform-origin: bottom;
   /* Empty until the motion loop draws it (src/ui/motion.ts). */
@@ -2949,8 +2437,7 @@ button:disabled {
   gap: var(--group);
 }
 /* T2 review M1, M4: the beat chips and the grid are one group (the beat and its steps, 2 px apart), so the column has
-   room to spare (FIT_SLACK); a voice's two rows sit 1 px apart and the voices 3 px, every other voice on a lighter
-   ground, so a pair reads as one voice. */
+   room to spare (FIT_SLACK); a voice's two rows sit 1 px apart and the voices 3 px, so a pair reads as one voice. */
 .drumwhole .dleft {
   flex: 1 1 0;
   min-width: 0;
@@ -2980,53 +2467,31 @@ button:disabled {
   flex: 1 1 0;
   min-height: var(--hit);
   display: grid;
-  grid-template-columns: repeat(8, minmax(var(--hit), 1fr)) minmax(86px, 1fr);
   gap: var(--gap);
 }
 .drumwhole .drow .cell {
   min-width: 0;
   min-height: var(--hit);
   font-size: var(--type-12);
-  font-weight: var(--weight-bold);
-  color: var(--dim);
   border-radius: var(--r);
 }
-.drumwhole .drow .cell.beat:not(.on) {
-  color: var(--text);
-}
-.drumwhole .drow .cell.on {
-  color: var(--bg);
-}
-/* 96 narrow cells at fractional widths: a solid fill, so no cell shows a sliver of the wipe's other half at its edge. */
-.drumwhole .drow .cell:not(.on) {
-  background: var(--card);
-}
-.drumwhole .dvoice.alt .drow .cell:not(.on) {
-  background: var(--unlit-alt);
-}
 .drumwhole .drow .cell.now {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--text);
+  box-shadow: inset 0 0 0 var(--stroke-line) var(--ink);
 }
 .drumwhole .drow .dials {
   display: contents;
 }
-/* A flat dial: the ring on the left with its value, the name beside it. */
+/* A flat dial: the cap on the left, the value and the name beside it. */
 .drumwhole .drow .dial {
-  min-height: 0;
   flex-direction: row;
   justify-content: flex-start;
-  gap: var(--space-5);
-  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
 }
 .drumwhole .drow .dial .knob {
   flex: none;
-  height: 100%;
-  max-height: 42px;
 }
 .drumwhole .drow .dial label {
   flex: 1 1 0;
   min-width: 0;
-  margin-top: 0;
   justify-content: flex-start;
 }
 .drumwhole .dright {
@@ -3091,9 +2556,6 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
-.drumwhole .sends .send {
-  padding: 0 var(--space-8);
-}
 .drumwhole .xy {
   flex: 1 1 0;
   min-height: 96px;
@@ -3104,11 +2566,8 @@ button:disabled {
 
 /*
  * T2 slice c: the whole Drums column's XY pad is 150 px wide, too narrow for "Resonance" and its readout side by side:
- * the readout drops under the name, still on its dark backing in the top corner.
+ * the readout drops under the name, still on its backing in the top corner.
  */
-.drumwhole .xy .rv {
-  top: 28px;
-}
 
 /* T2 review E2, S1: a whole panel drawn only to be measured (src/ui/tabs/full.ts) has FIT_SLACK (8 px) less height, so
    a panel is whole only where it fits with that to spare. */
@@ -3140,9 +2599,8 @@ button:disabled {
 }
 
 /*
- * T3 slice b (spec 9.4, 8.12): the punch pads. A tile each, its icon beside its word: dark with a 4 px edge of its colour
- * when off, the hatched frame while it waits for its start line, filled in its colour while in, a white inset line while
- * a finger holds it. The tablet band is one row of six; the phone's Punch page on the Mix tab two rows of three.
+ * T3 slice b (spec 9.4, 8.12): the punch pads. A tile each, its icon beside its word; the hatched
+ * frame while it waits for its start line, filled in its colour while in, an inset line while a finger holds it. The tablet band is one row of six; the phone's Punch page on the Mix tab two rows of three.
  */
 .punchpads {
   display: grid;
@@ -3176,14 +2634,7 @@ button:disabled {
   -webkit-touch-callout: none;
 }
 .tog.punchpad b {
-  font-weight: var(--weight-bold);
   white-space: nowrap;
-}
-.tog.punchpad.held {
-  box-shadow: inset 0 0 0 var(--stroke-line) var(--text);
-}
-.tog.punchpad.off.held:not(.pending) {
-  box-shadow: inset var(--stroke-edge) 0 0 var(--c), inset 0 0 0 var(--stroke-line) var(--text);
 }
 .punchslot .tog.punchpad {
   font-size: 13.5px;
@@ -3236,14 +2687,14 @@ button:disabled {
   min-width: var(--hit);
   min-height: var(--hit);
   border-radius: var(--r);
-  background: var(--card);
+  background: var(--key);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   padding: 0 var(--space-4);
-  color: var(--text);
+  color: var(--ink);
 }
 .rootsw b {
   font-size: var(--type-15);
@@ -3252,14 +2703,14 @@ button:disabled {
 .rootsw span {
   font-size: var(--type-12);
   font-weight: var(--weight-semibold);
-  color: var(--dim);
+  color: var(--mut);
 }
 .rootsw.on {
   background: var(--c);
-  color: var(--bg);
+  color: var(--body);
 }
 .rootsw.on span {
-  color: var(--bg);
+  color: var(--body);
 }
 /* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px). */
 .drumwhole .dright > .dials {
@@ -3289,8 +2740,6 @@ button:disabled {
   inset: 0;
   overflow-y: auto;
   padding: var(--space-12);
-  background: var(--bg);
-  color: var(--text);
   touch-action: pan-y;
 }
 .lab h1,
@@ -3303,17 +2752,14 @@ button:disabled {
 }
 .lab-note,
 .lab-vp {
-  color: var(--dim);
+  color: var(--mut);
 }
 .lab-tally {
   padding: var(--space-8);
-  border: var(--stroke-hair) solid var(--line);
-}
-.lab-warn {
-  color: var(--warn);
+  border: var(--stroke-hair) solid var(--track);
 }
 .lab-vibe {
-  border-top: var(--stroke-hair) solid var(--line);
+  border-top: var(--stroke-hair) solid var(--track);
   padding-top: var(--space-4);
 }
 .lab-seed {
@@ -3325,7 +2771,7 @@ button:disabled {
 }
 .lab-seed-n {
   width: 100%;
-  color: var(--dim);
+  color: var(--mut);
 }
 .lab-side {
   display: flex;
@@ -3336,15 +2782,9 @@ button:disabled {
   flex: 1 1 0;
   min-width: 48px;
   min-height: 48px;
-  border: var(--stroke-hair) solid var(--line);
-  background: transparent;
-  color: var(--text);
+  border: var(--stroke-hair) solid var(--track);
   font: inherit;
   white-space: nowrap;
-}
-.lab-btn.on {
-  background: var(--text);
-  color: var(--bg);
 }
 /* M8 (MELODY-SPEC 8.2, 8.3): the round switch, Lead forward, Copy results and its fallback box. */
 .lab-bar,
@@ -3364,17 +2804,14 @@ button:disabled {
   gap: var(--space-6);
   margin: var(--space-8) 0;
   padding: var(--space-8);
-  border: var(--stroke-hair) solid var(--line);
+  border: var(--stroke-hair) solid var(--track);
 }
 .lab-pair .lab-side {
   flex: none;
 }
-.lab-pair.open {
-  border-color: var(--text);
-}
 .lab-pair .lab-pair-head {
   margin: 0;
-  color: var(--dim);
+  color: var(--mut);
 }
 /* M8 M1: on a phone, round 2's sides each take their own row, so a Keep reads with its side. */
 @media (max-width: 599px) {
@@ -3392,18 +2829,15 @@ button:disabled {
   min-height: 96px;
   width: 100%;
   box-sizing: border-box;
-  background: transparent;
-  color: var(--text);
-  border: var(--stroke-hair) solid var(--line);
+  border: var(--stroke-hair) solid var(--track);
   font: inherit;
 }
 .lab-reach-box {
   position: relative;
   height: 60vh;
   min-height: 240px;
-  border: var(--stroke-hair) solid var(--line);
+  border: var(--stroke-hair) solid var(--track);
   touch-action: none;
-  background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px), var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 .lab-dot {
   position: absolute;
@@ -3411,7 +2845,6 @@ button:disabled {
   height: 16px;
   margin: -8px 0 0 -8px;
   border-radius: 50%;
-  background: var(--text);
   pointer-events: none;
 }
 
@@ -3433,17 +2866,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  font-size: var(--type-12-5);
-  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
-.tog.harm.on .mword {
-  font-weight: var(--weight-bold);
-}
 .tog.harm .ic {
-  width: 16px;
-  height: 16px;
   flex: none;
 }
 .secs .tog.harm {
@@ -3471,7 +2896,6 @@ button:disabled {
   gap: var(--space-10);
   padding: 0 var(--space-10);
   border-radius: var(--r);
-  background: var(--card);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -3483,14 +2907,9 @@ button:disabled {
 }
 .hstrip small {
   font-size: var(--type-11-5);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  color: var(--dim);
 }
 .hstrip b {
   font-size: var(--type-16);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.02em;
 }
 .hbeats {
   font-variant-numeric: tabular-nums;
@@ -3507,15 +2926,14 @@ button:disabled {
   width: 56px;
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--space-2);
 }
 .hstop {
   flex: 1 1 0;
   min-height: 0;
   padding: 0 var(--space-2);
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--card) calc(60% - var(--k) * 15%), var(--c));
-  color: var(--text);
+  background: color-mix(in srgb, var(--key) calc(60% - var(--k) * 15%), var(--c));
+  color: var(--ink);
   font-size: var(--type-11);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
@@ -3523,15 +2941,15 @@ button:disabled {
   touch-action: manipulation;
 }
 .hstop.on {
-  outline: var(--stroke-line) solid var(--text);
+  outline: var(--stroke-line) solid var(--ink);
   outline-offset: -2px;
   font-weight: var(--weight-heavy);
 }
 .hstop.pending {
-  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 9px);
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--track) 6px 9px);
 }
 .hstop.none {
-  background: var(--bg);
+  background: var(--body);
 }
 /* F5 second fix (spec 7: 48 px): where the lanes are shorter than five 48 px stops (360 x 640), the stops take two
    columns in three rows: darkest at the bottom left, home across both in the middle, brightest at the top right. */
@@ -3574,7 +2992,6 @@ button:disabled {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--bg);
 }
 .hlane {
   flex-basis: 0;
@@ -3582,20 +2999,9 @@ button:disabled {
   display: flex;
   align-items: center;
   padding: 0 var(--space-10);
-  box-shadow: inset 0 var(--stroke-hair) 0 var(--line);
-  background: var(--grid);
-}
-.hlane.wide {
-  background: color-mix(in srgb, var(--teal) 22%, var(--bg));
-  box-shadow: inset 0 var(--stroke-hair) 0 var(--bg);
-}
-.hlane.hit {
-  background: var(--teal);
-  color: var(--bg);
 }
 .hlane span {
   font-size: var(--type-13);
-  font-weight: var(--weight-bold);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -3605,7 +3011,7 @@ button:disabled {
   height: 22px;
   margin: 0 0 -11px -11px;
   border-radius: 50%;
-  border: var(--stroke-line) solid var(--white);
+  border: var(--stroke-line) solid var(--wtx);
   pointer-events: none;
 }
 .hchips {
@@ -3618,15 +3024,8 @@ button:disabled {
   min-width: 0;
   height: var(--hit);
   font-size: var(--type-13);
-  font-weight: var(--weight-semibold);
   padding: 0 var(--space-2);
   white-space: nowrap;
-}
-.hchips .chip.on {
-  font-weight: var(--weight-bold);
-}
-.hchips .chip.locked {
-  opacity: 0.45;
 }
 
 /*
@@ -3645,9 +3044,6 @@ button:disabled {
 }
 .tablet.landscape .secs .seclabel {
   padding-left: var(--space-10);
-}
-.tablet.landscape .rowhead.deskrow {
-  box-shadow: inset -4px 0 0 var(--c);
 }
 .tablet.landscape .hpad {
   justify-content: flex-end;
@@ -3735,5 +3131,2139 @@ button:disabled {
     gap: var(--space-2);
     padding: 0 var(--space-2);
     font-size: var(--type-12);
+  }
+}
+
+}
+
+/*
+ * The look (spec 8.12). A flat faceplate in daylight colours: a warm grey body, light keys, graphite windows. These rules
+ * stand outside the layer above, so each wins over the layout, whatever its selector weighs. No colour appears in them
+ * (src/ui/lookStyle.test.ts): the values are design/tokens.json, built into src/tokens.css.
+ */
+
+/* ==== The shared parts (spec 8.12) ==== */
+
+/* ---- key: it can be pressed. Light key, ink text; no shadow, no edge. ---- */
+.btn,
+.chip,
+.mode,
+.seg button,
+.tog {
+  color: var(--ink);
+}
+
+/* ---- chosen key: filled with the colour of what it belongs to, ink, weight 700 (8.12, States) ---- */
+.tile.on,
+.cell.on,
+.tog.on,
+.sec.playing,
+.chip.on,
+.mode.on {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+/* A page chip or a segment belongs to its tab: the instrument's colour there, teal (On) where the tab has none. */
+.seg button.on {
+  background: var(--chip, var(--teal));
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+/* The old look's yellow inset line on a button (editing; the songs sheet's open song) as an inset outline. */
+.btn.on {
+  outline: var(--stroke-line) solid var(--yellow);
+  outline-offset: -2px;
+}
+/* The two-way switch's chosen side is a key, not an editing line (it is a .btn.on too). */
+.modesw .btn.on {
+  outline: none;
+}
+
+/* ---- disabled key: the body colour, a 1.5 px track outline, muted text. Never a window. ---- */
+button:disabled {
+  opacity: 1;
+  background: var(--body);
+  outline: 1.5px solid var(--track);
+  outline-offset: -1.5px;
+  color: var(--mut);
+}
+
+/* ---- the two-way switch (Simple and Advanced, and every two-way segment): a track recess, the chosen side a key ---- */
+.modesw,
+.seg.two {
+  gap: 0;
+  border-radius: var(--r);
+  background: var(--track);
+}
+.modesw .btn,
+.seg.two button {
+  background: var(--track);
+  color: var(--mut);
+  font-weight: var(--weight-semibold);
+}
+.modesw .btn.on,
+.seg.two button.on {
+  background: var(--key);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+
+/* ---- next bar: the old look's hatched frame in the colour (the layer above draws it) around a key-coloured centre; no ring ---- */
+.sec.pending,
+.tile.pending,
+.tile.on.pending,
+.cell.pending,
+.cell.on.pending,
+.tog.pending,
+.tog.on.pending {
+  background: var(--key);
+  color: var(--ink);
+}
+
+/* ---- LED: round; off is --led, lit is ink (DROP's four bar segments) ---- */
+.drop .segs {
+  align-items: center;
+}
+.drop .segs i {
+  border-radius: 50%;
+  opacity: 1;
+}
+
+/* ---- window: it shows something. Graphite, window text. ---- */
+.lane,
+.xy {
+  background: var(--win);
+  color: var(--wtx);
+  border-radius: var(--r);
+}
+
+/* ---- lane: beat lines, notes always in the instrument's colour, lighter under the playhead, an off lane at 45% ---- */
+.lane .bl {
+  background: var(--wline);
+}
+.lane .n {
+  background: var(--c);
+  opacity: 1;
+}
+/*
+ * Under the playhead the note is drawn lighter in its own colour: its colour mixed 35% with --wtx, laid over the note
+ * and shown by the playhead's own window (only opacity moves). Never --wtx alone.
+ */
+.lane .n::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c) 65%, var(--wtx) 35%);
+  opacity: calc(clamp(0, (var(--p16) - var(--s)) * 8 + 1, 1) * clamp(0, (var(--e) - var(--p16)) * 8, 1));
+}
+.still .lane .n::after {
+  opacity: 0;
+}
+.lane.off .n {
+  background: var(--c);
+  opacity: 0.45;
+}
+.ph i {
+  background: var(--wtx);
+}
+.lane .phr i {
+  background: var(--wline);
+}
+
+/*
+ * ---- dial (8.12, Dials): a flat round cap (a key) with an orange pointer line from near the rim toward the centre,
+ * eleven ticks outside it; the value under the cap in weight 700 with tabular figures, the name under the value. The
+ * markup is the look's own (components.tsx DialFace). The dial sits on the body: the cap is the key, and the touch area
+ * is the cap and both lines of text, 48 px or more.
+ * ---- */
+.dial {
+  background: none;
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: var(--space-2) var(--space-2) var(--space-4);
+  color: var(--ink);
+}
+.dial .cap {
+  fill: var(--key);
+}
+.dial .pointer {
+  stroke: var(--orange);
+}
+.dial .ghost {
+  border-right-color: var(--orange);
+}
+.dial .val {
+  position: static;
+  inset: auto;
+  flex: none;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  letter-spacing: -0.02em;
+}
+.dial label {
+  margin-top: var(--space-1);
+  color: var(--mut);
+}
+.dial.dim .val {
+  opacity: 0.4;
+}
+
+/* ---- XY pad (a window a finger moves in): the dot grid and crosshairs, the orange dot, the readout in --wtx ---- */
+.xy .dot {
+  background: var(--orange);
+}
+
+/* ---- send bar and fader: a track recess, the amount in the instrument's colour, a key as the thumb at its end ---- */
+.send .fill::after,
+.fader .ffill::after {
+  content: "";
+  position: absolute;
+  background: var(--key);
+  border-radius: var(--r);
+}
+.fader {
+  background: none;
+  color: var(--ink);
+}
+.fader .ftrack {
+  background: var(--track);
+}
+.fader .ffill::after {
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 10px;
+}
+.fader .fname {
+  color: var(--mut);
+}
+
+/* ---- page chips: keys; the page shown is chosen (the .seg rule above), its icon in ink ---- */
+.pager button {
+  color: var(--ink);
+}
+
+/* ---- group headings: small text on the body, --mut, the icon in ink beside the word ---- */
+.glabel {
+  color: var(--mut);
+}
+.glabel .ic {
+  color: var(--ink);
+}
+
+/*
+ * ---- lower case (8.12, Type): labels are lower case from the stylesheet, never by changing words in the code:
+ * instrument, vibe, button, chip, dial and tab names, the word drop. The text-fit rule (src/ui/fit.ts) measures the
+ * text as drawn, so it fits the lower-case words. Kept as typed or as written: the section letters, units and note
+ * names (a dial's value, the XY readout, a send's or fader's value), and anything Pedro typed (song and section names).
+ * ---- */
+button,
+.tab,
+.tile b,
+.rowhead,
+.dial label,
+.glabel,
+.send span,
+.fader .fname,
+.xy .lx,
+.xy .ly,
+.vibectl .vmain b {
+  text-transform: lowercase;
+}
+.drop b {
+  letter-spacing: 0;
+  font-weight: var(--weight-bold);
+}
+.sec b,
+.dial .val,
+.xy .rv,
+.send b,
+.fader .fval,
+.btn.song span,
+.btn.song small,
+.rename input {
+  text-transform: none;
+}
+
+/* ==== Slice c: the frame (header, vibe control, section strip, transport, tab bar), Play in both modes, the Layer tabs, and
+ * the motion rows of 8.12, on a phone. The tablet shell (.shell.tablet) is L3's; rules that would move it are scoped
+ * to the phone shell. */
+
+/* ---- header: keys on the body; icons in ink (8.12, Icons) ---- */
+#new-jam .ic {
+  color: var(--ink);
+}
+
+/* ---- vibe control: the dice and arrows are keys; the vibe's name is a window (8.12, Windows), --wtx, its count --wmut ---- */
+.vibectl .vmain,
+.vibectl .vmain.pending {
+  background: var(--win);
+  color: var(--wtx);
+  font-weight: var(--weight-regular);
+}
+.vibectl .vmain b {
+  color: var(--wtx);
+  font-weight: var(--weight-semibold);
+}
+.vibectl .vmain > span,
+.vibectl .vmain.pending > span {
+  color: var(--wmut);
+  opacity: 1;
+}
+
+/* ---- the section strip: idle a key; playing filled teal, its LED ink; next bar the hatched frame; editing a 2 px yellow
+ * inset line and the word. Every tile carries a round LED at its top right (::after; the ring of the old look is gone). ---- */
+.sec span,
+.sec.pending span,
+.sec.edit:not(.pending) span {
+  color: var(--mut);
+  opacity: 1;
+}
+.sec b,
+.sec.pending b,
+.sec.playing {
+  color: var(--ink);
+}
+.sec.playing span {
+  color: var(--ink);
+}
+.sec.edit:not(.pending) {
+  outline: var(--stroke-line) solid var(--yellow);
+  outline-offset: -2px;
+}
+.sec {
+  position: relative;
+}
+.sec::after,
+.sec.pending::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--led);
+  opacity: 1;
+  pointer-events: none;
+}
+/* Playing: the LED is ink and steps on each beat (lit on the beat, dimmer through it); motion off, it stays lit. */
+.sec.playing::after {
+  background: var(--ink);
+}
+.running .sec.playing::after {
+  opacity: calc(1 - 0.6 * var(--beat, 0));
+}
+.still .sec.playing::after {
+  opacity: 1;
+}
+
+/* ---- transport: stop on red (the square a key), play a key; bpm, bar and the four beat lights in one window; the
+ * record ring red on a key. The window is drawn behind the three readouts (::before), so no control moves. ---- */
+.play {
+  background: var(--key);
+}
+.play i {
+  border-left-color: var(--ink);
+}
+.play.on {
+  background: var(--red);
+}
+.play.on i {
+  background: var(--key);
+}
+.shell:not(.tablet) .top {
+  position: relative;
+}
+.shell:not(.tablet) .top::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--pad) + 68px + var(--gap));
+  right: calc(var(--pad) + 56px + var(--gap));
+  background: var(--win);
+  border-radius: var(--r);
+  pointer-events: none;
+}
+.shell:not(.tablet) .top:has(.rec.recording)::before,
+.shell:not(.tablet) .top:has(.rec.finishing)::before {
+  display: none;
+}
+.pill,
+.beats {
+  position: relative;
+  background: var(--win);
+  color: var(--wtx);
+}
+.pill b {
+  color: var(--wtx);
+}
+.pill span {
+  color: var(--wmut);
+}
+.beats i {
+  border-radius: 50%;
+}
+.rec i {
+  border-color: var(--red);
+}
+.rec.armed i {
+  background: var(--red);
+}
+.rec.recording,
+.rec.finishing {
+  background: var(--red);
+}
+.rec.recording i,
+.rec.finishing i {
+  background: var(--key);
+}
+.rec b {
+  color: var(--ink);
+}
+
+/* ---- tab bar: keys; the tab shown in ink, weight 700, with the orange marker over it; icons in ink ---- */
+.tab {
+  color: var(--mut);
+}
+.tab.on,
+.tab.on .ic {
+  color: var(--ink);
+}
+.tabs .marker::before {
+  background: var(--orange);
+}
+
+/* ---- Play, Simple: each label block a key with a 4 px bar of its colour at the left edge when on; off, the bar is --led
+ * and the lane is at 45% (slice b). The bar widens to 8 px on each note the instrument plays (8.12, Motion). ---- */
+.tile.now-tile,
+.tile.now-tile.on,
+.tile.now-tile.pending {
+  background: var(--key);
+  color: var(--ink);
+}
+.tile.now-tile > span,
+.tile.now-tile.on > span,
+.tile.now-tile.pending > span {
+  color: var(--mut);
+  opacity: 1;
+}
+.tile.now-tile b,
+.tile.now-tile.pending b {
+  color: var(--ink);
+}
+.tile.now-tile::after,
+.tile.now-tile.pending::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto;
+  width: 4px;
+  border: 0;
+  background: var(--led);
+  opacity: 1;
+  pointer-events: none;
+}
+.tile.now-tile.on::after {
+  background: var(--c);
+}
+.running .tile.now-tile.on::after {
+  width: calc(4px + 4px * var(--f, 0));
+}
+.still .tile.now-tile.on::after {
+  width: 4px;
+}
+.tile > span {
+  text-transform: lowercase;
+}
+
+/* ---- DROP: orange, ink; four round LEDs, off --led, lit ink. In the build the key fills from the left with a marching
+ * orange hatch and the LEDs light one per bar; on wind-down the orange drains. No ring, no travelling band. ---- */
+.drop {
+  background: var(--orange);
+  color: var(--ink);
+}
+.drop.build,
+.drop.wind,
+.drop.off.pending {
+  background: var(--key);
+  color: var(--ink);
+}
+.drop.build .dfill {
+  background: repeating-linear-gradient(-45deg, var(--orange) 0 8px, transparent 8px 16px);
+  background-size: 22.627px 22.627px;
+}
+.drop.wind .dfill {
+  background: var(--orange);
+}
+
+/* ---- Play, Advanced: row heads are keys; a cell on is its colour, off a key. The playing column: a 3 px teal bar on
+ * each cell's top edge; its heading (the strip's tile) filled teal. ---- */
+.rowhead {
+  background: var(--key);
+  color: var(--ink);
+  /* C71 M5: "layer 2" touched the block's right edge at 412 (13 px 700). The names 600 as on Simple Play (8.12, Type),
+   * 12.5 px (the old look's size for "layer 2" there), the icon 6 px from the left and 4 px from the name: each name ends
+   * 8 px or more from the right edge. */
+  font-weight: var(--weight-semibold);
+  padding-left: var(--space-6);
+  gap: var(--space-4);
+}
+.grid .rowhead span {
+  font-size: var(--type-12-5);
+}
+.cell.live {
+  position: relative;
+}
+.cell.live::after,
+.cell.live.pending::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border: 0;
+  background: var(--teal);
+  opacity: 1;
+  pointer-events: none;
+}
+/* A cell that waits for the next bar draws the bar with the key's corners. */
+.cell.live.pending::after {
+  border-radius: var(--r);
+}
+
+/* ---- the Layer tabs' head: the name in ink, its icon in the instrument's colour (8.12, Icons) ---- */
+.head em .nm {
+  color: var(--ink);
+  text-transform: lowercase;
+}
+
+/* ---- areas end (8.12, Shapes): groups 12 px apart on the body, on a phone: header to tab body, strip to transport,
+ * transport to tab bar. Keys of one group stay 6 px apart. The blocks inside a tab body stay 6 px apart: at 12 px the
+ * Advanced Layer's Lead pages do not fit 412 x 915 without a control shrinking (review file, slice c, case 12). ---- */
+/* The 12 px under the header is split between the header's own box (4 px at its bottom) and the body's padding (8 px,
+ * as the old look), so PLAY_PLACE's band (header box to the tab's content) stays 8 px; the header's top margin gives the
+ * 4 px (the old look: 8 px), so the tab body starts where the old look's does (review E2). */
+.shell:not(.tablet) .body {
+  padding-top: var(--space-8);
+}
+.shell:not(.tablet) .top {
+  padding-top: var(--area-gap);
+  padding-bottom: var(--area-gap);
+}
+.shell:not(.tablet) .top::before {
+  top: var(--area-gap);
+  bottom: var(--area-gap);
+}
+/* The tab bar: each tab a key, edge to edge, on the body. */
+.shell:not(.tablet) .hdr {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+/* Play: the 12 px from the lanes, the grid or the harmony pad to DROP is 2 px of that block's own box and 10 px of
+ * margin and gap, so PLAY_PLACE measures 10 (the old look: 10) and what they draw stands 12 px from DROP (review E2). */
+.shell:not(.tablet) .playtab .grid,
+.shell:not(.tablet) .playtab .nowlist,
+.shell:not(.tablet) .playtab .hpad {
+  padding-bottom: var(--space-2);
+}
+.shell:not(.tablet) .droprow {
+  margin-top: calc(var(--area-gap) - var(--key-gap) - var(--space-2));
+}
+/* Advanced Layer on a phone: the XY pad (a window, not a key) gives the 8.12 gaps their room: 96 px at least, as the
+ * Lead pages already have in the old look (review E1). */
+.shell:not(.tablet) .layertab.adv .xy {
+  min-height: 96px;
+}
+
+/* ---- New idea is an action, not a chosen item: a plain key, its icon in ink (review E4; 8.12, States). On a Layer
+ * tab the v6 reference fills it in the layer's colour, and the JPEG wins over 8.12 (L1b review S4; Pedro's rule for
+ * L1b), so there it carries its layer's colour, text in ink; a choice Pedro can veto. ---- */
+.btn.idea {
+  background: var(--key);
+  color: var(--ink);
+}
+.layertab .btn.idea {
+  background: var(--c);
+}
+.btn.idea .ic {
+  color: var(--ink);
+}
+
+/* ---- a section's name as Pedro typed it is not lower-cased (review S2; 8.12, Type) ---- */
+.sec span[data-name] {
+  text-transform: none;
+}
+
+/* ==== L1b slice a (Pedro's H13 notes 1 to 8 and 19; docs/reviews/L1b.md): the header, the layer controls and the dials
+ * fixed against the v6 reference images, which win over the old look's weight table and any 8.12 line they contradict. */
+
+/* ---- type (note 19): key labels medium, secondary text regular; bold stays for the chosen state, section letters
+ * and the values the reference shows bold ---- */
+.btn,
+.chip,
+.mode,
+.seg button {
+  font-weight: var(--weight-medium);
+}
+
+/* ---- header (notes 1 to 3): the grv wordmark at the left, keys at 14 px medium, the Songs key with its list icon,
+ * the switch's other side regular, its chosen side 600. Phone only; the tablet header is L3's. ---- */
+/* L4 (Pedro, 22 Dec 2026: "Make sure that texts and paddings are ok"): each key is as wide as its words and an equal part
+ * of the room that is left, so no word is nearer than 8 px to its edge. */
+.shell:not(.tablet) .hdr {
+  display: flex;
+}
+.shell:not(.tablet) .hdr > .btn {
+  flex: 1 1 auto;
+}
+.shell:not(.tablet) .hdr > .modesw {
+  flex: 2 1 auto;
+  grid-template-columns: auto auto;
+}
+.hdr .wordmark {
+  align-self: center;
+  margin-right: var(--space-4);
+  font-size: 23px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+.shell:not(.tablet) .hdr .btn {
+  gap: var(--space-4);
+  padding: 0;
+  font-size: var(--type-14);
+  font-weight: var(--weight-medium);
+}
+.shell:not(.tablet) .modesw .btn {
+  font-weight: var(--weight-regular);
+}
+.shell:not(.tablet) .modesw .btn.on {
+  font-weight: var(--weight-semibold);
+}
+.hdr .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+  fill: currentColor;
+}
+
+/* No room for an icon beside the word (a phone narrower than 412 px, larger text, a narrow tablet): the word stays and the
+ * icon goes, never the other way round (8.12, Icons); with still less room the wordmark goes too. src/ui/fit.ts measures
+ * the words and sets data-tight: a media or container query does not see the phone's own text size. */
+.hdr[data-tight] > .btn .ic {
+  display: none;
+}
+.hdr[data-tight="all"] .wordmark {
+  display: none;
+}
+/* The four modes beside the On switch: "drone" had 2 px to its edge at 412 px. */
+.shell:not(.tablet) .modes.withtog .mode {
+  gap: var(--space-4);
+  padding: 0 var(--space-2);
+  font-size: var(--type-14);
+}
+.shell:not(.tablet) .modes.withtog .mode .ic {
+  width: 16px;
+  height: 16px;
+}
+#drums-revert.btn {
+  padding: 0 var(--space-6);
+}
+
+/* ---- the layer title row (note 4): the name larger, 600; "section B" beside it in regular grey ---- */
+.head {
+  font-weight: var(--weight-semibold);
+}
+.head em .nm {
+  font-size: var(--type-20);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}
+.head .sub {
+  font-size: var(--type-14);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  color: var(--mut);
+  text-transform: none;
+  margin-top: var(--space-3);
+}
+
+/* ---- mode and style chips (note 5): medium, the chosen 700; the icons 18 px line icons in ink ---- */
+.mode .ic {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* ---- sub-tabs (note 6): plain text tabs with a line icon, on one 1 px hairline across the width; the tab shown has
+ * its label 700 in ink and a short orange marker on the hairline under it. Phone only. ---- */
+.shell:not(.tablet) .pager {
+  gap: 0;
+  border-bottom: var(--stroke-hair) solid var(--led);
+  margin-left: 0;
+  margin-right: 0;
+}
+.shell:not(.tablet) .pager button,
+.shell:not(.tablet) .pager button.on {
+  position: relative;
+  flex-direction: row;
+  gap: var(--space-6);
+  padding: 0 var(--space-2);
+  background: none;
+  color: var(--mut);
+  font-size: var(--type-15);
+  font-weight: var(--weight-regular);
+}
+.shell:not(.tablet) .pager button.on {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+.shell:not(.tablet) .pager button .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--ink);
+}
+.shell:not(.tablet) .pager button.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 48px;
+  height: 3px;
+  margin-left: -24px;
+  border-radius: var(--r);
+  background: var(--orange);
+  pointer-events: none;
+}
+/* Six tabs (a Lead in Pulse) stack the icon over the word (13 px), so every word keeps its padding; seven or more as
+ * before. */
+.shell:not(.tablet) .pager.six button {
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--type-13);
+}
+.shell:not(.tablet) .pager.six button .ic {
+  width: 14px;
+  height: 14px;
+}
+/* Five tabs on a narrower phone: the words and gap shrink with the width (15 px at 412), so each keeps its padding. */
+.shell:not(.tablet) .pager.five button {
+  gap: min(var(--space-6), 1vw);
+  font-size: min(15px, 3.55vw);
+}
+.shell:not(.tablet) .pager.many button {
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--type-12);
+}
+
+/* ---- windows (note 7): notes, beat lines and playhead in a box inset from the edges (lanes.tsx Inset); notes are
+ * short pills; the playhead a 1.5 px line; beat lines fainter; the phrase row a 2 px hairline ---- */
+.lane .lin {
+  position: absolute;
+  inset: 7px 9px;
+}
+.insttab .lane .n {
+  max-height: 6px;
+  border-radius: var(--r);
+}
+.lane .bl {
+  opacity: 0.6;
+}
+.ph i {
+  left: -0.75px;
+  width: 1.5px;
+}
+.lane .phr {
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+}
+.lane .phr i.on {
+  background: var(--wmut);
+}
+
+/* ---- dials (note 8): a bigger cap (about 42 px), ticks further out and longer, a thicker round-ended pointer, the
+ * value 500, the name regular grey ---- */
+.dial .knob {
+  /* Bundle 23 player E1: the drawing is 68 x 62 units (VIEW6 in src/ui/components.tsx), cut to the cap and its ticks,
+   * so the cap is 52 / 62 of the knob's height: 51 px gives the cap of about 42 px the 64 px square knob gave */
+  aspect-ratio: 68 / 62;
+  max-height: 51px;
+}
+.dial .ghost {
+  /* the cap's centre in the cut drawing: 34 / 68 across, 36 / 62 down; the ghost as long as the cap's radius */
+  top: 58.06%;
+  width: 38%;
+}
+.dial .ticks {
+  /* thin and a step lighter, as the reference's (L1b review M1) */
+  stroke: color-mix(in srgb, var(--mut) 70%, var(--led) 30%);
+  stroke-width: 1.5;
+}
+.dial .pointer {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.dial .val {
+  font-weight: var(--weight-medium);
+  font-size: var(--type-17);
+  /* DM Sans's line box is 1.302 em: under that the text passes the edge of its box (shots.py, slice b) */
+  line-height: 1.31;
+}
+.dial label {
+  font-weight: var(--weight-regular);
+}
+
+/* ---- the Sound page's own heading repeats the sub-tab shown above it (C71 M1); the reference has none ---- */
+.shell:not(.tablet) .layertab .page[data-shown$=":sound"] > .glabel:first-child {
+  display: none;
+}
+
+/* ==== L1b slice b (Pedro's H13 notes 9 to 18; docs/reviews/L1b.md): the XY pad, the sliders, the section strip and the
+ * transport, the tab bar, the Play lanes and DROP, fixed against the v6 reference images. */
+
+/* ---- XY pad (notes 9, 10): a dot grid clearly seen (13 px pitch, about 26 at 2x), 1 px grey hairline crosshairs, an
+ * orange dot of 38 px; the axis names regular --wmut at the left corners, the value at the bottom right, no backing.
+ * The pad takes the room the dial block leaves (the layout rules below). ---- */
+/* The grid itself is the pad's own pattern (components.tsx XYPad: 13 px pitch). */
+.xy .dots {
+  fill: var(--dotc);
+}
+.xy .hx,
+.xy .hy {
+  background: color-mix(in srgb, var(--wmut) 50%, var(--win) 50%);
+}
+.xy .lx,
+.xy .ly,
+.xy .rv {
+  /* the window's own colour behind the words, so the dot never hides them (bundle 10 S1); unseen on the window */
+  background: color-mix(in srgb, var(--win) 85%, transparent);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--type-13);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+.xy .lx,
+.xy .ly {
+  left: 12px;
+  color: var(--wmut);
+}
+.xy .ly {
+  top: 11px;
+}
+.xy .lx {
+  bottom: 11px;
+}
+.xy .rv {
+  top: auto;
+  bottom: 10px;
+  right: 12px;
+  font-size: var(--type-14);
+  color: var(--wtx);
+}
+
+/* ---- sliders (note 11): on the body; the label at the left, a --track recess, a graphite fill up to a light key
+ * thumb with a hairline, the value at the right. The whole row stays the 48 px control. ---- */
+.send {
+  background: none;
+  overflow: visible;
+  /* the thumb stands 8 px over each end of its track, so 6 px are left to the word and the value (L4) */
+  gap: var(--space-14);
+  padding: 0 var(--space-2);
+  font-size: var(--type-14);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.send span {
+  order: 1;
+  flex: none;
+}
+.send .trk {
+  order: 2;
+  flex: 1 1 0;
+  min-width: 40px;
+  position: relative;
+  height: 8px;
+  border-radius: var(--r);
+  background: var(--track);
+  pointer-events: none;
+}
+.send b {
+  order: 3;
+  margin-left: 0;
+  flex: none;
+  min-width: 2ch;
+  text-align: right;
+  font-size: var(--type-14);
+  font-weight: var(--weight-regular);
+}
+.send .fill,
+.layertab .send .fill {
+  background: var(--win);
+  border-radius: var(--r);
+}
+.send .fill::after {
+  top: -8px;
+  bottom: -8px;
+  right: -8px;
+  width: 16px;
+  box-sizing: border-box;
+  border: var(--stroke-hair) solid var(--led);
+  border-radius: var(--r);
+}
+
+/* ---- section strip (note 12): harmony's icon above its word; labels regular, the section letters bold ---- */
+.sec span,
+.sec.playing span {
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+}
+.sec b {
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+.tog.harm .mword {
+  gap: var(--space-4);
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
+}
+.tog.harm .mword b {
+  font-weight: var(--weight-regular);
+}
+.tog.harm.on .mword,
+.tog.harm.on .mword b {
+  font-weight: var(--weight-bold);
+}
+.tog.harm .ic {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- transport (notes 13, 14): value and unit on one baseline, the number regular at 20 px, the unit small --wmut;
+ * four bigger beat lights, the off ones dim graphite ---- */
+.pill {
+  display: block;
+  padding: 0 clamp(var(--space-6), calc(100vw - 404px), var(--space-8));
+  line-height: 52px;
+  text-wrap-mode: nowrap;
+}
+.pill span {
+  margin-left: var(--space-5);
+}
+.pill b {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.pill b {
+  font-size: clamp(18px, calc(100vw * 0.0485), 20px);
+  font-weight: var(--weight-regular);
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.pill span {
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  line-height: 1;
+}
+.pill.bar {
+  max-width: 96px;
+}
+.beats {
+  /* Fluid, so the three readouts fit the window on every phone: 88 px with 12 px padding at 412, 48 at 360. */
+  gap: clamp(var(--space-4), calc((100vw - 360px) / 16 + var(--space-4)), 7px);
+  min-width: clamp(48px, calc(100vw - 324px), 88px);
+  justify-content: flex-end;
+  /* 8 px at least, so no light is cut by the window's edge at 390 px (L1b review S2) */
+  padding-right: clamp(var(--space-8), calc((100vw - 400px) + var(--space-8)), var(--space-12));
+}
+.beats i {
+  flex: none;
+}
+
+/* ---- tab bar (note 15): the body colour under a 1 px hairline; smaller, thinner icons (a body-coloured stroke takes
+ * the filled outline down to about weight 300); labels regular, the tab shown bold; the orange marker on the hairline ---- */
+.tabs {
+  background: var(--body);
+  border-top: var(--stroke-hair) solid var(--led);
+}
+.tab,
+.tab.on {
+  background: var(--body);
+}
+.tab {
+  font-size: var(--type-11);
+  font-weight: var(--weight-regular);
+  gap: var(--space-6);
+}
+.tab.on {
+  font-weight: var(--weight-bold);
+}
+.tab .ic {
+  width: 22px;
+  height: 22px;
+  stroke: var(--body);
+  stroke-width: 22px;
+}
+.tabs .marker {
+  top: -2px;
+  height: 3px;
+}
+.tabs .marker::before {
+  width: 32px;
+  flex: none;
+  border-radius: var(--r);
+}
+
+/* ---- Play lanes (notes 16, 17): the icon at the left, centred; the name (16 px, 600) and its sub-label (regular,
+ * --mut) stacked to its right; the colour bar an inset pill. One hairline playhead, inset with the notes and cut at
+ * each lane's own inset, so it never crosses the gaps between the windows. ---- */
+.tile.now-tile,
+.tile.now-tile.on,
+.tile.now-tile.pending {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: var(--space-12);
+  row-gap: var(--space-2);
+  padding-left: 22px;
+}
+.tile.now-tile b {
+  display: contents;
+  font-size: var(--type-16);
+  font-weight: var(--weight-semibold);
+}
+.tile.now-tile b .ic {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+.tile.now-tile b .nm {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: var(--type-16);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  min-width: 0;
+}
+.tile.now-tile > span {
+  grid-row: 2;
+  grid-column: 2;
+  font-size: var(--type-12);
+  font-weight: var(--weight-regular);
+  line-height: 1.2;
+  letter-spacing: 0;
+  min-width: 0;
+}
+.tile.now-tile::after,
+.tile.now-tile.pending::after {
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  border-radius: var(--r);
+}
+.nowlist .lane .ph i {
+  left: -0.5px;
+  width: 1px;
+}
+
+/* ---- DROP (note 18): its four LEDs dark orange on the orange (lit ink); the double chevron bigger ---- */
+.drop .segs {
+  gap: var(--space-6);
+}
+.drop .segs i {
+  width: 9px;
+  height: 9px;
+  background: color-mix(in srgb, var(--red) 75%, var(--orange) 25%);
+}
+.drop.build .segs i:not(.lit),
+.drop.wind .segs i:not(.lit),
+.drop.off.pending .segs i:not(.lit) {
+  background: var(--led);
+}
+.drop .segs i.lit {
+  background: var(--ink);
+}
+.drop .ic {
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+  /* a heavier chevron, about weight 400, as the reference's (L1b review M2) */
+  stroke: currentColor;
+  stroke-width: 14px;
+}
+.drop b {
+  font-size: var(--type-22);
+}
+
+/* ---- the two-way switch (slice a's F3): the chosen side a key inset 4 px in the recess, drawn by a clear 4 px border
+ * (the button's box, and so its 48 px, is unchanged; only the key's paint is inset) ---- */
+.modesw .btn.on,
+.seg.two button.on {
+  border: var(--stroke-edge) solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--r);
+}
+
+/* ---- Morph (found, slice b): as a lane's label block, the icon at the left, the word (16 px, 500) and On or Off
+ * (12 px, regular, --mut) stacked to its right; its LED at the top right, as the strip's (off --led, on ink) ---- */
+.tog.morph {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  justify-content: start;
+  align-content: center;
+  column-gap: var(--space-8);
+  row-gap: var(--space-1);
+  padding: 0 var(--space-14) 0 var(--space-12);
+  position: relative;
+}
+.tog.morph .mword {
+  display: contents;
+}
+.tog.morph .ic {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+.tog.morph b {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: var(--type-15);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+.tog.morph small {
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: start;
+  font-size: var(--type-12);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--mut);
+}
+.tog.morph.on b {
+  font-weight: var(--weight-bold);
+}
+.tog.morph.on small {
+  color: var(--ink);
+}
+.tog.morph::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--led);
+  pointer-events: none;
+}
+.tog.morph.on::after {
+  background: var(--ink);
+}
+
+/* ==== L1b fixer (docs/reviews/L1b-review.md E1 to E4): the room for the XY pad on the phone's Layer tabs. Pedro allowed
+ * the dial block to take less; no control goes under 48 px. */
+/* The dial block: a knob of up to 51 px, the value 14 px, tighter spacing, so a row of dials is 88 px (was 104). The
+ * touch area (cap, value and name) stays over 48 px. Also the Bass and Synth Sound pages' dials (E4). Bundle 23 player
+ * E1: with the cut drawing (VIEW6) and the value's and name's boxes trimmed, the cap is about 42 px in the same row
+ * (it was 32). */
+.shell:not(.tablet) .insttab .dials {
+  grid-auto-rows: minmax(64px, 88px);
+}
+.shell:not(.tablet) .insttab .dial {
+  padding: 0 var(--space-2) var(--space-1);
+}
+.shell:not(.tablet) .insttab .dial .knob {
+  max-height: 51px;
+}
+.shell:not(.tablet) .insttab .dial .val {
+  margin-top: 0;
+  font-size: var(--type-14);
+  /* the value's line box at 15 px: under 1.4 the text passes its box's edge (shots.py) */
+  line-height: 1.4;
+}
+.shell:not(.tablet) .insttab .dial label {
+  margin-top: 0;
+  line-height: 1.31;
+}
+/* Simple Layer: the four macro dials in one row of four (not two by two). */
+.shell:not(.tablet) .layertab.simple .dials.macros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 88px;
+}
+/* The pattern window 42 px tall, as the reference's (was 52 in Advanced; Simple's grew up to 104). */
+.shell:not(.tablet) .layertab > .lane,
+.shell:not(.tablet) .layertab .lanerow .lane {
+  flex: none;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+}
+/* The sub-tab row stands the 12 px group gap under the pattern window (6 px gap and 6 px margin; was 14). */
+.shell:not(.tablet) .layertab .pager {
+  margin-top: var(--space-6);
+}
+/* The Layer title: when the name and "section B" do not fit beside back and new idea, "section B" drops under the
+ * name rather than being cut (E3). */
+.shell:not(.tablet) .headrow .head {
+  flex-wrap: wrap;
+  row-gap: 0;
+  min-width: 0;
+  line-height: 1.2;
+}
+.shell:not(.tablet) .headrow .head .sub {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+/* ==== L2 slice a (docs/reviews/L2.md): Chords in both modes, Drums, Bass and Synth, every page, on a phone. A reskin from
+ * the parts L1 and L1b made; where 8.12 does not say how a thing looks, the case is recorded there, not invented here. */
+
+/* ---- Simple Chords' title row as every instrument's (8.12, Header and title row): the name 20 px 600 in ink and lower
+ * case, its icon in the instrument's colour. The colour comes inline on the <em>, so it is overridden. ---- */
+.chordtab.simple .head em {
+  color: var(--ink) !important;
+  font-size: var(--type-20);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+.chordtab.simple .head em .ic {
+  color: var(--yellow);
+}
+/* A borrowed vibe: the old look's yellow inset line as an outline (as .btn.on above), the word in ink (yellow on a key is
+ * under 4.5 to 1). */
+.btn.cvibe.borrowed {
+  outline: var(--stroke-line) solid var(--yellow);
+  outline-offset: -2px;
+  color: var(--ink);
+}
+
+/* ---- a progression card: a key; the one playing is chosen, so filled yellow with ink at 700 (8.12, States), not
+ * the old look's inset line. Its word ("playing") in ink. The pending card keeps the hatch frame of the shared parts. ---- */
+.card.playing:not(.pending) {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.card.playing:not(.pending) b {
+  font-weight: var(--weight-bold);
+}
+.tile.card b {
+  font-weight: var(--weight-semibold);
+}
+.card small {
+  color: var(--ink);
+  font-weight: var(--weight-regular);
+  text-transform: lowercase;
+}
+
+/* ---- Advanced Chords: the chords of the sequence are keys; the one picked to move, lengthen or remove is chosen,
+ * filled yellow (8.12, States: text on a colour fill is ink, never white). The degrees above are keys. Numerals 600,
+ * the chosen 700; the small name and length 400. ---- */
+.step {
+  background: var(--key);
+  color: var(--ink);
+}
+.step span,
+.degree span {
+  color: var(--mut);
+  opacity: 1;
+  font-weight: var(--weight-regular);
+}
+.step.on {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.step.on span {
+  color: var(--ink);
+}
+.degree b,
+.step b {
+  font-weight: var(--weight-semibold);
+}
+.step.on b {
+  font-weight: var(--weight-bold);
+}
+.chordtab .note {
+  color: var(--mut);
+}
+
+/* ---- the page's own heading repeats the sub-tab shown above it (C71 M1, as the Layer Sound page): Bass and Synth's
+ * Rhythm and Sound pages. The Drums Beat page keeps its heading: it says when the beat is edited in Steps. ---- */
+.shell:not(.tablet) .insttab .page[data-shown$=":rhythm"] > .glabel:first-child,
+.shell:not(.tablet) .insttab .page[data-shown="bass:sound"] > .glabel:first-child,
+.shell:not(.tablet) .insttab .page[data-shown="synth:sound"] > .glabel:first-child {
+  display: none;
+}
+
+/* ---- Simple Drums, Bass and Synth: the four macro dials in one row of four, 88 px, as Simple Layer (L1b fixer). ---- */
+.shell:not(.tablet) .insttab.simple .dials.macros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 88px;
+}
+
+/* ---- the instrument tabs' room on a phone, as the Layer tabs' (L1 review E1, L1b fixer E1): the pattern window 42 px
+ * at most (8.12, Windows: "the pattern window 42 px"), the XY pad (a window, not a key) 96 px at least. At 390 x 844
+ * the Drums Steps and the Bass and Synth Sound pages did not fit their body with the look's gaps. ---- */
+.shell:not(.tablet) .insttab > .lane {
+  max-height: 42px;
+}
+.shell:not(.tablet) .insttab .xy {
+  min-height: 96px;
+}
+/* The sub-tab row stands the 12 px group gap under the pattern window, as on the Layer tabs (L1b fixer); where the
+ * tab is roomy (the old look gives it 8 px there; on a short phone none, and none is added). */
+.shell:not(.tablet) .insttab.roomy .pager {
+  margin-top: var(--space-6);
+}
+
+/* ==== L2 slice b: Mix, the sheets and pickers, the harmony pad, the Advanced Play grid ==== */
+
+/* ---- Advanced Play: the heading row (8.12, States: "the column's heading is filled teal"; C71 S2). Section letters
+ * on the body, not keys (nothing to press: the strip under the grid takes the taps); the playing column's heading
+ * filled teal, its letter ink 700. The row takes 24 px off the five rows of cells. Only on a phone. ---- */
+.grid.colheads {
+  grid-template-rows: 24px repeat(5, minmax(48px, 1fr));
+}
+.colhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: var(--r);
+  color: var(--mut);
+  font-size: var(--type-13);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+}
+.colhead.live {
+  background: var(--teal);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+.shell.tablet .colhead {
+  display: none;
+}
+.shell.tablet .grid.colheads {
+  grid-template-rows: repeat(5, minmax(48px, 1fr));
+}
+
+/* ---- the harmony pad (8.12, three grounds: the harmony pad is a window a finger moves in, and shows its dot). The
+ * Now / Next strip is a readout, so a window too. The Colour stops and the follow chips are keys: the stop chosen
+ * (and a chip on) filled teal, ink, 700; a stop not chosen carries no colour (8.12, States). ---- */
+.hstrip,
+.hlanes {
+  background: var(--win);
+  color: var(--wtx);
+}
+.hstrip small {
+  color: var(--wmut);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+}
+.hstrip b {
+  font-weight: var(--weight-bold);
+  letter-spacing: 0;
+}
+.hlane {
+  background: var(--win);
+  border-top: var(--stroke-hair) solid var(--wline);
+}
+.hlane.wide {
+  background: color-mix(in srgb, var(--teal) 22%, var(--win));
+  border-top-color: var(--win);
+}
+.hlane.hit {
+  background: var(--teal);
+  color: var(--ink);
+}
+.hlane span {
+  font-weight: var(--weight-medium);
+}
+.hstop:not(:disabled) {
+  background-color: var(--key);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+.hstop.on:not(:disabled) {
+  background-color: var(--teal);
+  outline: none;
+  font-weight: var(--weight-bold);
+}
+/* L3 fixer (review S4, case U1): a colour stop the vibe does not fill is not drawn. As a wordless disabled key it said
+ * it could not be pressed but not what it was; the old look drew it dark on dark, unseen. Its box keeps its place and size,
+ * so the lanes and the other stops do not move. */
+.hstop.none {
+  visibility: hidden;
+}
+.hchips .chip {
+  font-weight: var(--weight-medium);
+}
+.hchips .chip.on {
+  font-weight: var(--weight-bold);
+}
+.hchips .chip.locked {
+  opacity: 1;
+}
+
+/* ---- Mix: the master meter is a readout, so a window (8.12, three grounds): reading in --wtx, label --wmut, lower
+ * case; its fill stays teal, its peak line the accent. ---- */
+.meter {
+  background: var(--win);
+  color: var(--wtx);
+}
+.meter > span {
+  color: var(--wmut);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+.meter > b {
+  font-weight: var(--weight-medium);
+}
+.meter .pk {
+  background: var(--orange);
+}
+/* The borrowing picker's "This jam's vibe": a key with ink text; its small line --mut (teal text on a key is under
+ * 4.5 to 1). The old look's teal inset line kept (case B2). */
+.btn.vcont small {
+  color: var(--mut);
+  font-weight: var(--weight-regular);
+}
+/* The Songs sheet: the song open is the chosen one of the list (8.12, States: chosen is filled), in yellow, the colour
+ * the old look marks it with (the old look's editing line); ink, 700; its date ink. Case B3. */
+.btn.song.on {
+  outline: none;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+.btn.song.on small {
+  color: var(--ink);
+}
+/* The harmony pad's Colour stops are keys of one group: 6 px apart (8.12, Shapes; the old look: 2 px). */
+.hcolour {
+  gap: var(--key-gap);
+}
+/* The vibe picker: the top vibes and the others are two groups, so the body shows between them (8.12, Shapes: an area
+ * ends where the body shows); the old look's 1 px rule beside "More vibes" is not drawn. The words stay. Case B4. */
+.vline i {
+  background: transparent;
+}
+.vline {
+  color: var(--mut);
+  font-weight: var(--weight-regular);
+}
+
+/* ---- C71 E1 (bundle 22 player): at 360 x 640 (not a phone target, D6) Simple Play's DROP row covered layer 2. Under
+ * 700 px of height Play keeps P10's short-phone spacing (spec 8.6, P10: the vibe control and DROP 2 px from the lanes,
+ * the body's top padding 4 px), the five lanes 2 px apart as the old look there, and the transport's group gaps are 6 px on
+ * every tab (so the frame does not move between tabs). The lanes keep 48 px. Case B5. ---- */
+@media (max-height: 699px) {
+  .shell.now:not(.tablet) .body {
+    padding-top: var(--space-4);
+  }
+  .shell.now:not(.tablet) .vibectl {
+    margin-bottom: 0;
+  }
+  .shell.now:not(.tablet) .playtab {
+    gap: var(--space-2);
+  }
+  .shell.atplay:not(.tablet) .playtab .nowlist {
+    gap: var(--space-2);
+    padding-bottom: 0;
+  }
+  .shell.atplay:not(.tablet) .droprow {
+    margin-top: 0;
+  }
+  .shell:not(.tablet) .top {
+    padding-top: var(--key-gap);
+    padding-bottom: var(--key-gap);
+  }
+  .shell:not(.tablet) .top::before {
+    top: var(--key-gap);
+    bottom: var(--key-gap);
+  }
+}
+
+/* ---- L2 slice c (states and motion, 8.12 States and Motion) ---- */
+/* Motion off (the Still switch or reduce-motion): the DROP's fill steps once a bar, with its LEDs, and does not creep
+ * with the playhead. The build shows the bars begun (half at the first of two), the wind-down the bars left. */
+.still .drop.build .dfill {
+  transform: translateX(calc(((var(--di) + 1) / var(--dl) - 1) * 100%));
+}
+.still .drop.wind .dfill {
+  transform: translateX(calc(-1 * var(--di) / var(--dl) * 100%));
+}
+
+/* ---- L2 fixer (review E1): at 390 x 844 the Advanced Lead's Notes and Feel pages (two rows of three dials) and its
+ * Mod page did not fit the body with the look's gaps; the XY pad was already at its 96 px floor. On a phone under 880 px
+ * of height the six dials stand in one row of six, as the Mod page's already do (each 88 px tall, 55 px wide at 390,
+ * so the touch area stays over 48), and the Mod page's "Wave" heading over its wave chips (each chip draws its wave)
+ * is not shown, as the Sound page's heading is not. No control changes size. A choice for Pedro's veto (H14); case
+ * F1 of docs/reviews/L2.md. ---- */
+@media (max-height: 879px) {
+  .shell:not(.tablet) .layertab.adv .page[data-shown$=":notes"] .dials.n6.lead,
+  .shell:not(.tablet) .layertab.adv .page[data-shown$=":feel"] .dials.n6.lead {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 88px;
+  }
+  .shell:not(.tablet) .layertab.adv .page[data-shown$=":mod"] > .glabel:first-child {
+    display: none;
+  }
+}
+
+/* L4: the Arp page at 390 x 844 was 42 px taller than its body, so the sends stood over the section row. There its one dial
+ * lies flat in a 48 px row, the value and the name beside the cap, and the page's first heading is not drawn, as on the
+ * Sound and Mod pages. */
+@media (max-height: 899.98px) {
+  .shell:not(.tablet) .layertab.adv.roomy .page:has(.arprow) > .glabel:first-child {
+    display: none;
+  }
+  .shell:not(.tablet) .layertab.adv.roomy .arprow + .dials.n1 {
+    grid-auto-rows: 48px;
+  }
+  .shell:not(.tablet) .layertab.adv.roomy .arprow + .dials.n1 .dial {
+    flex-direction: row;
+    gap: var(--space-8);
+    padding: 0;
+  }
+  .shell:not(.tablet) .layertab.adv.roomy .arprow + .dials.n1 .knob {
+    flex: none;
+    height: 46px;
+  }
+}
+
+/* ---- L2 fixer (review S1, case B1): the playing column's 3 px teal bar carries a 1 px ink edge under it, so it shows
+ * on a teal cell and stands out on coral, purple and yellow (8.12: ink is the line colour on a light ground). The bar
+ * itself stays 3 px of teal. A choice for Pedro's veto (H14). ---- */
+.cell.live::after,
+.cell.live.pending::after {
+  box-sizing: content-box;
+  border-bottom: var(--stroke-hair) solid var(--ink);
+}
+
+/* ---- L2 fixer (review S3): the master meter's words sit on the window, never on the teal fill (8.12: text on a colour
+ * fill is ink): the fill is drawn as a 6 px bar along the window's foot, at full colour. ---- */
+.meter .fill {
+  top: auto;
+  height: 6px;
+  opacity: 1;
+}
+
+/* ---- L2 fixer (review S6, M1): the vibe tiles of the vibe picker and the borrowing picker are keys: the name 500,
+ * 700 when chosen (8.12, Type); the family edge a 4 px border in the vibe's colour, not an inset shadow (8.12: no
+ * shadow). ---- */
+.vibe {
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  border-left: var(--stroke-edge) solid var(--c);
+  padding-left: var(--space-12);
+}
+.vibe.on {
+  font-weight: var(--weight-bold);
+}
+
+/* ---- L2 fixer (review M2): a sheet's title is 600, as the Layer tab's name (8.12, Type); its words as written. ---- */
+.sheet h2 {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- L2 fixer (review S5): on Mix the master meter (a window) and the sub-tab row are two groups: 12 px of body
+ * between them (8.12), where the page fits; the use and room tests say where it does not. ---- */
+.shell:not(.tablet) .mixtab > .meter {
+  margin-bottom: calc(var(--area-gap) - var(--key-gap));
+}
+
+/* ---- L3 slice a (spec 8.12 on the tablet, 9.2 and 9.3): the desk and the dock, the rail and its panels. A reskin:
+ * nothing here moves a control or changes its size. ---- */
+/* The rail is the tablet's tab bar (8.12, the tab bar): the body colour, so its gaps show the body, not a key; a 1 px
+ * --led hairline on the side that faces the panel (under it on the desk, over it on the dock, as the phone's tab bar);
+ * the tab shown in ink at 700 with the orange marker (32 x 3 px) on the hairline. The hairline is drawn, not a border,
+ * so the rail keeps its height. */
+.rail {
+  position: relative;
+  background: var(--body);
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--led);
+  pointer-events: none;
+  z-index: 1;
+}
+.tablet.landscape .rail::before {
+  bottom: 0;
+}
+.tablet.portrait .rail::before {
+  top: 0;
+}
+.rail .tab {
+  position: relative;
+}
+.rail .tab.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 32px;
+  height: 3px;
+  margin-left: -16px;
+  border-radius: var(--r);
+  background: var(--orange);
+  pointer-events: none;
+  z-index: 2;
+}
+.tablet.landscape .rail .tab.on::after {
+  bottom: -1px;
+}
+.tablet.portrait .rail .tab.on::after {
+  top: -1px;
+}
+/* The dock's top line: the hairline token, as the tab bar's (8.12: --led is the 1 px hairline). */
+.tablet.portrait .pads {
+  border-top-color: var(--led);
+}
+/* The desk's row labels are label blocks, as Play's (8.12, States): a key, the instrument's colour an inset 4 px pill
+ * 6 px from the left edge and 8 px from top and bottom (not the old look's edge at the right); it widens to 8 px on each note
+ * the instrument plays (8.12, Motion), replacing the old look's tinted flash. The name 600 at the size the old look gives it, what
+ * it plays 400 in --mut. */
+.rowhead.deskrow,
+.tablet.landscape .rowhead.deskrow {
+  padding-left: 22px;
+}
+.rowhead.deskrow::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: var(--r);
+  background: var(--c);
+  pointer-events: none;
+}
+.running .rowhead.deskrow::after {
+  width: calc(4px + 4px * var(--f, 0));
+}
+.still .rowhead.deskrow::after {
+  width: 4px;
+}
+.rowhead.deskrow b {
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.rowhead.deskrow > span {
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  color: var(--mut);
+}
+/* The tablet header (8.12, Header and title row; Type): its keys 500 at 14 px, the two-way switch's chosen side 600 and
+ * the other 400, as the phone's. The wordmark is not added: it would move the header's keys (case T1 in
+ * docs/reviews/L3.md). */
+.shell.tablet .hdr .btn {
+  font-size: var(--type-14);
+  font-weight: var(--weight-medium);
+}
+.shell.tablet .modesw {
+  grid-template-columns: auto auto;
+}
+.shell.tablet .modesw .btn {
+  font-weight: var(--weight-regular);
+}
+.shell.tablet .modesw .btn.on {
+  font-weight: var(--weight-semibold);
+}
+/* The desk strip's word "sections": a small label on the body (8.12, Type: secondary text 400, lower case, --mut). */
+.tablet .secs .seclabel {
+  font-weight: var(--weight-regular);
+  text-transform: lowercase;
+  color: var(--mut);
+}
+.tablet.portrait .dock .deskgrid,
+.tablet.portrait .dock .nowlist {
+  gap: var(--space-2);
+}
+/* The whole Drums panel on the desk (T2, spec 9.2). Its steps are keys in both voices of a pair: the old look draws every
+ * other voice on a darker ground, which in the look would be a window (8.12: a key is --key). The voices stay apart by
+ * their 3 px (case D1). The voice's dial column 84 px (the old look 86), so eight 48 px steps, the dial and the look's 12 px
+ * group gap fit 644 px. A voice's dial in a 48 px row has no room for the value under the cap: the cap at the left, the
+ * value over the name beside it, as the old look's flat dial (case D2). */
+.drumwhole .drow {
+  grid-template-columns: repeat(8, minmax(var(--hit), 1fr)) minmax(84px, 1fr);
+}
+.drumwhole .drow .cell:not(.on),
+.drumwhole .dvoice.alt .drow .cell:not(.on) {
+  background: var(--key);
+}
+/* L3 fixer (review S3, case D1): one voice told from the next by a 1 px --led hairline on the body in the 3 px between
+ * them (8.12's hairline token). 6 px between voices does not fit: twelve rows of 49.1 px in 610 px, 15 px more would
+ * take them to 47.9 px, under 48. Nothing moves. */
+.drumwhole .dvoice + .dvoice {
+  position: relative;
+}
+.drumwhole .dvoice + .dvoice::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 1px;
+  background: var(--led);
+  pointer-events: none;
+}
+.drumwhole .drow .cell {
+  font-weight: var(--weight-medium);
+  color: var(--mut);
+}
+.drumwhole .drow .cell.beat:not(.on),
+.drumwhole .drow .cell.on {
+  color: var(--ink);
+}
+.drumwhole .drow .dial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: var(--space-4);
+  row-gap: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+}
+.drumwhole .drow .dial .knob {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+}
+.drumwhole .drow .dial .val {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--type-15);
+  text-align: left;
+}
+.drumwhole .drow .dial label {
+  grid-row: 2;
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--type-11);
+  line-height: 1.31;
+}
+/* The desk's Drums column is 150 px: each send is 74 px, too narrow for the slider's label, recess and value in one
+ * line. The label and the value on one line, the recess under them; the row is still the 48 px control (case D3). */
+.drumwhole .sends .send {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 8px;
+  align-content: center;
+  row-gap: var(--space-10);
+  column-gap: var(--space-4);
+  padding: 0 var(--space-8);
+  font-size: var(--type-12);
+}
+.drumwhole .sends .send span {
+  grid-row: 1;
+  grid-column: 1;
+}
+.drumwhole .sends .send b {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: var(--type-12);
+}
+.drumwhole .sends .send .trk {
+  grid-row: 2;
+  grid-column: 1 / span 2;
+  min-width: 0;
+}
+/* The transport window (8.12, Windows; the v6 reference): one graphite window behind bpm, bar and the beat lights,
+ * between Play and record, as the phone's (L1b). On the dock the transport bar is the phone's (Play 68 px, its padding);
+ * on the desk it sits in the deck with no padding and a 56 px Play. Hidden while recording, as the phone's. */
+.shell.tablet .top {
+  position: relative;
+}
+.shell.tablet .top::before {
+  content: "";
+  position: absolute;
+  top: var(--gap);
+  bottom: 8px;
+  left: calc(var(--pad) + 68px + var(--gap));
+  right: calc(var(--pad) + 56px + var(--gap));
+  background: var(--win);
+  border-radius: var(--r);
+  pointer-events: none;
+}
+.shell.tablet .deck .top::before {
+  top: 0;
+  bottom: 0;
+  left: calc(56px + var(--gap));
+  right: calc(56px + var(--gap));
+}
+.shell.tablet .top:has(.rec.recording)::before,
+.shell.tablet .top:has(.rec.finishing)::before {
+  display: none;
+}
+.drumwhole .drow .dial .val {
+  line-height: 1.4;
+  height: auto;
+}
+/* The desk's Drums column draws two XY pads 74 px wide: the readout goes under the top name, as the old look puts it there
+ * (T2 slice c), so it does not sit on the bottom name. */
+.drumwhole .xy .rv {
+  top: 30px;
+  bottom: auto;
+}
+/* Morph in the desk's deck is 88 px wide: "morph" at 700 (on) did not fit beside its icon at the phone's padding. The
+ * padding and the gap come down and the word is 14 px, so it fits; its order (icon, word over on or off) is the
+ * phone's. */
+.tablet.landscape .deck .tog.morph {
+  padding: 0 var(--space-6) 0 var(--space-8);
+  column-gap: var(--space-6);
+}
+.tablet.landscape .deck .tog.morph b {
+  font-size: var(--type-14);
+}
+/* The dock's strip stays under the grid's columns (spec 9.3): its tiles 2 px apart, as the grid's (W1), in Advanced only;
+ * in Simple there is no grid over it and its tiles are 6 px apart (L3 fixer, review S2). */
+.tablet.portrait .dock:has(.deskgrid) .secs {
+  gap: var(--space-2);
+}
+@media (orientation: landscape) and (max-width: 1199.98px), (orientation: portrait) and (max-height: 1199.98px) {
+  /* DROP in the deck at 1024 x 768 (115 px wide) did not hold its icon, word and four LEDs at the phone's sizes: the
+   * same parts, smaller (W2). */
+  .shell.tablet .deck .drop {
+    gap: var(--space-4);
+    padding: 0 var(--space-6);
+  }
+  .shell.tablet .deck .drop > svg {
+    width: 22px;
+    height: 22px;
+    margin-left: 0;
+  }
+  .shell.tablet .deck .drop b {
+    font-size: var(--type-16);
+  }
+  .shell.tablet .deck .drop .segs {
+    gap: var(--space-3);
+  }
+  .shell.tablet .deck .drop .segs i {
+    width: 7px;
+    height: 7px;
+  }
+  /* Morph in the deck is 82 px wide here: "morph" over "on" at 700 overflowed by 3 px (L3 slice b, shots). The same
+   * parts, 2 px closer to the edges and to each other (W2). */
+  .shell.tablet.landscape .deck .tog.morph {
+    padding: 0 var(--space-4) 0 var(--space-6);
+    column-gap: var(--space-4);
+  }
+}
+/* New idea, when it cannot be pressed (a layer whose mode has none to draw; found on the tablet's Layer 2): disabled as
+ * every key (8.12 States), not filled in the layer's colour, on every screen (phone and tablet). */
+.layertab .btn.idea:disabled {
+  background: var(--body);
+}
+
+/* The harmony lanes' 1 px line (8.12: beat lines in --wline; the old look draws it as an inset line) took a pixel from each
+ * lane's share as a border, so the wide lanes came to 67.6 px at 1280 x 800. On the tablet the line is drawn instead
+ * (an unpositioned absolute box at the lane's top, the lanes' window as wide as each lane), so every lane keeps the old look's
+ * height. */
+.shell.tablet .hlane {
+  border-top-width: 0;
+}
+.shell.tablet .hlane::before {
+  content: "";
+  position: absolute;
+  align-self: flex-start;
+  width: 100%;
+  height: 1px;
+  margin-left: -10px;
+  background: var(--wline);
+  pointer-events: none;
+}
+.shell.tablet .hlane.wide::before {
+  background: var(--win);
+}
+@media (orientation: landscape) and (min-width: 1280px) {
+  /* The transport window in the deck: its readouts and lights a little closer, so the deck's two halves keep the old look's
+   * widths (DROP 210 px, Play where the old look puts it). */
+  .shell.tablet.landscape .deck .pill {
+    padding: 0 var(--space-5);
+  }
+  .shell.tablet.landscape .deck .beats {
+    gap: var(--space-4);
+    padding-right: var(--space-4);
+    min-width: 64px;
+  }
+  /* L3 fixer (review E1): the strip and the deck 12 px apart on the body (8.12). The 10 px come from the grid's rows
+   * above (2.5 px a row), so DROP, Morph and the transport keep the old look's place and size. */
+  .shell.tablet.landscape .pads .deck {
+    padding-top: var(--space-12);
+  }
+  /* L3 fixer (review S2): the punch column's pads 6 px apart (8.12, keys of one group). */
+  .shell.tablet.landscape .pads .punchpads {
+    gap: var(--space-6);
+  }
+}
+/* E1 (L3 slice a's open item): on the dock at 800 x 1280 the transport row's 6 px top took 4 px from the panel above,
+ * and the whole Mix panel's fader tracks came to 53 px (56 needed: 48 and 8 to spare). The row keeps the old look's 2 px
+ * top there, so the panel keeps the old look's height (case W3). */
+@media (orientation: portrait) and (min-height: 1200px) {
+  .shell.tablet.portrait .dock > .top {
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-12);
+  }
+  .shell.tablet.portrait .dock > .top::before {
+    top: 12px;
+    bottom: 12px;
+  }
+  /* The dock's grid or lanes and the strip under it: keys 6 px apart (8.12), the strip still under the grid's columns
+   * (spec 9.3) as both take the same gap (L3 fixer, review S2). */
+  .tablet.portrait .dock .deskgrid,
+  .tablet.portrait .dock .nowlist,
+  .tablet.portrait .dock:has(.deskgrid) .secs {
+    gap: var(--space-6);
+  }
+  .shell.tablet.portrait .dock .droprow {
+    margin-top: var(--space-12);
+  }
+}
+/* ---- L3 slice b: the punch pads (spec 9.4) are keys (8.12, three grounds). The label a key's, 500; a pad that is
+ * in (on, or ending after a tap) or held is filled with its own colour, ink, 700 (8.12, States: chosen is filled). A
+ * held pad reads as held by its fill, also before its start line (the hatched frame stays round it) and while
+ * stopped; the old look's 2 px inset ring that tells held from in becomes a 2 px ink inset outline, as the old look's inset lines
+ * do in the look (no shadow). Case H1 in docs/reviews/L3.md. ---- */
+.tog.punchpad b {
+  font-weight: var(--weight-medium);
+}
+.tog.punchpad.on b,
+.tog.punchpad.held b {
+  font-weight: var(--weight-bold);
+}
+.tog.punchpad.held,
+.tog.punchpad.off.held:not(.pending) {
+  background-position: 0 0;
+  color: var(--ink);
+  outline: var(--stroke-line) solid var(--ink);
+  outline-offset: -2px;
+}
+.tog.punchpad.held.pending {
+  background: var(--c);
+}
+
+/* ==== L3 slice c: the lab (`#lab`, spec 10.3, 10.6), from the parts 8.12 already names. A reskin one to one: every box
+ * keeps its size (borders stay 1 px, coloured with the ground under them), no control moves. Cases 8.12 does not
+ * settle are in docs/reviews/L3.md (slice c, L1 to L6). */
+.lab {
+  background: var(--body);
+  color: var(--ink);
+}
+/* Every lab button is a key: light, ink, 500, the one radius, no edge (its 1 px border takes the key's colour). */
+.lab-btn {
+  background: var(--key);
+  border-color: var(--key);
+  border-radius: var(--r);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+/* Chosen (the round shown, Lead forward and bright on, a verdict given, the side playing, Copied): teal, ink, 700. The
+   lab's sets belong to no instrument, so the On colour (case L1). */
+.lab-btn.on {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+/* The tallies are readouts: a window, its text --wtx (case L2). */
+.lab-tally {
+  background: var(--win);
+  border-color: var(--win);
+  border-radius: var(--r);
+  color: var(--wtx);
+}
+/* A warning: ink on the body; red is Stop and record only (case L3). */
+.lab-warn {
+  color: var(--ink);
+}
+/* A vibe's block (rounds 1 and 2) starts at the hairline; a short-round pair is framed by it, the pair the page opened
+   at by ink (case L4). */
+.lab-vibe {
+  border-top-color: var(--led);
+}
+.lab-pair {
+  border-color: var(--led);
+  border-radius: var(--r);
+}
+.lab-pair.open {
+  border-color: var(--ink);
+}
+/* Copy results' fallback box shows the text to copy: a window. */
+.lab-manual-box {
+  background: var(--win);
+  border-color: var(--win);
+  border-radius: var(--r);
+  color: var(--wtx);
+}
+/* The reach box is a window a finger moves in (as the XY pad): its centre line a 1 px crosshair (--wmut at half), drawn
+   as a line, not a gradient; the dot orange, its size kept (case L5). */
+.lab-reach-box {
+  background: var(--win);
+  border-color: var(--win);
+  border-radius: var(--r);
+}
+.lab-reach-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--wmut);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.lab-dot {
+  background: var(--orange);
+}
+
+/* ==== Bundle 23 player pass, fixer (docs/reviews/bundle-23.md). No control under 48 px. */
+/* S1: the master meter's peak line stands on the 6 px fill bar at the window's foot (10 px tall), never across the
+ * reading. */
+.meter .pk {
+  top: auto;
+  bottom: 0;
+  height: 10px;
+}
+/* S2: the beat lights 8 px, as the v6 JPEG's; off a step darker graphite (lit --wtx, the first --orange, unchanged). */
+.beats i {
+  width: 8px;
+  height: 8px;
+  background: color-mix(in srgb, var(--wline) 80%, var(--wmut) 20%);
+}
+.beats i.on {
+  background: var(--wtx);
+}
+.beats i.on.one {
+  background: var(--orange);
+}
+/* M1: the bar readout follows the bpm readout, as the JPEG's "122 bpm  38.1 bar": the padding between the two comes
+ * down (each readout keeps its 52 px height; the bpm readout is still a 48 px drag area). */
+.pill.drag {
+  padding-right: var(--space-2);
+}
+.pill.bar {
+  padding-left: var(--space-2);
+}
+.pill.bar b {
+  min-width: 0;
+  text-align: left;
+}
+/* M3: Play stopped, nothing plays, so the Advanced grid's (and the desk's) playing column drops its teal heading and
+ * its teal bars; the strip's section key still names the section that plays next. */
+html:not(.running) .colhead.live {
+  background: none;
+  color: var(--mut);
+  font-weight: var(--weight-regular);
+}
+html:not(.running) .cell.live::after,
+html:not(.running) .cell.live.pending::after {
+  display: none;
+}
+/* M4: an effect key says On or Off by an LED at its top right, as Morph's (off --led, on ink); the fill stays. */
+.tog.fxbtn {
+  position: relative;
+}
+.tog.fxbtn::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--led);
+  pointer-events: none;
+}
+.tog.fxbtn.on::after {
+  background: var(--ink);
+}
+/* M5: Perform's harmony readout: "now" and "next" are labels, lower case by stylesheet (8.12); chord names as typed. */
+.hstrip small {
+  text-transform: lowercase;
+}
+/* E1, on the tablet: the cut drawing's wider knob pushed the desk's columns (DROP moved with the Drums panel at
+ * 1280 x 800); there the knob stays square, at most 56 px, so no box grows and the cap is the same 42.8 px. */
+.shell.tablet .dial .knob {
+  aspect-ratio: 1;
+  max-height: 56px;
+}
+.shell.tablet .dial .ghost {
+  top: 57.4%;
+}
+/* M1 on the tablet: the bar readout's number keeps the look's 3.2 ch (44 px at 20 px; every count is at most 42 px),
+ * so the desk's transport bar keeps one width while the count runs and DROP beside it does not move (shots: DROP moved
+ * with the Drums panel at 1280 x 800, 195.5 -> 195 px). The phone keeps M1's min-width 0. */
+.shell.tablet .pill.bar b {
+  min-width: 3.2ch;
+}
+
+.vibes .vibegrid .btn.vcont {
+  font-weight: var(--weight-bold);
+}
+.deskgrid .cell.nextcol:not(.pending) {
+  outline: var(--stroke-line) solid var(--teal);
+  outline-offset: -2px;
+}
+.mixtab.whole .droplow .dial {
+  min-height: 0;
+}
+
+/* A phone under the floor (Pedro, D6: the Samsung S25+ class, 412 px wide, and up). Its spacing is in design/tokens.json;
+ * here five page tabs stack the icon over the word, as six do on every phone, so "Rhythm" and "Drone · B" fit; six dials in
+ * a row have no padding at the sides and no letter spacing, so "Note length" fits. */
+@media (max-width: 383.98px) {
+  .shell:not(.tablet) .pager.five button {
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--type-12);
+  }
+  .shell:not(.tablet) .insttab .dials.n6 .dial {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .shell:not(.tablet) .insttab .dials.n6 .dial label {
+    letter-spacing: 0;
+  }
+}
+/* The same phone, short (360 x 640): Simple Lead has one row more than the other modes, so its dials take 72 px and its
+ * XY pad 82 px, as before the look. */
+@media (max-width: 383.98px) and (max-height: 699.98px) {
+  .shell:not(.tablet) .layertab.simple.lead .dials.macros {
+    grid-auto-rows: 72px;
+  }
+  .shell:not(.tablet) .layertab.simple.lead .xy {
+    min-height: 82px;
   }
 }

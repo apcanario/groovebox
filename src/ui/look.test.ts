@@ -62,8 +62,7 @@ describe("one typeface (spec 8.12)", () => {
     const css = read("src/style.css");
     const families = [...css.matchAll(/font-family:\s*([^;]+);/g)].map((m) => m[1].trim());
     expect(families.length).toBeGreaterThan(0);
-    for (const f of families) expect(f === "var(--body)" || f.startsWith('"DM Sans"'), f).toBe(true);
-    expect(css).toMatch(/--body:\s*"DM Sans", sans-serif;/);
+    for (const f of families) expect(f, f).toMatch(/^"DM Sans"/);
     // The face is the app's own file.
     expect(css).toMatch(/@font-face\s*{[^}]*font-family:\s*"DM Sans";[^}]*url\("\.\/assets\/dm-sans-latin-wght\.woff2"\)/);
   });

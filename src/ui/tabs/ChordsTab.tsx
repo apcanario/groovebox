@@ -185,7 +185,7 @@ function ChordEditor({ ctx, sref, whole = false, page, setPage }: { ctx: Ctx; sr
               {sel !== null ? lengthLabel(seq[sel].bars) : "Length"}
             </button>
             <button
-              class="btn danger"
+              class="btn"
               id="chord-remove"
               aria-label="Remove"
               disabled={sel === null || seq.length <= 1}
