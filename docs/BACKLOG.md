@@ -135,16 +135,6 @@ Minutes: 2
 
 ## Ready
 
-### 001-lab-the-fallback-box-is-not-the-stored-string · Lab: the fallback box is not the stored string (S)
-
-Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
-
-```
-- lab: the fallback box is not the stored string, read-only and selected: {'v': '{"deepTechno:0:r3":{"order":[3,4],"pick":"same"},"deepTechno:1:r3":{"order":[3,4],"pick":"same"},"melodicTechno:0:r3":{"order":[3,4],"pick":"same"},"melodicTechno:1:r3":{"order":[4,3],"pick":"neither"},"deepTechno:0:r2":{"order":[3,4,1],"best":"B","A":"kill"},"deepTechno:1:r2":{"order":[4,1,3],"same":true},"deepTechno:0":{"newSide":"B","A":"keep"}}', 'ro': True, 'sel': 0, 'hand': True}
-```
-
-`sel` is 0: the text is there and read-only, but it is not selected. K2 holds the older failures and a cause to try: the selection is made in a `useEffect` (`src/lab/LabPage.tsx`), after paint. Smoke part `lab`.
-
 ### 002-c4-layer1-generative-is-7-9-db-over-the-median · C4: layer1 generative is 7.9 dB over the median (S)
 
 Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
@@ -1113,6 +1103,18 @@ Minutes: 15
 Section: Carried
 
 Since 22 Dec 2026 `main` takes a pull request, not a push: merge `main` into the branch, open one. Part `core` was cut into smaller parts the same day; the flaky check C4 is still in `core`, now under 3 minutes.
+
+### 001-lab-the-fallback-box-is-not-the-stored-string · Lab: the fallback box is not the stored string (S · closed 2026-12-23)
+
+Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
+
+```
+- lab: the fallback box is not the stored string, read-only and selected: {'v': '{"deepTechno:0:r3":{"order":[3,4],"pick":"same"},"deepTechno:1:r3":{"order":[3,4],"pick":"same"},"melodicTechno:0:r3":{"order":[3,4],"pick":"same"},"melodicTechno:1:r3":{"order":[4,3],"pick":"neither"},"deepTechno:0:r2":{"order":[3,4,1],"best":"B","A":"kill"},"deepTechno:1:r2":{"order":[4,1,3],"same":true},"deepTechno:0":{"newSide":"B","A":"keep"}}', 'ro': True, 'sel': 0, 'hand': True}
+```
+
+`sel` is 0: the text is there and read-only, but it is not selected. K2 holds the older failures and a cause to try: the selection is made in a `useEffect` (`src/lab/LabPage.tsx`), after paint. Smoke part `lab`.
+
+**Done, 23 Dec 2026.** Cause: the box came into the page with one step and was selected in the next, after the paint (`useEffect`). Now both happen in one step (`useLayoutEffect`, `src/lab/LabPage.tsx`). Smoke part `lab` passed three times in a row on GitHub with the check unchanged: runs 51333949175, 51334337695 and 51335013649. The part is out of `[quarantine]`.
 
 ## Dropped
 

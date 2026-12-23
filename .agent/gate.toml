@@ -128,7 +128,7 @@ timeout_minutes = 45
 "src/engine/bassRun.ts" = ["low"]
 "src/engine/kick.ts" = ["low"]
 "src/music/kick.ts" = ["low"]
-# leads: every vibe plays them (play); their level is `levels`, version 4 is `lab` (both quarantined, see below)
+# leads: every vibe plays them (play); their level is `levels`, version 4 is `lab` (levels is quarantined, see below)
 "src/music/lead.ts" = ["play", "levels"]
 "src/music/leadDrift.ts" = ["play", "levels"]
 "src/music/leadHook.ts" = ["play", "levels"]
@@ -152,10 +152,8 @@ timeout_minutes = 45
 
 [quarantine]
 # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
-# The night still runs both.
-# 22 Dec 2026, lab: "the fallback box is not the stored string". Failed in the nightly run 51036530547 and in the gate of
-#   step H3 the same day (docs/CHANGELOG.md, LR1 to LR44), on main's build too. Item: backlog/001.
+# The night still runs it.
 # 22 Dec 2026, levels: C4, "layer1 generative +7.9 dB from the median" (line 6). Failed in the nightly run 51036530547, and
 #   at the close of bundle 23's player pass, three runs in a row, 21 Dec 2026 (C72). Item: backlog/002.
-parts = ["lab", "levels"]
+parts = ["levels"]
 tests = []
