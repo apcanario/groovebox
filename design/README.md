@@ -11,7 +11,7 @@ This file is from the template. The other files here are yours.
 
 ## The tokens of groovebox (step G4, 22 Dec 2026)
 
-`design/tokens.json` (look 3, and every new name) and `design/look6/tokens.json` (look 6) are the source. `npm run tokens` writes `src/tokens.css` and `src/look6.tokens.css`; `npm run check` fails when a built file and its token file do not agree. `style.css` and `look6.css` define no custom property.
+`design/tokens.json` is the source. `npm run tokens` writes `src/tokens.css`; `npm run check` fails when the two do not agree. `src/style.css` defines no custom property. Since L4 (22 Dec 2026) there is one look and one token file; the old look's file and both token reports are in `docs/archive/2026-12-22-old-look/`.
 
 **Names.** The dotted names that the two reports proposed (`color.text.bg`, `color.background.mute` and the others) are refused: they name the property that happens to use a value, and the builder prints the last part of the path as the CSS name, which code, tests and `tools/` read. Each custom property keeps its name. The tier says what it is: `primitive` for a hue, white and black; `semantic` for every name with a role.
 
@@ -21,10 +21,10 @@ This file is from the template. The other files here are yours.
 | `type-11` to `type-24` | Font sizes used more than once; the number is the px (`11-5` is 11.5). |
 | `weight-regular`, `-medium`, `-semibold`, `-bold`, `-heavy` | 400 to 800. |
 | `stroke-hair`, `-line`, `-edge` | 1, 2 and 4 px borders, outlines and inset lines. |
-| `white`, `black`, `unlit`, `unlit-alt`, `xy-dot`, `warn`, `shade` | The colours that `style.css` wrote out. |
+| `shade` | The film behind a sheet. |
+| `gap`, `group`, `pad` | Between keys, between groups, at the side. A small tablet, the performing desk and a phone under 384 px each set their own. |
+| `key-gap`, `area-gap` | The same 6 and 12 px where a tablet's own `gap` and `group` must not reach. |
 
-A new name holds one value in both looks. Do not override one: give a look its own name.
-
-**What stays written out.** The sizes of one part (widths, heights, grid tracks, icon sizes); `top`, `left`, `inset` and other offsets; negative spacing and spacing of 7, 11, 18 px and more; the one 3 px inset line; font sizes used once; `font-weight: 900` (once) and `100 1000` of the face; radii of 1 and 2 px; times, opacities, percentages; the `#000` of a mask (it is coverage, not a colour); `DM Sans` in `look6.css`, where `--body` is a colour.
+**What stays written out.** The sizes of one part (widths, heights, grid tracks, icon sizes); `top`, `left`, `inset` and other offsets; negative spacing and spacing of 7, 11, 18 px and more; the one 3 px inset line; font sizes used once; `font-weight: 900` (once) and `100 1000` of the face; radii of 1 and 2 px; times, opacities, percentages; the `#000` of a mask (it is coverage, not a colour); `DM Sans` (`--body` is a colour).
 
 The proof that nothing changed is in `docs/archive/2026-12-22-g4-tokens/`.

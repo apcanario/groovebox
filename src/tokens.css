@@ -1,33 +1,32 @@
 :root {
-  --coral: #ff6b6b;
-  --orange: #f4a261;
-  --teal: #2a9d8f;
-  --blue: #457b9d;
-  --purple: #9b5de5;
-  --yellow: #e9c46a;
-  --white: #fff;
-  --black: #000;
-  --bg: #0a0a0c;
-  --card: #18181d;
-  --line: #26262d;
-  --grid: #1f1f25;
-  --text: #f2f2f4;
-  --dim: #8d8d99;
-  --mute: #4a4a55;
-  --body: "DM Sans", sans-serif;
+  --coral: #e27a5e;
+  --teal: #66ad97;
+  --blue: #7aa2cc;
+  --purple: #a48fd0;
+  --yellow: #e2b04a;
+  --orange: #e67d45;
+  --red: #c9503f;
+  --body: #d0cdc5;
+  --key: #eeebe4;
+  --win: #3c3b37;
+  --track: #c2bfb7;
+  --ink: #2b2a27;
+  --mut: #524f49;
+  --wtx: #e6e3da;
+  --wmut: #b3b0a6;
+  --wline: #4a4944;
+  --led: #b3b0a8;
+  --r: 8px; /** The one radius (spec 8.12, Shapes). */
+  --pad: 14px;
+  --gap: 6px;
+  --group: 12px;
+  --key-gap: 6px;
+  --area-gap: 12px;
   --hit: 48px; /** smallest touch target */
   --rowhead: 76px; /** the Play grid's row labels, and the strip's indent under them */
-  --pad: 12px; /** side margin of the frame */
-  --r: 3px; /** every tile, button, chip and pad */
-  --gap: 2px; /** tiles in a group: one panel */
-  --group: 10px; /** between groups */
   --p16: -1; /** Motion (src/ui/motion.ts): playhead in steps, fraction of the bar, fraction of the beat. */
   --p: 0;
   --beat: 0;
-  --unlit: #2c2c34;
-  --unlit-alt: #2a2a31;
-  --xy-dot: #34343e;
-  --warn: #ff8a7a;
   --shade: rgba(0, 0, 0, 0.6);
   --weight-regular: 400;
   --weight-medium: 500;
@@ -74,7 +73,8 @@
   --chip: var(--yellow);
 }
 .xy {
-  --hd: 48px;
+  --hd: 38px;
+  --dotc: color-mix(in srgb, var(--wline) 72%, var(--wmut) 28%);
 }
 .tabs {
   --ti: 0;
@@ -87,11 +87,11 @@
 }
 .drop {
   --p: 0;
-  --c: var(--yellow);
-  --hc: var(--yellow);
+  --c: var(--orange);
+  --hc: var(--orange);
 }
 .drop.on.pending {
-  --hc: var(--bg);
+  --hc: var(--ink);
 }
 .tablet.landscape {
   --rowhead: clamp(124px, 12vw, 160px);
@@ -108,9 +108,6 @@
     --punch: 48px;
   }
 }
-.drumwhole .xypair .xy {
-  --hd: 30px;
-}
 .hstop {
   --c: var(--teal);
 }
@@ -123,5 +120,71 @@
 @media (min-width: 1280px) {
   .tablet.landscape .pads > * {
     --deskcol: var(--deskcolp);
+  }
+}
+.tog[data-toggle] {
+  --c: var(--teal) !important; /** An instrument's On switch: teal for On (8.12, States), not the instrument's colour. The teal rides on --c, so the On fill arrives with the quick wipe, in teal. */
+}
+.tog.harm {
+  --c: var(--teal); /** Harmony: a key; on, filled teal (On), ink */
+}
+.morphthings .tog {
+  --c: var(--teal) !important; /** Mix, Morph page: the five switches are On switches, so teal for On (8.12, States), as Morph on Play; not Layer 1's purple. */
+}
+.tog.morph {
+  --c: var(--teal) !important; /** Morph on is teal (8.12: teal for On; L1's Morph and Harmony rule). Morph's markup sets --c to purple inline, so this value needs !important, as the On switch's (.tog[data-toggle]) does. */
+}
+.shell.tablet .inst [data-whole] {
+  --gap: 2px; /** A whole panel on a tablet (spec 9.2, 9.3; T2's PAGELESS sizes) keeps the old look's spacing inside it, keys 2 px apart and groups 10 px, and so does the dock's pad grid and its group gaps: at 8.12's 6 and 12 px the Layer panels at 1280 x 800 and Bass, Synth and Mix on the dock at 800 x 1280 no longer fit and fall to pages, which would change what the panel does (a reskin changes no behaviour). Case W1 in docs/reviews/L3.md, accepted at H14. */
+  --group: 10px;
+}
+.tablet.portrait .pads.dock {
+  --group: 10px;
+}
+.drumwhole .xy {
+  --hd: 30px; /** L3 slice b (P1, E2): the desk's two Drums XY pads are 74 px wide. 8.12's 38 px dot was over half the kick quadrant's short side (bundle 10 S1: at most half), so here it keeps the old look's 30 px; and the readout starts 30 px down, clear of the top name on its backing (12 to 29 px), as the old look keeps it clear (case X1 in docs/reviews/L3.md). */
+}
+@media (orientation: landscape) and (max-width: 1199.98px), (orientation: portrait) and (max-height: 1199.98px) {
+  .shell.tablet {
+    --pad: 12px;
+    --gap: 2px; /** The smaller tablets (the desk under 1200 px wide, the dock under 1200 px tall: 1024 x 768, 880 x 620, 768 x 1024, 600 x 960) keep the old look's spacing and side margin throughout: at 8.12's 6, 12 and 14 px their panels and pads no longer fit and controls are cut off or scroll (case W2 in docs/reviews/L3.md, accepted at H14). */
+    --group: 10px;
+  }
+}
+@media (orientation: landscape) and (min-width: 1280px) {
+  .shell.tablet.landscape .pads, .shell.tablet.landscape .hpad {
+    --gap: 2px; /** L3 slice b (spec 10.6, Perform on the Y700): from 1280 px wide the desk is the performing surface, sized in millimetres and by the thumbs' reach (PERFORM_MM). The desk keeps 8.12's 12 px between groups there, and 6 px between the punch pads and between the deck's keys (L3 fixer, review S2 and E1). Two places keep the old look's 2 px between keys, each for a limit measured at 1280 x 800 (case W3 in docs/reviews/L3.md, accepted at H14): the grid and the strip (at 6 px section pad 4's centre is 449 px from the left corner, the reach 439 px; the strip stays under the grid's columns, spec 9.2), the pads' half's side margin 12 px (at 14 px section pad 4 is 441 px from the corner), and the harmony pad (at 6 px wide lane 4's centre is 442 px from the right corner, the reach 439 px). */
+  }
+}
+@media (orientation: landscape) and (min-width: 1280px) {
+  .shell.tablet.landscape .pads {
+    --pad: 12px;
+  }
+}
+@media (orientation: landscape) and (min-width: 1280px) {
+  .shell.tablet.landscape .pads .deck {
+    --gap: 6px;
+  }
+}
+@media (orientation: portrait) and (min-height: 1200px) {
+  .shell.tablet.portrait .pads.dock {
+    --group: 12px;
+    --dockrow: calc(clamp(48px, 4.7vh, 64px) - 8.4px); /** L3 fixer (review E1): the dock's groups 12 px apart on the body (8.12): the lanes or grid and DROP's row, the strip and the transport, the transport and the rail. The 22 px they take more come from the dock's five rows (4.4 px each, 60.2 to 55.8 px at 800 x 1280), not from the panel above, so the whole Mix panel's fader tracks keep their 57.3 px (W3's E1). */
+  }
+}
+@media (orientation: landscape) and (min-width: 1200px) {
+  .sheet.vpick {
+    --pad: 12px;
+    --gap: 2px; /** The vibe picker on the desk from 1200 px wide (800 px tall): at 8.12's 6, 12 and 14 px its 25 tiles need 815 px and the sheet scrolls (F1's Done-when: no scroll). It keeps the old look's 2, 10 and 12 px there, as the smaller tablets do (W2; found by shots.py, L3 slice b). */
+    --group: 10px;
+  }
+}
+@media (max-width: 383.98px) {
+  :root {
+    --pad: 12px;
+    --gap: 2px; /** A phone under the floor (Pedro, D6: the Samsung S25+ class, 412 px wide, and up) keeps the old look's spacing, as the smaller tablets do: at 6, 12 and 14 px its row of seven page chips is 46.6 px a chip and pages are taller than their body (L4). */
+    --group: 10px;
+    --key-gap: 2px;
+    --area-gap: 10px;
   }
 }

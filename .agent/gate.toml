@@ -34,9 +34,8 @@ full = "sh -c 'npm run check' check"
 
 # docs that a test reads by path: a change there is not docs-only
 [unit.map]
-# step G4: check compares the built token blocks with these two, so a change of one alone must run it
+# step G4: check compares the built token block with this file, so a change of it alone must run it
 "design/tokens.json" = ["design/tokens.json"]
-"design/look6/tokens.json" = ["design/look6/tokens.json"]
 "docs/SPEC.md" = ["docs/SPEC.md"]
 "backlog/*-c60-*.md" = ["src/music/w1Harness.test.ts"]
 ".agent/gate.toml" = ["tools/test_smoke_parts.py"]
@@ -89,7 +88,6 @@ timeout_minutes = 45
 "src/ui/keepAwake.ts" = ["pages"]
 "src/ui/lanes.tsx" = ["pages"]
 "src/ui/logic.ts" = ["pages"]
-"src/ui/lookSwitch.ts" = ["pages"]
 "src/ui/mode.ts" = ["pages"]
 "src/ui/morph.tsx" = ["play"]
 "src/ui/motion.ts" = ["pages"]
@@ -113,9 +111,7 @@ timeout_minutes = 45
 "src/ui/theme.tsx" = ["pages"]
 "src/ui/vibes.tsx" = ["play"]
 "src/style.css" = ["pages"]
-"src/look6.css" = ["pages"]
 "src/tokens.css" = ["pages"]
-"src/look6.tokens.css" = ["pages"]
 "src/assets/**" = ["pages"]
 # sound
 "src/engine/audio.ts" = ["sound"]

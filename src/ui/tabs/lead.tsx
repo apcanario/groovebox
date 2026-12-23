@@ -49,7 +49,6 @@ export function LeadDials({ ctx, id, page }: { ctx: Ctx; id: LayerInstrument; pa
             max={d.max}
             step={d.step}
             display={leadDialText(d, v)}
-            color={d.color}
             onChange={(x) => engine.setGen(edit, id, leadDialSet(d, x))}
           />
         );

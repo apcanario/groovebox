@@ -23,13 +23,12 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
       data-drop={v.phase}
       data-intent={v.intent}
       data-left={v.barsLeft}
-      style={{ "--di": v.index, "--dl": Math.max(1, v.length), "--db": pos.bar % 4 }}
+      style={{ "--di": v.index, "--dl": Math.max(1, v.length) }}
       aria-pressed={v.phase !== "off"}
       aria-label={dropLabel(v, pos.playing)}
       {...tap}
     >
       <i class="dfill" aria-hidden="true" />
-      <i class="dring" aria-hidden="true" />
       <Icon thing="DROP" />
       <b>DROP</b>
       {counting && (

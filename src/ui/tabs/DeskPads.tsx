@@ -44,7 +44,6 @@ function RowHead({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
       aria-label={`${INST_NAME[id]}: ${sub}. Tap to open its panel`}
       onClick={() => ctx.goTab(id)}
     >
-      <i class="flash" aria-hidden="true" />
       <b>
         <InstName id={id} />
       </b>

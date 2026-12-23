@@ -40,10 +40,10 @@ const { w: W, h: H } = Y700_VIEWPORT;
 const L = leftReach(), R = rightReach();
 /** A CSS custom property's value inside the first rule for `sel`. */
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
-/** A custom property's value in the last rule for exactly `sel` that sets it. */
+/** A custom property's value in the last rule for exactly `sel` that sets it, inside a media query too. */
 const ruleVar = (sel: string, name: string): string | null => {
   let last: string | null = null;
-  for (const m of bare.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+  for (const m of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (m[1].trim() !== sel) continue;
     const v = m[2].match(new RegExp(`${name}:\\s*([^;]+);`));
     if (v) last = v[1].trim();
@@ -57,8 +57,9 @@ describe("F6 slice b: the desk's figures mirror the stylesheet", () => {
     expect(ruleVar(".tablet.landscape", "--punch")).toBe("var(--perform)");
   });
   it("the frame's margin and gap, the harmony chips and the Colour column", () => {
-    expect(ruleVar(":root", "--pad")).toBe(`${DESK_EDGE_PX}px`);
-    expect(ruleVar(":root", "--gap")).toBe(`${DESK_GAP_PX}px`);
+    // The performing desk (from 1280 px) has its own margin and gap (tokens; spec 10.6, case W3 of docs/reviews/L3.md).
+    expect(ruleVar(".shell.tablet.landscape .pads", "--pad")).toBe(`${DESK_EDGE_PX}px`);
+    expect(ruleVar(".shell.tablet.landscape .pads, .shell.tablet.landscape .hpad", "--gap")).toBe(`${DESK_GAP_PX}px`);
     expect(ruleVar(":root", "--hit")).toBe(`${HCHIPS_PX}px`);
     expect(css).toMatch(new RegExp(`\\.hcolour \\{[^}]*width: ${HCOLOUR_PX}px`));
     expect(css).toMatch(new RegExp(`\\.deck \\{[^}]*padding: var\\(--gap\\) var\\(--pad\\) ${DESK_FOOT_PX}px`));

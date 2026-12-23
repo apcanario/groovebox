@@ -1,0 +1,26 @@
+// frozen.mjs <A.css,...> <B.css,...> <domdir> [fuzz rounds] [shard/of] [allow.json]: every recorded DOM, drawn with stylesheet A (old, switch on) and B (new, no switch); computed styles of
+// every element, ::before and ::after must be equal. Fuzz: the state classes that the markup can give are put on at random (seeded).
+import fs from 'fs';import {createRequire} from 'module';import {groups} from './groups.mjs';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const [,,A,B,dir,F='2',sh='0/1',mut='']=process.argv;const [si,sn]=sh.split('/').map(Number);
+const css=l=>l.split(',').map(f=>fs.readFileSync(f,'utf8')).join('\n').replace(/url\("\.\/assets/g,'url("file://'+process.cwd()+'/src/assets');
+const ca=css(A),cb=css(B)+(mut?'\n'+mut:'');
+const ST=['on','off','pending','live','edit','playing','held','now','beat','armed','recording','finishing','build','wind','lit','hit','wide','one','dim','borrowed','locked','latch','none','nextcol','open','alt','more','roomy'];
+const G=groups.filter(g=>[...g.w].some(x=>ST.includes(x))).map(g=>({t:g.tag,w:[...g.w]}));
+const files=fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort().filter((_,i)=>i%sn==si);
+const br=await chromium.launch({args:['--allow-file-access-from-files']});
+const mk=async()=>{const c=await br.newContext();const p=await c.newPage();await p.goto('about:blank');return p};const pa=await mk(),pb=await mk();
+const prep=(html,c,strip)=>{let h=html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<link[^>]*>/g,'').replace(/<style[\s\S]*?<\/style>/g,'');h=h.replace(/<i[^>]*class="(flash|dring)"[^>]*><\/i>/g,'');if(strip)h=h.replaceAll('var(--text)','var(--ink)').replace(/(<i class="trk"><div class="fill" style="[^"]*?) ?background:[^;"]*;?/g,'$1');if(strip)h=h.replace(/(<html[^>]*?) data-look="6"/,'$1');return h.replace('</head>',()=>`<style>${c}</style></head>`)};
+const fuzz=({seed,G,ST})=>{let s=seed>>>0;const r=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const root=document.documentElement;root.classList.toggle('running',r()<.6);root.classList.toggle('still',r()<.4);
+ for(const e of document.querySelectorAll('body *')){const cl=[...e.classList];const tag=e.tagName.toLowerCase();if(cl.length||tag=='button'){const base=cl.filter(x=>!ST.includes(x));const g=G.filter(g=>(g.t=='*'||g.t==tag)&&base.every(x=>g.w.includes(x))&&(base.length||tag=='button'&&g.w.every(x=>ST.includes(x))));if(g.length&&r()<.6){const w=g[Math.floor(r()*g.length)].w.filter(x=>ST.includes(x));for(const x of w)e.classList.toggle(x,r()<.45);if(e.matches('.sec.playing.pending'))e.classList.remove('pending');if(e.matches('.cell.now.off'))e.classList.remove('off')}}
+  if((tag=='button'||tag=='input')&&r()<.15)e.disabled=!e.disabled}};
+const dump=()=>{const out=[];const P=window.__P??=[...getComputedStyle(document.documentElement)].filter(p=>!p.startsWith('--'));for(const e of document.querySelectorAll('*')){if(e.closest('head'))continue;for(const ps of [null,'::before','::after']){const c=getComputedStyle(e,ps);if(ps&&c.content==='none'){out.push(0);continue}if(ps&&(c.content==='normal'||c.display==='none')){out.push(0);continue}let h=2166136261;for(const p of P){const v=c.getPropertyValue(p);for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);h=Math.imul(h^31,16777619)}out.push(h)}}return out};
+const detail=i=>{const el=[...document.querySelectorAll('*')].filter(e=>!e.closest('head'))[Math.floor(i/3)];const ps=[null,'::before','::after'][i%3];const c=getComputedStyle(el,ps);const o={};for(const p of [...getComputedStyle(document.documentElement)].filter(p=>!p.startsWith('--')))o[p]=c.getPropertyValue(p);let n='';for(let e=el;e&&e!==document.body;e=e.parentElement)n=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].map(x=>'.'+x).join('')+' '+n;return{n:n.trim()+(ps??'')+(el.disabled?' [disabled]':''),o,root:document.documentElement.className}};
+let docs=0,els=0,bad=0;const seen=new Map();
+for(const f of files){const d=JSON.parse(fs.readFileSync(dir+'/'+f));for(const [p,c,s] of [[pa,ca,0],[pb,cb,1]]){await p.setViewportSize({width:d.w,height:d.h});await p.setContent(prep(d.html,c,s),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready.then(()=>{}))}
+ for(let r=0;r<=+F;r++){if(r){const seed=docs*97+r*7919+si;await Promise.all([pa,pb].map(async p=>{await p.addStyleTag({content:r==1?'*,*::before,*::after{transition:none!important}':'/**/ '});await p.evaluate(fuzz,{seed,G,ST})}))}
+  const [x,y]=await Promise.all([pa.evaluate(dump),pb.evaluate(dump)]);els+=x.length/3;if(x.length!=y.length){console.log(f,'element count differs',x.length,y.length);bad++;continue}
+  let n=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i]){bad++;if(n++<6){const [p,q]=await Promise.all([pa.evaluate(detail,i),pb.evaluate(detail,i)]);const df=Object.keys(p.o).filter(k=>p.o[k]!==q.o[k]).map(k=>`${k}: ${p.o[k]} -> ${q.o[k]}`);const k=p.n.split(' ').slice(-2).join(' ')+df.map(z=>z.split(':')[0]).join();if(!seen.has(k)){seen.set(k,1);console.log(`${f} r${r} [${p.root}] ${p.n}\n     ${df.slice(0,6).join('; ')}`)}}}}
+ docs++}
+await br.close();console.log(`${sh}: ${docs} documents x ${1+ +F} rounds, ${Math.round(els)} elements with ::before and ::after compared, ${bad} differ`);process.exit(bad?1:0);

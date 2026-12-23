@@ -2,7 +2,7 @@
 id: 010-h14-approve-look-6-or-not
 type: code
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: Use the app in look 6, phone and tablet. Is it the new look of the app?
@@ -10,6 +10,7 @@ place: phone
 model:
 done_when: Pedro's line `look approved`, `look withdrawn` or his notes are in docs/NEXT.md
 claim:
+closed: 2026-12-22
 ---
 
 # H14. Approve look 6, or not

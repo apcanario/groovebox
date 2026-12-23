@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { styleCss as css } from "./css.testkit.ts";
+import { rulesCss, styleCss as css } from "./css.testkit.ts";
 import { STYLES, TOP_FOURTEEN, TOP_IDS, STYLE_IDS, vibeBpmRange, vibeStart } from "../music/styles.ts";
 import type { Song } from "../engine/song.ts";
 import type { Ctx } from "./App.tsx";
@@ -64,9 +64,9 @@ describe("vibe picker plan (F1, spec 10.1)", () => {
 
   it("matches the stylesheet's sizes", () => {
     const rule = (sel: string): string => {
-      const i = css.indexOf(`${sel} {`);
+      const i = rulesCss.indexOf(`${sel} {`);
       expect(i).toBeGreaterThanOrEqual(0);
-      return css.slice(i, css.indexOf("}", i));
+      return rulesCss.slice(i, rulesCss.indexOf("}", i));
     };
     expect(rule(".sheet.vpick")).toContain("padding: 12px var(--pad)");
     expect(rule(".sheet.vpick")).toContain("gap: var(--group)");

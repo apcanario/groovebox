@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""L2 slice c (spec 8.13, States and Motion): every state of look 6 on the phone, rendered at 412 x 915 and tested.
+"""L2 slice c (spec 8.12, States and Motion): every state of the look on the phone, rendered at 412 x 915 and tested.
 
 For each state (an instrument off, an instrument queued for the next bar, a section queued, editing without playing,
 disabled controls, the DROP's build, on and wind-down, DROP queued off, Morph on, recording, Play stopped) it:
-- runs the three use tests of `tools/look6use.py` (pressable, chosen, areas) on the screen;
+- runs the three use tests of `tools/lookuse.py` (pressable, chosen, areas) on the screen;
 - with `--out DIR`, saves the screen beside the nearest v6 JPEG at 2x as DIR/builder-c-<state>.png;
 - once with the Still switch (Mix > Audio, Moving | Still: stored as "groovebox.motion" = off) and once with the
   system's reduce-motion setting, checks that nothing moves and the state still reads by fill, bar and hatch, as
@@ -14,7 +14,7 @@ disabled controls, the DROP's build, on and wind-down, DROP queued off, Morph on
   (a repeating gradient in the part or its ::after), playing teal, editing a yellow outline, DROP's LEDs lit while it
   builds or is on, Morph on teal, recording red.
 
-Usage: python3 tools/look6states.py <dist> [--out DIR]    (exits 1 on any failure; prints one JSON object)
+Usage: python3 tools/lookstates.py <dist> [--out DIR]    (exits 1 on any failure; prints one JSON object)
 """
 import json
 import os
@@ -24,7 +24,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots  # noqa: E402
-from look6use import CHECKS  # noqa: E402
+from lookuse import CHECKS  # noqa: E402
 from shots import BAG_SEED  # noqa: E402
 
 E = "window.__groovebox"
@@ -45,15 +45,15 @@ SIG = r"""() => {
   return out;
 }"""
 
-# The sign of each state, read off the computed styles (spec 8.13 States).
+# The sign of each state, read off the computed styles (spec 8.12 States).
 SIGNS = r"""() => {
   const out = [];
   const shell = document.querySelector('.shell');
   const probe = (v) => { const p = document.createElement('i'); p.style.backgroundColor = v; shell.appendChild(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; };
   const T = {}; for (const k of ['teal', 'yellow', 'led', 'red', 'orange']) T[k] = probe(`var(--${k})`);
   // The colour a part shows as its ground: its background colour, or for the quick wipe (a two-stop gradient whose
-  // position shows one half) the half shown (as tools/look6use.py reads it).
-  const fill = (el) => { const s = getComputedStyle(el); if (s.backgroundImage.startsWith('linear-gradient(90deg')) return probe(parseFloat(s.backgroundPositionX) < 50 ? s.getPropertyValue('--c') || 'transparent' : 'var(--card)'); return s.backgroundColor; };
+  // position shows one half) the half shown (as tools/lookuse.py reads it).
+  const fill = (el) => { const s = getComputedStyle(el); if (s.backgroundImage.startsWith('linear-gradient(90deg')) return probe(parseFloat(s.backgroundPositionX) < 50 ? s.getPropertyValue('--c') || 'transparent' : 'var(--key)'); return s.backgroundColor; };
   const hatch = (el) => [getComputedStyle(el).backgroundImage, getComputedStyle(el, '::after').backgroundImage, getComputedStyle(el, '::before').backgroundImage].some((b) => b.includes('repeating-linear-gradient'));
   const vis = (el) => el.getClientRects().length > 0;
   for (const t of document.querySelectorAll('.shell .now-tile')) {
@@ -78,7 +78,7 @@ SIGNS = r"""() => {
     if (d.dataset.drop === 'on' && lit !== 4) out.push(`DROP on, ${lit} LEDs lit, not 4`);
     if (d.dataset.drop === 'build' && lit < 1) out.push('DROP building, no LED lit');
     // Off or on: the key filled orange; in the build and the wind-down a key with the orange fill (hatched in the build)
-    // from the left (8.13 Motion), which must show.
+    // from the left (8.12 Motion), which must show.
     const df = d.querySelector('.dfill');
     if (['build', 'wind'].includes(d.dataset.drop)) {
       const fs = getComputedStyle(df);
@@ -292,13 +292,13 @@ def main() -> int:
             chrome = "/usr/bin/google-chrome"
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
-            for label in os.environ.get("LOOK6STATES_ONLY", "moving still-switch reduce-motion").split():
+            for label in os.environ.get("LOOKSTATES_ONLY", "moving still-switch reduce-motion").split():
                 ctx = browser.new_context(viewport={"width": 412, "height": 915}, device_scale_factor=2, reduced_motion="reduce" if label == "reduce-motion" else "no-preference")
                 page = ctx.new_page()
                 page.add_init_script(BAG_SEED)
                 if label == "still-switch":
                     page.add_init_script("localStorage.setItem('groovebox.motion', 'off')")
-                page.goto(f"http://localhost:{port}/index.html#look=6")
+                page.goto(f"http://localhost:{port}/index.html")
                 page.wait_for_function("!!window.__groovebox", timeout=10000)
                 shots.close_picker(page)
                 page.evaluate("window.__keeper.create()")
@@ -310,8 +310,8 @@ def main() -> int:
                     run(page, res, label, out)
                 except Exception as e:  # a state that could not be reached is a failure, not a crash
                     res["still"].append(f"{label}: stopped at {res['seen'][-1:] or 'start'}: {str(e).splitlines()[0]}")
-                    if os.environ.get("LOOK6STATES_DEBUG"):
-                        page.screenshot(path=f"/tmp/look6states-{label}.png")
+                    if os.environ.get("LOOKSTATES_DEBUG"):
+                        page.screenshot(path=f"/tmp/lookstates-{label}.png")
                         print(str(e)[:1500], file=sys.stderr)
                 ctx.close()
             browser.close()

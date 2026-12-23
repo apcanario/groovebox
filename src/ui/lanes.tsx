@@ -4,11 +4,9 @@
  * across in time. The notes come from the engine (Engine.lanes); the playhead and the brightening of the
  * note under it move by the custom properties of the motion loop (motion.ts), so no render runs per frame.
  */
-import type { ComponentChildren } from "preact";
 import type { InstrumentId, LaneBar } from "../engine/index.ts";
 import { laneRects, phraseSegments } from "./logic.ts";
 import { INST_COLOR } from "./theme.tsx";
-import { useLook } from "./components.tsx";
 
 /** The faint line on every beat (steps 4, 8 and 12). */
 function BeatLines() {
@@ -21,7 +19,7 @@ function BeatLines() {
   );
 }
 
-/** The playhead: a full-width track moved by --p, holding a 2 px line at its left edge. */
+/** The playhead: a full-width track moved by --p, holding the line at its left edge. */
 export function Playhead() {
   return (
     <div class="ph" aria-hidden="true">
@@ -46,13 +44,12 @@ function PhraseBar({ phrase }: { phrase: { bar: number; of: number } }) {
 }
 
 /**
- * One instrument's lane. `playhead`: draw its own playhead (instrument tabs); the Play tab draws one for all.
+ * One instrument's lane, with its own playhead.
  * `section`: on a layer's tab, the section edited; its lead's phrase bar shows when that section is the one drawn.
  */
-export function Lane({ id, lanes, playhead = false, section }: { id: InstrumentId; lanes: LaneBar; playhead?: boolean; section?: number }) {
+export function Lane({ id, lanes, section }: { id: InstrumentId; lanes: LaneBar; section?: number }) {
   const on = lanes.on[id];
   const rects = laneRects(lanes.notes[id]);
-  const look = useLook();
   const phrase = section !== undefined && section === lanes.section && (id === "layer1" || id === "layer2") ? lanes.phrase[id] : null;
   return (
     <div
@@ -63,29 +60,23 @@ export function Lane({ id, lanes, playhead = false, section }: { id: InstrumentI
       aria-label={`${id} lane: ${rects.length} notes this bar${phrase ? `, bar ${phrase.bar + 1} of ${phrase.of} of the phrase` : ""}${on ? "" : ", off"}`}
       role="img"
     >
-      <Inset look={look}>
-      <BeatLines />
-      {rects.map((r, i) => (
-        <i
-          key={i}
-          class="n"
-          data-n={i}
-          data-s={r.s}
-          data-k={r.k}
-          style={{ left: `${r.x}%`, width: `${r.w}%`, top: `${r.y}%`, height: `${r.h}%`, "--s": r.s, "--e": r.e }}
-        />
-      ))}
-      {phrase && <PhraseBar phrase={phrase} />}
-      {playhead && <Playhead />}
-      </Inset>
+      {/* L1b (spec 8.12, Windows): notes, beat lines and playhead sit in a box inset from the window's edges, so no note
+          touches or clips at an edge. */}
+      <div class="lin">
+        <BeatLines />
+        {rects.map((r, i) => (
+          <i
+            key={i}
+            class="n"
+            data-n={i}
+            data-s={r.s}
+            data-k={r.k}
+            style={{ left: `${r.x}%`, width: `${r.w}%`, top: `${r.y}%`, height: `${r.h}%`, "--s": r.s, "--e": r.e }}
+          />
+        ))}
+        {phrase && <PhraseBar phrase={phrase} />}
+        <Playhead />
+      </div>
     </div>
   );
-}
-
-/**
- * L1b (spec 8.13, Windows; the v6 reference): in look 6 a lane's notes, beat lines and playhead sit in a box inset from
- * the window's edges, so no note touches or clips at an edge. Look 3 draws them on the lane itself, as before.
- */
-function Inset({ look, children }: { look: number; children: ComponentChildren }) {
-  return look === 6 ? <div class="lin">{children}</div> : <>{children}</>;
 }

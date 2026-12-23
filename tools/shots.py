@@ -32,10 +32,7 @@ is the same every time. SHOTS_LAUNCH=<vibe id> runs them on that vibe's launch j
 C55b (N1 slice d): last, the lab walk (walk_lab_shots): `#lab` at 360 x 640 and (W5) 1280 x 800, the short round
 (the default) and rounds 2 and 1, top, first pair or vibe and end, and Copy results' fallback box; no control under 48 px, no lab label overflowing or wrapped. `--lab` runs it alone.
 
-L1 (spec 8.13): `--look 6` walks the same screens with look 6 set for the visit (`#look=6` in the address, nothing
-stored), with the same checks; `--look 3` (the default) walks the Classic look as before.
-
-Usage: python3 tools/shots.py [dist] [out_dir] [--lab] [--look 3|6]    (builds first: npm run build)
+Usage: python3 tools/shots.py [dist] [out_dir] [--lab]    (builds first: npm run build)
 Exits 1 on any failure.
 """
 import math
@@ -46,8 +43,6 @@ import sys
 import time
 
 SIZES = [(360, 640), (412, 915)]
-# L1: the address suffix that sets the look for a visit ("" is look 3, the default, with nothing in the address).
-LOOK_HASH = ""
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 LAYER_MODES = ["generative", "arp", "pad", "drone"]
 # Lead styles the frame walk shows (P6): all five, Pulse with its own page.
@@ -339,23 +334,6 @@ HARMONY_SIZES: list = []
 HARMONY_FLOOR = (384, 832)
 
 
-# L1 fixer (review E1): 360 x 640 is not a phone target (Pedro, D6, 29 Nov 2026). In look 6 alone, the Advanced Layer
-# pages at that size overflow by 8.13's own spacing (keys 6 px apart, groups 12 px); those overflows are recorded in
-# docs/reviews/L1.md, not fixed. This allowance drops exactly them: look 6, 360 x 640, an Advanced Layer screen (its
-# pages, and the lead-value walk on its Notes and Feel pages), and an
-# overflow ("content does not fit" or "control cut off by"). Every other check of those screens, and every check of look
-# 3, stands.
-LOOK6_SMALL_LAYER = re.compile(r"^360x640 (?:advanced-layer[12]-\S*(?: [^:]*)?|layer[12] lead \{[^}]*\}): (?:content does not fit:|control cut off by )")
-
-
-def look6_small_layer(failures: list[str]) -> list[str]:
-    """Look 6 only: the failures left once the 360 x 640 Advanced Layer overflows are set aside (printed as a count)."""
-    kept = [f for f in failures if not LOOK6_SMALL_LAYER.match(f)]
-    if len(kept) != len(failures):
-        print(f"look 6: {len(failures) - len(kept)} overflows on 360 x 640 Advanced Layer screens set aside (not a phone target, D6; docs/reviews/L1.md)")
-    return kept
-
-
 def harmony_failures(sizes: list) -> list[str]:
     """F5 slice c: every measured pad has wide lanes, each at least 48 px, unless the viewport is a phone under the floor."""
     out = []
@@ -510,7 +488,7 @@ def walk_opening_panel(page, failures: list) -> None:
         fresh.add_init_script(FIXED_SONG)
         try:
             fresh.set_viewport_size({"width": w, "height": h})
-            fresh.goto(base + LOOK_HASH)
+            fresh.goto(base)
             got = None
             end = time.time() + 5
             while time.time() < end:
@@ -1112,7 +1090,7 @@ def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
                 print(f"kick quadrant {where}: {got['w']:.0f} x {got['h']:.0f} px")
                 box = page.locator('[data-xy="kick"]').first.bounding_box()
                 # L3 slice c (K1): the drag starts inside the pad's rounded hit area, its corner radius plus 2 px in
-                # (2 px in look 3's small radius; look 6's 8 px radius left the old 2 px point on the block behind the
+                # (2 px in the old look's small radius; the 8 px radius left the old 2 px point on the block behind the
                 # pad). It still ends 2 px from the top right corner, so the values it must reach are unchanged.
                 inset = 2 + page.evaluate("parseFloat(getComputedStyle(document.querySelector('[data-xy=\"kick\"]')).borderBottomLeftRadius) || 0")
                 page.mouse.move(box["x"] + inset, box["y"] + box["height"] - inset)
@@ -2094,20 +2072,12 @@ def _walk_lab_size(browser, base: str, failures: list, out_dir: str | None, size
     errors: list = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     count = 0
-    # L3 slice c: the lab's address is `#lab` alone (src/main.tsx), so `#look=6` cannot ride on it; with --look 6 the
-    # look is stored in this fresh context's storage before the page loads, as the Mix tab's switch stores it.
-    six = LOOK_HASH == "#look=6"
-    if six:
-        page.add_init_script("try { localStorage.setItem('groovebox.look', '6') } catch (e) {}")
     try:
         page.goto(f"{base}/index.html#lab")
         opened = "!!window.__lab && !!document.querySelector('[data-lab-tally]') && !!document.querySelector('[data-lab-tally2]')"
         if not _wait(page, opened, 8.0):
             failures.append("lab walk: the page did not open")
             return 0
-        got = page.evaluate("document.documentElement.dataset.look || '3'")
-        if got != ("6" if six else "3"):
-            failures.append(f"lab walk: the root shows look {got}")
 
         def screen(label: str) -> None:
             nonlocal count
@@ -2166,17 +2136,7 @@ class _Done(Exception):
 def main() -> int:
     from playwright.sync_api import sync_playwright
 
-    global LOOK_HASH
     argv = sys.argv[1:]
-    look = "3"
-    if "--look" in argv:
-        i = argv.index("--look")
-        look = argv[i + 1] if i + 1 < len(argv) else ""
-        del argv[i : i + 2]
-    if look not in ("3", "6"):
-        print("--look takes 3 or 6")
-        return 2
-    LOOK_HASH = "#look=6" if look == "6" else ""
     args = [a for a in argv if a != "--lab"]
     lab_only = "--lab" in argv
     root = args[0] if len(args) > 0 else "dist"
@@ -2198,7 +2158,7 @@ def main() -> int:
             chrome = "/usr/bin/google-chrome"
             kwargs = {"executable_path": chrome} if os.path.exists(chrome) else {}
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
-            if lab_only:  # C55b: the lab walk alone (--lab); with --look 6, in look 6 (L3 slice c)
+            if lab_only:  # C55b: the lab walk alone (--lab)
                 n = walk_lab_shots(browser, f"http://localhost:{port}", failures, out)
                 browser.close()
                 raise _Done
@@ -2211,16 +2171,10 @@ def main() -> int:
             # before F1.
             launch = os.environ.get("SHOTS_LAUNCH")
             page.add_init_script(bag_seed(launch) if launch else BAG_SEED)
-            page.goto(f"http://localhost:{port}/index.html{LOOK_HASH}")
+            page.goto(f"http://localhost:{port}/index.html")
             end = time.time() + 5
             while time.time() < end and not page.evaluate("!!window.__groovebox"):
                 time.sleep(0.05)
-            # L1: the root carries data-look="6" exactly when look 6 was asked for.
-            got = page.evaluate("document.documentElement.dataset.look || '3'")
-            if got != look:
-                failures.append(f"--look {look}: the root shows look {got}")
-            else:
-                print(f"look {look}")
             close_picker(page)
             if launch:
                 if page.evaluate(f"{E}.getSong().style") != launch:
@@ -2265,8 +2219,6 @@ def main() -> int:
     for where, m in HARMONY_SIZES:
         print(f"harmony pad {where}: {m['wide']} wide lanes, shortest {m['min'] if m['min'] is None else round(m['min'], 1)} px")
     failures += harmony_failures(HARMONY_SIZES)
-    if look == "6":
-        failures = look6_small_layer(failures)
     if failures:
         print("SHOTS FAILED")
         for f in failures:

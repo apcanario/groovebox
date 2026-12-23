@@ -82,8 +82,6 @@ export const ICON_FOR = {
   Build: "trending_up",
   Cliffhanger: "content_cut",
   "Wind-down": "undo",
-  // L1 (spec 8.13): the Look switch's group heading on the Mix tab's Audio page.
-  Look: "texture",
 } as const satisfies Record<string, IconName>;
 
 export type IconThing = keyof typeof ICON_FOR;
@@ -99,9 +97,9 @@ export function iconThing(label: string): IconThing | null {
 }
 
 /**
- * L1b (spec 8.13, Icons): three line icons look 6 draws itself, after the v6 reference images, in the same 960 grid
+ * L1b (spec 8.12, Icons): three line icons the app draws itself, after the v6 reference images, in the same 960 grid
  * and at the stroke of Material's weight 300 (45 units): Arp's stair-step and Drone's three lines (Material's "stairs"
- * is boxed and "horizontal_rule" is one dash), and the Songs key's list with a note. Look 3 keeps the table's icons.
+ * is boxed and "horizontal_rule" is one dash), and the Songs key's list with a note.
  */
 const rect = (x: number, y: number, w: number, h: number): string => `M${x} ${y}h${w}v${h}h${-w}Z`;
 export const DRAWN_PATHS = {
@@ -112,7 +110,7 @@ export const DRAWN_PATHS = {
 } as const;
 export type DrawnName = keyof typeof DRAWN_PATHS;
 
-/** One of look 6's drawn icons, sized and coloured as `Icon`. */
+/** One of the app's own drawn icons, sized and coloured as `Icon`. */
 export function DrawnIcon({ name }: { name: DrawnName }) {
   return (
     <svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" data-icon={name}>

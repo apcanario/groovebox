@@ -272,7 +272,7 @@ def walk_shell(page, failures: list) -> None:
     drag(page, '[data-send="reverb"]', 30, 0)
     print(f"synth cutoff {cut:.2f} -> {p['cutoff']:.2f}, resonance {p['resonance']:.2f}")
     hold(page, '[data-strip="2"]')
-    if page.inner_text("#section-edit") != "Stop editing":
+    if page.inner_text("#section-edit").lower() != "stop editing":
         failures.append("the edited section's sheet does not offer Stop editing")
     page.click("#section-edit")  # back to following
     if "editing" in page.inner_text('[data-strip="2"]').lower():
@@ -796,7 +796,7 @@ ICON_PLACES = [
     ('[data-now="layer1"]', "layers"), ('[data-now="layer2"]', "stacks"),
 ]
 LAYER_ICONS = [
-    ('[data-mode="layer1:generative"]', "show_chart"), ('[data-mode="layer1:arp"]', "stairs"),
+    ('[data-mode="layer1:generative"]', "show_chart"), ('[data-mode="layer1:arp"]', "steps"),
     ('[data-mode="layer1:pad"]', "cloud"), ('[data-seed="layer1"]', "casino"), ('[data-back="layer1"]', "undo"),
     (".headrow .head", "layers"),
 ]
@@ -838,13 +838,13 @@ def check_icons(page, places: list, failures: list, where: str) -> None:
 
 
 PROBE = """(sel) => {
-  // The colours a tile draws, resolved (--c and --card may be var() chains), and its hatch layer.
+  // The colours a tile draws, resolved (--c and --key may be var() chains), and its hatch layer.
   const el = document.querySelector(sel);
   if (!el) return null;
   const probe = (v) => { const i = document.createElement('i'); i.style.color = v; el.appendChild(i);
     const c = getComputedStyle(i).color; i.remove(); return c.match(/[\\d.]+/g).slice(0, 3).map(Number); };
   const b = getComputedStyle(el, '::before');
-  return {c: probe('var(--c)'), card: probe('var(--card)'), cls: el.className,
+  return {c: probe('var(--c)'), card: probe('var(--key)'), cls: el.className,
           before: b.display, hatch: b.backgroundImage, march: b.backgroundPosition};
 }"""
 
@@ -854,8 +854,9 @@ HIDE_TEXT = "[data-probe], [data-probe] * { color: transparent !important; text-
 
 def read_tile(page, sel: str) -> dict | None:
     """What a tile shows, from its pixels: `fill`, the share of its centre in its colour; `frame`, the share
-    of its top edge in its colour; `turns`, how often that edge changes between colour and dark (hatching);
-    `edge`, whether its left 3 px are in its colour. Plus the hatch layer's computed style."""
+    of its bottom edge in its colour (the top one carries the playing column's bar); `turns`, how often that edge
+    changes between colour and key (hatching); `bar`, whether the pill 6 px from its left edge is in its colour (a
+    label block of Play, spec 8.12 States). Plus the hatch layer's computed style."""
     import io
     from PIL import Image
 
@@ -877,23 +878,27 @@ def read_tile(page, sel: str) -> dict | None:
         return dc < dk
 
     inner = [mine(x, y) for x in range(9, w - 9) for y in range(9, h - 9)]
-    top = [mine(x, 2) for x in range(9, w - 9)]
-    turns = sum(1 for a, b in zip(top, top[1:]) if a != b)
-    st.update(fill=sum(inner) / max(len(inner), 1), frame=sum(top) / max(len(top), 1), turns=turns,
-              edge=all(mine(1, y) for y in range(9, h - 9)))
+    low = [mine(x, h - 3) for x in range(9, w - 9)]
+    turns = sum(1 for a, b in zip(low, low[1:]) if a != b)
+
+    def is_c(x: int, y: int) -> bool:
+        return all(abs(a - b) <= 6 for a, b in zip(img.getpixel((x, y)), c))
+
+    st.update(fill=sum(inner) / max(len(inner), 1), frame=sum(low) / max(len(low), 1), turns=turns,
+              bar=all(is_c(8, y) for y in range(12, h - 12)))
     return st
 
 
 def tile_state(t: dict) -> str:
-    """on, off or next, as a person reads it: filled; dark with an edge of its colour (a section not playing:
-    dark); a hatched frame round a dark centre."""
+    """on, off or next, as a person reads it (spec 8.12, States): filled, or a label block with the bar in its colour;
+    a key with neither; a hatched frame round a key-coloured centre."""
     if t["fill"] > 0.8:
         return "on"
     if t["fill"] < 0.2 and 0.2 < t["frame"] < 0.8 and t["turns"] >= 4:
         return "next"
     if t["fill"] < 0.2 and t["frame"] < 0.2:
-        return "off" if t["edge"] else "dark"
-    return f"unreadable (fill {t['fill']:.2f}, frame {t['frame']:.2f}, {t['turns']} turns, edge {t['edge']})"
+        return "on" if t["bar"] else "off"
+    return f"unreadable (fill {t['fill']:.2f}, frame {t['frame']:.2f}, {t['turns']} turns, bar {t['bar']})"
 
 
 def check_tile(page, sel: str, want: str, failures: list, where: str) -> dict | None:
@@ -951,7 +956,7 @@ def walk_look(page, failures: list) -> None:
     check_icons(page, ICON_PLACES, failures, "Play tab")
     for inst in LAYERS:
         check_lane(page, f'[data-lane="{inst}"]', inst, failures, "Now view")
-    check_playhead(page, ".phcol .ph", failures, "Now view")
+    check_playhead(page, ".nowlist .lane .ph", failures, "Now view")
     for b in page.evaluate(CAPS):
         failures.append(f"all-capital text on the Play tab: {b!r}")
     for tab in ["drums", "bass", "synth"]:
@@ -983,9 +988,6 @@ def walk_look(page, failures: list) -> None:
     time.sleep(0.2)
     if not page.evaluate("document.documentElement.classList.contains('still')"):
         failures.append("motion off: the root is not still")
-    band = page.evaluate("getComputedStyle(document.querySelector('.sec.playing'), '::before').display")
-    if band != "none":
-        failures.append(f"motion off: the moving band still shows ({band})")
     sec = page.evaluate("window.__groovebox.schedulerSection()")
     on = page.evaluate(f"{SONG}.sections[{sec}].on")
     going_off = next(i for i in LAYERS if on[i])
@@ -1003,9 +1005,9 @@ def walk_look(page, failures: list) -> None:
     queued_tile(page, f'[data-now="{going_off}"]', "on", toggle_back(going_off), failures, "motion off, Now tile")
     queued_tile(page, f'[data-now="{going_on}"]', "off", toggle_back(going_on), failures, "motion off, Now tile")
     other = (sec + 1) % page.evaluate(f"{SONG}.sections.length")
-    queued_tile(page, f'[data-strip="{other}"]', "dark", lambda: page.evaluate(f"()=>window.__groovebox.switchSection({sec})"),
+    queued_tile(page, f'[data-strip="{other}"]', "off", lambda: page.evaluate(f"()=>window.__groovebox.switchSection({sec})"),
                 failures, "motion off, section tile")
-    check_playhead(page, ".phcol .ph", failures, "Now view, motion off", still=True)
+    check_playhead(page, ".nowlist .lane .ph", failures, "Now view, motion off", still=True)
     # Advanced: a cell of the playing section going off and one going on.
     page.click('[data-appmode="advanced"]')
     time.sleep(0.15)
@@ -2608,7 +2610,7 @@ def walk_p4(page, failures: list) -> None:
         page.click(f'[data-borrow="{other["id"]}"]')
         if page.evaluate(f"{E}.pendingLoad()") or page.evaluate(f"{E}.getSong().style") != style:
             failures.append("borrowing a vibe's chords loaded the vibe")
-        if other["name"] not in page.inner_text("#chord-vibe"):
+        if other["name"].lower() not in page.inner_text("#chord-vibe").lower():
             failures.append(f"the vibe button does not name the borrowed vibe: {page.inner_text('#chord-vibe')!r}")
         page.click("#chord-vibe")
         page.click("#borrow-own")
@@ -3342,7 +3344,7 @@ def walk_p9(page, failures: list) -> None:
                 failures.append(f"P9: Simple {inst} has no button for slot {s + 1}")
                 continue
             text = page.inner_text(sel).strip()
-            if text != names[fx[s]["effect"]]:
+            if text.lower() != names[fx[s]["effect"]].lower():
                 failures.append(f"P9: Simple {inst}'s slot {s + 1} button says {text!r}, its effect is {names[fx[s]['effect']]}")
             page.click(sel)
             if not page.evaluate(f"{E}.getFx().{inst}[{s}].on") or page.get_attribute(sel, "aria-checked") != "true":
@@ -4408,7 +4410,38 @@ def part_songs(browser, page, failures: list, shot) -> None:
     walk_g5_songs(page, failures, f"http://localhost:{PORT}/index.html")
 
 
+def walk_old_choice(browser, failures: list) -> None:
+    """L4: a phone that had chosen a look before the switch went (local storage `groovebox.look`, or `#look=` in a kept
+    link) opens the app as any other: the one look, no page error, Play plays."""
+    for stored in ("3", "6"):
+        for link in ("#look=3", "#look=6", ""):
+            where = f"old choice {stored}, link {link or 'plain'}"
+            ctx = browser.new_context(viewport={"width": 412, "height": 915})
+            page = ctx.new_page()
+            errors: list = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.add_init_script(BAG_SEED)
+            page.add_init_script(f"try {{ localStorage.setItem('groovebox.look', '{stored}') }} catch (e) {{}}")
+            page.goto(f"http://localhost:{PORT}/index.html{link}")
+            if not wait_for(page, "!!window.__groovebox && !!document.querySelector('.shell')", 8.0):
+                failures.append(f"{where}: the app did not open")
+            else:
+                got = page.evaluate("""() => { const c = (v) => { const i = document.createElement('i'); i.style.color = v;
+                  document.body.append(i); const r = getComputedStyle(i).color; i.remove(); return r; };
+                  return [getComputedStyle(document.body).backgroundColor === c('var(--body)'), document.documentElement.hasAttribute('data-look'),
+                    document.querySelectorAll('[data-look-choice]').length, document.querySelectorAll('.wordmark').length]; }""")
+                if got != [True, False, 0, 1]:
+                    failures.append(f"{where}: not the app's look (body colour, root attribute, switch, wordmark: {got})")
+                page.click("#play")
+                if not wait_for(page, "window.__groovebox.playing", 4.0):
+                    failures.append(f"{where}: Play did not start")
+            failures.extend(f"{where}: page error: {e}" for e in errors)
+            ctx.close()
+    print("a look chosen before L4 (stored, or in the link): the app opens in its one look and plays, 6 ways")
+
+
 def part_screens(browser, page, failures: list, shot) -> None:
+    walk_old_choice(browser, failures)
     start_groove(page, failures)
     # The frame walk at its first size; at the second it opens the parts desk and dock.
     n = walk_frame(page, failures, None, SIZES[:1])

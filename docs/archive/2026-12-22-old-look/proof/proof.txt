@@ -1,0 +1,39 @@
+Look 6 before L4 (commit 80807c3, the switch on) against the app after L4 (no switch). 22 Dec 2026, Chromium, Playwright.
+
+== frozen.mjs: recorded screens, old stylesheets against the new one, every computed property of every element, ::before, ::after
+Screens: all that tools/shots.py --look 6 and the state walk opened on the old build (phone 412 x 915, desk 1280 x 800,
+1024 x 768, 880 x 620, dock 800 x 1280, 768 x 1024, 600 x 960; both modes, every tab, page, sheet, the DROP, Morph, the lab), then once more with random states.
+0/4: 181 documents x 2 rounds, 113838 elements with ::before and ::after compared, 0 differ
+1/4: 181 documents x 2 rounds, 111544 elements with ::before and ::after compared, 0 differ
+2/4: 181 documents x 2 rounds, 112292 elements with ::before and ::after compared, 0 differ
+3/4: 181 documents x 2 rounds, 109340 elements with ::before and ::after compared, 0 differ
+360 x 640, with the new block for phones under 384 px taken out (that block is meant to change them):
+0/4: 44 documents x 3 rounds, 28800 elements with ::before and ::after compared, 0 differ
+1/4: 44 documents x 3 rounds, 28509 elements with ::before and ::after compared, 0 differ
+2/4: 43 documents x 3 rounds, 25536 elements with ::before and ::after compared, 0 differ
+3/4: 43 documents x 3 rounds, 30465 elements with ::before and ::after compared, 0 differ
+Planted: ".tile.now-tile b { padding-left: 1px }" (it is 0):
+shots-0470-800x1280-simple-portrait-chords.json r0 [running] div#app div.shell.tablet.portrait.atplay.now div.desk section.pads.dock main.body.padsbody section.deskpads.docklanes div.nowlist button.tile.now-tile.on b
+     padding-inline-start: 0px -> 1px; padding-left: 0px -> 1px
+0/4: 3 documents x 1 rounds, 794 elements with ::before and ::after compared, 5 differ
+1/4: 3 documents x 1 rounds, 792 elements with ::before and ::after compared, 0 differ
+2/4: 3 documents x 1 rounds, 949 elements with ::before and ::after compared, 0 differ
+3/4: 3 documents x 1 rounds, 881 elements with ::before and ::after compared, 0 differ
+
+== live.mjs: the real app, old build against new build, 16 screens at 412 x 915, 1280 x 800, 800 x 1280
+18 screens, 5172 elements with ::before and ::after, 0 differ; 0 parts of the Motion switch wider (whole Mix); removed with the switch: {}
+21 screens, 6903 elements with ::before and ::after, 0 differ; 8 parts of the Motion switch wider (whole Mix); removed with the switch: {"div.glabel":6,"span.gl":6,"svg.ic":6,"path":6,"div.seg.two":6,"button":6,"button.on":6,"div":2,"div.grp":4}
+9 screens, 2495 elements with ::before and ::after, 0 differ; 0 parts of the Motion switch wider (whole Mix); removed with the switch: {}
+The pictures differ only on the Mix screens that had the switch, and, on some desk screens, by at most 8 pixels by 1 to 5 of 255 (the edge of an icon or a corner).
+A second planted change, ".shell:not(.tablet) .top { padding-top: 13px }" (it is 12): found, 87 elements differ.
+
+== allowed differences, line by line
+1. The switch: its heading, icon, two buttons and their group on Mix, Audio, and in the whole Advanced Mix on a tablet. Removed.
+2. The Motion switch in the whole Mix on a tablet: full width again (it shared the row with the Look switch); its size properties only.
+3. <i class="flash"> (label blocks of Play and the desk) and <i class="dring"> (DROP): both were display: none in look 6. Removed.
+4. A pseudo element with display: none against none at all (the band of a playing tile, the ring of a queued tile). Nothing was drawn.
+5. Inline styles with no effect: the fill colour of a send (look 6 overrode it), --tc and --db (nothing read them); var(--text) is var(--ink) now, the same colour.
+6. Class names that no rule reads: danger, hb. The root's data-look.
+7. States the app cannot give, left out of the random states: a section both playing and queued (stripState), a drum step both now and off.
+8. Phones under 384 px wide: the block named above.
+9. A label's fitted size may depend on whether the font file came before the first fit: about 1 start in 18 on both builds, so a screen that differs is read again.

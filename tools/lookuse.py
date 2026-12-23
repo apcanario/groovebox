@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""L1 (spec 8.13): the three use tests of look 6 on the rendered Play and Layer 1, Simple and Advanced, at 412 x 915
+"""L1 (spec 8.12): the three use tests of the look on the rendered Play and Layer 1, Simple and Advanced, at 412 x 915
 (L2 slice a: also Chords, Drums, Bass and Synth, every page, and their room at 412 x 915 and 390 x 844),
-with the transport playing. Run by src/ui/look6.test.ts on a fresh build; prints one JSON object
+with the transport playing. Run by src/ui/lookStyle.test.ts on a fresh build; prints one JSON object
 {"pressable": [...], "chosen": [...], "areas": [...], "areasBody": [...]} of failures (areasBody: two blocks
 inside a tab body under 12 px apart, carried as case 12 of docs/reviews/L1.md; not counted in the exit code), each "<screen>: <what>".
 
-The exemptions are spec 8.13's own rules, not looser thresholds (each is recorded in docs/reviews/L1.md):
-- a dial is pressable by its cap (8.13: the cap is the key; the dial sits on the body); a send bar or fader by its thumb
-  (8.13: the track is a recess, the thumb a key); the bpm readout and the vibe's name are windows (8.13: readouts and
+The exemptions are spec 8.12's own rules, not looser thresholds (each is recorded in docs/reviews/L1.md):
+- a dial is pressable by its cap (8.12: the cap is the key; the dial sits on the body); a send bar or fader by its thumb
+  (8.12: the track is a recess, the thumb a key); the bpm readout and the vibe's name are windows (8.12: readouts and
   the vibe name are windows); the XY pad is a window by the Done-when line itself;
-- a two-way switch's chosen side is a key, the other side the recess (8.13, States), so its chosen item is checked
-  against that rule, not a colour fill; the tab bar's chosen tab is shown by the orange marker over it (8.13's orange
-  row names the marker), checked as such; a Play label block shows On by its colour bar (8.13, States), checked as such;
-- L1b (Pedro's H13 note 6, 8.13 States): on a phone the sub-tabs (the page row, `.pager`) are plain text tabs on one
+- a two-way switch's chosen side is a key, the other side the recess (8.12, States), so its chosen item is checked
+  against that rule, not a colour fill; the tab bar's chosen tab is shown by the orange marker over it (8.12's orange
+  row names the marker), checked as such; a Play label block shows On by its colour bar (8.12, States), checked as such;
+- L1b (Pedro's H13 note 6, 8.12 States): on a phone the sub-tabs (the page row, `.pager`) are plain text tabs on one
   hairline, edge to edge, like the tab bar: pressable as a tab, the one shown checked by its orange marker on the
   hairline and its 700 label, the others under 700;
 - L1b review S5: a sub-tab or a tab of the tab bar is pressable as a text tab: its row has the 1 px --led hairline,
   the tab is 48 px or more with its icon, its label under 700 unless it is the one shown;
 - L1b review S4: New idea on a Layer tab is filled in its layer's colour (the v6 JPEG; Pedro's rule for L1b that the
-  JPEG wins over 8.13), the one named exemption to "an action that is not chosen carries no colour fill";
+  JPEG wins over 8.12), the one named exemption to "an action that is not chosen carries no colour fill";
 - L1b review E1: "room" lists every Layer page (Simple and Advanced, Layer 1 and 2, the Sound page in Advanced) at
   412 x 915 and 390 x 844 whose body's content is taller than the body or whose XY pad is under 96 px;
 - the tab bar's eight tabs fill the width with no gap: eight 48 px tabs and seven 6 px gaps do not fit 412 px less the
   margins, so the bar is one group of keys edge to edge (case recorded).
 
-Usage: python3 tools/look6use.py <dist> [--size WxH]    (exits 1 on any failure)
+Usage: python3 tools/lookuse.py <dist> [--size WxH]    (exits 1 on any failure)
 L2 slice c (C71 M2): `--size` runs the three use tests at another phone size (390x844, 360x640); the room walk is the
 same at every size (412 x 915 and 390 x 844).
 """
@@ -75,7 +75,7 @@ CHECKS = r"""(opts) => {
   const own = (el) => {
     const s = getComputedStyle(el);
     if (s.backgroundImage.startsWith('linear-gradient(90deg')) {
-      const shown = parseFloat(s.backgroundPositionX) < 50 ? 'var(--c, var(--card))' : 'var(--card)';
+      const shown = parseFloat(s.backgroundPositionX) < 50 ? 'var(--c, var(--key))' : 'var(--key)';
       return probe(el, shown);
     }
     return clear(s.backgroundColor) ? null : s.backgroundColor;
@@ -97,11 +97,11 @@ CHECKS = r"""(opts) => {
   const isOn = (el) => el.matches('.on, .playing') || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-current') === 'true';
   // ---- pressable ----
   for (const el of controls) {
-    if (el.matches('.xy, .hlanes, #bpm, #vibe-open')) continue;  // L2 slice b: the harmony pad, a window (8.13)
+    if (el.matches('.xy, .hlanes, #bpm, #vibe-open')) continue;  // L2 slice b: the harmony pad, a window (8.12)
     if (el.disabled) continue;  // the chosen test holds the disabled rule
     if (el.matches('.modesw .btn:not(.on), .seg.two button:not(.on)')) continue;  // a two-way switch's other side: the recess (chosen test)
     if (el.matches('.rail .tab')) {
-      // L3 slice a: the tablet rail is the tab bar (8.13): on the body, a 1 px --led hairline drawn across it, each tab
+      // L3 slice a: the tablet rail is the tab bar (8.12): on the body, a 1 px --led hairline drawn across it, each tab
       // 48 px or more with its icon, its label under 700 unless it is the one shown.
       const hl = getComputedStyle(el.closest('.rail'), '::before');
       if (hl.content === 'none' || hl.height !== '1px' || hl.backgroundColor !== T.led) out.pressable.push(`${tag(el)}: the rail has no 1 px led hairline`);
@@ -113,7 +113,7 @@ CHECKS = r"""(opts) => {
       continue;
     }
     if (el.matches('.pager button, .tabs .tab') && !(tablet && el.matches('.pager button'))) {  // L3 T2: on a tablet the page chips are keys
-      // L1b review S5: a sub-tab or a tab of the tab bar is a text tab, not a key (8.13 States: the tab bar and
+      // L1b review S5: a sub-tab or a tab of the tab bar is a text tab, not a key (8.12 States: the tab bar and
       // sub-tab lines): its row has the 1 px --led hairline, the tab is 48 px or more, has its icon, and its label is
       // under 700 unless it is the one shown (the chosen test holds that one's marker and 700).
       const row = el.closest('.pager, .tabs');
@@ -157,7 +157,7 @@ CHECKS = r"""(opts) => {
       continue;
     }
     if (!isOn(el) || el.matches('.pending, .drop, .xy, .hlanes')) continue;
-    if (el.matches('#play')) {  // Play is Stop while it plays: stop on red (8.13), not a chosen item of a set
+    if (el.matches('#play')) {  // Play is Stop while it plays: stop on red (8.12), not a chosen item of a set
       if (ground(el) !== T.red) out.chosen.push(`#play: playing, Stop is ${name(ground(el))}, not red`);
       continue;
     }
@@ -200,12 +200,12 @@ CHECKS = r"""(opts) => {
     for (const s of sibs) if (ground(s) === g) out.chosen.push(`${tag(el)}: chosen and ${tag(s)} share ${name(g)}`);
   }
   // An enabled control that is not on shows no colour fill (review E4: New idea in purple read as chosen). The colour
-  // fills 8.13 gives to a control that is not chosen: DROP (orange), a cell of the Advanced grid that is on (its
+  // fills 8.12 gives to a control that is not chosen: DROP (orange), a cell of the Advanced grid that is on (its
   // instrument's colour), Stop and record (red, not a colour token here).
   for (const el of controls) {
     if (el.disabled || isOn(el) || el.matches('.drop, .cell, .xy, .hlanes, #play, #rec, .pending')) continue;
     // One named exemption (L1b review S4): New idea on a Layer tab is filled in that layer's colour, as the v6 reference
-    // (groovebox-v6-phone-2-advanced-layer.jpg) draws it; Pedro's rule for L1b is that the JPEG wins over any 8.13 line
+    // (groovebox-v6-phone-2-advanced-layer.jpg) draws it; Pedro's rule for L1b is that the JPEG wins over any 8.12 line
     // it contradicts. Only that key, and only in its own layer's colour.
     if (el.matches('.layertab .btn.idea') && ground(el) === probe(el, 'var(--c)')) continue;
     if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch's other side is the recess (above)
@@ -224,7 +224,7 @@ CHECKS = r"""(opts) => {
   const groups = new Map();
   for (const el of controls) {
     if (el.matches('#bpm')) continue;  // a readout in the transport's window, not a key of a group
-    if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch: one recess, its two sides edge to edge (8.13)
+    if (el.closest('.modesw, .seg.two')) continue;  // a two-way switch: one recess, its two sides edge to edge (8.12)
     if (el.matches('.tab')) continue;  // the tab bar (and the tablet rail): one group of tabs edge to edge (see the docstring)
     if (el.matches('.pager button')) continue;  // the sub-tabs: one row of text tabs edge to edge (L1b)
     const p = el.parentElement;
@@ -242,16 +242,16 @@ CHECKS = r"""(opts) => {
         if (rb.top >= ra.bottom - 0.5 && rb.left < ra.right - 1 && rb.right > ra.left + 1 && (!below || rb.top < below[1].top)) below = [b, rb];
       }
       // Inside one parent every gap is 6 px (review M2); 12 px or more stands only between parents (the frame check below).
-      // Two allowances, both 8.13's: exactly 12 px with the body showing (a set that stands apart, as the vibe's dice,
+      // Two allowances, both 8.12's: exactly 12 px with the body showing (a set that stands apart, as the vibe's dice,
       // spec 10.1), and any width filled by something that is not a control (the transport's window between Stop and
       // record). Any other width fails.
       const between = (x, y) => { const h = document.elementFromPoint(x, y); return h && !h.closest(CTRL) && ground(h) !== T.body; };
       const apartX = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(ra.right + g / 2, Math.max(ra.top, rb.top) + 2));
       const apartY = (g, rb) => Math.abs(g - 6) <= 0.6 || Math.abs(g - 12) <= 0.6 || (g > 6 && between(Math.max(ra.left, rb.left) + 2, ra.bottom + g / 2));
-      // L3 slice a, case W1: inside a whole tablet panel and in the dock's pad grid keys sit 2 px apart (look 3's
+      // L3 slice a, case W1: inside a whole tablet panel and in the dock's pad grid keys sit 2 px apart (the old look's
       // spacing, so the panel keeps its fit); listed apart, not counted, as areasBody is.
       // L3 slice b, case W3: on Perform (the desk from 1280 px wide, spec 10.6) the pads' half and the harmony pad keep
-      // look 3's spacing (2 px keys, 10 px groups), so every performing control keeps look 3's place and size
+      // the old look's spacing (2 px keys, 10 px groups), so every performing control keeps the old look's place and size
       // (PERFORM_MM); listed with W1.
       // L3 fixer (review S2, E1): narrowed to the measured limits. The dock's grid, lanes and strip are 6 px apart now,
       // and on Perform the punch column and the deck too; only the grid and the strip (section pad 4 out of reach at
@@ -333,7 +333,7 @@ ROOM_INST = r"""() => {
 }"""
 
 
-# L2 slice b (spec 8.13, States; the row's Done-when): the playing column of the Advanced grid has a 3 px teal bar on
+# L2 slice b (spec 8.12, States; the row's Done-when): the playing column of the Advanced grid has a 3 px teal bar on
 # each cell's top edge and its heading filled teal; no other heading is filled.
 PLAYING_COLUMN = r"""() => {
   const out = [];
@@ -474,19 +474,19 @@ def held_fill(pg, where: str, pads=HELD_PADS) -> list:
 def held_selftest(pg) -> list:
     """The held-fill check must fail a held pad drawn in the key colour: a style that takes the fill away is put on,
     the check run on Cut, the style taken off. Returns a failure when the check passed that pad."""
-    pg.add_style_tag(content=':root[data-look="6"] .tog.punchpad.held { background: var(--key) !important; }')
+    pg.add_style_tag(content='.tog.punchpad.held { background: var(--key) !important; }')
     got = held_fill(pg, "self-test", ["cut"])
     pg.evaluate("document.head.lastElementChild.remove()")
     return [] if any("shows no fill" in g for g in got) else ["the held-fill check passed a held pad with no fill"]
 
 
 def walk_tablet(browser, port: int, res: dict) -> None:
-    """L3 slice a (spec 8.13 on 9.2 and 9.3): the three use tests on the desk and the dock, both modes, with every panel
+    """L3 slice a (spec 8.12 on 9.2 and 9.3): the three use tests on the desk and the dock, both modes, with every panel
     of the rail shown, playing in section B (Groove)."""
     for (w, h), where in TABLET_USE:
         pg = browser.new_page(viewport={"width": w, "height": h})
         pg.add_init_script(BAG_SEED)
-        pg.goto(f"http://localhost:{port}/index.html#look=6")
+        pg.goto(f"http://localhost:{port}/index.html")
         pg.wait_for_function("!!window.__groovebox", timeout=10000)
         shots.close_picker(pg)
         pg.evaluate("window.__keeper.create()")
@@ -526,7 +526,7 @@ def walk_tablet(browser, port: int, res: dict) -> None:
 # two elements and its measured width). Carried in C71 for Pedro at H14.
 EXEMPT = [
     # A4: on the dock's Simple Drums, Bass and Synth panels the two effect keys stand in a column beside the XY pad,
-    # spread over its height as look 3 lays them out, so 106.1 px of body stands between them at 800 x 1280 (the test
+    # spread over its height as the old look lays them out, so 106.1 px of body stands between them at 800 x 1280 (the test
     # allows 6 or 12). Closing it moves the second key.
     (r"^dock simple-(drums|bass|synth): button\.tog\.fxbtn\.off and button\.tog\.fxbtn\.off: 106\.1 px apart, not 6$",
      "A4, the two effect keys spread down the XY pad's height, 106.1 px of body"),
@@ -563,7 +563,7 @@ def main() -> int:
             browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs)
             page = browser.new_page(viewport={"width": size[0], "height": size[1]})
             page.add_init_script(BAG_SEED)
-            page.goto(f"http://localhost:{port}/index.html#look=6")
+            page.goto(f"http://localhost:{port}/index.html")
             page.wait_for_function("!!window.__groovebox", timeout=10000)
             shots.close_picker(page)
             page.evaluate("window.__keeper.create()")
@@ -597,7 +597,7 @@ def main() -> int:
             for w, h in [] if no_room else [(412, 915), (390, 844)]:
                 pg = browser.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(BAG_SEED)
-                pg.goto(f"http://localhost:{port}/index.html#look=6")
+                pg.goto(f"http://localhost:{port}/index.html")
                 pg.wait_for_function("!!window.__groovebox", timeout=10000)
                 shots.close_picker(pg)
                 pg.evaluate("window.__keeper.create()")
@@ -628,14 +628,14 @@ def main() -> int:
     for pat, why in EXEMPT:
         hit = [x for x in res["areas"] if re.search(pat, x)]
         if not hit:
-            print(f"look6use: exemption no longer matched, remove it: {pat}", file=sys.stderr)
+            print(f"lookuse: exemption no longer matched, remove it: {pat}", file=sys.stderr)
         res["exempt"] += [f"{x} (exempt: {why})" for x in hit]
         res["areas"] = [x for x in res["areas"] if x not in hit]
     print(json.dumps(res))
     # Review S1: the summary line names what is listed and not counted.
-    print("look6use: " + ", ".join(f"{k} {len(res[k])}" for k in ("pressable", "chosen", "held", "room", "areas"))
+    print("lookuse: " + ", ".join(f"{k} {len(res[k])}" for k in ("pressable", "chosen", "held", "room", "areas"))
           + f" (counted); exempt {len(res['exempt'])} (named); areasBody {len(res['areasBody'])} (C70) and areasW1"
-          + f" {len(res['areasW1'])} (W1, W3) listed, not counted, pending H14", file=sys.stderr)
+          + f" {len(res['areasW1'])} (W1, W3) listed, not counted, accepted at H14", file=sys.stderr)
     return 1 if any(res[k] for k in ("pressable", "chosen", "areas", "room", "held")) else 0
 
 

@@ -2,7 +2,7 @@
 id: 011-l4-look-6-becomes-the-app
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [010-h14-approve-look-6-or-not]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: no look-3 rule and no data-look is in src/ (tested), spec 8.12 is the look that the app shows, and check and the full smoke pass
 claim:
+closed: 2026-12-22
 ---
 
 # L4. Look 6 becomes the app
