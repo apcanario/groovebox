@@ -69,7 +69,7 @@ Built and live on the link above, and in the APK (rows G0 to G5, P1, P1b, P2, P3
 - **An XY pad on every instrument** for filter cutoff and resonance, and delay and reverb sends into one shared delay and one shared reverb.
 - **Mix tab:** a one-knob filter sweep over the whole mix, sidechain pump on the kick, saturation, a level per instrument, reverb tail, air and the lo-fi switch, and a master meter; in Advanced also a Drop page and a Morph page, and in Simple the Morph speed dial.
 - **The screen stays awake while playing.**
-- **Android APK:** grv, with the Roll icon (S1, from the next build), the same app in a Capacitor shell, built by GitHub Actions on each push to `main` and put on the prerelease `latest` (`docs/INSTALL.md`). Portrait only on phones, free rotation on tablets (600 px or more on the short side), works offline, no service and no background audio: the jam stops when the app goes to the background. Save and Share of a take use a native hand-off in the APK. It is a debug APK (about 4.4 MB); the workflow has built it on `main` and no device has run it yet.
+- **Android APK:** grv, with the Roll icon (S1, from the next build), the same app in a Capacitor shell, built by GitHub Actions on each push to `main` that changes more than documents, records or guard files, and put on the prerelease `latest` (`docs/INSTALL.md`). Portrait only on phones, free rotation on tablets (600 px or more on the short side), works offline, no service and no background audio: the jam stops when the app goes to the background. Save and Share of a take use a native hand-off in the APK. It is a debug APK (about 4.4 MB); the workflow has built it on `main` and no device has run it yet.
 - **Songs:** jams are saved on the phone automatically; the jam from last time is first in Songs, and a launch opens on a top vibe (Straight in, above). A Songs sheet, opened from the header, opens, renames, creates and deletes them.
 - **Record:** the record button arms with Play or starts a take at once, shows the elapsed time, and logs every knob move, mute and section switch with the song.
 - **MP3 export:** a take is encoded while you play (160 kbps) and saved or shared from the phone. A ten-minute take was measured with memory flat.
@@ -157,7 +157,7 @@ npm run smoke    # build, then play it in headless Chrome in 28 resumable parts 
 npm run record-test   # a ten-minute take: checks the MP3 and that memory stays flat
 ```
 
-A merge to `main` deploys to GitHub Pages; the checks `gate` and `guard` run on each pull request, and every smoke part runs each night. The smoke test needs `pip install -r requirements.txt` and Chrome.
+A merge to `main` deploys to GitHub Pages (not a merge of documents, records or guard files alone); the checks `gate` and `guard` run on each pull request, and every smoke part runs each night. The smoke test needs `pip install -r requirements.txt` and Chrome.
 
 The scripts' switch: with `groovebox.fixedSong` set to `1` in local storage, a tile and the arrows open the vibe's fixed song (the style file's, as `#lab` and the audits play it), and the launch, the dice and "Surprise me" open that song with only its key and bpm rolled (as before S2), instead of a fresh take. The smoke, `tools/shots.py` and every other tool that opens the app (`cost.py`, `basscheck.py`, `record_long.py`, `driftjump.py`) set it on every page they open (`FIXED_SONG` in `tools/shots.py`; a unit test fails on a page that does not), so their measurements do not change from draw to draw.
 

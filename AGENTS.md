@@ -35,7 +35,7 @@ TypeScript, Vite, Tone.js. Preact from row G2. No other runtime dependency witho
 - `python3 scripts/release/release.py open --bump minor --dry-run` shows the next release; without `--dry-run` it opens its pull request, and Pedro's merge of that releases it. Settings: `[release]` in `.agent/profile.toml`.
 
 ## Rules
-- Work on a branch and open a pull request: the checks `gate` and `guard` run there. A merge to `main` deploys to GitHub Pages and builds the APK.
+- Work on a branch and open a pull request: the checks `gate` and `guard` run there. A merge to `main` deploys to GitHub Pages and builds the APK; a merge of documents, records or guard files alone does neither.
 - Never push with `check` or `smoke` failing.
 - `.watchdog` is never committed.
 - Every pull request that changes the app also updates `backlog/` and `docs/CHANGELOG.md`. Backlog: nothing is worked that is not an item, no done item stays open, every known fix is an item. Changelog: one line per row, newest first, no essays. What a user notices also gets one plain line under `[Unreleased]`: the release notes are made from it.

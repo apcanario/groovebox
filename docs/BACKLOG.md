@@ -36,18 +36,6 @@ Paste: the names, one for each secret: ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PA
 You see: The four names in the list of repository secrets.
 Minutes: 15
 
-### 009-the-ruleset-on-main · The ruleset on main (S · needs Pedro)
-
-The checks `gate` and `guard` are required on `main` only after this script (toolkit `guard/README.md`, step 6). Until then a red pull request can be merged.
-
-#### For Pedro
-Device: laptop
-App: Terminal, in a clone of apcanario/toolkit
-Button: Run the command, after the P12 pull request is merged.
-Paste: sh guard/ruleset.sh --apply groovebox
-You see: The script says that the ruleset is set.
-Minutes: 5
-
 ### 012-h8-the-listen-list · H8. The listen list (S · needs Pedro)
 
 **H8. The listen list** (27 Nov 2026; replaces H3 and the listen items of C1 to C30, whose full text is in `docs/archive/backlog-to-phase-4.md`). Play on the phone at https://apcanario.github.io/groovebox/ or in the APK and send what you hear in a `Notes:` line; G7 works it. Open until Pedro says done.
@@ -289,10 +277,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 147-the-gate-takes-18-minutes-when-a-change-touches · The gate takes 18 minutes when a change touches everything (S)
-
-Measured on 23 Dec 2026 (pull request 13): unit about 3 min, then pages 305 s, play 257 s, sound 163 s, low 81 s, lab 56 s, one after the other: 1,054 s. The guard stops at 20 minutes. A normal change starts one row step and takes 6 to 9 minutes. The steps wait for music most of the time, so two at a time may be the way; the timing checks must stay steady.
-
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
@@ -416,6 +400,12 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
 
 ## Done
+
+### 147-the-gate-takes-18-minutes-when-a-change-touches · The gate takes 18 minutes when a change touches everything (S · closed 2026-12-23)
+
+Measured on 23 Dec 2026 (pull request 13): unit about 3 min, then pages 305 s, play 257 s, sound 163 s, low 81 s, lab 56 s, one after the other: 1,054 s. The guard stops at 20 minutes. A normal change starts one row step and takes 6 to 9 minutes. The steps wait for music most of the time, so two at a time may be the way; the timing checks must stay steady.
+
+**Done, 23 Dec 2026.** The check `gate` runs its tests on several machines at the same time (pull request 16, toolkit v0.28.0). A run that changed `package.json` took 412 s on GitHub, 1,231 machine seconds on 6 machines, no check dropped: run 51368036849, pull request 17 (a trial, not merged).
 
 ### 143-g4-the-css-values-come-from-design-tokens-json · G4: the CSS values come from design/tokens.json (M · closed 2026-12-22)
 
@@ -1099,6 +1089,20 @@ Button: Open https://apcanario.github.io/groovebox/#look=6 and jam for ten minut
 Paste: Notes: look approved (send it in a chat on apcanario/groovebox). Or: Notes: look withdrawn. Or: Notes: <what to change first>
 You see: The app in the new flat look.
 Minutes: 15
+
+### 009-the-ruleset-on-main · The ruleset on main (S · closed 2026-12-23)
+
+The checks `gate` and `guard` are required on `main` only after this script (toolkit `guard/README.md`, step 6). Until then a red pull request can be merged.
+
+**Done, 23 Dec 2026.** The ruleset `guard-main` is active and requires `gate` and `guard` (`gh api repos/apcanario/groovebox/rulesets/30318949`, created 12:09 UTC).
+
+#### For Pedro
+Device: laptop
+App: Terminal, in a clone of apcanario/toolkit
+Button: Run the command, after the P12 pull request is merged.
+Paste: sh guard/ruleset.sh --apply groovebox
+You see: The script says that the ruleset is set.
+Minutes: 5
 
 ### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S · closed 2026-12-22)
 
