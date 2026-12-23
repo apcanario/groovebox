@@ -2,7 +2,7 @@
 
 ## Download
 
-Every push to `main` builds a fresh APK. Get it from the release `latest` on the repo's Releases page:
+Every push to `main` that changes more than documents, records or guard files builds a fresh APK. Get it from the release `latest` on the repo's Releases page:
 
 https://github.com/apcanario/groovebox/releases/tag/latest
 
