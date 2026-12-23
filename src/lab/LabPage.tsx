@@ -3,7 +3,7 @@
  * (src/engine/, never Tone.js here), opens no song store and writes only LAB_KEY, so it has no effect on the app or on
  * saved jams.
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
 import { SIGNATURE_IDS, STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
 import {
@@ -160,7 +160,8 @@ function CopyResults() {
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
-  useEffect(() => {
+  // Before paint, together with the box: after paint, the box is there for a moment and not selected (backlog/001).
+  useLayoutEffect(() => {
     if (manual !== null && box.current) {
       box.current.focus();
       box.current.select();

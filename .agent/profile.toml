@@ -18,6 +18,10 @@ next = "docs/NEXT.md"
 full_minutes = 0                 # empty: no source sets a budget (docs/RUN.md 4 records an 80 minute close)
 code_lines = 65073               # docs/lean-report.md, 22 Dec 2026: today plus 5 %
 
+# What drift/ of the toolkit may not call a difference.
+[on_purpose]
+nightly = "the toolkit's run at a pinned commit, with one own step: requirements.txt and Chromium in both jobs, because a unit test plays a page too"
+
 # The release path (toolkit release/README.md).
 [release]
 enabled = true
