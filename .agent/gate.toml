@@ -150,6 +150,17 @@ timeout_minutes = 45
 "tools/kickcheck.py" = ["low"]
 "requirements.txt" = ["play"]
 
+# The check `gate` runs the steps on several machines at the same time (toolkit gate/README.md, "More than one machine").
+# Seconds on GitHub, read on 23 Dec 2026 from a run of every test. The job `gate` prints the new ones: "measured, for [split.seconds]".
+# No unit.shards: `check` is ten programs one after the other, and `pages` takes longer than it.
+[split.seconds]
+unit = 207
+pages = 312
+play = 259
+sound = 161
+low = 79
+lab = 57
+
 [quarantine]
 # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
 # The night still runs it.
