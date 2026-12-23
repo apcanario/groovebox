@@ -3715,11 +3715,9 @@ button,
 /* ---- header (notes 1 to 3): the grv wordmark at the left, keys at 14 px medium, the Songs key with its list icon,
  * the switch's other side regular, its chosen side 600. Phone only; the tablet header is L3's. ---- */
 /* L4 (Pedro, 22 Dec 2026: "Make sure that texts and paddings are ok"): each key is as wide as its words and an equal part
- * of the room that is left, so no word is nearer than 8 px to its edge. The size on the row is there for its em. */
+ * of the room that is left, so no word is nearer than 8 px to its edge. */
 .shell:not(.tablet) .hdr {
   display: flex;
-  container: phonehdr / inline-size;
-  font-size: var(--type-14);
 }
 .shell:not(.tablet) .hdr > .btn {
   flex: 1 1 auto;
@@ -3756,21 +3754,15 @@ button,
   fill: currentColor;
 }
 
-/* No room for an icon beside the word (a phone narrower than 412 px, or larger text, which the em follows): the word stays
- * and the icon goes, never the other way round (8.12, Icons). */
-@container phonehdr (max-width: 27.3em) {
-  .hdr > .btn .ic {
-    display: none;
-  }
+/* No room for an icon beside the word (a phone narrower than 412 px, larger text, a narrow tablet): the word stays and the
+ * icon goes, never the other way round (8.12, Icons); with still less room the wordmark goes too. src/ui/fit.ts measures
+ * the words and sets data-tight: a media or container query does not see the phone's own text size. */
+.hdr[data-tight] > .btn .ic {
+  display: none;
 }
-
-/* Under every phone in use (320 px) or with much larger text, the wordmark gives its room to the words. */
-@container phonehdr (max-width: 18.4em) {
-  .hdr .wordmark {
-    display: none;
-  }
+.hdr[data-tight="all"] .wordmark {
+  display: none;
 }
-
 /* The four modes beside the On switch: "drone" had 2 px to its edge at 412 px. */
 .shell:not(.tablet) .modes.withtog .mode {
   gap: var(--space-4);
@@ -3863,8 +3855,8 @@ button,
 }
 /* Five tabs on a narrower phone: the words and gap shrink with the width (15 px at 412), so each keeps its padding. */
 .shell:not(.tablet) .pager.five button {
-  gap: min(var(--space-6), 1.2vw);
-  font-size: min(15px, 3.6vw);
+  gap: min(var(--space-6), 1vw);
+  font-size: min(15px, 3.55vw);
 }
 .shell:not(.tablet) .pager.many button {
   flex-direction: column;

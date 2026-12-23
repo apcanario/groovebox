@@ -456,7 +456,7 @@ A flat faceplate in daylight colours, after the Braun products of the 1960s: a w
 - A dial moved by a macro, Morph, the wobble or a punch pad shows that movement on its pointer.
 
 **Header and title row** (L1b, from the v6 reference)
-- On a phone the header leads with the wordmark "grv", DM Sans 700, 23 px, in ink, on the body (not a key). Then New jam, Songs and the two-way switch, at 14 px, each as wide as its words and an equal part of the room left: a word stands 8 px or more from its edge. An icon stands beside New jam and Songs only where there is room for both (from 412 px wide at normal text size); the word stays, the icon goes.
+- On a phone the header leads with the wordmark "grv", DM Sans 700, 23 px, in ink, on the body (not a key). Then New jam, Songs and the two-way switch, at 14 px, each as wide as its words and an equal part of the room left: a word stands 8 px or more from its edge. An icon stands beside New jam and Songs only where there is room for both (from 412 px wide at normal text size, measured in `src/ui/fit.ts`); the word stays, the icon goes, and with much larger text the wordmark too. A narrow tablet does the same.
 - A Layer tab's title row: the instrument's icon in its colour, its name 20 px at 600 in ink, and "section B" (the edited section's letter) beside it, 14 px, regular, `--mut`; where the two do not fit beside Back and New idea, "section B" drops under the name, never cut. The section's name is shown on the strip, not here.
 
 **Type**

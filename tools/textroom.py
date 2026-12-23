@@ -20,7 +20,7 @@ import sys
 import time
 
 PHONES = [(360, 740), (390, 844), (412, 915)]
-TABLET = (1280, 800)
+TABLETS = [(1280, 800), (600, 960)]
 SCALES = (1.0, 1.15)
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 
@@ -90,6 +90,7 @@ MEASURE = r"""({ scale, cutOnly }) => {
     const bare = !!c.closest('.tabs, .rail, .shell:not(.tablet) .pager') || c.matches('.dial, .send, .pill');
     // src/ui/fit.ts: a word that would go under 11.5 px for its 6 px keeps 4 px instead.
     const small = words.some((w) => w.px < 11.5 * scale && w.r > b.right - 6.05);
+    if (c.matches('.pager button, .tab') && Math.min(L, R) < (scale > 1 ? 0 : 1.95)) out.push(['side', name(c), `${Math.min(L, R).toFixed(1)} px inside its tab, not 2 px (left ${L.toFixed(1)}, right ${R.toFixed(1)})`]);
     const need = small ? 4 / scale : (header ? 8 : 6) * (scale > 1 ? 0.5 : 1);
     if (!bare && Math.min(L, R) < need - 0.05) out.push(['side', name(c), `${Math.min(L, R).toFixed(1)} px to its edge, not ${need} (left ${L.toFixed(1)}, right ${R.toFixed(1)}, ${words.map((w) => w.px).join('/')} px)`]);
     const cs = getComputedStyle(c);
@@ -133,7 +134,7 @@ def walk_text_room(page, failures: list) -> dict:
     """Every tab and page in both modes, the sheets and the desk's panels; leaves the phone at 390 x 844 on Play."""
     found: dict = {}
     n = 0
-    for sizes, tabs in ((PHONES, TABS), ([TABLET], ["harmony", *TABS[1:]])):
+    for sizes, tabs in ((PHONES, TABS), *(([t], ["harmony", *TABS[1:]]) for t in TABLETS)):
         page.evaluate(SCALE, 1)
         page.set_viewport_size(dict(zip(("width", "height"), sizes[-1])))
         time.sleep(0.4)
