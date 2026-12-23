@@ -151,15 +151,15 @@ timeout_minutes = 45
 "requirements.txt" = ["play"]
 
 # The check `gate` runs the steps on several machines at the same time (toolkit gate/README.md, "More than one machine").
-# Last known seconds on GitHub (23 Dec 2026). The job `gate` prints the new ones: "measured, for [split.seconds]".
+# Seconds on GitHub, read on 23 Dec 2026 from a run of every test. The job `gate` prints the new ones: "measured, for [split.seconds]".
 # No unit.shards: `check` is ten programs one after the other, and `pages` takes longer than it.
 [split.seconds]
-unit = 200
-pages = 291
-play = 249
+unit = 207
+pages = 312
+play = 259
 sound = 161
-low = 81
-lab = 56
+low = 79
+lab = 57
 
 [quarantine]
 # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
