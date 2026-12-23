@@ -1,6 +1,7 @@
 L4 (look 6 becomes the app) with items 004 and 010: DONE_WITH_CONCERNS
 Ran in: C-cloud, one builder session with one fresh reviewer
 Did: the old look and its switch are gone; look 6 is the app's look, in `src/style.css` with `design/tokens.json`. Bundle 23's held commit (item 004) is in. No sound file changed. One pull request from `restructure/L4`; the merge deploys.
+Then (23 Dec, Pedro's note on texts and paddings): the words in every key stand clear of its edge, and smoke part `text` measures it. Pictures: `docs/reviews/L4-text/`.
 Approval (item 010, H14): Pedro, 22 Dec 2026, about 23:10 UTC, in the conductor chat: "Grv look approved, go". That is `look approved`: the look as it is built, the open cases for H14 included. This session got the line from the conductor; it did not see the chat.
 Evidence: docs/CHANGELOG.md, 22 Dec 2026; docs/archive/2026-12-22-old-look/proof/proof.txt.
 Not verified: the APK build and how Android draws its status bar over the light window (backlog/145); how the app feels in the hand.

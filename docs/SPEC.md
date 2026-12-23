@@ -426,6 +426,7 @@ A flat faceplate in daylight colours, after the Braun products of the 1960s: a w
 **Shapes**
 - One radius, 8 px, for every key and every window. A circle only for what turns or lights: dial caps, the XY dot, LEDs, beat lights, the record ring.
 - No shadow, no glow, no blur, no gradient. The two patterns are the hatch (hard stops) and the dot grid.
+- The words of a key, and the icon before them, stand 6 px or more from its edge; a word that would go under 11.5 px for that keeps 4 px (`src/ui/fit.ts`; measured at normal and larger text by `tools/textroom.py`, smoke part `text`; Pedro, 22 Dec 2026).
 - A side margin of 14 px. Keys of one group sit 6 px apart; groups sit 12 px apart on the body, so an area ends where the body shows.
 - Three kinds of screen have less room and keep 2 px between keys, 10 px between groups and 12 px at the side: the tablets under 1200 px, whole panels on a tablet and the performing desk (cases W1 to W3 of `docs/reviews/L3.md`), and a phone under 384 px wide (under Pedro's phone floor, D6; L4), where five page tabs also stack the icon over the word, as six do.
 
@@ -455,7 +456,7 @@ A flat faceplate in daylight colours, after the Braun products of the 1960s: a w
 - A dial moved by a macro, Morph, the wobble or a punch pad shows that movement on its pointer.
 
 **Header and title row** (L1b, from the v6 reference)
-- On a phone the header leads with the wordmark "grv", DM Sans 700, 23 px, in ink, on the body (not a key). Then New jam, Songs (with its list icon) and the two-way switch, at 14 px.
+- On a phone the header leads with the wordmark "grv", DM Sans 700, 23 px, in ink, on the body (not a key). Then New jam, Songs and the two-way switch, at 14 px, each as wide as its words and an equal part of the room left: a word stands 8 px or more from its edge. An icon stands beside New jam and Songs only where there is room for both (from 412 px wide at normal text size); the word stays, the icon goes.
 - A Layer tab's title row: the instrument's icon in its colour, its name 20 px at 600 in ink, and "section B" (the edited section's letter) beside it, 14 px, regular, `--mut`; where the two do not fit beside Back and New idea, "section B" drops under the name, never cut. The section's name is shown on the strip, not here.
 
 **Type**

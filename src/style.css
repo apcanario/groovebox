@@ -3714,12 +3714,23 @@ button,
 
 /* ---- header (notes 1 to 3): the grv wordmark at the left, keys at 14 px medium, the Songs key with its list icon,
  * the switch's other side regular, its chosen side 600. Phone only; the tablet header is L3's. ---- */
+/* L4 (Pedro, 22 Dec 2026: "Make sure that texts and paddings are ok"): each key is as wide as its words and an equal part
+ * of the room that is left, so no word is nearer than 8 px to its edge. The size on the row is there for its em. */
 .shell:not(.tablet) .hdr {
-  grid-template-columns: auto minmax(0, 0.96fr) minmax(0, 0.82fr) minmax(0, 1.9fr);
+  display: flex;
+  container: phonehdr / inline-size;
+  font-size: var(--type-14);
+}
+.shell:not(.tablet) .hdr > .btn {
+  flex: 1 1 auto;
+}
+.shell:not(.tablet) .hdr > .modesw {
+  flex: 2 1 auto;
+  grid-template-columns: auto auto;
 }
 .hdr .wordmark {
   align-self: center;
-  margin-right: var(--space-8);
+  margin-right: var(--space-4);
   font-size: 23px;
   font-weight: var(--weight-bold);
   letter-spacing: -0.04em;
@@ -3727,13 +3738,12 @@ button,
   color: var(--ink);
 }
 .shell:not(.tablet) .hdr .btn {
-  gap: var(--space-5);
-  padding: 0 var(--space-6);
+  gap: var(--space-4);
+  padding: 0;
   font-size: var(--type-14);
   font-weight: var(--weight-medium);
 }
 .shell:not(.tablet) .modesw .btn {
-  padding: 0 var(--space-4);
   font-weight: var(--weight-regular);
 }
 .shell:not(.tablet) .modesw .btn.on {
@@ -3744,6 +3754,35 @@ button,
   height: 18px;
   color: var(--ink);
   fill: currentColor;
+}
+
+/* No room for an icon beside the word (a phone narrower than 412 px, or larger text, which the em follows): the word stays
+ * and the icon goes, never the other way round (8.12, Icons). */
+@container phonehdr (max-width: 27.3em) {
+  .hdr > .btn .ic {
+    display: none;
+  }
+}
+
+/* Under every phone in use (320 px) or with much larger text, the wordmark gives its room to the words. */
+@container phonehdr (max-width: 18.4em) {
+  .hdr .wordmark {
+    display: none;
+  }
+}
+
+/* The four modes beside the On switch: "drone" had 2 px to its edge at 412 px. */
+.shell:not(.tablet) .modes.withtog .mode {
+  gap: var(--space-4);
+  padding: 0 var(--space-2);
+  font-size: var(--type-14);
+}
+.shell:not(.tablet) .modes.withtog .mode .ic {
+  width: 16px;
+  height: 16px;
+}
+#drums-revert.btn {
+  padding: 0 var(--space-6);
 }
 
 /* ---- the layer title row (note 4): the name larger, 600; "section B" beside it in regular grey ---- */
@@ -3946,7 +3985,8 @@ button,
 .send {
   background: none;
   overflow: visible;
-  gap: var(--space-10);
+  /* the thumb stands 8 px over each end of its track, so 6 px are left to the word and the value (L4) */
+  gap: var(--space-14);
   padding: 0 var(--space-2);
   font-size: var(--type-14);
   font-weight: var(--weight-regular);
@@ -4186,9 +4226,6 @@ button,
   border: var(--stroke-edge) solid transparent;
   background-clip: padding-box;
   border-radius: var(--r);
-}
-.shell:not(.tablet) .modesw .btn.on {
-  padding: 0;
 }
 
 /* ---- Morph (found, slice b): as a lane's label block, the icon at the left, the word (16 px, 500) and On or Off
@@ -4604,6 +4641,27 @@ button,
   }
 }
 
+/* L4: the Arp page at 390 x 844 was 42 px taller than its body, so the sends stood over the section row. There its one dial
+ * lies flat in a 48 px row, the value and the name beside the cap, and the page's first heading is not drawn, as on the
+ * Sound and Mod pages. */
+@media (max-height: 899.98px) {
+  .shell:not(.tablet) .layertab.adv.roomy .page:has(.arprow) > .glabel:first-child {
+    display: none;
+  }
+  .shell:not(.tablet) .layertab.adv.roomy .arprow + .dials.n1 {
+    grid-auto-rows: 48px;
+  }
+  .shell:not(.tablet) .layertab.adv.roomy .arprow + .dials.n1 .dial {
+    flex-direction: row;
+    gap: var(--space-8);
+    padding: 0;
+  }
+  .shell:not(.tablet) .layertab.adv.roomy .arprow + .dials.n1 .knob {
+    flex: none;
+    height: 46px;
+  }
+}
+
 /* ---- L2 fixer (review S1, case B1): the playing column's 3 px teal bar carries a 1 px ink edge under it, so it shows
  * on a teal cell and stands out on coral, purple and yellow (8.12: ink is the line colour on a light ground). The bar
  * itself stays 3 px of teal. A choice for Pedro's veto (H14). ---- */
@@ -4737,6 +4795,9 @@ button,
 .shell.tablet .hdr .btn {
   font-size: var(--type-14);
   font-weight: var(--weight-medium);
+}
+.shell.tablet .modesw {
+  grid-template-columns: auto auto;
 }
 .shell.tablet .modesw .btn {
   font-weight: var(--weight-regular);
@@ -4908,6 +4969,7 @@ button,
   .shell.tablet .deck .drop > svg {
     width: 22px;
     height: 22px;
+    margin-left: 0;
   }
   .shell.tablet .deck .drop b {
     font-size: var(--type-16);

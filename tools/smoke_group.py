@@ -18,7 +18,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUPS = {
     # screens and controls: every tab, panel and page, each control turned
-    "pages": [["controls", "layers"], ["desk"], ["dock", "screens"]],
+    "pages": [["controls", "layers", "text"], ["desk"], ["dock", "screens"]],
     # playing: switching, songs, every vibe, Morph, the harmony pad
     "play": [["vibes"], ["core", "songs", "harmony"], ["morph"]],
     # sound chains: effects, additions, the Drop, and the punch pads that sit on them

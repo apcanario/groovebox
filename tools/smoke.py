@@ -62,6 +62,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
 from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SIZES, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
+from textroom import walk_text_room  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -4456,6 +4457,12 @@ def part_screens(browser, page, failures: list, shot) -> None:
     failures += harmony_failures(HARMONY_SIZES)
 
 
+def part_text(browser, page, failures: list, shot) -> None:
+    """L4 (tools/textroom.py): the room between every word or icon and its control's edge, on every tab, page and sheet at
+    360, 390 and 412 px and on the desk, at normal and larger text."""
+    walk_text_room(page, failures)
+
+
 def tablet_half(page, failures: list, layout: str) -> None:
     """T1: the tablet sizes of one layout (the desk in landscape, the dock in portrait) in both modes, every panel and page,
     each with the frame checks and its layout's own, and a pad and a panel's dial used without changing screen. T2 compares
@@ -4770,6 +4777,7 @@ PARTS = [
     ("layers", part_layers, None),
     ("songs", part_songs, None),
     ("screens", part_screens, None),
+    ("text", part_text, None),
     ("desk", part_desk, None),
     ("dock", part_dock, None),
     ("hands", part_hands, None),

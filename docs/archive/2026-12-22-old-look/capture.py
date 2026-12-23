@@ -29,7 +29,7 @@ srv = subprocess.Popen([sys.executable, "-m", "http.server", "4599", "--director
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome" if __import__("os").path.exists("/usr/bin/google-chrome") else "/opt/pw-browsers/chromium", args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
-        page = app(b, "deepHouse", 405, 900, 720 / 405)
+        page = app(b, "deepHouse", 414, 920, 720 / 414)
         page.click('[data-appmode="simple"]'); page.click('[data-tab="play"]'); play(page); snap(page, "play")
         page.click("#vibe-open"); page.wait_for_selector(".vpick"); settle(page); snap(page, "picker"); page.keyboard.press("Escape"); settle(page)
         page.click('[data-tab="chords"]'); settle(page); snap(page, "chords")

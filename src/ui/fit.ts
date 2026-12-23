@@ -1,6 +1,8 @@
 /**
  * Text always fits its tile (spec 8.6): on every control, text that is too wide is drawn smaller until
  * it fits, down to 10 px. Controls never wrap (white-space: nowrap in style.css). Display only.
+ * On a key the words keep ROOM_PX to the edge, and so does an icon before them, as the pair is centred (L4, Pedro:
+ * "Make sure that texts and paddings are ok"; tools/textroom.py measures it).
  */
 import { fitSize } from "./logic.ts";
 
@@ -8,13 +10,21 @@ import { fitSize } from "./logic.ts";
 export const FIT_CONTROLS = "button, .pill, .dial, .dial .val, .send, .meter, .tile, .sheet h2";
 
 const MIN_PX = 10;
+const ROOM_PX = 6;
+/** A word that would go under SMALL_PX for that room keeps TIGHT_PX instead: a narrow picker chip stays readable. */
+const SMALL_PX = 11.5;
+const TIGHT_PX = 4;
+/** What draws no box of its own (tabs, the dial, a slider) or shares one (the transport window), and the phone's header
+ * and the mode switch, whose keys share the room out by themselves: there the text only stays inside. */
+const NO_ROOM = ".tabs *, .rail *, .shell:not(.tablet) .pager *, .shell:not(.tablet) .hdr *, .modesw *, .pill, .dial, .dial .val, .send, .meter, h2";
 const done = new WeakMap<Element, string>();
 
 /** Elements inside `c` (or `c` itself) that hold text directly. */
 function leaves(c: Element): HTMLElement[] {
   const out: HTMLElement[] = [];
   const walk = (el: Element): void => {
-    if (!(el instanceof HTMLElement) || el.getClientRects().length === 0) return;
+    // A `display: contents` element has no box, but its words have (Morph's word and its On or Off).
+    if (!(el instanceof HTMLElement) || (el.getClientRects().length === 0 && getComputedStyle(el).display !== "contents")) return;
     for (const n of el.childNodes) {
       if (n.nodeType === Node.TEXT_NODE && n.textContent && n.textContent.trim()) {
         out.push(el);
@@ -34,14 +44,15 @@ function textRect(el: HTMLElement): DOMRect | null {
   return b.width || b.height ? b : null;
 }
 
-/** Whether any text of the control passes its edge. */
-export function overflows(c: HTMLElement, ls: HTMLElement[] = leaves(c)): boolean {
+/** Whether any text of the control passes its edge, or leaves it less than its room. */
+export function overflows(c: HTMLElement, ls: HTMLElement[] = leaves(c), roomPx = ROOM_PX): boolean {
   if (c.scrollWidth > c.clientWidth + 0.5) return true;
   const box = c.getBoundingClientRect();
+  const room = c.matches(NO_ROOM) ? -0.5 : roomPx - 0.05;
   for (const l of ls) {
     if (l !== c && l.scrollWidth > l.clientWidth + 0.5 && getComputedStyle(l).display !== "inline") return true;
     const t = textRect(l);
-    if (t && (t.left < box.left - 0.5 || t.right > box.right + 0.5)) return true;
+    if (t && (t.left < box.left - 0.5 || t.right > box.right - room)) return true;
   }
   return false;
 }
@@ -66,10 +77,10 @@ function fit(c: HTMLElement): void {
       const start = parseFloat(getComputedStyle(l).fontSize);
       const px = fitSize(start, (p) => {
         l.style.fontSize = `${p}px`;
-        return !overflows(c, ls);
+        return !overflows(c, ls, p < SMALL_PX ? TIGHT_PX : ROOM_PX);
       }, MIN_PX);
       l.style.fontSize = `${px}px`;
-      if (!overflows(c, ls)) break;
+      if (!overflows(c, ls, px < SMALL_PX ? TIGHT_PX : ROOM_PX)) break;
     }
   }
   done.set(c, keyOf(c));
