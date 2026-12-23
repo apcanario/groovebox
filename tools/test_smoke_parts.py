@@ -253,7 +253,7 @@ class GateSteps(unittest.TestCase):
         self.assertEqual(set(self.group.GROUPS) - set(self.cfg["smoke"]["parts"]), set())
 
     def test_one_file_starts_one_row_step(self):
-        rows = set(self.group.GROUPS)
+        rows = set(self.group.GROUPS) | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
         for f in self.files:
             got = self.steps(f)
             self.assertLessEqual(len(got), 1, f"{f} starts {got}")
@@ -266,10 +266,9 @@ class GateSteps(unittest.TestCase):
 
     def test_the_app_never_goes_unplayed(self):
         # A file that is in the build starts a step, or stands here with its reason.
-        lab_only = {f for f in self.files if f.startswith("src/lab/")}       # lab is quarantined; #lab is not the app
         no_sound = {g for g, parts in self.cfg["smoke"]["map"].items() if not parts}   # measures and prints for the tests
         for f in self.files:
-            if not f.startswith("src/") or f in lab_only or self.gate.matches(f, no_sound):
+            if not f.startswith("src/") or self.gate.matches(f, no_sound):
                 continue
             self.assertTrue(self.steps(f), f"{f} starts no step")
 
