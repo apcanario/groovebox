@@ -287,12 +287,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 150-the-front-proof-as-a-part-of-its-own-in-the-gate · The front proof as a part of its own in the gate (S)
-
-GRV-1 put the proof at the end of npm run check: about 70 s on 4 cores, more when GitHub's Chromium is another version than the record's (then the app of the record's commit is built and looked at too). tests/** is in no list of gate.toml, so a change there runs check and the smoke step play.
-
-For Pedro: yes or no to the diff of `.agent/gate.toml` in the report of GRV-1 (a worker may not change that file).
-
 ### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S)
 
 The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alone: "P10b downtempo: the width does not narrow over the wind-down (its last bar 0.126 holds 56% of the drop's extra width at that place; at most 50%)".
@@ -442,6 +436,12 @@ The map: docs/plans/grv-1/map.md, parts 6 and 8. The faults: tests/front/README.
 ### 151-grv-1-the-proof-of-the-front-end-three-engines-f · GRV-1. The proof of the front end, three engines, file out, the five sheets, the map (M · closed 2026-12-24)
 
 Restructure step GRV-1, 24 Dec 2026: the first session that brings grv onto the shared library. The record: docs/CHANGELOG.md, 24 Dec 2026. The proof: tests/front/README.md.
+
+### 150-the-front-proof-as-a-part-of-its-own-in-the-gate · The front proof as a part of its own in the gate (S · closed 2026-12-24)
+
+GRV-1 put the proof at the end of npm run check: about 70 s on 4 cores, more when GitHub's Chromium is another version than the record's (then the app of the record's commit is built and looked at too). tests/** is in no list of gate.toml, so a change there runs check and the smoke step play.
+
+For Pedro: yes or no to the diff of `.agent/gate.toml` in the report of GRV-1 (a worker may not change that file).
 
 ### 148-the-record-of-the-front-proof-again-from-main-af · The record of the front proof again from main, after GRV-1 is merged (S · closed 2026-12-24)
 
