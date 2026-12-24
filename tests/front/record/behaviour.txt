@@ -602,6 +602,12 @@
 - finger 1 to [data-tab=play] at 0.5,-1
 - finger 1 up
 - finger 2 up
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz"
+    chosen: Long notes
+    pages: -
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70
+    xy: bass=20 25
 
 ## two fingers: two dials at the same time
 - tap [data-tab=bass]
@@ -683,6 +689,48 @@
     1.700 engine setParams(bass, {cutoff:0.8,resonance:0.2})
     1.700 engine releaseMacros(bass, cutoff)
     xy: bass=80 20
+- finger 2 up
+
+## two fingers: the second one on a dial and on a fader that is held
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    tab: mix
+    switches: #lofi false "Lo-fi" | button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections" (5 gone)
+    chosen: Balanced | Moving | 8 | Hold | 4 (4 gone)
+    dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
+    focus: [data-tab=mix]
+- finger 1 down on [data-dial=sweep] at 0.4,0.5
+- finger 1 to [data-dial=sweep] at 0.4,0.3
+    1.800 engine setMix(sweep, 0.1164)
+    dials: Filter=HP 12
+- finger 2 down on [data-dial=sweep] at 0.6,0.5
+- finger 1 to [data-dial=sweep] at 0.4,0.1
+- finger 2 to [data-dial=sweep] at 0.6,0.8
+    1.800 engine setMix(sweep, -0.0582)
+    dials: Filter=LP 6
+- finger 1 up
+- finger 2 to [data-dial=sweep] at 0.6,0.6
+    2.100 engine setMix(sweep, 0.0582)
+    dials: Filter=HP 6
+- finger 2 up
+- finger 1 down on [data-fader="level:bass"] at 0.4,0.5
+- finger 1 to [data-fader="level:bass"] at 0.4,0.3
+    2.400 engine setParam(bass, level, 0.9)
+    dials: Bass=90
+- finger 2 down on [data-fader="level:bass"] at 0.6,0.5
+- finger 1 to [data-fader="level:bass"] at 0.4,0.1
+- finger 2 to [data-fader="level:bass"] at 0.6,0.8
+    2.400 engine setParam(bass, level, 0.6)
+    dials: Bass=60
+- finger 1 up
+- finger 2 to [data-fader="level:bass"] at 0.6,0.6
+    2.700 engine setParam(bass, level, 0.8)
+    dials: Bass=80
 - finger 2 up
 
 ## five fingers: five punch pads down, then up one by one
@@ -1796,81 +1844,82 @@ fault of today: a finger that goes down on one step and slides over others turns
 
 ## keys: the arrows in the modes of a layer and in the colours
 - the audio is started; the time is 10 s
-- tap #play
-    10.000 engine play()
-    10.000 engine wake()
-    10.000 audio resume
-    10.161 wake on
+- tap #new-jam
+    sheet: Vibes
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Pick a vibe"
+- tap .vpick [data-vibe=trance]
+    engine loadSong(a song, 1)
+    engine play()
+    engine wake()
+    audio resume
+    wake on
     play: Stop
     bar: 1.1
+    bpm: 140
     beat: Beat 1 of 4
     strip: A:Intro B:Playing playing C:Break D:Outro
-    focus: #play
+    switches: #morph false "MorphOff"
+    dials: Tempo, drag up or down=140
+    sheet: none
+    focus: #new-jam
+    modal: 0
+    told: -
+- wait 1 s
+    bar: 1.3
+    beat: Beat 3 of 4
 - tap [data-tab=layer1]
     tab: layer1
-    bar: 1.2
-    beat: Beat 2 of 4
-    switches: [data-toggle=layer1] true "On" | button.tog.fxbtn.on true "Echo" | button.tog.fxbtn.off false "Phaser" (5 gone)
-    chosen: Hook (4 gone)
-    dials: Busy=36 | Evolve=25 | Bright=81 | Space=33 (1 gone)
-    xy: layer1=80 20
+    bar: 1.4
+    beat: Beat 4 of 4
+    switches: [data-toggle=layer1] true "On" | button.tog.fxbtn.on true "Echo" | button.tog.fxbtn.off false "Pan" (5 gone)
+    chosen: (none new) (4 gone)
+    dials: Busy=36 | Evolve=25 | Bright=44 | Space=58 (1 gone)
+    xy: layer1=50 30
     focus: [data-tab=layer1]
 - focus [data-mode].on
     focus: button.mode.on
 - key ArrowRight
-    10.800 engine setLayerMode(1, layer1, arp)
-    chosen: (none new) (1 gone)
-    focus: button.mode.on (ring)
-- key ArrowUp
-    11.100 engine setLayerMode(1, layer1, generative)
-    bar: 1.3
-    beat: Beat 3 of 4
-    chosen: Hook (0 gone)
-- key ArrowLeft
-    11.400 engine setLayerMode(1, layer1, drone)
-    bar: 1.4
-    beat: Beat 4 of 4
-    chosen: (none new) (1 gone)
-- tap [data-tab=harmony]
-    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
-    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
-    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
-    12.000 engine setMacro(1, layer1, bright, 0.803)
-    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
-    12.000 engine setMacro(1, layer2, bright, 0.678)
-    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
-    tab: harmony
+    12.200 engine setLayerMode(1, layer1, pad)
     bar: 2.1
     beat: Beat 1 of 4
+    focus: button.mode.on (ring)
+- key ArrowUp
+    12.500 engine setLayerMode(1, layer1, arp)
+    bar: 2.2
+    beat: Beat 2 of 4
+- key ArrowLeft
+    12.800 engine setLayerMode(1, layer1, generative)
+    chosen: Roll (0 gone)
+- tap [data-tab=harmony]
+    tab: harmony
+    bar: 2.3
+    beat: Beat 3 of 4
     switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" (3 gone)
-    chosen: Lead | Arp | Synth | Pad (0 gone)
+    chosen: Lead | Arp | Synth | Pad (1 gone)
     dials: Harmony pad: up and down picks the note, left to right is expression=null (4 gone)
     xy: -
     focus: [data-tab=harmony]
 - focus [data-colour="0"]
     focus: button.hstop.on
 - key ArrowUp
-    12.100 engine setColour(-1)
+    13.500 engine setColour(1)
+    bar: 2.4
+    beat: Beat 4 of 4
     focus: button.hstop.pending (ring)
 - tap [data-colour="0"]
-    12.400 engine setColour(0)
-    bar: 2.2
-    beat: Beat 2 of 4
+    13.800 engine setColour(0)
+    bar: 3.1
+    beat: Beat 1 of 4
     focus: button.hstop.on
 - key ArrowDown
-    12.800 engine setColour(-1)
-    bar: 2.3
-    beat: Beat 3 of 4
+    14.200 engine setColour(-1)
+    bar: 3.2
+    beat: Beat 2 of 4
     focus: button.hstop.pending (ring)
 - wait 2.5 s
-    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
-    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
-    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
-    13.900 engine setMacro(1, layer1, bright, 0.793)
-    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
-    13.900 engine setMacro(1, layer2, bright, 0.668)
-    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
-    bar: 3.4
+    bar: 4.4
     beat: Beat 4 of 4
     focus: button.hstop.on (ring)
 
@@ -2673,7 +2722,7 @@ fault of today: a finger that goes down on one step and slides over others turns
     modal: 0
     told: -
 
-## sheet: a take ends while the borrow picker is open; a vibe is picked, then the take is saved
+## sheet: a take waits under the borrow picker while a vibe is picked, then it is saved
 - tap [data-tab=chords]
     screen: phone
     tab: chords

@@ -1,0 +1,256 @@
+diff -ruN a/src/main.tsx b/src/main.tsx
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -4,6 +4,8 @@
+ import "./lib/choice.js";
+ import "./lib/sheet.js";
+ import "./lib/instruments/touch-pad.js";
++import "./lib/instruments/dial.js";
++import "./lib/instruments/step-grid.js";
+ import { mount } from "./lib/core.js";
+ import { BASS_PRESETS, DRUM_PRESETS, EFFECT_DEFS, Engine, MACROS, SYNTH_PRESETS, type LatencyHint } from "./engine/index.ts";
+ import { STYLES, STYLE_IDS, TOP_IDS, vibeBpmRange, vibeSong, vibeStart } from "./music/styles.ts";
+diff -ruN a/src/ui/App.tsx b/src/ui/App.tsx
+--- a/src/ui/App.tsx
++++ b/src/ui/App.tsx
+@@ -8,7 +8,7 @@
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Position, type RecordInfo, type Song, type Take } from "../engine/index.ts";
+ import type { Keeper } from "../store/keeper.ts";
+-import { Choice, Sheet, radio, useLongPress, useSliderKeys, useVerticalDrag } from "./components.tsx";
++import { Choice, Sheet, radio, useLongPress, DialParts, dialPart, usePart } from "./components.tsx";
+ import { startFit } from "./fit.ts";
+ import { holdAwake } from "./awake.ts";
+ import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "./file-out.js";
+@@ -441,8 +441,8 @@
+ 
+   const togglePlay = (): Promise<void> => tapPlay(engine, startAudio);
+ 
+-  const bpmDrag = useVerticalDrag(song.bpm, LIMITS.bpm[0], LIMITS.bpm[1], (v) => (engine.bpm = v), 1, 400);
+-  const bpmKeys = useSliderKeys(song.bpm, LIMITS.bpm[0], LIMITS.bpm[1], (v) => (engine.bpm = v), 1);
++  const setBpm = (v: number): void => void (engine.bpm = v);
++  const bpmRef = usePart<{ value: number }>((d) => setBpm(d.value));
+   const ctx: Ctx = {
+     engine,
+     song,
+@@ -574,9 +574,10 @@
+       >
+         <i />
+       </button>
+-      <div class="pill drag" id="bpm" role="slider" aria-label="Tempo, drag up or down" aria-valuemin={LIMITS.bpm[0]} aria-valuemax={LIMITS.bpm[1]} aria-valuenow={song.bpm} {...bpmDrag} {...bpmKeys}>
++      <div class="pill drag" id="bpm" ref={bpmRef} style={{ position: "relative" }} {...dialPart("400")}>
+         <b>{song.bpm}</b>
+         <span>bpm</span>
++        <DialParts label="Tempo, drag up or down" value={song.bpm} min={LIMITS.bpm[0]} max={LIMITS.bpm[1]} step={1} onChange={setBpm} />
+       </div>
+       <div class="pill bar" aria-label="Bar and beat" data-nofit>
+         <b id="bar">{barLabel(pos.playing, pos.bar, pos.step)}</b>
+diff -ruN a/src/ui/components.tsx b/src/ui/components.tsx
+--- a/src/ui/components.tsx
++++ b/src/ui/components.tsx
+@@ -2,7 +2,7 @@
+ import type { ComponentChildren } from "preact";
+ import { useLayoutEffect, useRef, useState } from "preact/hooks";
+ import { Icon, iconThing, type IconThing } from "./icons.tsx";
+-import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
++import { chipPage, dragValue, fraction } from "./logic.ts";
+ 
+ type PE = PointerEvent & { currentTarget: HTMLElement };
+ 
+@@ -125,6 +125,34 @@
+   };
+ }
+ 
++/** What a part of the library tells the app. */
++export function usePart<T>(fn: (detail: T) => void): { current: HTMLDivElement | null } {
++  const ref = useRef<HTMLDivElement | null>(null);
++  const now = useRef(fn);
++  now.current = fn;
++  useLayoutEffect(() => {
++    const el = ref.current;
++    if (!el) return;
++    const heard = (e: Event): void => now.current((e as CustomEvent<T>).detail);
++    el.addEventListener("partchange", heard);
++    return () => el.removeEventListener("partchange", heard);
++  }, []);
++  return ref;
++}
++
++/** What makes a control a dial of the library, with the feel of grv: every px counts, a tap changes nothing, the last finger has it. */
++export const dialPart = (way?: string) => ({ "data-part": "dial", "data-controlled": "", "data-plain": "", "data-last": "", "data-way": way });
++
++/** The surface that the finger is on and the range that has the value, in a control that is a dial of the library. */
++export function DialParts({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
++  return (
++    <div data-el="surface" style={{ position: "absolute", inset: 0, touchAction: "none" }}>
++      <input data-el="input" type="range" min={min} max={max} step={step || "any"} value={value} aria-label={label} onInput={(e) => onChange(Number(e.currentTarget.value))}
++        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, appearance: "none", pointerEvents: "none" }} />
++    </div>
++  );
++}
++
+ // ---- Dial -------------------------------------------------------------------------
+ 
+ /** The centre of the dial's drawing. */
+@@ -158,14 +186,15 @@
+  * spec 8.12 says (DialFace): a flat cap with a pointer, the value and the name under it.
+  */
+ export function Dial({ label, value, min, max, step = 0, display, onChange, id, name, dim }: DialProps) {
+-  const drag = useVerticalDrag(value, min, max, onChange, step);
+-  const keys = useSliderKeys(value, min, max, onChange, step);
++  const ref = usePart<{ value: number }>((d) => onChange(d.value));
+   const f = fraction(value, min, max);
+   const text = display ?? String(Math.round(f * 100));
+   return (
+     <div
++      ref={ref}
+       class={dim ? "dial dim" : "dial"}
+-      role="slider"
++      style={{ position: "relative" }}
++      {...dialPart()}
+       aria-label={label}
+       aria-description={dim ? "Not heard now" : undefined}
+       aria-valuemin={min}
+@@ -173,10 +202,9 @@
+       aria-valuenow={value}
+       aria-valuetext={text}
+       data-dial={id ?? label.toLowerCase()}
+-      {...drag}
+-      {...keys}
+     >
+       <DialFace f={f} text={text} label={name ?? label} />
++      <DialParts {...{ label, value, min, max, step, onChange }} />
+     </div>
+   );
+ }
+@@ -371,39 +399,14 @@
+  * The value sits at the top, the name at the bottom.
+  */
+ export function Fader({ label, name, value, meter, color, onChange, id }: { label: string; name?: ComponentChildren; value: number; meter: string; color: string; onChange: (v: number) => void; id: string }) {
+-  const drag = useRef<{ pointer: number; y0: number; v0: number } | null>(null);
+-  const keys = useSliderKeys(value, 0, 1, onChange, 0.01);
+-  const lift = (e: PE): void => {
+-    if (drag.current?.pointer === e.pointerId) drag.current = null; // as the send
+-  };
++  const ref = usePart<{ value: number }>((d) => onChange(d.value));
+   return (
+     <div class="fader">
+       <b class="fval">{Math.round(value * 100)}</b>
+-      <div
+-        class="ftrack"
+-        role="slider"
+-        aria-label={label}
+-        aria-orientation="vertical"
+-        aria-valuemin={0}
+-        aria-valuemax={100}
+-        aria-valuenow={Math.round(value * 100)}
+-        data-fader={id}
+-        onPointerDown={(e: PE) => {
+-          e.currentTarget.setPointerCapture(e.pointerId);
+-          drag.current = { pointer: e.pointerId, y0: e.clientY, v0: value };
+-        }}
+-        onPointerMove={(e: PE) => {
+-          const d = drag.current;
+-          if (!d || d.pointer !== e.pointerId) return;
+-          const v = faderDrag(d.v0, d.y0, e.clientY, e.currentTarget.getBoundingClientRect().height);
+-          if (v !== value) onChange(v);
+-        }}
+-        onPointerUp={lift}
+-        onPointerCancel={lift}
+-        {...keys}
+-      >
++      <div class="ftrack" ref={ref} data-fader={id} {...dialPart("surface")}>
+         <div class="ffill" style={{ height: `${value * 100}%`, background: color }} />
+         <div class="fmeter" data-meter={meter} />
++        <DialParts {...{ label, value, min: 0, max: 1, step: 0.01, onChange }} />
+       </div>
+       <span class="fname">{name ?? label}</span>
+     </div>
+diff -ruN a/src/ui/tabs/InstrumentTab.tsx b/src/ui/tabs/InstrumentTab.tsx
+--- a/src/ui/tabs/InstrumentTab.tsx
++++ b/src/ui/tabs/InstrumentTab.tsx
+@@ -22,7 +22,7 @@
+   type InstrumentId,
+ } from "../../engine/index.ts";
+ import type { Ctx } from "../App.tsx";
+-import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, XYPad } from "../components.tsx";
++import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, usePart, XYPad } from "../components.tsx";
+ import { SoundPicker } from "./SimpleTab.tsx";
+ import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, simpleXYReadout, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
+ import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
+@@ -199,6 +199,7 @@
+   const edited = drums.grid !== undefined;
+   const sixteen = view !== "8";
+   const half = view === "16b" ? SEQ_STEPS_16 / 2 : 0;
++  const ref = usePart<{ step: number }>((d) => (sixteen ? engine.toggleDrumStep(edit, voice, half + d.step, true) : engine.toggleDrumStep(edit, voice, d.step)));
+   return (
+     <>
+       <GroupLabel thing="Sequencer">
+@@ -227,7 +228,8 @@
+           Reset
+         </button>
+       </div>
+-      <div class="drumseq">
++      <div class="drumseq" ref={ref} data-part="step-grid" data-controlled="" data-turn="lift">
++        <div data-el="row" style={{ display: "contents" }}>
+         {Array.from({ length: SEQ_STEPS }, (_, i) => {
+           if (sixteen) {
+             // P7: one sixteenth per cell, half a bar at a time.
+@@ -241,7 +243,8 @@
+                 data-step16={`${voice}:${k}`}
+                 aria-pressed={lit}
+                 aria-label={`${VOICE_NAME[voice]} sixteenth ${k + 1}`}
+-                onClick={() => engine.toggleDrumStep(edit, voice, k, true)}
++                data-el="step"
++                tabIndex={i ? -1 : 0}
+               >
+                 {k + 1}
+               </button>
+@@ -256,12 +259,14 @@
+               data-step={`${voice}:${i}`}
+               aria-pressed={lit}
+               aria-label={`${VOICE_NAME[voice]} step ${i + 1}`}
+-              onClick={() => engine.toggleDrumStep(edit, voice, i)}
++              data-el="step"
++              tabIndex={i ? -1 : 0}
+             >
+               {i + 1}
+             </button>
+           );
+         })}
++        </div>
+       </div>
+     </>
+   );
+@@ -434,6 +439,7 @@
+   const edited = drums.grid !== undefined;
+   const patch = song.patches.drums;
+   const half = SEQ_STEPS_16 / 2;
++  const ref = usePart<{ row: number; step: number }>((d) => engine.toggleDrumStep(edit, DRUM_VOICES[Math.floor(d.row / 2)], (d.row % 2) * half + d.step, true));
+   return (
+     <section ref={f.ref} {...probeProps(f)} class="insttab whole drumwhole" data-whole="drums" style={{ "--c": INST_COLOR.drums, "--chip": INST_COLOR.drums }}>
+       <div class="dleft">
+@@ -445,11 +451,11 @@
+           label={(p) => presetName("beat", p)}
+           onPick={(p) => engine.setDrumPreset(edit, p)}
+         />
+-        <div class="dgrid">
++        <div class="dgrid" ref={ref} data-part="step-grid" data-controlled="" data-turn="lift">
+           {DRUM_VOICES.map((v, n) => (
+             <div class={`dvoice${n % 2 ? " alt" : ""}`} key={v} data-voice-pair={v}>
+             {[0, 1].map((h) => (
+-              <div class="drow" key={`${v}${h}`} data-voice-row={`${v}:${h}`}>
++              <div class="drow" data-el="row" key={`${v}${h}`} data-voice-row={`${v}:${h}`}>
+                 {Array.from({ length: half }, (_, i) => {
+                   const k = h * half + i;
+                   const lit = (grid[v][k] ?? 0) > 0;
+@@ -461,7 +467,8 @@
+                       data-step16={`${v}:${k}`}
+                       aria-pressed={lit}
+                       aria-label={`${VOICE_NAME[v]} sixteenth ${k + 1}`}
+-                      onClick={() => engine.toggleDrumStep(edit, v, k, true)}
++                      data-el="step"
++                      tabIndex={n + k ? -1 : 0}
+                     >
+                       {k + 1}
+                     </button>

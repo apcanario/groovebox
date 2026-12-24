@@ -63,6 +63,12 @@
       "where": "-",
       "what": "picture",
       "why": "GRV-2, the repair of the fault that GRV-1 left: a take that ends while the borrow picker is open waits under it again. On main it lay over it"
+    },
+    {
+      "states": ".*",
+      "where": "html|body",
+      "what": "touch-action",
+      "why": "GRV-2 (spec 9.6): a thumb that slides on a button was a scroll for the browser, which then took every touch away, also that of the other thumb. The page itself scrolls nothing. The list of songs and the lab scroll as before (tried by hand)"
     }
   ],
   "cases": [
@@ -71,7 +77,7 @@
       "why": "GRV-2, the repair, with other steps or another end than on main: a second finger acts on each button (fault 1), the radios are one tab stop with arrows (fault 3), dial, fader, send, tempo and pad have keys (fault 4), a key opens the sheet of a section (fault 5), a take waits under the borrow picker"
     },
     {
-      "name": "any finger: (a step|two thumbs).*|keys: a dial that rounds.*|sheet: (a take ends while the borrow picker is open; |a take ends while the vibe|the vibe picker with|the borrow picker with).*",
+      "name": "two fingers: the second one on a dial.*|any finger: (a step|two thumbs).*|keys: a dial that rounds.*|sheet: (a take waits under|a take ends while the vibe|the vibe picker with|the borrow picker with).*",
       "why": "GRV-2: new cases, not in the record of main"
     },
     {

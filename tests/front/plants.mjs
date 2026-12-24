@@ -42,7 +42,7 @@ export const PLANTS = [
   { name: 'a tap on the colour that is on does not take the next one back', files: parts('onClick: on ? () => onPick(value) : undefined', 'onClick: undefined'), feel: ['keys: the arrows in the modes'] },
   { name: 'a dial is no tab stop', files: parts('    tabIndex: 0,\n    onKeyDown(e: KeyboardEvent) {\n      if (e.defaultPrevented', '    onKeyDown(e: KeyboardEvent) {\n      if (e.defaultPrevented'), feel: ['keys: a dial, a fader'] },
   { name: 'no key opens the sheet of a section', files: parts('if (!e.repeat) onLong();', 'void onLong;'), feel: ['keys: Space on a section'] },
-  { name: 'a take lies over the borrow picker', files: parts('if (!(el.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;', 'if (el !== null) continue;'), see: ['p390 sheet borrow, a take waits under it'] },
+  { name: 'a take lies over the borrow picker', files: parts('if (!(el.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;', 'if (el !== null) continue;'), feel: ['sheet: a take ends while the borrow picker is open'] },
   { name: 'the saved file has another name', files: edit('src/ui/file-out.js', 'a.download = file.name;', "a.download = 'take.mp3';"), feel: ['take: Save MP3'] },
   { name: 'the share has no title', files: app('{ title: take.name }', '{ title: "" }'), feel: ['take: Save MP3'] },
   { name: 'the address of a saved file is kept for 6 s', files: edit('src/ui/file-out.js', 'setTimeout(() => urls.revokeObjectURL(url), keep);', "setTimeout(() => { urls.revokeObjectURL(url); console.error('gone'); }, keep / 10);"), feel: ['take: Save MP3'] },

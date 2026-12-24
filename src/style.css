@@ -35,6 +35,9 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  /* GRV-2 (spec 9.6): nothing on the page scrolls or zooms but the list of songs and the lab, which are scrollers of their
+     own. Without this line a thumb that slides on a button is a scroll for the browser, and it takes every touch away. */
+  touch-action: none;
 }
 
 #app {
