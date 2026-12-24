@@ -1247,6 +1247,163 @@
     bar: 3.2
     beat: Beat 2 of 4
 
+## throw: a tap after a quick stroke on a dial
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- quick strokes on .dial with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .dial with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .dial with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a send
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- quick strokes on .send with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .send with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .send with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a fader
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    tab: mix
+    switches: #lofi false "Lo-fi" | button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections" (5 gone)
+    chosen: Balanced | Moving | 8 | Hold | 4 (4 gone)
+    dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
+    focus: [data-tab=mix]
+- quick strokes on .ftrack with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .ftrack with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .ftrack with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on the tempo
+- quick strokes on #bpm with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on #bpm with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on #bpm with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on an XY pad
+- tap [data-tab=bass]
+    screen: phone
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz" (2 gone)
+    chosen: Long notes (0 gone)
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- quick strokes on .xy with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .xy with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .xy with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a drum step
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- quick strokes on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-el=step] with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a drum step of the desk
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- quick strokes on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-el=step] with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on the harmony pad
+- tap #harmony
+    switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" | #harmony true "Harmony" (1 gone)
+    chosen: Lead | Arp | Synth | Pad (0 gone)
+    dials: Harmony pad: up and down picks the note, left to right is expression=null (0 gone)
+    focus: #harmony
+- quick strokes on .hlanes with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .hlanes with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .hlanes with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a punch pad
+- tap [data-tab=mix]
+    screen: phone
+    tab: mix
+    switches: -
+    chosen: Master (0 gone)
+    pages: mix:master
+    dials: Tone=Open | Pump=75 | Grit=5 | Morph speed=50 (0 gone)
+    focus: [data-tab=mix]
+- tap [data-page="mix:punch"]
+    chosen: Punch
+    pages: mix:punch
+    dials: (none new) (4 gone)
+    focus: [data-page=mix:punch]
+- quick strokes on .punchpad with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .punchpad with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .punchpad with 5 fingers, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a stroke on the harmony pad from a lane that the next chord took away
+- tap #harmony
+    switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" | #harmony true "Harmony" (1 gone)
+    chosen: Lead | Arp | Synth | Pad (0 gone)
+    dials: Harmony pad: up and down picks the note, left to right is expression=null (0 gone)
+    focus: #harmony
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- quick strokes on .hlanes with 1 finger, a tap after each: 3 of 3 give a click
+
 ## tabs: a tap on each, and on the chosen one
 - tap [data-tab=chords]
     screen: phone

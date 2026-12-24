@@ -1,13 +1,24 @@
 /** Reusable controls: Dial, XYPad, SendBar, Toggle, and the drag and long-press hooks. No hover states. */
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { noThrow } from "../lib/core.js";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
 import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
 
 type PE = PointerEvent & { currentTarget: HTMLElement };
 
 /**
- * Vertical drag from anywhere on an element: up raises, down lowers. Returns the pointer handlers.
+ * The `ref` of each element that a finger draws on or drags (GRV-3). A finger that leaves it while it still moves is a throw
+ * for the browser, and the next tap, on any button of the page, then gives no click: noThrow() of the library stops that.
+ * The XY pad and the drum steps need it here too: the library does not look at a part with `data-controlled`, so it does
+ * not call noThrow() for them.
+ */
+export const drawnOn = (el: HTMLElement | null): void => {
+  if (el) noThrow(el, "*");
+};
+
+/**
+ * Vertical drag from anywhere on an element: up raises, down lowers. Returns the pointer handlers and the `ref`.
  * The value is read at the start of each drag, so the control stays in sync with outside changes.
  */
 export function useVerticalDrag(
@@ -18,6 +29,7 @@ export function useVerticalDrag(
   step = 0,
   span?: number,
 ): {
+  ref: typeof drawnOn;
   onPointerDown: (e: PE) => void;
   onPointerMove: (e: PE) => void;
   onPointerUp: (e: PE) => void;
@@ -25,6 +37,7 @@ export function useVerticalDrag(
 } {
   const drag = useRef<{ id: number; y: number; start: number; last: number } | null>(null);
   return {
+    ref: drawnOn,
     onPointerDown(e) {
       e.currentTarget.setPointerCapture(e.pointerId);
       drag.current = { id: e.pointerId, y: e.clientY, start: value, last: value };
@@ -244,6 +257,7 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    drawnOn(el);
     const heard = (e: Event): void => {
       const { phase, finger, at, by } = (e as CustomEvent<{ phase: string; finger: number; at: { x: number; y: number }; by: string }>).detail;
       const key = by === "key";
@@ -335,6 +349,7 @@ export function SendBar({ label, value, onChange, id }: SendBarProps) {
   };
   return (
     <div
+      ref={drawnOn}
       class="send"
       role="slider"
       aria-label={label}
@@ -381,6 +396,7 @@ export function Fader({ label, name, value, meter, color, onChange, id }: { labe
     <div class="fader">
       <b class="fval">{Math.round(value * 100)}</b>
       <div
+        ref={drawnOn}
         class="ftrack"
         role="slider"
         aria-label={label}

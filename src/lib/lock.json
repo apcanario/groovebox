@@ -1,17 +1,26 @@
 {
   "repo": "apcanario/toolkit",
   "path": "ui/lib",
-  "commit": "ea899ada5eedfcd25eabf8a51f95ebad1b4e77c6",
+  "commit": "81103dd7d02f8e1077ce9aafa629f12070bac846",
   "files": {
-    "core.js": "ecbb4c6e39e9c24d03fb9c0301e33efbde1eb1ee53f6949f9613ecd7a455a857",
+    "core.js": "755a9cb763b411a5f8175c3e43e5bc6d330b996dfeeee6e0383461b23ec47c2d",
     "choice.js": "399dc22518bd14886fa4dc13fd74e593851123b2e70e87166b3b9578141c60b2",
     "sheet.js": "521f10aa6f73062ba3c4cbc4e14c038f9e75bd3ccb35f453fe5095939bbdaf0c",
     "lib.css": "6cf5839598c34532f8bf54be0851ece543c8e15e9e1c8d021a90792f3af6c9dc",
-    "instruments/step-grid.js": "41f87eb74de40a993c27b9b1e1f3163d3443b405edbcdb946dfb678c47ead8b7",
+    "choice.json": "1b58e3f43aafa8633f73d1d055a7979f39d4f1832cdb1fb4ebdc38d30cb0da5c",
+    "choice.guide.json": "97e68dadb4cebc0b592952027e92b3f9ea1f70209ec6d5f6ffb91e0acfceb146",
+    "sheet.json": "a8411b8423e73966fd14fd3e188f084555c6902c404d66c0ad873a1171ecf2e6",
+    "sheet.guide.json": "a1ab60c4ec747c263645d8184bb09c7f954343b0e8a434f82069ff173207e0d8",
+    "instruments/step-grid.js": "bc3a7943ae53180191530ad5aeef9378bb643b3d4195c5a5bb1ce71177b401a3",
     "instruments/step-grid.css": "e61f26e3e2d757b5bd1499fa19c68ce87f502cd43c0eb041f5406fdb632e6089",
-    "instruments/touch-pad.js": "499707051aa555eed61b97e579643b716364d4060562c9ee76d8e3f2335a5202",
+    "instruments/step-grid.json": "9da3d1e9de91ecf1539299a91e1e929c6dd17e5c9f7a306691cd0a9451b43663",
+    "instruments/step-grid.guide.json": "2ff4e93bfa5ec476c96fc3760b07f6727be4855371c3593020a66dae0d4121dc",
+    "instruments/touch-pad.js": "50491f91074347c15dd42f7aeeffbac23db0297aa2988c1ce53100b5a27c0c3d",
     "instruments/touch-pad.css": "7ae1d8594caf86bf01bc69b9a19ccc3ec168e8ac8ac949ab3f53d1de5e86c7b2",
-    "instruments/frames.js": "3249957cc083b741955c335e8d4e5fe9dce8a77cb17721d580cd160dccbf48b3",
-    "instruments/instruments.css": "d560bd79743b3d09e8704e6fd2bb9f0a072dabeba55c0e0365391dad75a0f5e0"
+    "instruments/touch-pad.json": "4b132cdb3a8076cca404424d95a6a7542e39b86817972752055a4fa21fac854e",
+    "instruments/touch-pad.guide.json": "c2f8ed893065673440c07570d63b7d92a09c6856508fadea992dab365d340b5b",
+    "instruments/frames.js": "b497efde61b1bea36ceadbe37fa23b39b4c6ae30164d18e18dba08701a2cd14d",
+    "instruments/instruments.css": "cf66c231cd03fc7a298110b935c64c6168c0ecac9ee36d1b6c4b3610c3a8f11f",
+    "LICENSE": "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523"
   }
 }
