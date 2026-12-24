@@ -20,7 +20,7 @@ docs = ["**/*.md", "docs/**", "portfolio/**", "store/**", "fastlane/**", "design
 # with every row step.
 force = []
 # A change here runs `npm run check`. The docs named are files that a unit test reads (unit.map).
-source = ["src/**", "tools/**", "index.html", "public/**", "package.json", "package-lock.json", "requirements.txt",
+source = ["src/**", "tools/**", "tests/**", "index.html", "public/**", "package.json", "package-lock.json", "requirements.txt",
   "vite.config.ts", "tsconfig.json", "capacitor.config.ts", "android/**", ".github/workflows/apk.yml", ".github/workflows/pages.yml",
   "docs/SPEC.md", "docs/reviews/melody-table.md", "docs/reviews/M1-before.md", "docs/reviews/F3-before.md",
   "docs/reviews/F3-after.md", "docs/reviews/F4-after.md"]
@@ -50,7 +50,8 @@ build = "npx vite build"
 command = "sh -c 'python3 tools/smoke_group.py dist \"$GROOVEBOX_SMOKE_PART\"'"
 parts_env = "GROOVEBOX_SMOKE_PART"
 # The first four are the row steps. tools/test_smoke_parts.py: each part of tools/smoke.py is in exactly one step.
-parts = ["pages", "play", "sound", "low", "levels", "lab",
+# front is the front end proof (tests/front/), item 150: no part of the smoke, a step of its own beside them.
+parts = ["pages", "play", "sound", "low", "levels", "lab", "front",
   "clicks", "kick-sweep", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6", "morph-long", "cost"]
 default = ["play"]
 default_for = ["src/**"]
@@ -69,12 +70,18 @@ timeout_minutes = 45
 "src/music/melodyAudit.ts" = []
 "src/music/melodyMeasure.ts" = []
 # what everything is built from
-"package.json" = ["pages", "play", "sound", "low"]
-"package-lock.json" = ["pages", "play", "sound", "low"]
-"vite.config.ts" = ["pages", "play", "sound", "low"]
-"tsconfig.json" = ["pages", "play", "sound", "low"]
-"index.html" = ["pages", "play", "sound", "low"]
-# screens: each file by name, because a file that two lines match runs the steps of both (no `src/ui/**` line)
+"package.json" = ["pages", "play", "sound", "low", "front"]
+"package-lock.json" = ["pages", "play", "sound", "low", "front"]
+"vite.config.ts" = ["pages", "play", "sound", "low", "front"]
+"tsconfig.json" = ["pages", "play", "sound", "low", "front"]
+"index.html" = ["pages", "play", "sound", "low", "front"]
+# screens: each file by name, because a file that two lines match runs the steps of both. The front end proof looks at all of them
+"src/ui/**" = ["front"]
+"src/lib/**" = ["front"]
+"tests/front/**" = ["front"]
+"src/ui/awake.ts" = ["play"]
+"src/ui/file-out.js" = ["play"]
+"src/ui/tap.ts" = ["play"]
 "src/ui/App.tsx" = ["pages"]
 "src/ui/background.ts" = ["pages"]
 "src/ui/components.tsx" = ["pages"]
@@ -110,9 +117,10 @@ timeout_minutes = 45
 "src/ui/takeOut.ts" = ["pages"]
 "src/ui/theme.tsx" = ["pages"]
 "src/ui/vibes.tsx" = ["play"]
-"src/style.css" = ["pages"]
-"src/tokens.css" = ["pages"]
-"src/assets/**" = ["pages"]
+"src/style.css" = ["pages", "front"]
+"src/tokens.css" = ["pages", "front"]
+"src/assets/**" = ["pages", "front"]
+"src/main.tsx" = ["play", "front"]
 # sound
 "src/engine/audio.ts" = ["sound"]
 "src/engine/fx.ts" = ["sound"]
@@ -154,12 +162,13 @@ timeout_minutes = 45
 # Seconds on GitHub, read on 23 Dec 2026 from a run of every test. The job `gate` prints the new ones: "measured, for [split.seconds]".
 # No unit.shards: `check` is ten programs one after the other, and `pages` takes longer than it.
 [split.seconds]
-unit = 207
+unit = 140
 pages = 312
 play = 259
 sound = 161
 low = 79
 lab = 57
+front = 100
 
 [quarantine]
 # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).

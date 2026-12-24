@@ -2,7 +2,7 @@
 id: 150-the-front-proof-as-a-part-of-its-own-in-the-gate
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro: 
@@ -10,6 +10,7 @@ place:
 model:
 done_when: the gate runs npm run front on a machine of its own, and npm run check does not
 claim:
+closed: 2026-12-24
 ---
 
 # The front proof as a part of its own in the gate

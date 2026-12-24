@@ -246,7 +246,7 @@ class GateSteps(unittest.TestCase):
         return self.gate.make_plan(self.loaded, [rel])["parts"]
 
     def test_every_part_is_in_one_step(self):
-        played = [p for step in self.cfg["smoke"]["parts"] for p in self.group.parts_of(step)]
+        played = [p for step in self.cfg["smoke"]["parts"] if step not in self.group.PROGRAMS for p in self.group.parts_of(step)]
         self.assertEqual(sorted(played), sorted(sp.part_names()))
 
     def test_every_group_is_a_step(self):
@@ -255,7 +255,7 @@ class GateSteps(unittest.TestCase):
     def test_one_file_starts_one_row_step(self):
         rows = set(self.group.GROUPS) | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
         for f in self.files:
-            got = self.steps(f)
+            got = [p for p in self.steps(f) if p != "front"]      # the front end proof stands beside the one step
             self.assertLessEqual(len(got), 1, f"{f} starts {got}")
             self.assertLessEqual(set(got), rows, f"{f} starts {got}, a part of the night")
 
@@ -274,7 +274,7 @@ class GateSteps(unittest.TestCase):
 
     def test_what_everything_is_built_from_runs_every_row_step(self):
         for f in ("package.json", "package-lock.json", "vite.config.ts", "tsconfig.json", "index.html"):
-            self.assertEqual(set(self.steps(f)), set(self.group.GROUPS), f)
+            self.assertEqual(set(self.steps(f)), set(self.group.GROUPS) | set(self.group.PROGRAMS), f)
 
 
 class DropGroups(unittest.TestCase):

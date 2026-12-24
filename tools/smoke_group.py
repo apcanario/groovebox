@@ -26,6 +26,8 @@ GROUPS = {
     # the low end, alone on the machine
     "low": [["kick", "bass"]],
 }
+# steps that are no part of tools/smoke.py: a program of its own, on the build
+PROGRAMS = {"front": ["node", "tests/front/front.mjs", "--dist"]}  # the front end proof (tests/front/README.md)
 PORT = 4180
 
 
@@ -34,6 +36,8 @@ def parts_of(name: str) -> list:
 
 
 def run(root: str, name: str) -> int:
+    if name in PROGRAMS:
+        return subprocess.run([*PROGRAMS[name], root], cwd=os.path.dirname(HERE)).returncode
     lanes = GROUPS.get(name, [[name]])
     said, bad, lock = [], [], threading.Lock()
 
