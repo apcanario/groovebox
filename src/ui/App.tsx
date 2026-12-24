@@ -10,7 +10,8 @@ import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Posi
 import type { Keeper } from "../store/keeper.ts";
 import { Sheet, useLongPress, useVerticalDrag } from "./components.tsx";
 import { startFit } from "./fit.ts";
-import { holdNativeKeepAwake } from "./keepAwake.ts";
+import { holdAwake } from "./awake.ts";
+import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "./file-out.js";
 import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { DrawnIcon, Icon } from "./icons.tsx";
@@ -113,44 +114,11 @@ function StripTile({
 
 /**
  * Keep the screen on while playing (spec section 2). Released on stop; re-taken when the page returns. In the APK
- * the WebView has no Wake Lock API, so the native shell's keep-screen-on flag is set too (G6, keepAwake.ts).
+ * the WebView has no Wake Lock API, so the native shell's keep-screen-on flag is set (G6). The toolkit's engine
+ * `wake-lock` does both (awake.ts).
  */
 function useWakeLock(on: boolean): void {
-  const lock = useRef<WakeLockSentinel | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    const releaseNative = holdNativeKeepAwake(on);
-    const take = async (): Promise<void> => {
-      try {
-        if (!("wakeLock" in navigator) || lock.current) return;
-        const l = await navigator.wakeLock.request("screen");
-        if (cancelled) void l.release();
-        else {
-          lock.current = l;
-          l.addEventListener("release", () => {
-            if (lock.current === l) lock.current = null;
-          });
-        }
-      } catch {
-        // Refused (page hidden, battery saver): the next visibility change tries again.
-      }
-    };
-    const onVis = (): void => {
-      if (document.visibilityState === "visible") void take();
-    };
-    if (on) {
-      void take();
-      document.addEventListener("visibilitychange", onVis);
-    }
-    return () => {
-      cancelled = true;
-      releaseNative();
-      document.removeEventListener("visibilitychange", onVis);
-      const l = lock.current;
-      lock.current = null;
-      if (l) void l.release().catch(() => undefined);
-    };
-  }, [on]);
+  useEffect(() => holdAwake(on), [on]);
 }
 
 /** The record state, re-read on every engine change and four times a second while a take runs (display only). */
@@ -170,14 +138,15 @@ type NamedTake = Take & { name: string };
 
 /**
  * A finished take: save it to the phone or share it. In the APK both go through the native TakePlugin (G6 review E1,
- * takeOut.ts) and the message is the plugin's answer; in a browser the download link and the Web Share API.
+ * takeOut.ts) and the message is the plugin's answer; in a browser the download link and the Web Share API, through
+ * the engine file-out (GRV-1).
  */
 function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) {
   // Built once per take: App re-renders on every position change (G5 review M4).
   const { file, canShare, bridge } = useMemo(() => {
     const f = new File([take.file], take.name, { type: "audio/mpeg" });
     const b = takeBridge();
-    return { file: f, bridge: b, canShare: b !== null || (typeof navigator.canShare === "function" && navigator.canShare({ files: [f] })) };
+    return { file: f, bridge: b, canShare: b !== null || canShareFiles([f]) };
   }, [take]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -195,23 +164,14 @@ function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) 
       void native(() => nativeSave(bridge, file, take.name), "Saving…");
       return;
     }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = take.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    // GRV-1: the download and the share sheet are the engine file-out (src/ui/file-out.js).
+    saveFile(file);
     setMsg("Saved to Downloads.");
   };
   const share = async (): Promise<void> => {
     if (bridge) return native(() => nativeShare(bridge, file, take.name), "Opening share…");
-    try {
-      await navigator.share({ files: [file], title: take.name });
-    } catch {
-      // Cancelled by the user, or refused: the Save button still works.
-    }
+    // false when the user left the sheet, or the browser refused: the Save button still works.
+    await shareFiles([file], { title: take.name });
   };
   return (
     <Sheet onClose={onClose}>

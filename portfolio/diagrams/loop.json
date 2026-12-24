@@ -1,11 +1,11 @@
 {
   "kind": "loop",
-  "caption": "How one build chat runs. The same two lines start and resume it; my only input is an optional one-line note with what I heard on the phone.",
-  "source": "docs/RUN.md sections 1 to 6 and CLAUDE.md, read at 47e684f on 11 Dec 2026; thirteen parts from PARTS in tools/smoke.py and RUN.md section 1",
+  "caption": "How one build chat runs. The same two lines start and resume it; my input is an optional one-line note with what I heard on the phone, the merge, and my vetoes afterwards.",
+  "source": "docs/RUN.md sections 1 to 6 and CLAUDE.md, read at 762b969 on 24 Dec 2026; 29 parts from PARTS in tools/smoke.py and RUN.md section 1",
   "roles": [
     {
       "who": "Me",
-      "job": "Starts the work package; an optional one-line note with what I heard; vetoes the chat's choices afterwards"
+      "job": "Starts the work package; an optional one-line note with what I heard; merges; vetoes the chat's choices afterwards"
     },
     {
       "who": "Design chat (most capable model)",
@@ -29,7 +29,7 @@
     },
     {
       "who": "Scripts",
-      "job": "The check script and the full end-to-end test, in thirteen parts that each pick up where they stopped, must pass before a push"
+      "job": "The check script and the full end-to-end test, in 29 parts, must pass before a merge"
     },
     {
       "who": "Player",

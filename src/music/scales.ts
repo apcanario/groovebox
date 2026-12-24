@@ -1,4 +1,5 @@
 /** Keys, scales and moods (spec section 3). Moods are data files (P3). No audio dependency. */
+import { hz } from "../engines/pitch.js";
 import { FEELS, checkNamed, readData, type Feel, type MoodDef } from "./data.ts";
 
 export const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
@@ -61,6 +62,7 @@ export function midiToName(midi: number): string {
   return `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
 }
 
+/** The frequency of a note: the toolkit's engine `pitch` (src/engines/pitch.js). */
 export function midiToHz(midi: number): number {
-  return 440 * Math.pow(2, (midi - 69) / 12);
+  return hz(midi);
 }

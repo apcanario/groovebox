@@ -1,0 +1,95 @@
+{
+  "names": {},
+  "looks": [
+    {
+      "states": "p390 sheet (songs.*|section|section advanced, the playing one|take|take, no share)|p390 focus in the songs sheet",
+      "where": "#app/0/5",
+      "what": "tag|overlay|unicode-bidi",
+      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+    },
+    {
+      "states": "p390 sheet (songs.*|section|section advanced, the playing one|take|take, no share)|p390 focus in the songs sheet",
+      "where": "#app/0/5::backdrop",
+      "what": "place",
+      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+    },
+    {
+      "states": "p390 sheet section over a sheet of a take",
+      "where": "#app/0/(5|6)",
+      "what": "tag|overlay|unicode-bidi",
+      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+    },
+    {
+      "states": "p390 sheet section over a sheet of a take",
+      "where": "#app/0/(5|6)::backdrop",
+      "what": "place",
+      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+    },
+    {
+      "states": "p390 sheet effect",
+      "where": "#app/0/1/0/3/2",
+      "what": "tag|overlay|unicode-bidi",
+      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+    },
+    {
+      "states": "p390 sheet effect",
+      "where": "#app/0/1/0/3/2::backdrop",
+      "what": "place",
+      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+    },
+    {
+      "states": "desk sheet (songs|section|section advanced, the playing one|take|take, no share)",
+      "where": "#app/0/2",
+      "what": "tag|overlay|unicode-bidi",
+      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+    },
+    {
+      "states": "desk sheet (songs|section|section advanced, the playing one|take|take, no share)",
+      "where": "#app/0/2::backdrop",
+      "what": "place",
+      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+    },
+    {
+      "states": "desk sheet drum sound",
+      "where": "#app/0/1/1/1/0/1/2/1",
+      "what": "tag|overlay|unicode-bidi",
+      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+    },
+    {
+      "states": "desk sheet drum sound",
+      "where": "#app/0/1/1/1/0/1/2/1::backdrop",
+      "what": "place",
+      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+    },
+    {
+      "states": "(p390|desk) sheet (songs|section|take|effect|drum sound).*|p390 focus in the songs sheet",
+      "where": "\\(names\\)",
+      "what": "text",
+      "only": "- dialog( \"[^\"]*\")?:",
+      "why": "GRV-1, the repair: a sheet has a name for a screen reader now, its heading (dialog \"Songs\"). `only`: the two trees are equal but for that name"
+    },
+    {
+      "states": "p390 focus in the songs sheet",
+      "where": "\\(names\\)",
+      "what": "text",
+      "why": "GRV-1, the repair: Tab with the Songs sheet open goes to its name field, so the tree marks that field as active and not a button behind the sheet"
+    },
+    {
+      "states": "p390 focus in the songs sheet",
+      "where": "#song-name|-",
+      "what": "outline-(color|style|width)|picture",
+      "why": "GRV-1, the repair: Tab with the Songs sheet open goes to its first control, the name field, which shows its focus mark. Before, the focus went to a control behind the sheet"
+    }
+  ],
+  "cases": [
+    {
+      "name": "sheet: (Escape|where the focus is.*|Tab from the last control.*|a key behind the open sheet|a take ends while.*)|keys: Tab over the header.*",
+      "why": "GRV-1, the repair, with other steps or another end than on main: Escape closes a sheet, Tab stays in it, a key behind it does nothing, the sheet has a name. The last one is new: a take that ends while the borrow picker is open lies over the picker now (the browser's top layer), where it waited under it before"
+    },
+    {
+      "name": "sheet: .*|hold: a section tile.*|click: .*|take: .*",
+      "lines": "^    (focus|modal|told|behind): .*$",
+      "why": "GRV-1, the five sheets on the library's sheet. Only these lines differ from main: an open sheet has the focus, it is 1 modal dialog, it has a name, and the focus goes back when it closes. Each other line of these blocks is compared"
+    }
+  ]
+}

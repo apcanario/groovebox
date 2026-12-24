@@ -1,3 +1,4 @@
+# Texts of row PF9b of apcanario/portfolio, 24 Dec 2026: Pedro approved `why`, `[role].me`, `[outcome].learned` and the lines named there word for word.
 # Row T3a of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
 # `why` is copied from portfolio/docs/NARRATIVE.md and `[outcome].use` is Pedro's own line: neither is reworded by a chat.
 # The folder as it stood before is docs/archive/2026-12-11-portfolio-before-t3a/.
@@ -10,20 +11,20 @@ why = "There's no good way to jam on an Android phone, and I was tired of scroll
 summary = "A groovebox in my pocket: one tap starts a full groove, in any of 25 vibes, with every sound made in the app."
 status = "building"
 started = 2026-11-22
-updated = 2026-12-11
+updated = 2026-12-24
 
 [links]
 live = "https://apcanario.github.io/groovebox/"
 
 [role]
-me = "Product owner and designer. Every scope decision, every judgement of taste, and the only test that matters: listening on headphones."
-ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one. One thin chat per work package: it reads the rules and the tasks, never the source, launches one agent at a time, runs the scripts and keeps the changelog. The reviewer has not seen the build, so no model marks its own work."
+me = "I spent years writing and producing music, so I know what I want to hear. I decide what comes first and AI builds it, but a new melody only goes in when I've listened to it and picked it."
+ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one. One thin chat per work package: it reads the rules and the tasks, never the source, launches one agent at a time, runs the scripts and keeps the changelog. The reviewer has not seen the build, so no agent marks its own work."
 stack = "TypeScript, Vite, Preact and Tone.js. Vitest, and Python with Playwright, for the checks. GitHub Pages on every push; a Capacitor shell for Android."
 
 [outcome]
 result = "A groovebox in my pocket. One tap starts a full groove. 25 vibes, a Drop, six punch effects, record to MP3, and a proper desk when it's on the tablet."
 use = "I just pick it up when i have time and start messing around with it instead of going on Instagram, sometimes I'll be there for 20 minutes jamming over the same beat and get drawn into the soundscapes that i build from the random foundations"
-learned = "A weakness you can't fix can be designed out of the problem. AI finds its own mistakes when the process makes it look, and asking for that process was my part. No script can listen, so listening sets the pace."
+learned = "Touch on a phone always comes with a bit of delay, which is a problem when you're trying to make music. So the sequencer plays the notes and I steer, and that way the delay doesn't get in the way."
 next = "The listening round on the new melodies: I pick the ones with a theme, and those vibes move to the new lead."
 
 [[stats]]
@@ -32,9 +33,9 @@ label = "features built and deployed in under two days"
 source = "docs/BACKLOG.md, Done: G0 to G5, P1 to P9 and P1b (16 rows); first commit 27910c0 Sun 22 Nov 22:31, P8 closed e6338bd Tue 24 Nov 18:08 (git log at 059fc3b, as portfolio/notes.md records it)"
 
 [[stats]]
-value = "36"
-label = "errors the reviewers caught in the first week"
-source = "verdict lines of docs/reviews/G1.md to T3.md, F0.md to F4.md and bundle-4.md to bundle-11.md, and the review counts in docs/CHANGELOG.md, 22 to 29 Nov 2026 (tallied at 5df76e7, portfolio/notes.md 2026-11-29): 30 row reviews 35 errors, 8 player reviews 1 error. Reviews after 29 Nov are not in this count"
+value = "172"
+label = "chord progressions, picked by feel"
+source = "README.md, Simple chords (P4); 172 files in src/data/progressions/, counted at 762b969 on 24 Dec 2026"
 
 [[stats]]
 value = "25"
@@ -49,12 +50,12 @@ source = "README.md, What it will not do; docs/SPEC.md section 2"
 [[decisions]]
 title = "I steer, it plays."
 key = true
-text = "I didn't fight touch latency. I took it out of the problem: the sequencer plays every note and my hands shape what it plays. Latency stopped mattering, and everything I added afterwards was easier for it."
+text = "I didn't fight touch latency. I took it out of the problem: the sequencer plays every note and my hands shape what it plays. Finger drumming was out of the plan from the first night."
 
 [[decisions]]
 title = "Changes land on the bar."
 key = true
-text = "Queue three changes and they arrive together, in time. I wrote that rule the first night, right after hearing the first sound, and the whole engine is built on it."
+text = "Queue three changes and they arrive together, in time. The rule went into the plan the first night, right after I heard the first sound. Knobs are the exception: they act at once."
 
 [[decisions]]
 title = "No samples."
@@ -68,21 +69,21 @@ text = "It changes what you see, never what you hear. The first minute stays eas
 
 [[changes]]
 title = "I played it, then rewrote the plan."
-text = "Under four hours in, there was a rough build. I played it at two in the morning and wrote down what annoyed me. Samey melodies became five lead styles. Chords that assumed music theory became chords by feel: 172 progressions and no note names. That list replaced the roadmap."
+text = "Under four hours in, there was a rough build. I played it at two in the morning and wrote down what annoyed me. Samey melodies became five lead styles. Chords that assumed music theory became chords by feel: 172 progressions on cards without note names. That list replaced the roadmap."
 
 [[changes]]
 title = "Export records live."
-text = "The first idea, re-rendering a take offline, would have needed about 1.3 GB of memory for an hour of audio. So it records live, encoding while I play, and memory stays flat over a ten-minute take."
+text = "An offline render of a take would have needed about 1.3 GB of memory for an hour of audio. The first plan already had it record live, encoding while I play, and memory stays flat over a ten-minute take."
 
 [[changes]]
 title = "The build ran ahead of my ears."
-text = "Agents can't hear, and in five days they made more sound than I could judge. New melodies now wait on a hidden test page: I hear two versions, eight bars each, and a new one reaches the app only when I pick it."
+text = "The agents built 24 vibes in under two days, more sound than I could judge by ear. New melodies now wait on a hidden test page: I hear two versions, eight bars each, and a new one reaches the app only when I pick it."
 
 [shows]
-strategy = "Designed touch latency out of the problem, and cut the three hardest features before a line was written."
+strategy = "Designed touch latency out of the problem, left finger drumming and screen-off play out of the first plan, and cut samples from the second."
 product = "Shipped a rough build in under four hours, used it, and rewrote the roadmap from my own feedback."
 design = "Four passes on one screen until the music was visible, and rules a script can check: nothing scrolls, text always fits."
-ai = "Three tiers of model by cost and skill, with reviewers that never saw the build finding 36 errors."
+ai = "Three tiers of model by cost and skill, with fresh agents to build and another to review."
 planning = "Two development phases designed in one night, split into work packages a chat runs unattended from two lines."
 delivery = "110 commits and about 24,000 lines of TypeScript, tests included, in under two days; 256 commits in five."
 
@@ -91,8 +92,8 @@ started_as = "A question on a Sunday night"
 first_working = "A sound spike, heard on Pages the first night"
 biggest_cut = "Finger drumming, samples, screen-off play"
 memory = "Spec, backlog, changelog, run model"
-review = "383 findings in 38 reviews in the first week, 36 errors"
-judge = "2189 tests, a smoke in thirteen parts, a screen walk"
+review = "A fresh agent that has not seen the build"
+judge = "2225 tests, a smoke in 29 parts, a screen walk"
 my_test = "By ear"
 
 [cleared]

@@ -19,6 +19,7 @@
  * one voice for as long as it is held (P10 review S8): `holdNotes` starts it, `letGo` ends it with its release.
  */
 import * as Tone from "tone";
+import { hz } from "../engines/pitch.js";
 import { createRng } from "../music/random.ts";
 import { DROP_LAYERS, dropSpread, peakIn, soundingAt, toLetGo, windCap, windSteps, type DropRecipe, type Sounding, type WindBar } from "../music/drop.ts";
 
@@ -46,7 +47,6 @@ interface Entry extends Sounding {
 }
 
 const raw = (): AudioContext => Tone.getContext().rawContext as unknown as AudioContext;
-const hz = (midi: number): number => 440 * Math.pow(2, (midi - 69) / 12);
 
 /** Hold a param where it is at `t` (else now) and clear what is scheduled after. */
 function hold(p: AudioParam, t: number): void {

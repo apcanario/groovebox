@@ -584,6 +584,25 @@ button:disabled {
   justify-content: center;
   z-index: 10;
 }
+/* GRV-1: the shade is a native modal dialog (src/ui/components.tsx, Sheet). These lines take away what the browser gives a
+   dialog, so that it is the shade from before: no edge, no padding, the whole screen, no ground of its own behind it. The
+   sheet itself takes the focus when it opens; it shows no ring, as an empty place of the page shows none. */
+dialog.shade {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+  outline: none;
+  user-select: none;
+}
+dialog.shade::backdrop {
+  background: none;
+}
 .sheet {
   width: 100%;
   max-width: 480px;

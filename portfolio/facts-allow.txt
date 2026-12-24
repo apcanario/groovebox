@@ -1,0 +1,11 @@
+# New lines for portfolio/facts-allow.txt, row PF9b, 24 Dec 2026. Needed when the folder has its ledger; with no ledger the check does not read them.
+# In [outcome].use, Pedro's own words.
+Instagram
+# The first word of a sentence, an ordinary word.
+Samey
+# [shows].delivery, on no page: 24,192 lines at the 110th commit (portfolio/notes.md), rounded.
+about 24,000
+# [method].judge: vitest on the branch of GRV-1, run on 24 Dec 2026: 98 files, 2225 passed (2215 at 762b969, before GRV-1 added its tests).
+2225
+# The day the loop's source was read again.
+24 Dec 2026
