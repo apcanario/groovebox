@@ -3,8 +3,8 @@
 It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026).
 
 ```
-npm run front                      # the check: 97 states and 73 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
-npm run front -- plant             # 42 planted faults: each one must be found (about 30 s)
+npm run front                      # the check: 100 states and 82 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
+npm run front -- plant             # 52 planted faults: each one must be found (about 55 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
 FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule
@@ -21,14 +21,15 @@ FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the not
 | `still.js`, `app.mjs`, `front.mjs` | time held still in the page; the build, the server, the fingers; the commands |
 | `record/` | the answers of the app of `main`: `looks.json.gz`, `behaviour.txt`, `run.txt.gz` |
 
-## The faults that the record names (`fault` in `cases.mjs`); none of the five is repaired
-1. While one finger is down, a second finger on a tab, a chip, a switch, a step or Play does nothing. DROP, the section tiles and the tiles of Play act on each finger.
-2. A finger that slides over the drum steps turns none of them.
-3. The two radios of the mode are two tab stops, and the arrow keys do not choose.
-4. A dial, a fader, a send and the tempo say that they are sliders, and no key reaches or moves them.
-5. The sheet of a section opens by a hold alone: no key opens it.
+## The fault that the record names (`fault` in `cases.mjs`)
+2. A finger that slides over the drum steps turns none of them (item 153: a question for Pedro).
 
-Repaired in GRV-1 (the five sheets on the library's `sheet`), and so no fault any more: Escape did not close a sheet; the focus stayed behind the open sheet, which had no name; Tab left the sheet and walked the page behind it; Enter on a control behind the sheet still acted. The vibe picker is not one of the five: it has its own markup, and these four faults stand there still (no case names them yet).
+Repaired: in GRV-1 Escape, the focus, Tab and the keys behind an open sheet (five sheets); in GRV-2 the same four for the vibe picker and the borrow picker, and
+- 1: a second finger on a button did nothing while the first was down, and two thumbs that overlap lost both taps (`src/ui/tap.ts`);
+- 3: the radios of the mode were two tab stops with no arrows;
+- 4: no key reached or moved a dial, a fader, a send, the tempo or a pad;
+- 5: no key opened the sheet of a section;
+- and what GRV-1 left: a take that ended while the borrow picker was open lay over it.
 
 ## The record and what is meant to differ
 The record is of `main` 52dfc4d (24 Dec 2026, after GRV-1; the blocks of behaviour and the notes were equal to the record before it, byte for byte). `known.json` holds each difference that a later row means: `looks` (a state, a place, a property, a reason; with `only`, the one part of a text that may differ) and `cases` (a case whose block is another one now; with `lines`, only those lines may differ and the rest is compared with `main`). `FRONT_OTHER=1 npm run front` takes the way of another Chromium on purpose. `npm run front -- accept` writes the blocks of those cases new, and no other block. After a row is merged, the next session makes the whole record again from the new `main` and empties `known.json`.

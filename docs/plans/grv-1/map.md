@@ -4,6 +4,11 @@ This map is for the next session, which moves controls of grv to the shared beha
 
 Short paths: `C` = `src/ui/components.tsx`, `A` = `src/ui/App.tsx`, `T/` = `src/ui/tabs/`, `L/` = `ui/lib/` of the toolkit, `I/` = `ui/lib/instruments/`.
 
+**What GRV-2 did (24 Dec 2026).** Steps 1 to 5 and 7 of part 8 are done; the parts below say how it was before.
+- Fault 1: one listener for all buttons (`src/ui/tap.ts`), not a hook on each. Two thumbs that overlap lost the first tap too; that is repaired with it.
+- The XY pad is on `touch-pad`, and a second finger still takes a pad that is held: with `data-controlled` and more than one `finger` element the library says which finger moves, and the app takes the last one. So question 4 of part 9 is gone. Question 6: yes, the `.js` alone works, the `.css` is taken and not loaded.
+- Steps 6 and 8 wait: the library needs options so that a finger feels no difference. They are patches with tests in `docs/plans/grv-2/toolkit/`, tried on a copy of grv: each call of the engine is equal.
+
 ## 1. The rule of grv, and of the library
 
 - grv: a control that is played acts on pointer events, with capture and one pointer id for each finger (SPEC 9.6: "No control cancels another's touch"). A plain button acts on `click`. Three kinds of button also act for a finger that is not the first: `useOtherFingerTap` (C:61) acts on its `pointerup`.

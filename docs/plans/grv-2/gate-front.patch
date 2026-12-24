@@ -1,0 +1,143 @@
+diff --git a/.agent/gate.toml b/.agent/gate.toml
+index 8563222..1d5671c 100644
+--- a/.agent/gate.toml
++++ b/.agent/gate.toml
+@@ -20,7 +20,7 @@ docs = ["**/*.md", "docs/**", "portfolio/**", "store/**", "fastlane/**", "design
+ # with every row step.
+ force = []
+ # A change here runs `npm run check`. The docs named are files that a unit test reads (unit.map).
+-source = ["src/**", "tools/**", "index.html", "public/**", "package.json", "package-lock.json", "requirements.txt",
++source = ["src/**", "tools/**", "tests/**", "index.html", "public/**", "package.json", "package-lock.json", "requirements.txt",
+   "vite.config.ts", "tsconfig.json", "capacitor.config.ts", "android/**", ".github/workflows/apk.yml", ".github/workflows/pages.yml",
+   "docs/SPEC.md", "docs/reviews/melody-table.md", "docs/reviews/M1-before.md", "docs/reviews/F3-before.md",
+   "docs/reviews/F3-after.md", "docs/reviews/F4-after.md"]
+@@ -50,7 +50,8 @@ build = "npx vite build"
+ command = "sh -c 'python3 tools/smoke_group.py dist \"$GROOVEBOX_SMOKE_PART\"'"
+ parts_env = "GROOVEBOX_SMOKE_PART"
+ # The first four are the row steps. tools/test_smoke_parts.py: each part of tools/smoke.py is in exactly one step.
+-parts = ["pages", "play", "sound", "low", "levels", "lab",
++# front is the front end proof (tests/front/), item 150: no part of the smoke, a step of its own beside them.
++parts = ["pages", "play", "sound", "low", "levels", "lab", "front",
+   "clicks", "kick-sweep", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6", "morph-long", "cost"]
+ default = ["play"]
+ default_for = ["src/**"]
+@@ -69,12 +70,18 @@ timeout_minutes = 45
+ "src/music/melodyAudit.ts" = []
+ "src/music/melodyMeasure.ts" = []
+ # what everything is built from
+-"package.json" = ["pages", "play", "sound", "low"]
+-"package-lock.json" = ["pages", "play", "sound", "low"]
+-"vite.config.ts" = ["pages", "play", "sound", "low"]
+-"tsconfig.json" = ["pages", "play", "sound", "low"]
+-"index.html" = ["pages", "play", "sound", "low"]
+-# screens: each file by name, because a file that two lines match runs the steps of both (no `src/ui/**` line)
++"package.json" = ["pages", "play", "sound", "low", "front"]
++"package-lock.json" = ["pages", "play", "sound", "low", "front"]
++"vite.config.ts" = ["pages", "play", "sound", "low", "front"]
++"tsconfig.json" = ["pages", "play", "sound", "low", "front"]
++"index.html" = ["pages", "play", "sound", "low", "front"]
++# screens: each file by name, because a file that two lines match runs the steps of both. The front end proof looks at all of them
++"src/ui/**" = ["front"]
++"src/lib/**" = ["front"]
++"tests/front/**" = ["front"]
++"src/ui/awake.ts" = ["play"]
++"src/ui/file-out.js" = ["play"]
++"src/ui/tap.ts" = ["play"]
+ "src/ui/App.tsx" = ["pages"]
+ "src/ui/background.ts" = ["pages"]
+ "src/ui/components.tsx" = ["pages"]
+@@ -110,9 +117,10 @@ timeout_minutes = 45
+ "src/ui/takeOut.ts" = ["pages"]
+ "src/ui/theme.tsx" = ["pages"]
+ "src/ui/vibes.tsx" = ["play"]
+-"src/style.css" = ["pages"]
+-"src/tokens.css" = ["pages"]
+-"src/assets/**" = ["pages"]
++"src/style.css" = ["pages", "front"]
++"src/tokens.css" = ["pages", "front"]
++"src/assets/**" = ["pages", "front"]
++"src/main.tsx" = ["play", "front"]
+ # sound
+ "src/engine/audio.ts" = ["sound"]
+ "src/engine/fx.ts" = ["sound"]
+@@ -154,12 +162,13 @@ timeout_minutes = 45
+ # Seconds on GitHub, read on 23 Dec 2026 from a run of every test. The job `gate` prints the new ones: "measured, for [split.seconds]".
+ # No unit.shards: `check` is ten programs one after the other, and `pages` takes longer than it.
+ [split.seconds]
+-unit = 207
++unit = 140
+ pages = 312
+ play = 259
+ sound = 161
+ low = 79
+ lab = 57
++front = 100
+ 
+ [quarantine]
+ # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
+diff --git a/package.json b/package.json
+index 7740464..19170c8 100644
+--- a/package.json
++++ b/package.json
+@@ -14,7 +14,7 @@
+     "media:cards": "python3 \"${TOOLKIT:?set it to a clone of apcanario/toolkit}/media/card.py\" --config media.toml",
+     "preview": "vite preview",
+     "tokens": "node tools/tokens.mjs design/tokens.json src/tokens.css --write",
+-    "check": "node tools/tokens.mjs design/tokens.json src/tokens.css && node tests/taken.mjs src/engines src/lib && tsc --noEmit && vitest run && python3 tools/test_smoke_parts.py && python3 tools/test_offline_check.py && python3 tools/test_make_icon.py && python3 tools/test_release_check.py && python3 tools/test_kickcheck.py && python3 tools/test_perform_mm.py && vite build && python3 tools/offline_check.py dist && node tests/front/front.mjs --dist dist",
++    "check": "node tools/tokens.mjs design/tokens.json src/tokens.css && node tests/taken.mjs src/engines src/lib && tsc --noEmit && vitest run && python3 tools/test_smoke_parts.py && python3 tools/test_offline_check.py && python3 tools/test_make_icon.py && python3 tools/test_release_check.py && python3 tools/test_kickcheck.py && python3 tools/test_perform_mm.py && vite build && python3 tools/offline_check.py dist",
+     "smoke": "vite build && python3 tools/smoke.py dist",
+     "test": "vitest run",
+     "front": "node tests/front/front.mjs",
+diff --git a/tools/smoke_group.py b/tools/smoke_group.py
+index 51b0419..38fd9b0 100644
+--- a/tools/smoke_group.py
++++ b/tools/smoke_group.py
+@@ -26,6 +26,8 @@ GROUPS = {
+     # the low end, alone on the machine
+     "low": [["kick", "bass"]],
+ }
++# steps that are no part of tools/smoke.py: a program of its own, on the build
++PROGRAMS = {"front": ["node", "tests/front/front.mjs", "--dist"]}  # the front end proof (tests/front/README.md)
+ PORT = 4180
+ 
+ 
+@@ -34,6 +36,8 @@ def parts_of(name: str) -> list:
+ 
+ 
+ def run(root: str, name: str) -> int:
++    if name in PROGRAMS:
++        return subprocess.run([*PROGRAMS[name], root], cwd=os.path.dirname(HERE)).returncode
+     lanes = GROUPS.get(name, [[name]])
+     said, bad, lock = [], [], threading.Lock()
+ 
+diff --git a/tools/test_smoke_parts.py b/tools/test_smoke_parts.py
+index 9fa47b3..f9b4c39 100644
+--- a/tools/test_smoke_parts.py
++++ b/tools/test_smoke_parts.py
+@@ -246,7 +246,7 @@ class GateSteps(unittest.TestCase):
+         return self.gate.make_plan(self.loaded, [rel])["parts"]
+ 
+     def test_every_part_is_in_one_step(self):
+-        played = [p for step in self.cfg["smoke"]["parts"] for p in self.group.parts_of(step)]
++        played = [p for step in self.cfg["smoke"]["parts"] if step not in self.group.PROGRAMS for p in self.group.parts_of(step)]
+         self.assertEqual(sorted(played), sorted(sp.part_names()))
+ 
+     def test_every_group_is_a_step(self):
+@@ -255,7 +255,7 @@ class GateSteps(unittest.TestCase):
+     def test_one_file_starts_one_row_step(self):
+         rows = set(self.group.GROUPS) | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
+         for f in self.files:
+-            got = self.steps(f)
++            got = [p for p in self.steps(f) if p != "front"]      # the front end proof stands beside the one step
+             self.assertLessEqual(len(got), 1, f"{f} starts {got}")
+             self.assertLessEqual(set(got), rows, f"{f} starts {got}, a part of the night")
+ 
+@@ -274,7 +274,7 @@ class GateSteps(unittest.TestCase):
+ 
+     def test_what_everything_is_built_from_runs_every_row_step(self):
+         for f in ("package.json", "package-lock.json", "vite.config.ts", "tsconfig.json", "index.html"):
+-            self.assertEqual(set(self.steps(f)), set(self.group.GROUPS), f)
++            self.assertEqual(set(self.steps(f)), set(self.group.GROUPS) | set(self.group.PROGRAMS), f)
+ 
+ 
+ class DropGroups(unittest.TestCase):
