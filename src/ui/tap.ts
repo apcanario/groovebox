@@ -71,3 +71,20 @@ export function tapsByAnyFinger(root: Document): () => void {
   });
   return () => off.abort();
 }
+
+/**
+ * No tap is lost after a quick stroke or a swipe (GRV-3). A finger that leaves the glass while it still moves is a throw for
+ * the browser, also where nothing scrolls, and the next tap, on any button, then gives no click. So the page says at each
+ * move that it uses the way of the finger itself. The `ref` of the shell, and of the reach box of the lab.
+ * - From the first px: with two fingers down the browser asks one time, and after a move that is let through it listens no
+ *   more. A finger that trembles still taps: alone on the glass, the browser keeps its first px for itself.
+ * - On the touched element too: a chord change or a second finger can take it out of the page, and its touches go with it.
+ * - Not in the songs list, which scrolls, and not in a text field, where a finger moves the cursor.
+ */
+export const noThrows = (el: HTMLElement | null): void => {
+  el?.addEventListener("touchstart", (e) => e.target?.addEventListener("touchmove", ownWay as EventListener, { passive: false }), { passive: true });
+  el?.addEventListener("touchmove", ownWay, { passive: false });
+};
+const ownWay = (e: TouchEvent): void => {
+  if (e.cancelable && !(e.target as Element).closest(".songlist, input")) e.preventDefault();
+};

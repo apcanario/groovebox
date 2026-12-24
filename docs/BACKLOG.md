@@ -121,22 +121,25 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
+### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S · waits for groovebox: a yes to one line of the check settings, .agent/gate.toml line 83 names src/engines/file-out.js in the place of src/ui/file-out.js)
+
+docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
+
+Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
+
+**Tried on 24 Dec 2026, blocked by one line.** The whole change is in docs/plans/grv-3/file-out.patch, made on main ebc142b (the patch of the toolkit no longer applies after GRV-3). With it: the file has the same bytes as the copy of today, `npm run front` is EQUAL, and the three planted faults of a saved file and a share are found. But `npm run check` is red in tools/test_smoke_parts.py ("gate.toml smoke.map names src/ui/file-out.js: no such file"), and a worker does not change .agent/. In .agent/gate.toml, line 83:
+
+    "src/ui/file-out.js" = ["play"]       becomes       "src/engines/file-out.js" = ["play"]
+
+It weakens nothing: the same smoke step for the same file at its new place. Then: `git apply --index docs/plans/grv-3/file-out.patch`, that line, `npm run check`.
+
 ### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
 
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
 
-The record is of main c40bb4d since GRV-3 (24 Dec 2026). When GRV-3 is merged, it comes again from the new main and known.json is emptied, first of all. The dial, the tempo and the fader have `drawnOn` (src/ui/components.tsx): with the library's dial look if its noThrow() has the repairs of item 156.
-
-### 156-take-drawnon-off-the-pad-and-the-steps-when-the · The library's noThrow in the place of grv's own drawnOn, when it has the three repairs (S · waits for toolkit: LIB-SWIPE is on its main (noThrow() for a part with data-controlled, for an element that leaves the page during the stroke, and with no rule of 5 px))
-
-GRV-3 (24 Dec 2026): noThrow() of toolkit 81103dd leaves three gaps, each measured in grv, each with the next tap lost each time:
-- core.js does not call `sync` for a part with `data-controlled`, so the XY pad and the drum steps had no noThrow() at all.
-- The rule "a finger that goes 5 px or less only trembles" lets the first move through. With two fingers down the browser tells the page of each px, and after one move that is let through each later one has `cancelable: false`: the tap after two fingers, or after one that rested while another one tapped, was lost each time. The same rule missed a stroke that comes back to where it began. With no such rule a finger that trembles still taps (up to 14 px, as on main), because the browser keeps the first px of a finger alone for itself.
-- An element that leaves the page under the finger (a harmony lane at a chord change) takes its touches with it. grv gives each lane the listener.
-
-So grv has its own `drawnOn` in src/ui/components.tsx: preventDefault() on each touchmove, from the first px.
+The record is of main ebc142b, after GRV-3, and known.json is empty (24 Dec 2026). The throw of a stroke is stopped for the whole shell (`noThrows` in src/ui/tap.ts), so the library's dial needs nothing for it.
 
 ## Ready
 
@@ -294,16 +297,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S)
-
-docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
-
-Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
-
-### 157-a-quick-stroke-that-begins-on-a-plain-button-or · A quick stroke that begins on a plain button or on the empty ground takes the next tap away (S)
-
-GRV-3 (24 Dec 2026) repaired this for each place that a finger draws on (drawnOn in src/ui/components.tsx). A swipe that begins on a tab, a section tile, a lane of Play or the ground is still a throw for the browser: the next tap within about a second is lost (3 to 8 of 8 on main with one finger, 8 of 8 with two and five). A tap that slips more than 16 px is such a swipe, so the second try of a person is lost too. The way to try first: drawnOn on the parts of the shell that do not scroll, not on the document, or the lists would wait for the page before they scroll.
-
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
@@ -427,6 +420,16 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
 
 ## Done
+
+### 157-a-quick-stroke-that-begins-on-a-plain-button-or · A quick stroke that begins on a plain button or on the empty ground takes the next tap away (S · closed 2026-12-24)
+
+GRV-3 (24 Dec 2026) repaired this for each place that a finger draws on (drawnOn in src/ui/components.tsx). A swipe that begins on a tab, a section tile, a lane of Play or the ground is still a throw for the browser: the next tap within about a second is lost (3 to 8 of 8 on main with one finger, 8 of 8 with two and five). A tap that slips more than 16 px is such a swipe, so the second try of a person is lost too. The way to try first: drawnOn on the parts of the shell that do not scroll, not on the document, or the lists would wait for the page before they scroll.
+
+Done on 24 Dec 2026 another way: one listener on the shell, `noThrows` in src/ui/tap.ts, which took the place of drawnOn. The fear about the lists was measured: with the music on, the songs list starts to scroll after 105 to 109 ms, on main after 100 to 109, and goes the same way.
+
+### 156-take-drawnon-off-the-pad-and-the-steps-when-the · The library's noThrow in the place of grv's own code (S · closed 2026-12-24)
+
+Closed on 24 Dec 2026 with item 157: `noThrows` on the shell (src/ui/tap.ts) stops the throw for each part, also for the parts of the library with `data-controlled`. So grv does not wait for the repair of noThrow() in the toolkit, and nothing is to be taken out when it comes.
 
 ### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S · closed 2026-12-24)
 

@@ -5,7 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
-import { drawnOn } from "../ui/components.tsx";
+import { noThrows } from "../ui/tap.ts";
 import { SIGNATURE_IDS, STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
 import {
   DEFAULT_ROUND,
@@ -93,6 +93,7 @@ function Viewport() {
 
 function Reach() {
   const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => noThrows(box.current), []);
   const [reach, setReach] = useState({ left: 0, right: 0 });
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
   const side = useRef<"left" | "right" | null>(null);
@@ -118,7 +119,7 @@ function Reach() {
         from the Y700's 189.5 mm long side. Send the viewport line and both reach lines.
       </p>
       <div
-        ref={(el) => drawnOn((box.current = el))}
+        ref={box}
         class="lab-reach-box"
         data-lab-reach
         onPointerDown={(e) => {

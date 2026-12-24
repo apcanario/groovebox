@@ -19,4 +19,4 @@ As it is, the library's dial changes three things under a finger (3 px of dead w
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
 
-The record is of main c40bb4d since GRV-3 (24 Dec 2026). When GRV-3 is merged, it comes again from the new main and known.json is emptied, first of all. The dial, the tempo and the fader have `drawnOn` (src/ui/components.tsx): with the library's dial look if its noThrow() has the repairs of item 156.
+The record is of main ebc142b, after GRV-3, and known.json is empty (24 Dec 2026). The throw of a stroke is stopped for the whole shell (`noThrows` in src/ui/tap.ts), so the library's dial needs nothing for it.

@@ -58,8 +58,11 @@ export const CASES = [
   { name: 'harmony pad: colour stops, follow and latch', screen: 'desk', go: async r => { await play(r); for (const s of ['[data-colour="-1"]', '[data-colour="1"]', '[data-follow=lead]', '[data-latch]']) await r.tap(s); await r.drag('.hlanes', [[0.5, 0.5], [0.5, 0.3]]); await r.up(); await r.wait(2500); } },
   // ---- a quick stroke, then a tap (GRV-3): the browser takes a stroke that ends while it moves for a throw, and the next tap then gives no click ----
   ...[['a dial', 'p390', '.dial', tab('drums')], ['a send', 'p390', '.send', adv, tab('drums')], ['a fader', 'desk', '.ftrack', adv, tab('mix')], ['the tempo', 'p390', '#bpm'], ['an XY pad', 'p390', '.xy', tab('bass')], ['a drum step', 'p390', '[data-el=step]', adv, tab('drums'), page('drums:steps')],
-    ['a drum step of the desk', 'desk', '[data-el=step]', adv, tab('drums')], ['the harmony pad', 'p390', '.hlanes', r => r.tap('#harmony')], ['a punch pad', 'p390', '.punchpad', tab('mix'), page('mix:punch')]]
+    ['a drum step of the desk', 'desk', '[data-el=step]', adv, tab('drums')], ['the harmony pad', 'p390', '.hlanes', r => r.tap('#harmony')], ['a punch pad', 'p390', '.punchpad', tab('mix'), page('mix:punch')],
+    // item 157: where nothing is drawn, a slide is a stroke for the browser too
+    ['a tab', 'p390', '[data-tab=mix]'], ['a section tile', 'p390', strip(1)], ['a lane of Play', 'p390', '[data-lane=drums]'], ['the ground', 'p390', '.wordmark'], ['a tab of the desk', 'desk', '[data-tab=mix]']]
     .map(([what, screen, where, ...there]) => ({ name: `throw: a tap after a quick stroke on ${what}`, screen, go: go(...there, r => r.throws(where, 1), r => r.throws(where, 2), r => r.throws(where, 5), r => r.throws(where, 1, { back: true }), r => r.throws(where, 2, { back: true }), r => r.throws(where, 1, { beside: true })) })),
+  { name: 'throw: a tap after a stroke on a dial that went away under the finger', go: go(tab('drums'), async r => { for (const [from, to] of [['drums', 'play'], ['drums', 'mix']]) { await r.tap(`[data-tab=${from}]`); await r.throws('.dial', 1, { times: 1, rest: a => a.click(`[data-tab=${to}]`) }); } }) },
   { name: 'throw: a tap after a stroke on the harmony pad from a lane that the next chord took away', go: go(r => r.tap('#harmony'), play, r => r.throws('.hlanes', 1, { rest: async a => { for (let i = 0; i < 200 && await a.page.evaluate(() => window.__under.isConnected); i++) await a.run(100); if (await a.page.evaluate(() => window.__under.isConnected)) throw new Error('the lane stays'); } })) },
   // ---- taps ----
   { name: 'tabs: a tap on each, and on the chosen one', go: async r => { for (const t of ['chords', 'drums', 'bass', 'synth', 'layer1', 'layer2', 'mix', 'mix', 'play']) await r.tap(`[data-tab=${t}]`); } },
@@ -159,24 +162,23 @@ async function one(b, url, names, { name, go, fault, screen = 'p390', ...how }) 
     // until a tap is lost. The browser throws in real time, so the clock of the page has no part in it, and each event says its own time: a stroke has the speed of a real one, 3 px in a
     // millisecond, also on a slow machine. rest: what happens while the fingers still rest. back: the stroke goes out and comes back to where it began.
     // beside: a second finger taps next to the finger that rests, before that one strokes. The first px of a stroke are few: with two fingers down the browser tells the page of each px
-    throws: async (where, n, { rest, back, beside } = {}) => {
+    throws: async (where, n, { rest, back, beside, times = 3 } = {}) => {
       const [x, y] = await a.place(where), { width, height } = a.page.viewportSize(), clicks = () => a.page.evaluate(() => window.__clicks);
       const send = (type, points, timestamp) => a.cdp.send('Input.dispatchTouchEvent', { type, timestamp, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
       const way = back ? [[0, 0], [0, -2], [0, -40], [0, -20], [0, -4], [0, 3]] : [0, 1, 4, 9, 20, 40, 70, 110].map(k => [k / 2, -k]);
       const at = k => Array.from({ length: n }, (_, i) => [Math.min(width - 2, x + way[k][0] + (n > 1 ? 14 * (i % 3 - 1) : 0)), Math.max(2, y + way[k][1] + (i > 2 ? 12 : 0))]);
       await a.page.evaluate(() => { if (window.__clicks !== undefined) return; window.__clicks = 0; window.addEventListener('click', e => { if (e.isTrusted) window.__clicks++; }, true); window.addEventListener('touchstart', e => { window.__under = e.target; }, { capture: true, passive: true }); });
       let got = 0, lost = false;
-      while (got < 3 && !lost) {
-        const tab = await a.place('[data-tab].on'), was = await clicks();
-        await send('touchStart', at(0), Date.now() / 1000); if (rest) { await a.run(0); await rest(a); }
+      while (got < times && !lost) {
+                await send('touchStart', at(0), Date.now() / 1000); if (rest) { await a.run(0); await rest(a); }
         if (beside) { const [p] = at(0), q = [p[0] + 14, p[1]]; await send('touchStart', [p, q], Date.now() / 1000); await a.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', timestamp: Date.now() / 1000, touchPoints: [{ x: q[0], y: q[1], id: 1 }] }); }
-        const t = Date.now() / 1000; for (let k = 1; k < way.length; k++) await send('touchMove', at(k), t + k * 0.008);
+        const tab = await a.place('[data-tab].on'), was = await clicks(), t = Date.now() / 1000; for (let k = 1; k < way.length; k++) await send('touchMove', at(k), t + k * 0.008);
         await send('touchEnd', [], t + way.length * 0.008); await send('touchStart', [tab], t + 0.15); await send('touchEnd', [], t + 0.2);
         for (let k = 0; k < 80 && await clicks() === was; k++) await new Promise(r => setTimeout(r, 25));
         if (await clicks() === was) lost = true; else got++;
         await new Promise(r => setTimeout(r, Math.max(0, t * 1000 + 250 - Date.now())));
       }
-      await a.run(300); out.push(`- quick strokes ${back ? 'out and back ' : ''}on ${where} with ${n} finger${n > 1 ? 's' : ''}${beside ? ' that rested while another one tapped beside it' : ''}, a tap after each: ${lost ? `tap ${got + 1} gives no click` : `${got} of 3 give a click`}`, ...(await a.log()).filter(l => l[0] === 'error').map(l => `    error ${l[1]}`)); was = await a.state();
+      await a.run(300); out.push(`- quick strokes ${back ? 'out and back ' : ''}on ${where} with ${n} finger${n > 1 ? 's' : ''}${beside ? ' that rested while another one tapped beside it' : ''}, a tap after each: ${lost ? `tap ${got + 1} gives no click` : `${got} of ${times} give a click`}`, ...(await a.log()).filter(l => l[0] === 'error').map(l => `    error ${l[1]}`)); was = await a.state();
     },
     hold: async (s, ms) => { await a.down(s); await after(`finger down on ${s}`, 0); await after(`held ${ms} ms`, ms); await (ms >= 500 ? a.lift() : a.up()); await after('finger up', 300); },
     key: async (k, ms = 300) => { await a.key(k); await after(`key ${k}`, ms); },
