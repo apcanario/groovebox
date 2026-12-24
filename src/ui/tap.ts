@@ -32,11 +32,12 @@ export function tapsByAnyFinger(root: Document): () => void {
     root.addEventListener(type, fn, { capture: type !== "pointerup", signal: off.signal });
 
   hear("pointerdown", (e) => {
+    const at = e.target as Element;
+    const el = at.closest<HTMLElement>("button") ?? (at.matches(SHADE) ? (at as HTMLElement) : null);
+    if (el) acted.delete(el); // a new press: its click is no echo of the tap before
     if (e.pointerType === "mouse") return;
     touches++;
     presses.delete(e.pointerId);
-    const at = e.target as Element;
-    const el = at.closest<HTMLElement>("button") ?? (at.matches(SHADE) ? (at as HTMLElement) : null);
     // A button is one thing to press: a second finger on the same one is not heard.
     if (!el || [...presses.values()].some((p) => p.el === el)) return;
     presses.set(e.pointerId, { el, x: e.clientX, y: e.clientY, first: e.isPrimary, touch: touches });

@@ -24,7 +24,7 @@ export interface Step {
 interface Stroke {
   shown: string;
   section: number;
-  /** The section had an edit of its own before this finger came. */
+  /** The section had an edit of its own before the fingers that are down now came. */
   edited: boolean;
   wrote: { at: Step; on: boolean }[];
 }
@@ -54,11 +54,17 @@ export function useStepGrid(engine: Engine, section: number, shown: string, at: 
     el.addEventListener("pointerdown", (e) => {
       const { engine: g, section: s } = now.current;
       finger = e.pointerId;
-      strokes.set(finger, { shown: what(), section: s, edited: g.getSong().sections[s]?.drums.grid !== undefined, wrote: [] });
+      const beside = [...strokes.values()].find((o) => o.section === s && o.wrote.length);
+      strokes.set(finger, { shown: what(), section: s, edited: beside ? beside.edited : g.getSong().sections[s]?.drums.grid !== undefined, wrote: [] });
     }, how);
     el.addEventListener("pointermove", (e) => void (finger = e.pointerId), how);
     // On the document: the lift of a mouse can be outside the grid. After the library has heard it.
-    document.addEventListener("pointerup", (e) => void strokes.delete(e.pointerId), { signal: off.signal });
+    document.addEventListener("pointerup", (e) => {
+      const stroke = strokes.get(e.pointerId);
+      strokes.delete(e.pointerId);
+      // What this finger wrote stays, so the section has an edit now, also when the phone takes another finger away.
+      if (stroke?.wrote.length) for (const o of strokes.values()) if (o.section === stroke.section) o.edited = true;
+    }, { signal: off.signal });
     document.addEventListener("pointercancel", (e) => {
       const stroke = strokes.get(e.pointerId);
       strokes.delete(e.pointerId);

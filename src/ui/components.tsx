@@ -251,6 +251,7 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
         if (held.current === finger && !key) held.current = null;
         return;
       }
+      if (key && held.current !== null) return; // the finger has the pad
       if (phase === "down" && !key) held.current = finger;
       if (key || held.current === finger) change.current(at.x, at.y);
     };
@@ -468,6 +469,8 @@ const raised = new WeakSet<HTMLDialogElement>();
 export function Sheet({ children, onClose, cls = "sheet", label, bare }: { children: ComponentChildren; onClose: () => void; cls?: string; label?: string; bare?: boolean }) {
   const ref = useRef<HTMLDialogElement | null>(null);
   const close = useRef(onClose);
+  // A lift that began before the sheet came (a take ends while a finger is on DROP) makes a click on the shade: it is no tap on it.
+  const pressed = useRef(false);
   close.current = onClose;
   // The name of the sheet for a screen reader is its heading, read at each draw (the library writes nothing in a part that the app draws).
   useLayoutEffect(() => {
@@ -518,7 +521,11 @@ export function Sheet({ children, onClose, cls = "sheet", label, bare }: { child
       data-controlled=""
       closedby="none"
       tabIndex={-1}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => (pressed.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && pressed.current) onClose();
+        pressed.current = false;
+      }}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || e.defaultPrevented) return;
         e.preventDefault(); // a browser that does not know closedby would ask a second time, with `cancel`

@@ -91,7 +91,7 @@
       "why": "GRV-2, the repair, with other steps or another end than on main: a second finger acts on each button (fault 1), the radios are one tab stop with arrows (fault 3), dial, fader, send, tempo and pad have keys (fault 4), a key opens the sheet of a section (fault 5), a take waits under the borrow picker"
     },
     {
-      "name": "two fingers: the second one on a dial.*|any finger: (a step|two thumbs).*|keys: the drum steps|steps: (a slide|the phone|the voice|two fingers).*|keys: a dial that rounds.*|sheet: (a take waits under|a take ends while the vibe|the vibe picker with|the borrow picker with).*",
+      "name": "two fingers: the second one on a dial.*|any finger: (a tap with|a step|two thumbs).*|keys: the drum steps|steps: (a slide|the phone|the voice|two fingers).*|keys: an arrow while.*|keys: a dial that rounds.*|sheet: (a take waits under|a take ends while a finger|a take ends while the vibe|the vibe picker with|the borrow picker with).*",
       "why": "GRV-2: new cases, not in the record of main"
     },
     {

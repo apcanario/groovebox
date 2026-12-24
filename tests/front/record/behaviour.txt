@@ -609,6 +609,29 @@
     dials: Bright=15 | Weight=100 | Punch=53 | Level=70
     xy: bass=20 25
 
+## any finger: a tap with a second finger, then at once a tap alone on the same key
+- the audio is started; the time is 10 s
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on #bpm
+- tap [data-toggle=drums] with finger 2
+    10.400 engine toggleInstrument(1, drums)
+    switches: [data-toggle=drums] false "Off"
+- finger 1 up
+- tap [data-toggle=drums]
+    10.550 engine toggleInstrument(1, drums)
+    switches: [data-toggle=drums] true "On"
+    focus: [data-toggle=drums]
+- tap [data-toggle=drums]
+    10.650 engine toggleInstrument(1, drums)
+    switches: [data-toggle=drums] false "Off"
+
 ## two fingers: two dials at the same time
 - tap [data-tab=bass]
     screen: phone
@@ -1519,6 +1542,43 @@
 - the phone takes the touch away
     2.700 engine toggleDrumStep(1, kick, 3)
 
+## steps: the phone takes two fingers away, then one of two after the other has lifted
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- finger 1 down on [data-step="kick:1"] at 0.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 1)
+- to 1.5,0.5
+- finger 2 down on [data-step="kick:5"]
+    2.200 engine toggleDrumStep(1, kick, 5)
+- the phone takes the touch away
+    2.200 engine toggleDrumStep(1, kick, 1)
+    2.200 engine toggleDrumStep(1, kick, 5)
+    2.200 engine revertDrums(1)
+- finger 1 down on [data-step="kick:1"]
+    2.300 engine toggleDrumStep(1, kick, 1)
+- finger 2 down on [data-step="kick:5"]
+    2.300 engine toggleDrumStep(1, kick, 5)
+- finger 1 up
+- the phone takes the touch away
+    2.600 engine toggleDrumStep(1, kick, 5)
+
 ## steps: the voice changes under a finger that slides
 - tap [data-appmode=advanced]
     1.000 stored groovebox.mode advanced
@@ -2232,6 +2292,37 @@
     xy: bass=21 0
 - key ArrowDown
     4.200 engine setParams(bass, {cutoff:0.21,resonance:0})
+
+## keys: an arrow while a finger is on the pad
+- tap [data-tab=bass]
+    screen: phone
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz" (2 gone)
+    chosen: Long notes (0 gone)
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- focus [data-xy=bass] [data-el=x]
+    focus: input.axis
+- finger 1 down on [data-xy=bass] at 0.5,0.5
+    1.400 engine setParams(bass, {cutoff:0.5,resonance:0.5})
+    1.400 engine releaseMacros(bass, cutoff)
+    dials: Bright=62
+    xy: bass=50 50
+- key ArrowRight
+    focus: input.axis (ring)
+- finger 1 to [data-xy=bass] at 0.6,0.5
+    1.700 engine setParams(bass, {cutoff:0.6,resonance:0.5})
+    1.700 engine releaseMacros(bass, cutoff)
+    dials: Bright=77
+    xy: bass=60 50
+- key ArrowRight
+- finger 1 up
+- key ArrowRight
+    2.300 engine setParams(bass, {cutoff:0.61,resonance:0.5})
+    2.300 engine releaseMacros(bass, cutoff)
+    dials: Bright=78
+    xy: bass=61 50
 
 ## keys: a dial that rounds what it is given
 - tap [data-appmode=advanced]
@@ -2956,6 +3047,22 @@
 - key Escape
     sheet: none
     focus: #new-jam (ring)
+    modal: 0
+    told: -
+
+## sheet: a take ends while a finger is on DROP; the lift does not close it, a tap on the shade does
+- finger 1 down on #drop
+- a take is ready
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Take recorded"
+- finger 1 up
+- tap at 195,40
+    sheet: none
+    notes: -
+    focus: nothing
     modal: 0
     told: -
 

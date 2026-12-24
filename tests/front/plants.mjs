@@ -47,6 +47,8 @@ export const PLANTS = [
   { name: 'a touch that the phone takes away leaves its steps', files: edit('src/ui/steps.ts', 'if (!stroke?.wrote.length) return;', 'if (stroke) return; if (!stroke) return;'), feel: ['steps: the phone takes'] },
   { name: 'a slide goes on in the voice that another finger chose', files: edit('src/ui/steps.ts', 'if (stroke && stroke.shown !== what()) return;', ''), feel: ['steps: the voice changes'] },
   { name: 'a step turns two times, by the touch and by the click after it', files: edit('src/lib/instruments/step-grid.js', 'e.timeStamp - last > CLICK', 'true'), feel: ['steps: a tap turns'] },
+  { name: 'a tap alone after a tap by a second finger is lost', files: edit('src/ui/tap.ts', 'if (el) acted.delete(el);', ''), feel: ['any finger: a tap with a second'] },
+  { name: 'a lift that began before the sheet closes it', files: parts('e.target === e.currentTarget && pressed.current', 'e.target === e.currentTarget'), feel: ['sheet: a take ends while a finger'] },
   { name: 'the saved file has another name', files: edit('src/ui/file-out.js', 'a.download = file.name;', "a.download = 'take.mp3';"), feel: ['take: Save MP3'] },
   { name: 'the share has no title', files: app('{ title: take.name }', '{ title: "" }'), feel: ['take: Save MP3'] },
   { name: 'the address of a saved file is kept for 6 s', files: edit('src/ui/file-out.js', 'setTimeout(() => urls.revokeObjectURL(url), keep);', "setTimeout(() => { urls.revokeObjectURL(url); console.error('gone'); }, keep / 10);"), feel: ['take: Save MP3'] },

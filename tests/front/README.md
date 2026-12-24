@@ -3,8 +3,8 @@
 It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026).
 
 ```
-npm run front                      # the check: 100 states and 87 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
-npm run front -- plant             # 56 planted faults: each one must be found (about 55 s)
+npm run front                      # the check: 100 states and 91 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
+npm run front -- plant             # 58 planted faults: each one must be found (about 55 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
 FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule
