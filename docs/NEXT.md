@@ -3,7 +3,7 @@ Ran in: C-cloud, one worker session; one fresh agent played with 1, 2 and 5 fing
 Did: the record part of item 154, item 155 (pull request 23, merged); item 157 with 156 (pull request 24, merged); item 149: file out from the toolkit with the lock.
 Evidence: docs/CHANGELOG.md, 24 Dec 2026; `npm run front`; `npm run front -- plant`; the table in item 155.
 Not verified: a real finger on a phone; the APK; WebKit; the full smoke.
-Concerns: (1) A red `drop-4` by chance is rarer now and not gone. (2) A change of an engine alone runs the front end proof only at night.
+Concerns: (1) A red `drop-4` by chance is rarer now and not gone. (2) A change of an engine alone runs the front end proof only at night; file-out is the exception.
 Rulings: in the changelog entry.
 For Pedro: `python3 .agent/board.py next` shows the rest; first H8, the listen list.
 Where: C-cloud | Model: the one in the item | Other place: none named in this repo
