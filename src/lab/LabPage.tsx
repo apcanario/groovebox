@@ -5,6 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Engine } from "../engine/index.ts";
+import { drawnOn } from "../ui/components.tsx";
 import { SIGNATURE_IDS, STYLES, TOP_ORDER, vibeSong, vibeStart } from "../music/styles.ts";
 import {
   DEFAULT_ROUND,
@@ -117,7 +118,7 @@ function Reach() {
         from the Y700's 189.5 mm long side. Send the viewport line and both reach lines.
       </p>
       <div
-        ref={box}
+        ref={(el) => drawnOn((box.current = el))}
         class="lab-reach-box"
         data-lab-reach
         onPointerDown={(e) => {

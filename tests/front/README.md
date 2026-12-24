@@ -3,8 +3,8 @@
 It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026).
 
 ```
-npm run front                      # the check: 100 states and 91 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
-npm run front -- plant             # 58 planted faults: each one must be found (about 55 s)
+npm run front                      # the check: 100 states and 101 cases against the record (about 90 s on 4 cores, about 135 s where the Chromium is another one than the record's; the gate runs it on a machine of its own, item 150)
+npm run front -- plant             # 67 planted faults: each one must be found (about 90 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
 FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule
@@ -14,7 +14,7 @@ FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the not
 | File | What |
 |---|---|
 | `states.mjs` | each tab, page, sheet and state, on the phone (390 by 844) and on the desk (1280 by 800): the picture, the words, the tree of names, each computed style and box of each element |
-| `cases.mjs` | what a hand does: a tap by any finger, two and five fingers, a hold, a drag on dial, fader, send, pad and lane, "next bar", the keys, each sheet, save and share, a hidden page, a call. After each step: each call of the engine with its values, what is stored, what the phone is asked, the words that changed |
+| `cases.mjs` | what a hand does: a tap by any finger, two and five fingers, a hold, a drag on dial, fader, send, pad and lane, "next bar", a quick stroke and the tap after it, the keys, each sheet, save and share, a hidden page, a call. After each step: each call of the engine with its values, what is stored, what the phone is asked, the words that changed |
 | `run.test.ts` | the notes, times and values of a seeded song in each style, with a fake audio context: 25 vibes, two songs each, and three runs with a hand on them. It is a unit test, so `vitest` runs it |
 | `plants.mjs` | the planted faults |
 | `known.json` | each difference that is meant, with its reason |
@@ -30,10 +30,12 @@ In GRV-1, for the five sheets: Escape did not close a sheet; the focus stayed be
 - 5: no key opened the sheet of a section;
 - and what GRV-1 left: a take that ended while the borrow picker was open lay over it.
 
+Not in the record, and repaired in GRV-3: a quick stroke took the next tap away (the browser takes a stroke that ends while it moves for a throw). The cases `throw: ...` play it with real touch input at the speed of a finger, and the browser alone decides if the tap gives a click. A new control that a finger draws on needs `ref={drawnOn}` (`src/ui/components.tsx`), a case and a plant.
+
 A case with the word `fault` in `cases.mjs` names a fault of today. There is none now.
 
 ## The record and what is meant to differ
-The record is of `main` 52dfc4d (24 Dec 2026, after GRV-1; the blocks of behaviour and the notes were equal to the record before it, byte for byte). `known.json` holds each difference that a later row means: `looks` (a state, a place, a property, a reason; with `only`, the one part of a text that may differ) and `cases` (a case whose block is another one now; with `lines`, only those lines may differ and the rest is compared with `main`). `FRONT_OTHER=1 npm run front` takes the way of another Chromium on purpose. A case that `known.json` names whole (with no `lines`) is not played on the old app there and so is not compared; it is compared where the Chromium is that of the record. Try this way before a push: GitHub takes it. `npm run front -- accept` writes the blocks of those cases new, and no other block. After a row is merged, the next session makes the whole record again from the new `main` and empties `known.json`.
+The record is of `main` c40bb4d (24 Dec 2026, after GRV-2; the blocks of behaviour and the notes were equal to the record before it, byte for byte). `known.json` holds each difference that a later row means: `looks` (a state, a place, a property, a reason; with `only`, the one part of a text that may differ) and `cases` (a case whose block is another one now; with `lines`, only those lines may differ and the rest is compared with `main`). `FRONT_OTHER=1 npm run front` takes the way of another Chromium on purpose. A case that `known.json` names whole (with no `lines`) is not played on the old app there and so is not compared; it is compared where the Chromium is that of the record. Try this way before a push: GitHub takes it. `npm run front -- accept` writes the blocks of those cases new, and no other block. After a row is merged, the next session makes the whole record again from the new `main` and empties `known.json`.
 
 ## What it does not prove
 - **How it sounds.** The audio of the page is the real one of the browser, with our clock under it, so what the page plays is not the sound of the app. The notes are proved in `run.test.ts`, where the audio graph is a stand-in.

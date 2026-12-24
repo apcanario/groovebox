@@ -58,6 +58,16 @@ export const PLANTS = [
   { name: 'a tap on a section does not wait for the bar line', files: app('onTap={() => engine.switchSection(i)}', 'onTap={() => { engine.switchSection(i); engine.switchSection(i); }}'), feel: ['next bar: a section'] },
   { name: 'an error at the start', files: edit('src/main.tsx', 'console.log("release: page ready");', 'console.log("release: page ready"); console.error("x");'), feel: ['tabs: a tap'] },
   { name: 'a file that the page does not find', files: edit('src/main.tsx', 'import "./tokens.css";', 'import "./tokens.css"; void fetch("./assets/none.js").then((r) => { if (!r.ok) console.error("missing file"); });'), feel: ['tabs: a tap'] },
+  // GRV-3: a quick stroke takes the next tap away, one plant for each place that a finger draws on
+  { name: 'a stroke on a dial or on the tempo takes the next tap away', files: parts('    ref: drawnOn,\n', ''), feel: ['throw: a tap after a quick stroke on a dial', 'throw: a tap after a quick stroke on the tempo'] },
+  { name: 'a drawn part lets the first move of a finger through', files: parts('if (e.cancelable) e.preventDefault();', 'const el = e.currentTarget as HTMLElement; if (el.dataset.first) { if (e.cancelable) e.preventDefault(); } else el.dataset.first = "1";'), feel: ['throw: a tap after a quick stroke on an XY pad'] },
+  { name: 'a stroke on a send takes the next tap away', files: parts('      ref={drawnOn}\n      class="send"', '      class="send"'), feel: ['throw: a tap after a quick stroke on a send'] },
+  { name: 'a stroke on a fader takes the next tap away', files: parts('        ref={drawnOn}\n        class="ftrack"', '        class="ftrack"'), feel: ['throw: a tap after a quick stroke on a fader'] },
+  { name: 'a stroke on an XY pad takes the next tap away', files: parts('    drawnOn(el);\n    const heard', '    const heard'), feel: ['throw: a tap after a quick stroke on an XY pad'] },
+  { name: 'a stroke on the drum steps takes the next tap away', files: { 'src/ui/steps.ts': t => t.replace('    drawnOn(el);\n', '').replace('ref: drawnOn, ', '') }, feel: ['throw: a tap after a quick stroke on a drum step'] },
+  { name: 'a stroke on a punch pad takes the next tap away', files: edit('src/ui/punch.tsx', '<div ref={drawnOn} class', '<div class'), feel: ['throw: a tap after a quick stroke on a punch pad'] },
+  { name: 'a stroke on the harmony pad takes the next tap away', files: edit('src/ui/harmony.tsx', 'ref={drawnOn} //', '//'), feel: ['throw: a tap after a quick stroke on the harmony pad'] },
+  { name: 'the harmony pad stops the throw on its box and not on each lane', files: { 'src/ui/harmony.tsx': t => t.replace('ref={drawnOn} //', '//').replace('ref={lanesRef}', 'ref={(el) => drawnOn((lanesRef.current = el))}') }, feel: ['throw: a tap after a stroke on the harmony pad from a lane'] },
   { name: 'the engine does not ask for the screen again when the page comes back', files: edit('src/engines/wake-lock.js', "'visibilitychange'", "'none'"), feel: ['phone: the page is hidden'] },
   // ---- what the ear gets: notes, times, values ----
   { name: 'one constant of the random numbers', files: edit('src/engines/random.js', '0x6D2B79F5', '0x6D2B79F7'), hear: true },

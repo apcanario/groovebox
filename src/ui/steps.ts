@@ -12,6 +12,7 @@
  * - When the voice, the view or the section changes under a finger that is down, its slide ends there.
  */
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { drawnOn } from "./components.tsx";
 import { eighthOn, sectionDrumGrid, type DrumVoice, type Engine } from "../engine/index.ts";
 
 /** One step: a sixteenth, or an eighth (two of them). */
@@ -46,6 +47,7 @@ export function useStepGrid(engine: Engine, section: number, shown: string, at: 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    drawnOn(el);
     const strokes = new Map<number, Stroke>();
     let finger = -1; // whose event it is: the library tells the step in the task of the event
     const off = new AbortController();
@@ -87,5 +89,8 @@ export function useStepGrid(engine: Engine, section: number, shown: string, at: 
   return { ref, "data-part": "step-grid", "data-controlled": "" };
 }
 
-/** What each step button takes. The grid is one tab stop: the library moves it with the arrows. */
-export const stepProps = (first: boolean) => ({ "data-el": "step", tabIndex: first ? 0 : -1 });
+/**
+ * What each step button takes. The grid is one tab stop: the library moves it with the arrows. `ref`: a second finger can
+ * change the view, and the step under the first one goes out of the grid with its touches.
+ */
+export const stepProps = (first: boolean) => ({ ref: drawnOn, "data-el": "step", tabIndex: first ? 0 : -1 });
