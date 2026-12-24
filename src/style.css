@@ -1133,6 +1133,10 @@ dialog.shade.bare {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--gap);
 }
+/* GRV-2: the row of the library's step grid; it has no box of its own. */
+.seqrow {
+  display: contents;
+}
 .drumseq .cell {
   min-height: var(--hit);
   min-width: 0;

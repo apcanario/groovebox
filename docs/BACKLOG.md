@@ -125,23 +125,6 @@ Minutes: 2
 
 docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
 
-### 153-grv-2b-the-drum-steps-on-the-step-grid-the-xy-pa · GRV-2b. The drum steps on the step grid, the XY pad on the touch pad (M · needs Pedro)
-
-The XY pad is done (GRV-2, 24 Dec 2026): it is on the touch pad and a finger feels no difference, also with two fingers.
-
-The drum steps wait for one answer. The step grid of the library turns a step when the finger comes down, and a slide writes each step that it comes to. Today a step turns when the finger goes up, and a slide writes nothing.
-1. Down and slide, as the library does it (recommended): the step comes sooner while you play, and it needs no change of the library. A wrong touch writes at once; a second tap takes it back.
-2. As today: when the finger goes up, no slide. It needs `docs/plans/grv-2/toolkit/step-grid-lift.patch` in the toolkit.
-3. Down, but a slide writes nothing: a small change in the app.
-
-#### For Pedro
-Device: any
-App: a chat on apcanario/groovebox
-Button: write the answer
-Paste: Item 153: 1, 2 or 3
-You see: the next session moves the steps
-Minutes: 1
-
 ### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
 
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
@@ -433,6 +416,12 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
 
 ## Done
+
+### 153-grv-2b-the-drum-steps-on-the-step-grid-the-xy-pa · GRV-2b. The drum steps on the step grid, the XY pad on the touch pad (M · closed 2026-12-24)
+
+The XY pad is done (GRV-2, 24 Dec 2026): it is on the touch pad and a finger feels no difference, also with two fingers.
+
+The drum steps are on the step grid (GRV-2). Pedro, 24 Dec 2026: "On touch, and slide to paint". How a paint by accident is told apart: the head of `src/ui/steps.ts`.
 
 ### 152-grv-2a-faults-1-and-3-to-5-in-grv-and-the-two-pi · GRV-2a. Faults 1 and 3 to 5 in grv, and the two pickers on the sheet (M · closed 2026-12-24)
 

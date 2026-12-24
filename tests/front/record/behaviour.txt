@@ -1425,7 +1425,6 @@
     focus: nothing
 
 ## steps: a finger that slides over the steps
-fault of today: a finger that goes down on one step and slides over others turns none of them: a step acts on a click
 - tap [data-appmode=advanced]
     1.000 stored groovebox.mode advanced
     screen: atplay
@@ -1446,9 +1445,191 @@ fault of today: a finger that goes down on one step and slides over others turns
     pages: drums:steps
     focus: [data-page=drums:steps]
 - finger 1 down on [data-step="kick:1"] at 0.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 1)
 - to 1.5,0.5
 - to 2.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 3)
 - finger 1 up
+
+## steps: a slide from a step that is on takes steps away, goes back, leaves the grid over other keys, and presses none of them
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- finger 1 down on [data-step="kick:0"] at 0.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 0)
+- to 2.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 2)
+- to 0.5,0.5
+- to 0.5,-1.5
+- to 2.5,-1.5
+- finger 1 up
+- finger 1 down on [data-voice=clap] at 0.5,0.5
+- to 0.5,3
+- finger 1 up
+
+## steps: the phone takes the touch away, and what the finger wrote goes with it
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- finger 1 down on [data-step="kick:1"] at 0.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 1)
+- to 2.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 3)
+- the phone takes the touch away
+    2.200 engine toggleDrumStep(1, kick, 3)
+    2.200 engine toggleDrumStep(1, kick, 1)
+    2.200 engine revertDrums(1)
+- tap [data-step="kick:1"]
+    2.300 engine toggleDrumStep(1, kick, 1)
+    focus: [data-step=kick:1]
+- finger 1 down on [data-step="kick:3"]
+    2.700 engine toggleDrumStep(1, kick, 3)
+- the phone takes the touch away
+    2.700 engine toggleDrumStep(1, kick, 3)
+
+## steps: the voice changes under a finger that slides
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- finger 1 down on [data-step="kick:1"] at 0.5,0.5
+    2.200 engine toggleDrumStep(1, kick, 1)
+- to 1.5,0.5
+- tap [data-voice=hat] with finger 2
+    chosen: Hat
+- finger 1 to [data-step="hat:4"] at 0.5,0.5
+- finger 1 up
+- tap [data-step="hat:4"]
+    2.800 engine toggleDrumStep(1, hat, 4)
+    focus: [data-step=hat:4]
+
+## steps: two fingers paint two rows, one on and one off, while it plays
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- finger 1 down on [data-step16="clap:1"]
+    10.400 engine toggleDrumStep(1, clap, 1, true)
+    chosen: (none new) (1 gone)
+- finger 2 down on [data-step16="kick:0"]
+    10.400 engine toggleDrumStep(1, kick, 0, true)
+- finger 1 to [data-step16="clap:3"] at 0.5,0.5
+    10.400 engine toggleDrumStep(1, clap, 2, true)
+    10.400 engine toggleDrumStep(1, clap, 3, true)
+- finger 2 to [data-step16="kick:4"] at 0.5,0.5
+    10.400 engine toggleDrumStep(1, kick, 4, true)
+- finger 1 up
+    bar: 1.2
+    beat: Beat 2 of 4
+- finger 2 to [data-step16="kick:7"] at 0.5,0.5
+- finger 2 up
+- wait 0.7 s
+    bar: 1.4
+    beat: Beat 4 of 4
+
+## keys: the drum steps
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- focus [data-step16="kick:0"]
+    focus: button.cell.on.beat
+- key ArrowRight
+    focus: button.cell (ring)
+- key Space
+    2.100 engine toggleDrumStep(1, kick, 1, true)
+    chosen: (none new) (1 gone)
+    focus: button.cell.on (ring)
+- key Enter
+    2.400 engine toggleDrumStep(1, kick, 1, true)
+    focus: button.cell (ring)
+- key Space
+    2.700 engine toggleDrumStep(1, kick, 1, true)
+    focus: button.cell.on (ring)
+- key Shift+ArrowRight
+    3.000 engine toggleDrumStep(1, kick, 2, true)
+- key ArrowDown
+    focus: button.cell (ring)
+- key ArrowDown
+- key End
+- key Tab
+    focus: [data-dial=drums:clapLevel] (ring)
 
 ## steps: the grid of the desk
 - tap [data-appmode=advanced]

@@ -1,6 +1,14 @@
 {
   "names": {
-    "body/1": ".vibes"
+    "body/1": ".vibes",
+    "#app/0/1/0/3/3/0": "[data-step=\"kick:0\"]",
+    "#app/0/1/0/3/3/1": "[data-step=\"kick:1\"]",
+    "#app/0/1/0/3/3/2": "[data-step=\"kick:2\"]",
+    "#app/0/1/0/3/3/3": "[data-step=\"kick:3\"]",
+    "#app/0/1/0/3/3/4": "[data-step=\"kick:4\"]",
+    "#app/0/1/0/3/3/5": "[data-step=\"kick:5\"]",
+    "#app/0/1/0/3/3/6": "[data-step=\"kick:6\"]",
+    "#app/0/1/0/3/3/7": "[data-step=\"kick:7\"]"
   },
   "looks": [
     {
@@ -69,6 +77,12 @@
       "where": "html|body",
       "what": "touch-action",
       "why": "GRV-2 (spec 9.6): a thumb that slides on a button was a scroll for the browser, which then took every touch away, also that of the other thumb. The page itself scrolls nothing. The list of songs and the lab scroll as before (tried by hand)"
+    },
+    {
+      "states": "p390 advanced drums steps",
+      "where": "new .*",
+      "what": "place",
+      "why": "GRV-2, the drum steps on the library's step grid: a row with no box of its own (display: contents) round the eight steps. The steps have their old names in `names`, so each box and value of them is compared"
     }
   ],
   "cases": [
@@ -77,8 +91,12 @@
       "why": "GRV-2, the repair, with other steps or another end than on main: a second finger acts on each button (fault 1), the radios are one tab stop with arrows (fault 3), dial, fader, send, tempo and pad have keys (fault 4), a key opens the sheet of a section (fault 5), a take waits under the borrow picker"
     },
     {
-      "name": "two fingers: the second one on a dial.*|any finger: (a step|two thumbs).*|keys: a dial that rounds.*|sheet: (a take waits under|a take ends while the vibe|the vibe picker with|the borrow picker with).*",
+      "name": "two fingers: the second one on a dial.*|any finger: (a step|two thumbs).*|keys: the drum steps|steps: (a slide|the phone|the voice|two fingers).*|keys: a dial that rounds.*|sheet: (a take waits under|a take ends while the vibe|the vibe picker with|the borrow picker with).*",
       "why": "GRV-2: new cases, not in the record of main"
+    },
+    {
+      "name": "steps: a finger that slides over the steps",
+      "why": "GRV-2, fault 2: a drum step turns when the finger comes down and a slide paints (Pedro, 24 Dec 2026)"
     },
     {
       "name": "(tempo|dial|fader|send|pad): .*",
