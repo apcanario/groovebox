@@ -51,6 +51,8 @@ WIND_WIDTH_TOL = 0.01
 WIND_NOT_FIRST = 0.15
 # P10b fourth fix: in the wind-down's last bar, at most this share of the drop's extra width (over the section's, at
 # that bar's place in the drop's own width loop) is left on the master (measured 0.0 to 0.1 in drop-5's four vibes).
+# Item 155: the mean of two wind-downs of the vibe, always two. In that bar the extra layers are near silence, so what is
+# read is the width of the section's own notes, and one bar of them jumps (Downtempo's by about 28 points of this share).
 WIND_LAST_SHARE = 0.5
 # The extra layers are silent (dB of energy) once the wind-down has ended.
 LAYERS_GONE_DB = -80.0
@@ -551,6 +553,7 @@ def one_drop(page, v: dict, failures: list, label: str) -> dict | None:
             b = next_bar(page)
             late.append((b, page.evaluate(f"{E}.stereo()")))
             have.add(b % loop)
+    winds["again"] = wind_again(page, length)
     energy = sum(b["energy"] for b in bars) / len(bars)
     width = sum(b["width"] for b in bars) / len(bars)
     # Each drop bar against the section's level; the section's own bars spread round it too (a generative lead or
@@ -632,6 +635,19 @@ def read_wind(page) -> dict:
             "most": page.evaluate(f"{E}.dropInfo().most"), "j": jump_ratio(page)}
 
 
+def wind_again(page, length: int) -> dict:
+    """Item 155: a second drop and its wind-down, for the width of its last bar alone (`width`), and that bar (`bar`)."""
+    page.evaluate(f"{E}.drop()")
+    on = wait_for(page, f"{E}.dropShown().phase === 'on'", 4 * bar_s(page) + 2.0)
+    next_bar(page, 2)  # the impact's bar, and one bar of the drop
+    page.evaluate(f"{E}.drop()")
+    wound = wait_for(page, f"{E}.dropShown().phase === 'wind'", bar_s(page) + 2.0)
+    bar = next_bar(page, length - 1) if length > 1 else page.evaluate(f"{E}.position().bar")
+    page.evaluate(f"{E}.stereo()")
+    next_bar(page)
+    return {"width": page.evaluate(f"{E}.stereo()")["width"], "bar": bar, "ok": on and wound}
+
+
 def drop_loop(w: list) -> tuple:
     """P10b fourth fix: the drop's own width loop from its bars (eight, from the bar after the impact's): the period of
     1, 2 or 4 bars whose bars that far apart differ least (ties to the shorter), each place's mean width, and the
@@ -701,9 +717,16 @@ def judge_wind(r: dict, label: str, failures: list) -> list:
                        f"the drop's {loop}-bar loop rises {rise:.3f} between these places, {credit:.3f} of it allowed)")
     # The wind-down narrows the sound, not only the controls: in its last bar under WIND_LAST_SHARE of the drop's extra
     # width at that place in its loop is left (a wind-down held at full and let go on the end bar line fails here).
-    if not share[n] <= WIND_LAST_SHARE:
-        bad.append(f"the width does not narrow over the wind-down (its last bar {wid[n]:.3f} holds {share[n]:.0%} of the drop's extra width "
-                   f"at that place, {places[(WINDOW + n) % loop]:.3f} over the section's {sec['width']:.3f}; at most {WIND_LAST_SHARE:.0%})")
+    # Item 155: the mean of two wind-downs, each last bar at its own place in the drop's loop.
+    again = w["again"]
+    if not again["ok"]:
+        bad.append("the second drop or its wind-down did not come")
+    place2 = (WINDOW + n + again["bar"] - (w["w0"] + n - 1)) % loop
+    share2 = (again["width"] - sec["width"]) / max(places[place2] - sec["width"], step + WIND_WIDTH_TOL)
+    last = (share[n] + share2) / 2
+    if not last <= WIND_LAST_SHARE:
+        bad.append(f"the width does not narrow over the wind-down (the last bars of two wind-downs, {wid[n]:.3f} and {again['width']:.3f}, hold {share[n]:.0%} and {share2:.0%} "
+                   f"of the drop's extra width at their places, mean {last:.0%}, over the section's {sec['width']:.3f}; at most {WIND_LAST_SHARE:.0%})")
     # P10b review S5: WIDER is the drop's eight-bar threshold; the drop's last bar, one bar, is wider than the section and
     # not narrower than the drop's eight-bar mean by more than the drop's own bar-to-bar stray (the drop's own width, not
     # a narrower bar). One-sided (P10b third fix): the last bar is the drop's ninth, the same place in the loop as its

@@ -1,13 +1,13 @@
-GRV-2 (taps by any finger, keys, the two pickers, the XY pad, the drum steps, options for the toolkit's dial): DONE_WITH_CONCERNS
-Ran in: C-cloud, one worker session; one fresh agent played with two and five fingers
-Did: items 148, 152 and 153. All five faults of the proof are repaired, and the take that lay over the borrow picker. What the library needs for dial, tempo and fader is a patch with tests: `docs/plans/grv-2/toolkit/`. Item 150 is in: the front end proof has a machine of its own. The red `drop-4` of the night of 24 Dec 2026: item 155.
-Evidence: docs/CHANGELOG.md, 24 Dec 2026; `npm run front`; `npm run front -- plant`.
-Not verified: a real finger on a phone; the APK; a real screen reader; WebKit.
-Concerns: (1) with item 150 a change of the engine alone does not run the front end proof before the night. (2) `tests/front/known.json` names each meant difference; after the merge the record comes again from main, as item 148 did. (3) A second finger on the harmony lanes is still not heard, and a page that is hidden keeps the position of the harmony pad until the finger lifts: both as before.
+GRV-3 (a quick stroke takes no tap away; the width check of drop-4; the record again): DONE_WITH_CONCERNS
+Ran in: C-cloud, one worker session; one fresh agent played with 1, 2 and 5 fingers
+Did: the record part of item 154, and item 155. Each place that a finger draws on has `drawnOn` (`src/ui/components.tsx`). The library is of toolkit 81103dd. Item 149 is ready.
+Evidence: docs/CHANGELOG.md, 24 Dec 2026; `npm run front`; `npm run front -- plant`; the table in item 155.
+Not verified: a real finger on a phone; the APK; WebKit; the full smoke.
+Concerns: (1) a stroke that begins on a plain button or on the ground still takes the next tap away: item 157. (2) `drawnOn` is grv's own until the library's noThrow() has three repairs: item 156. (3) A red `drop-4` by chance is rarer now and not gone. (4) After the merge the record comes again from main and `tests/front/known.json` is emptied.
 Rulings: in the changelog entry.
-For Pedro: `python3 .agent/board.py next` shows the rest; first H8, the listen list. Answered on 24 Dec 2026: a tap beside the borrow picker only closes it, and item 150 is in.
+For Pedro: `python3 .agent/board.py next` shows the rest; first H8, the listen list.
 Where: C-cloud | Model: the one in the item | Other place: none named in this repo
 Paste:
   Clone apcanario/groovebox (shallow, push access) and, read only, apcanario/toolkit.
-  Groovebox, GRV-2c (backlog/154). Read docs/plans/grv-2/toolkit/README.md and tests/front/README.md. First the record again from main, known.json empty. If the toolkit's dial has `data-plain` and `data-last`: dial, tempo and fader on it. `npm run front` equal but for what known.json names.
+  Groovebox, item 149: the engine file-out from the toolkit with the lock. The patch and its proof: docs/plans/en5/groovebox.patch of the toolkit. First the record again from main, known.json empty (tests/front/README.md). Then item 154, when its waits_for is true.
 Notes:

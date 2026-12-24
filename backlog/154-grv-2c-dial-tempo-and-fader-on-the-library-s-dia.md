@@ -18,3 +18,5 @@ waits_for: toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
+
+The record is of main c40bb4d since GRV-3 (24 Dec 2026). When GRV-3 is merged, it comes again from the new main and known.json is emptied, first of all. The dial, the tempo and the fader have `drawnOn` (src/ui/components.tsx): with the library's dial look if its noThrow() has the repairs of item 156.

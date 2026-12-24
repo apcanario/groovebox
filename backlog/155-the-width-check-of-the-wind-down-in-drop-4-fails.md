@@ -2,7 +2,7 @@
 id: 155-the-width-check-of-the-wind-down-in-drop-4-fails
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: opus
 done_when: the last bar's width in judge_wind (tools/dropcheck.py) is the mean of two wind-downs of the same vibe, WIND_LAST_SHARE stays 50 %, and a wind-down that is held at full and let go on the end bar line still fails
 claim:
+closed: 2026-12-24
 ---
 
 # The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026)
@@ -23,3 +24,12 @@ The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alo
 **Why.** The check reads the master's width of one bar. In that bar the extra layers are at -48 dB, so what it reads is the width of the section's own notes. A single bar can jump: one of the 15 read 0.114 in the bar before (layers -31.5 dB). In another of the 15 the check beside it failed the same way: "the width after the wind-down is not the section's (two bars 0.087, the section's 0.057 within 0.028)".
 
 **Recommendation.** Do not loosen the limit and do not touch the sound. Read two wind-downs of the vibe and judge their mean; the scatter falls to about 20 points. Until then it is a known flake (docs/RUN.md 3): run the part once more, and a second red is a finding. Lo-fi had the same at 51 % (item 042, C37).
+
+**Done (GRV-3, 24 Dec 2026).** Each vibe has a second drop and wind-down, always, and the check judges the mean share of the two last bars. The limit is still 50 %. Downtempo in a cloud container, the width line alone:
+
+| Sound | One wind-down (the old check) | Two (the new check) |
+|---|---|---|
+| Good, 58 wind-downs in two browsers | red 3 of 58, scatter 32 points, highest 90 % | red 0 of 28 pairs, scatter 23 points, highest 47 %; of all neighbours 1 of 56 |
+| Held at full and let go on the end bar line, 22 wind-downs in two browsers | found 17 of 22 | found 18 of 20 neighbours |
+
+A held wind-down is also found each time by the lines about the level, the spread and the voices. A third browser with the good sound played the same bars as the second one and is not counted. So a red night by chance is rarer and not gone. It costs about 20 s for each vibe, at night.

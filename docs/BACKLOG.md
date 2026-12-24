@@ -127,14 +127,16 @@ As it is, the library's dial changes three things under a finger (3 px of dead w
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
 
-### 156-take-drawnon-off-the-pad-and-the-steps-when-the · The library's noThrow in the place of grv's own drawnOn, when it has the three repairs (S · waits for toolkit: LIB-SWIPE is on its main (noThrow() for a part with data-controlled, for an element that leaves the page during the stroke, and for a stroke that comes back to where it began))
+The record is of main c40bb4d since GRV-3 (24 Dec 2026). When GRV-3 is merged, it comes again from the new main and known.json is emptied, first of all. The dial, the tempo and the fader have `drawnOn` (src/ui/components.tsx): with the library's dial look if its noThrow() has the repairs of item 156.
+
+### 156-take-drawnon-off-the-pad-and-the-steps-when-the · The library's noThrow in the place of grv's own drawnOn, when it has the three repairs (S · waits for toolkit: LIB-SWIPE is on its main (noThrow() for a part with data-controlled, for an element that leaves the page during the stroke, and with no rule of 5 px))
 
 GRV-3 (24 Dec 2026): noThrow() of toolkit 81103dd leaves three gaps, each measured in grv, each with the next tap lost each time:
 - core.js does not call `sync` for a part with `data-controlled`, so the XY pad and the drum steps had no noThrow() at all.
-- A stroke that goes out and comes back within 5 px of its start counted as no stroke.
+- The rule "a finger that goes 5 px or less only trembles" lets the first move through. With two fingers down the browser tells the page of each px, and after one move that is let through each later one has `cancelable: false`: the tap after two fingers, or after one that rested while another one tapped, was lost each time. The same rule missed a stroke that comes back to where it began. With no such rule a finger that trembles still taps (up to 14 px, as on main), because the browser keeps the first px of a finger alone for itself.
 - An element that leaves the page under the finger (a harmony lane at a chord change) takes its touches with it. grv gives each lane the listener.
 
-So grv has its own `drawnOn` in src/ui/components.tsx, which does what noThrow() does without the second gap.
+So grv has its own `drawnOn` in src/ui/components.tsx: preventDefault() on each touchmove, from the first px.
 
 ## Ready
 
@@ -298,17 +300,9 @@ docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs o
 
 Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
 
-### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S)
+### 157-a-quick-stroke-that-begins-on-a-plain-button-or · A quick stroke that begins on a plain button or on the empty ground takes the next tap away (S)
 
-The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alone: "P10b downtempo: the width does not narrow over the wind-down (its last bar 0.126 holds 56% of the drop's extra width at that place; at most 50%)".
-
-**No change moved the sound.** The night before (run 51312489870, bdc7257) was green in the same part. Between the two commits, of what the app is built from, only src/lab/LabPage.tsx and the time limit of the unit tests in vite.config.ts changed. The controls of the wind-down were equal in the two nights: layers 0.4, -2.7, -13.4 dB against 0.5, -2.6, -13.4; spread 0.726, 0.301 against 0.725, 0.300.
-
-**How far it scatters.** 15 drops of Downtempo on main 52dfc4d in a cloud container (three browsers side by side, each Lo-fi first, 24 Dec 2026): none over this limit. The last bar's width was 0.039 to 0.076, the section's 0.057 to 0.062, the drop's 0.102 to 0.107. As a share of the drop's extra width (eight-bar mean, not the place in the loop): -43 % to +36 %, mean -3 %, standard deviation 28 points. So 50 % is about two standard deviations away: a red night now and then is expected. The two nights on GitHub gave about 32 % and 56 %.
-
-**Why.** The check reads the master's width of one bar. In that bar the extra layers are at -48 dB, so what it reads is the width of the section's own notes. A single bar can jump: one of the 15 read 0.114 in the bar before (layers -31.5 dB). In another of the 15 the check beside it failed the same way: "the width after the wind-down is not the section's (two bars 0.087, the section's 0.057 within 0.028)".
-
-**Recommendation.** Do not loosen the limit and do not touch the sound. Read two wind-downs of the vibe and judge their mean; the scatter falls to about 20 points. Until then it is a known flake (docs/RUN.md 3): run the part once more, and a second red is a finding. Lo-fi had the same at 51 % (item 042, C37).
+GRV-3 (24 Dec 2026) repaired this for each place that a finger draws on (drawnOn in src/ui/components.tsx). A swipe that begins on a tab, a section tile, a lane of Play or the ground is still a throw for the browser: the next tap within about a second is lost (3 to 8 of 8 on main with one finger, 8 of 8 with two and five). A tap that slips more than 16 px is such a swipe, so the second try of a person is lost too. The way to try first: drawnOn on the parts of the shell that do not scroll, not on the document, or the lists would wait for the page before they scroll.
 
 ## Inbox
 
@@ -410,7 +404,7 @@ Section: Later
 - **P9 ring Follow, a click on layer1** (N1 close, 30 Nov 2026): failed the N1 close twice (2.5, 3.0, 0.8 times the steady sound's, line 2.5); the check alone on 9c3970b, the commit before N1: 0.94, 0.71, 2.52; 0.93, 0.71, 2.57; pass at 2.00; on HEAD 2.52. About two runs in three at or over the line on the old build too, so it is no longer "one in three": a third failure at a close stops the chat (RUN.md 3). Still undiagnosed: which note of Ring's Follow turn clicks. N2 and N3 closes passed it; the bundle 11e player pass's first run failed it once (0.7, 2.7, 1.0), the next run of the part passed. The W1 close (1 Dec 2026, `7e2832b`, a row that changed no audio code) needed three runs of `effects`: the full smoke failed it (1.0, 1.9, 4.5), the part rerun alone failed it again (3.0, 0.8, 0.6), the third run (the second full smoke, the ledger skipping the 12 green parts) passed. A reduced script that runs only the Follow turn (not the 16 on/off switches and the Mix and Rate turns before it in the part, so weaker evidence than the part) on `2b6c14f`, the commit before W1: 0.67, 0.75, 0.83; 0.71, 0.94, 0.67; 0.71, 0.94, 0.67; none at 2.5. A third failure at a close stops the chat: this close needed three runs, so the next close that fails it stops the chat. The W5 close (2 Dec 2026, `e14a320`, no audio code changed) failed the full smoke (0.8, 0.7, 3.7) and the part rerun (1.0, 2.2, 4.2); paired comparison, three runs each: base `db55d38` 1 of 3 failed (0.8, 0.8, 2.8), HEAD 1 of 3 failed (2.2, 4.3, 0.8); the next run of the part passed, 13 of 13. The F5 close (2 Dec 2026, HEAD ffb003d) failed it once in the full smoke (1.0, 1.9, 4.2); the part rerun passed.
 - **drop-3, twoStep's drop width** 0.256 to 0.292 once at the F3 close, no output kept (C40).
 - **drop-3, the drop's last bar not as wide as the drop** (0.252, C41): a dropped Draw bar line may merge two bars; `judge_wind` now prints it. Put the bar reads on the audio clock, as `wind_controls` does.
-- **drop-4, Lo-fi's wind-down last bar** 51 % against `WIND_LAST_SHARE` 50 % (C37).
+- **drop-4, Lo-fi's wind-down last bar** 51 % against `WIND_LAST_SHARE` 50 % (C37). The check judges two wind-downs since item 155 (24 Dec 2026).
 - **The probe's wind-down click** 3.1x against 2.5 (Minimal techno, rep 1), printed, not counted, not seen again (C36).
 - **drop-6 P10b edm wind-down bar line** (C41): fixed by K1 on the conductor's clock; one green run at the K1 close (18:25Z, 460 s), so a second failure is a finding; the P10b print names a lag.
 - **effects, P9 knob-turn click check** (K1 close, 29 Nov 2026): since the check judges every turn it read 2.52 once against the 2.5 line (one clicking turn the old any-of-three pass could hide); the rerun read 1.38 and the fixer's run 1.19, so about one run in three shows a turn near the line. Not diagnosed: which effect and knob; line 2.5 unchanged. A second failure on it is a finding.
@@ -433,6 +427,27 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
 
 ## Done
+
+### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S · closed 2026-12-24)
+
+The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alone: "P10b downtempo: the width does not narrow over the wind-down (its last bar 0.126 holds 56% of the drop's extra width at that place; at most 50%)".
+
+**No change moved the sound.** The night before (run 51312489870, bdc7257) was green in the same part. Between the two commits, of what the app is built from, only src/lab/LabPage.tsx and the time limit of the unit tests in vite.config.ts changed. The controls of the wind-down were equal in the two nights: layers 0.4, -2.7, -13.4 dB against 0.5, -2.6, -13.4; spread 0.726, 0.301 against 0.725, 0.300.
+
+**How far it scatters.** 15 drops of Downtempo on main 52dfc4d in a cloud container (three browsers side by side, each Lo-fi first, 24 Dec 2026): none over this limit. The last bar's width was 0.039 to 0.076, the section's 0.057 to 0.062, the drop's 0.102 to 0.107. As a share of the drop's extra width (eight-bar mean, not the place in the loop): -43 % to +36 %, mean -3 %, standard deviation 28 points. So 50 % is about two standard deviations away: a red night now and then is expected. The two nights on GitHub gave about 32 % and 56 %.
+
+**Why.** The check reads the master's width of one bar. In that bar the extra layers are at -48 dB, so what it reads is the width of the section's own notes. A single bar can jump: one of the 15 read 0.114 in the bar before (layers -31.5 dB). In another of the 15 the check beside it failed the same way: "the width after the wind-down is not the section's (two bars 0.087, the section's 0.057 within 0.028)".
+
+**Recommendation.** Do not loosen the limit and do not touch the sound. Read two wind-downs of the vibe and judge their mean; the scatter falls to about 20 points. Until then it is a known flake (docs/RUN.md 3): run the part once more, and a second red is a finding. Lo-fi had the same at 51 % (item 042, C37).
+
+**Done (GRV-3, 24 Dec 2026).** Each vibe has a second drop and wind-down, always, and the check judges the mean share of the two last bars. The limit is still 50 %. Downtempo in a cloud container, the width line alone:
+
+| Sound | One wind-down (the old check) | Two (the new check) |
+|---|---|---|
+| Good, 58 wind-downs in two browsers | red 3 of 58, scatter 32 points, highest 90 % | red 0 of 28 pairs, scatter 23 points, highest 47 %; of all neighbours 1 of 56 |
+| Held at full and let go on the end bar line, 22 wind-downs in two browsers | found 17 of 22 | found 18 of 20 neighbours |
+
+A held wind-down is also found each time by the lines about the level, the spread and the voices. A third browser with the good sound played the same bars as the second one and is not counted. So a red night by chance is rarer and not gone. It costs about 20 s for each vibe, at night.
 
 ### 153-grv-2b-the-drum-steps-on-the-step-grid-the-xy-pa · GRV-2b. The drum steps on the step grid, the XY pad on the touch pad (M · closed 2026-12-24)
 
