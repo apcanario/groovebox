@@ -439,6 +439,9 @@ export function Toggle({
  * - The name of the sheet for a screen reader is its heading. `role="dialog"` is written out, though a dialog has it:
  *   tools/lookuse.py finds the open sheet by that attribute.
  */
+/** The sheets that another sheet closes and opens again at once, to keep the order (see Sheet). */
+const raised = new WeakSet<HTMLDialogElement>();
+
 export function Sheet({ children, onClose }: { children: ComponentChildren; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement | null>(null);
   const close = useRef(onClose);
@@ -460,6 +463,7 @@ export function Sheet({ children, onClose }: { children: ComponentChildren; onCl
     // the order of the page, and what had the focus there has it again.
     for (const d of document.querySelectorAll<HTMLDialogElement>("dialog.shade[open]")) {
       if (!(el.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      raised.add(d);
       d.close();
       d.showModal();
       (had && d.contains(had) ? had : d).focus();
@@ -467,9 +471,18 @@ export function Sheet({ children, onClose }: { children: ComponentChildren; onCl
     const wish = (e: Event): void => {
       if (e.target === el && (e as CustomEvent<{ open?: boolean }>).detail?.open === false) close.current();
     };
+    // A browser that does not know `closedby` can close the dialog by itself (a second Escape or back with no tap between):
+    // then the app is told, or the shade would stay on the screen as a plain box with the page in reach behind it.
+    const gone = (e: Event): void => {
+      if (e.target !== el) return;
+      if (raised.delete(el)) return; // closed for a moment by a sheet that opened under it, see above
+      close.current();
+    };
     el.addEventListener("partchange", wish);
+    el.addEventListener("close", gone);
     return () => {
       el.removeEventListener("partchange", wish);
+      el.removeEventListener("close", gone);
       if (el.open) el.close(); // the browser gives the focus back to where it was
     };
   }, []);

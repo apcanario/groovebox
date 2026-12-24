@@ -83,10 +83,11 @@ export const CASES = [
   { name: 'sheet: a key behind the open sheet', screen: 'desk', go: go(songs, r => r.focus('[data-appmode=advanced]'), r => r.key('Enter'), r => r.focus('#play'), r => r.key('Enter')) },
   { name: 'sheet: each of the five, opened and closed by its own button', go: go(songs, r => r.tap('#songs-close'), r => r.hold(strip(0), 600), r => r.tap('#section-close'), r => r.take(), r => r.tap('#take-close'), adv, tab('drums'), page('drums:fx'), r => r.tap('[data-fxpick="drums:0"]'), r => r.first('[data-fxeffect]:not(.on)'), r => r.tap('[data-fxslot="drums:1"]'), r => r.tap('[data-fxpick="drums:1"]'), r => r.at([195, 40])) },
   { name: 'sheet: the drum sound of the desk', screen: 'desk', go: go(adv, tab('drums'), r => r.tap('#drums-sound'), r => r.first('.sheet [data-patch]:not(.on)'), r => r.tap('#sound-close'), r => r.tap('#drums-sound'), r => r.at([640, 20])) },
-  { name: 'sheet: Songs, a new name, a new song, the first one again, delete asked two times', go: go(songs, r => r.type('#song-name', 'Night bus'), r => r.store(), r => r.tap('#song-rename'), songs, r => r.store(), r => r.tap('#song-new'), songs, r => r.store(), r => r.first('[data-song]:not(.on)'), songs, r => r.tap('#song-delete'), r => r.store(), r => r.tap('#song-delete')) },
-  { name: 'sheet: Songs while it plays', go: go(play, songs, r => r.tap('#song-new'), r => r.tap('#songs-close')) },
+  { name: 'sheet: Songs, a new name, a new song, the first one again, delete asked two times', go: go(songs, r => r.type('#song-name', 'Night bus'), r => r.store(), r => r.tap('#song-rename'), songs, r => r.store(), r => r.tap('#song-new'), songs, r => r.store(), r => r.first('[data-song]:not(.on)'), songs, r => r.store(), r => r.tap('#song-delete'), r => r.store(), r => r.tap('#song-delete')) },
+  { name: 'sheet: Songs while it plays', go: go(play, songs, r => r.store(), r => r.tap('#song-new'), r => r.store(), r => r.tap('#songs-close')) },
   { name: 'sheet: a section, a new name, copy, add, delete, edit without playing', go: go(adv, r => r.hold(strip(0), 600), r => r.type('#section-name', 'Lift'), r => r.tap('#section-rename'), r => r.hold(strip(0), 600), r => r.tap('#section-delete'), r => r.hold(strip(0), 600), r => r.tap('#section-copy'), r => r.hold(strip(2), 600), r => r.tap('#section-add'), r => r.hold(strip(0), 600), r => r.tap('#section-edit'), r => r.hold(strip(0), 600), r => r.tap('#section-edit')) },
   { name: 'sheet: the vibes, a vibe, Surprise me, the shade', go: go(r => r.sound(), r => r.tap('#new-jam'), r => r.store(), r => r.first('.vpick [data-vibe]:not(.on)'), r => r.tap('#vibe-open'), r => r.store(), r => r.tap('#vibe-surprise'), r => r.tap('#vibe-open'), r => r.at([195, 20])) },
+  { name: 'sheet: a take ends while the borrow picker is open', go: go(tab('chords'), r => r.tap('#chord-vibe'), r => r.take(), r => r.key('Escape'), r => r.key('Escape')) },
   // ---- file out ----
   { name: 'take: Save MP3, Share, Close', go: go(r => r.take(), r => r.tap('#take-save'), r => r.store(), r => r.tap('#take-share'), r => r.tap('#take-close'), r => r.wait(61000)) },
   { name: 'take: a phone that cannot share, and a share that the person leaves', go: go(r => r.eval('window.__shareRefused = true'), r => r.take(), r => r.store(), r => r.tap('#take-share'), r => r.tap('#take-close'), r => r.eval('window.__noShare = true'), r => r.take(), r => r.tap('#take-share'), r => r.tap('#take-save')) },
@@ -107,9 +108,12 @@ async function one(b, url, names, { name, go, fault, screen = 'p390', ...how }) 
   out.push(...a.loaded.filter(l => l[0] === 'error').map(l => `    error at the start: ${l[1]}`));
   const at = ms => (ms / 1000).toFixed(3), still = a.still;
   let calm = false;
-  const after = async (text, ms, { times = true } = {}) => {
+  const after = async (text, ms, { times: timed = true } = {}) => {
+    let times = timed;
     if (ms) await a.run(ms);
-    if (calm) { calm = false; await a.calm(); }
+    // A step that waits for the store. The app asks the store in an effect, which comes with a frame: so the time of the step goes
+    // on first, then the wait. The store answers in real time, so the lines of this step have no time.
+    if (calm) { calm = false; times = false; await a.calm(); }
     out.push(`- ${text}`);
     for (const [kind, what, t] of await a.log()) out.push(times ? `    ${at(t)} ${kind} ${what}` : `    ${kind} ${what}`);
     const now = await a.state();
@@ -117,6 +121,8 @@ async function one(b, url, names, { name, go, fault, screen = 'p390', ...how }) 
       if (LISTS.includes(k) && v !== '-' && was[k] && was[k] !== '-') { const old = was[k].split(' | '), come = v.split(' | ').filter(x => !old.includes(x)), gone = old.filter(x => !v.split(' | ').includes(x)).length; out.push(`    ${k}: ${come.join(' | ') || '(none new)'}${gone !== come.length ? ` (${gone} gone)` : ''}`); }
       else out.push(`    ${k}: ${v}`);
     }
+    for (const k of Object.keys(was)) if (!(k in now)) out.push(`    ${k}: -`);
+    for (const k of Object.keys(was)) if (!(k in now)) out.push(`    ${k}: -`);
     was = now;
   };
   const r = {

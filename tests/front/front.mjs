@@ -20,8 +20,9 @@ const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); retu
 const only = opt('--only')?.split(','), screens = opt('--screens')?.split(','), shots = opt('--shots'), dist = opt('--dist'), [command = 'check', from] = args;
 const LOOKS = join(HERE, 'record/looks.json.gz'), WORDS = join(HERE, 'record/behaviour.txt'), WORKERS = Math.max(2, availableParallelism());
 const known = JSON.parse(readFileSync(join(HERE, 'known.json'), 'utf8')); // cases: [{ name, why }], the cases whose block is meant to be another one than that of the record's commit; { names: { old: selector }, looks: [{ states, where, what, why }] }, each a whole regular expression
-const RULES = known.looks.map(r => { if (Object.keys(r).sort().join() !== 'states,what,where,why' || Object.values(r).some(v => typeof v !== 'string' || !v)) throw new Error(`known.json: a rule needs states, where, what and why: ${JSON.stringify(r)}`);
-  const [s, w, x] = [r.states, r.where, r.what].map(v => new RegExp(`^(?:${v})$`)); return (id, k, p) => s.test(id) && w.test(k) && x.test(p); });
+// a rule with `only` (a regular expression) lets a text differ only inside what it matches: the rest must be equal
+const RULES = known.looks.map(r => { const { only, ...rest } = r; if (Object.keys(rest).sort().join() !== 'states,what,where,why' || Object.values(r).some(v => typeof v !== 'string' || !v)) throw new Error(`known.json: a rule needs states, where, what and why: ${JSON.stringify(r)}`);
+  const [s, w, x] = [r.states, r.where, r.what].map(v => new RegExp(`^(?:${v})$`)), cut = only && new RegExp(only, 'g'); return (id, k, p, a, b) => s.test(id) && w.test(k) && x.test(p) && (!cut || a === undefined || String(a).replace(cut, '') === String(b).replace(cut, '')); });
 const NEAR = 2; // of 255: other rounding when a layer is put together in another order. Nobody sees it
 const sha = b => createHash('sha256').update(b).digest('hex').slice(0, 16), wanted = n => !only || only.some(o => n.startsWith(o));
 // The pixels of a PNG of the browser (8 bits, RGB or RGBA), without the alpha: the same picture can come as the one or the other.
@@ -85,7 +86,7 @@ function differ(was, now) {
       if (a[k].style !== b[k].style) for (const p of new Set([...Object.keys(a[k].style), ...Object.keys(b[k].style)])) if (a[k].style[p] !== b[k].style[p]) out.push([id, k, p, a[k].style[p] ?? 'none', b[k].style[p] ?? 'none']);
     }
   }
-  return out.filter(([id, k, p]) => !RULES.some(r => r(id, k, p)));
+  return out.filter(([id, k, p, a, b]) => !RULES.some(r => r(id, k, p, a, b)));
 }
 // the first place where two long texts part
 const part = (a, b) => { a = String(a); b = String(b); if (a.length < 70 && b.length < 70) return [a, b]; let i = 0; while (i < a.length && a[i] === b[i]) i++; const from = Math.max(0, i - 20); return [`…${a.slice(from, i + 40)}`, `…${b.slice(from, i + 40)}`]; };
@@ -99,8 +100,12 @@ function lines(was, now, room = 80) {
     out.push(`  ${k}`, ...(gone.length + come.length ? [...gone.map(l => `  was ${l}`), ...come.map(l => `  now ${l}`)] : ['  the same lines in another order'])); }
   return out.length > room ? [`  ${names.length} cases: ${names.map(k => k.slice(3)).join(' | ')}`, ...out.slice(0, room), `  and ${out.length - room} lines more`] : out;
 }
-const MEANT = (known.cases ?? []).map(c => { if (!c.name || !c.why) throw new Error('known.json: a case needs name and why'); return new RegExp(`^(?:${c.name})$`); }), meant = block => MEANT.some(r => r.test(block.split('\n')[0].slice(3)));
-const unmeant = text => text.split(/\n(?=## )/).filter(c => !meant(c)).join('\n');
+// known.json, cases: { name, why } is a whole block that is meant to be another one than on the record's commit; with `lines`
+// (a regular expression) only the lines that it matches may differ, and the rest of the block is compared. The first rule that fits a case counts.
+const MEANT = (known.cases ?? []).map(c => { if (!c.name || !c.why) throw new Error('known.json: a case needs name and why'); return { name: new RegExp(`^(?:${c.name})$`), lines: c.lines && new RegExp(c.lines, 'gm') }; });
+const rule = block => MEANT.find(r => r.name.test(block.split('\n')[0].slice(3))), meant = block => !!rule(block);
+// for a comparison with the app of the record's commit: what is meant to differ is taken out of both
+const unmeant = text => text.split(/\n(?=## )/).map(c => { const r = rule(c); return !r ? c : r.lines ? c.replace(r.lines, '').replace(/\n+/g, '\n') : ''; }).filter(Boolean).join('\n');
 const pick = (text, names) => (names ? text.split(/\n(?=## )/).filter(c => names.some(n => c.startsWith(`## ${n}`))).join('\n') : text);
 
 // ---- the commands ----
@@ -141,7 +146,8 @@ try {
     console.log(`${n} found, ${bad} not found; ${secs()} s`);
   } else if (command === 'accept') {
     // The blocks of the cases that known.json names as meant are written new, from the app as it is here. No other block is touched.
-    const s = await site(from), now = blocks(await said(s.url)), was = blocks(readFileSync(WORDS, 'utf8')), done = []; s.close();
+    const s = await site(from), first = await said(s.url), again = await said(s.url), now = blocks(first), was = blocks(readFileSync(WORDS, 'utf8')), done = []; s.close();
+    if (first !== again) throw new Error(`two runs differ, nothing is written\n${lines(first, again).join('\n')}`);
     for (const [head, block] of Object.entries(now)) if (meant(block) && was[head] !== block) { was[head] = block; done.push(head.slice(3)); }
     for (const head of Object.keys(was)) if (!now[head] && meant(was[head])) { delete was[head]; done.push(`gone: ${head.slice(3)}`); }
     writeFileSync(WORDS, Object.keys(now).filter(h => was[h]).map(h => was[h]).join('\n\n') + '\n'); console.log(`${done.length} blocks written new:\n  ${done.join('\n  ')}`);
@@ -149,7 +155,8 @@ try {
     const s = await site(from), rec = unpack(readFileSync(LOOKS)), { app } = rec, small = process.env.GATE_TIER === 'small';
     // Another version of Chromium says a style in other words and draws other edge pixels. Then the record is no measure: the app of
     // the record, from its commit, is built here and looked at with this browser, and that is compared.
-    const same = rec.chromium === b.version(), o = same ? null : await site(`git:${app}`), was = same ? rec.was : await looks(o.url, jobs, b, small);
+    const same = rec.chromium === b.version() && !process.env.FRONT_OTHER, // FRONT_OTHER=1: take the way of another Chromium, to try it
+       o = same ? null : await site(`git:${app}`), was = same ? rec.was : await looks(o.url, jobs, b, small);
     if (!same) console.log(`the record is of Chromium ${rec.chromium}, this is ${b.version()}: the app of ${app.slice(0, 7)} is built and looked at here, ${secs()} s`);
     const got = await looks(s.url, jobs, b, small, shots, was), d = differ(was, got), t = secs();
     if (d.length) fail(`${new Set(d.map(x => x[0])).size} of ${jobs.length} states, ${d.length} values\n${tell(d)}`);

@@ -1429,19 +1429,19 @@ fault of today: a finger that goes down on one step and slides over others turns
 
 ## vibes: the dice, next and previous, with no sound
 - tap #vibe-dice
-    1.000 stored groovebox.vibeBag 227 characters
-    1.000 engine loadSong(a song, 1)
+    stored groovebox.vibeBag 227 characters
+    engine loadSong(a song, 1)
     bpm: 176
     switches: #morph false "MorphOff"
     dials: Tempo, drag up or down=176
     focus: #vibe-dice
 - tap #vibe-next
-    1.400 engine loadSong(a song, 1)
+    engine loadSong(a song, 1)
     bpm: 131
     dials: Tempo, drag up or down=131
     focus: #vibe-next
 - tap #vibe-prev
-    1.800 engine loadSong(a song, 1)
+    engine loadSong(a song, 1)
     bpm: 174
     dials: Tempo, drag up or down=174
     focus: #vibe-prev
@@ -1977,7 +1977,7 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     told: dialog named "Songs"
 - write "Night bus" in #song-name
 - tap #song-rename
-    1.400 engine renameSong(Night bus)
+    engine renameSong(Night bus)
     sheet: none
     focus: #songs-open
     modal: 0
@@ -1989,7 +1989,7 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     modal: 1
     told: dialog named "Songs"
 - tap #song-new
-    2.200 engine loadSong(a song)
+    engine loadSong(a song)
     bpm: 122
     switches: #morph false "MorphOff"
     chosen: (none new) (1 gone)
@@ -2005,7 +2005,7 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     modal: 1
     told: dialog named "Songs"
 - tap the first [data-song]:not(.on): [data-song=smjve7qew1]
-    3.000 engine loadSong(a song)
+    engine loadSong(a song)
     bpm: 125
     switches: #morph true "MorphOn"
     chosen: (none new) (1 gone)
@@ -2024,7 +2024,7 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     notes: Deletes “Night bus” and its last take's log. The MP3s you saved stay.
     focus: #song-delete
 - tap #song-delete
-    4.200 engine loadSong(a song)
+    engine loadSong(a song)
     bpm: 122
     switches: #morph false "MorphOff"
     chosen: (none new) (1 gone)
@@ -2176,11 +2176,11 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     behind: the focus is behind the open sheet
     told: dialog named "Pick a vibe"
 - tap the first .vpick [data-vibe]:not(.on): [data-vibe=deepTechno]
-    10.400 engine loadSong(a song, 1)
-    10.400 engine play()
-    10.400 engine wake()
-    10.400 audio resume
-    10.561 wake on
+    engine loadSong(a song, 1)
+    engine play()
+    engine wake()
+    audio resume
+    wake on
     play: Stop
     bar: 1.1
     bpm: 126
@@ -2200,8 +2200,8 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     behind: the focus is behind the open sheet
     told: dialog named "Pick a vibe"
 - tap #vibe-surprise
-    11.200 stored groovebox.vibeBag 227 characters
-    11.200 engine play()
+    stored groovebox.vibeBag 227 characters
+    engine play()
     bar: 1.3
     beat: Beat 3 of 4
     sheet: none
@@ -2219,6 +2219,32 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     focus: nothing
     behind: no
 
+## sheet: a take ends while the borrow picker is open
+- tap [data-tab=chords]
+    screen: phone
+    tab: chords
+    switches: -
+    chosen: Tense (0 gone)
+    focus: [data-tab=chords]
+- tap #chord-vibe
+    picker: Borrow a vibe's chords
+    focus: #chord-vibe
+- a take is ready
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Take recorded"
+- key Escape
+    sheet: none
+    notes: -
+    focus: #chord-vibe (ring)
+    modal: 0
+    told: -
+- key Escape
+    picker: -
+    picker: -
+
 ## take: Save MP3, Share, Close
 - a take is ready
     sheet: Take recorded
@@ -2231,7 +2257,7 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     notes: Saved to Downloads. (0 gone)
     focus: #take-save
 - tap #take-share
-    1.700 share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
+    share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
     focus: #take-share
 - tap #take-close
     sheet: none
@@ -2250,7 +2276,7 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
     modal: 1
     told: dialog named "Take recorded"
 - tap #take-share
-    1.400 share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
+    share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
     focus: #take-share
 - tap #take-close
     sheet: none

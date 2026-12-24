@@ -3,7 +3,7 @@
 It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026), from `main` 762b969, before any change of the app.
 
 ```
-npm run front                      # the check: 97 states and 72 cases against the record (about 70 s on 4 cores; `npm run check` ends with it)
+npm run front                      # the check: 97 states and 73 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
 npm run front -- plant             # 42 planted faults: each one must be found (about 30 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
@@ -31,10 +31,11 @@ FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the not
 Repaired in GRV-1 (the five sheets on the library's `sheet`), and so no fault any more: Escape did not close a sheet; the focus stayed behind the open sheet, which had no name; Tab left the sheet and walked the page behind it; Enter on a control behind the sheet still acted. The vibe picker is not one of the five: it has its own markup, and these four faults stand there still (no case names them yet).
 
 ## The record and what is meant to differ
-The record is of `main` 762b969. `known.json` holds each difference that GRV-1 meant: `looks` (a place, a property, a reason) and `cases` (the cases whose block is another one now). `npm run front -- accept` writes the blocks of those cases new, and no other block. After the merge of GRV-1 the next session makes the whole record again from the new `main` and empties `known.json`.
+The record is of `main` 762b969. `known.json` holds each difference that GRV-1 meant: `looks` (a state, a place, a property, a reason; with `only`, the one part of a text that may differ) and `cases` (a case whose block is another one now; with `lines`, only those lines may differ and the rest is compared with `main`). `FRONT_OTHER=1 npm run front` takes the way of another Chromium on purpose. `npm run front -- accept` writes the blocks of those cases new, and no other block. After the merge of GRV-1 the next session makes the whole record again from the new `main` and empties `known.json`.
 
 ## What it does not prove
 - **How it sounds.** The audio of the page is the real one of the browser, with our clock under it, so what the page plays is not the sound of the app. The notes are proved in `run.test.ts`, where the audio graph is a stand-in.
 - **The lift after a long press.** A phone makes no click when a finger lifts after a hold. The browser of the proof makes one, so the proof takes that click away. What the phone does there is not measured.
 - **Another browser.** Chromium alone. On another version of Chromium than that of the record, the check builds the app of the record's commit and compares with that.
+- **A real download.** The click of the download link is written down and not made. Chromium was tried by hand on 24 Dec 2026: the file comes, also from the open sheet. Safari and Firefox were not tried.
 - **A take.** A real take has the length of real time: the sheet is shown with a take of fixed size, and the MP3 worker does not run here.

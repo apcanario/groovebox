@@ -79,6 +79,10 @@ const OPS = `(() => { const e = window.__groovebox, say = window.__still.say, nu
   for (const k of ['play', 'stop', 'record', 'setParam', 'setParams', 'setMix', 'switchSection', 'toggleInstrument', 'toggleInstrumentInPlaying', 'setKeyMood', 'setChords', 'setProgression', 'setDrumPreset', 'toggleDrumStep', 'revertDrums', 'setBassRhythm', 'setSynthRhythm', 'setLayerMode', 'setArp', 'setPad', 'setDrone', 'setGen', 'newSeed', 'prevSeed', 'setSwing', 'setMacro', 'releaseMacros', 'setFx', 'renameSection', 'addSection', 'copySection', 'deleteSection', 'drop', 'setDrop', 'setMorph', 'punch', 'harmony', 'setColour', 'renameSong', 'loadSong', 'init', 'sleep', 'wake', 'setPatch', 'applyPatch']) {
     const real = e[k]; if (typeof real !== 'function') continue;
     e[k] = function (...a) { say('engine', k + '(' + a.map(x => (x && typeof x === 'object' && 'sections' in x ? 'a song' : short(x))).join(', ') + ')'); return real.apply(this, a); }; }
+  // the song store of the app: how many of its calls have not answered yet (calm() of app.mjs waits for them)
+  const k = window.__keeper; window.__keeping = 0;
+  for (const name of ['open', 'create', 'remove', 'flush', 'list']) { const real = k?.[name]; if (typeof real !== 'function') continue;
+    k[name] = function (...a) { const out = real.apply(this, a); if (typeof out?.then === 'function') { window.__keeping++; const end = () => { window.__keeping--; }; out.then(end, end); } return out; }; }
   const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'bpm');
   if (d?.set) Object.defineProperty(e, 'bpm', { get() { return d.get.call(this); }, set(v) { say('engine', 'bpm = ' + v); d.set.call(this, v); }, configurable: true });
 })()`;
@@ -125,11 +129,11 @@ export async function open(b, url, screen, { stored, low, media, script, names =
       for (let i = 0; i < 600 && !await page.evaluate(() => window.__ready); i++) { await still('settle', 15); await run(20); }
       if (!await page.evaluate(() => window.__ready)) throw new Error('the audio does not start');
       await still('to', 10000); await run(0); await app.settle(); await app.log(); },
-    // The store of the browser answers in real time, in more than one step. calm: wait until none of its transactions is open and
-    // what the page says of itself has stood still, eight times in a row, 25 real ms apart (the time of the page stands all the while).
+    // The store of the browser answers in real time, in more than one step. calm: wait until none of its transactions is open, no call of the app's song store waits for its answer, and
+    // what the page says of itself has stood still, sixteen times in a row, 25 real ms apart (the time of the page stands all the while).
     calm: async () => { let was = '', same = 0;
-      for (let i = 0; i < 400 && same < 8; i++) { await still('settle', 25); await run(0); const now = JSON.stringify([await still('busy'), await still('state')]); same = now === was && now.startsWith('[0,') ? same + 1 : 0; was = now; }
-      if (same < 8) throw new Error('the store of the browser does not come to rest');
+      for (let i = 0; i < 400 && same < 16; i++) { await still('settle', 25); await run(0); const now = JSON.stringify([await still('busy') + await page.evaluate(() => window.__keeping ?? 0), await still('state')]); same = now === was && now.startsWith('[0,') ? same + 1 : 0; was = now; }
+      if (same < 16) throw new Error('the store of the browser does not come to rest');
       await arrived(); },
     listed: () => app.calm(),
     look: () => still('look'), state: () => still('state'), text: () => still('text'),
