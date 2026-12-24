@@ -32,7 +32,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dropcheck import LOUD_DB, judge, judge_wind, one_drop  # noqa: E402
+from dropcheck import LOUD_DB, judge, judge_wind, song_landed, one_drop  # noqa: E402
 from shots import BAG_SEED  # noqa: E402  (S2 review S1: the scripts' switch, the seeded launch)
 
 PORT = 4183
@@ -435,7 +435,7 @@ def probe(app: App) -> list:
                     if g and isinstance(g.get("seed"), int):
                         g["seed"] += rep * SEED_STEP
             page.evaluate(f"(a) => {E}.loadAtBar(a[0], a[1])", [song, v["start"]])
-            if not wait_for(page, f"{E}.getSong().style === {vid!r}", 10.0):
+            if not song_landed(page, vid):
                 failures.append(f"probe {vid} rep {rep}: did not load")
                 continue
             page.evaluate(f"{E}.setDrop({{build: 2}})")

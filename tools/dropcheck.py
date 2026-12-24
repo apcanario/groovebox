@@ -67,6 +67,12 @@ def wait_for(page, expr: str, timeout: float) -> bool:
     return False
 
 
+def song_landed(page, style: str) -> bool:
+    """Wait until the song that `loadAtBar` queued plays. Item 006: its style alone does not say so, for the song before
+    can have the same one; what is set then goes to the old song and is lost on the bar line."""
+    return wait_for(page, f"!{E}.pendingLoad() && {E}.getSong().style === {style!r}", 10.0)
+
+
 def bar_s(page) -> float:
     return 240.0 / page.evaluate(f"{E}.bpm")
 
@@ -110,7 +116,7 @@ def walk_drop(page, failures: list, vibe_song: str = "deepHouse") -> None:
     # At the smallest phone (spec 8.6), where the button's words, countdown and segments have least room.
     page.set_viewport_size({"width": 360, "height": 640})
     page.evaluate(f"(id) => {E}.loadAtBar(window.__vibeSong(id), 1)", vibe_song)
-    wait_for(page, f"{E}.getSong().style === {vibe_song!r}", 10.0)
+    song_landed(page, vibe_song)
     if not page.evaluate(f"{E}.playing"):
         page.click("#play")
     page.click('[data-appmode="simple"]')
@@ -463,8 +469,11 @@ def one_drop(page, v: dict, failures: list, label: str) -> dict | None:
     song_before = doc(page)
     moves.append(morph_last(page))
     page.evaluate(f"{E}.drop()")
-    # The build (two bars from the next bar line) and its cliffhanger, then the impact's bar: read separately.
-    wait_for(page, f"{E}.dropShown().phase === 'on'", 4 * bar_s(page) + 2.0)
+    # The build (from the next bar line) and its cliffhanger, then the impact's bar: read separately. Item 006: the limit
+    # goes with the build's own length. With a limit of 4 bars + 2 s a 4-bar build ended 0.03 s before it, or after it,
+    # and then the impact's bar was read as the drop's first (+2.3 to +3 dB).
+    if not wait_for(page, f"{E}.dropShown().phase === 'on'", (page.evaluate(f"{E}.dropRecipe().build") + 2) * bar_s(page) + 2.0):
+        failures.append(f"P10 {label}: the drop did not come on after its build")
     p_build = page.evaluate(f"{E}.stereo()")
     next_bar(page)  # the impact's bar
     p_imp = page.evaluate(f"{E}.stereo()")
@@ -638,7 +647,7 @@ def read_wind(page) -> dict:
 def wind_again(page, length: int) -> dict:
     """Item 155: a second drop and its wind-down, for the width of its last bar alone (`width`), and that bar (`bar`)."""
     page.evaluate(f"{E}.drop()")
-    on = wait_for(page, f"{E}.dropShown().phase === 'on'", 4 * bar_s(page) + 2.0)
+    on = wait_for(page, f"{E}.dropShown().phase === 'on'", (page.evaluate(f"{E}.dropRecipe().build") + 2) * bar_s(page) + 2.0)
     next_bar(page, 2)  # the impact's bar, and one bar of the drop
     page.evaluate(f"{E}.drop()")
     wound = wait_for(page, f"{E}.dropShown().phase === 'wind'", bar_s(page) + 2.0)
@@ -864,7 +873,7 @@ def drop_vibes(page, failures: list, group: int | None = None) -> None:
     top_peak = (0.0, "")
     for v in mine:
         page.evaluate(f"(v) => {E}.loadAtBar(window.__vibeSong(v.id), v.start)", v)
-        if not wait_for(page, f"{E}.getSong().style === {v['id']!r}", 10.0):
+        if not song_landed(page, v["id"]):
             failures.append(f"P10 {v['id']}: did not load")
             continue
         # P10b review E2: each vibe winds down over its own length (2 or 4 bars, as Pedro hears it: nine vibes use 4);
@@ -910,7 +919,7 @@ def drop_vibes(page, failures: list, group: int | None = None) -> None:
     extra = next((v for v in vibes if v["id"] == "edm"), vibes[0])
     if group in (None, DROP_GROUPS):
         page.evaluate(f"(v) => {E}.loadAtBar(window.__vibeSong(v.id), v.start)", extra)
-    if group in (None, DROP_GROUPS) and wait_for(page, f"{E}.getSong().style === {extra['id']!r}", 10.0):
+    if group in (None, DROP_GROUPS) and song_landed(page, extra["id"]):
         sat = page.evaluate(f"{E}.getMix().saturation")
         page.evaluate(f"{E}.setMix('saturation', 0.6)")
         page.evaluate(f"{E}.setDrop({{build: 2, wind: 2, cliff: 'hold', width: 1}})")
@@ -926,7 +935,7 @@ def drop_vibes(page, failures: list, group: int | None = None) -> None:
     bloom = next((v for v in vibes if v["id"] == "ambient"), None)
     if group in (None, DROP_GROUPS) and bloom:
         page.evaluate(f"(v) => {E}.loadAtBar(window.__vibeSong(v.id), v.start)", bloom)
-        if wait_for(page, f"{E}.getSong().style === 'ambient'", 10.0):
+        if song_landed(page, "ambient"):
             page.evaluate(f"{E}.setDrop({{build: 2, wind: 4}})")
             next_bar(page, 2)
             filter_kept(page, failures, "ambient")

@@ -156,10 +156,6 @@ The line is 2.5. K2 holds the older failures, about one run in three. Smoke part
 
 `scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
 
-### 006-the-drops-first-bar-is-louder-right-after-the · The drop's first bar is louder right after the Drop walk (S)
-
-Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at full, Punch 1, Click 1) read `a bar of the drop is +2.96 dB from the section`, then `+2.83 dB`, the first bar only, when it ran straight after `walk_drop` in one browser. After the five drops of drop group 1, where it has always run, it passed in the night of 22 Dec 2026. So something that the walk leaves behind changes the next song's drop: a setting that a new song does not reset, or the check's own order. Not looked into.
-
 ### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S)
 
 `release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
@@ -1174,6 +1170,12 @@ Button: Run the command, after the P12 pull request is merged.
 Paste: sh guard/ruleset.sh --apply groovebox
 You see: The script says that the ruleset is set.
 Minutes: 5
+
+### 006-the-drops-first-bar-is-louder-right-after-the · The drop's first bar is louder right after the Drop walk (S · closed 2026-12-24)
+
+Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at full, Punch 1, Click 1) read `a bar of the drop is +2.96 dB from the section`, then `+2.83 dB`, the first bar only, when it ran straight after `walk_drop` in one browser. After the five drops of drop group 1, where it has always run, it passed in the night of 22 Dec 2026. So something that the walk leaves behind changes the next song's drop: a setting that a new song does not reset, or the check's own order. Not looked into.
+
+Done: docs/reviews/006-first-bar.md. The check read the bar of the impact, because its settings went to the old song. The app is right.
 
 ### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S · closed 2026-12-22)
 
