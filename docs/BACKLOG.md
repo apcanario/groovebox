@@ -121,15 +121,20 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
-### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S · waits for toolkit: engines/file-out/ is on main (the folder to copy is docs/plans/grv-1/engines/file-out/ of this repo))
-
-docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
-
 ### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
 
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
+
+### 156-take-drawnon-off-the-pad-and-the-steps-when-the · The library's noThrow in the place of grv's own drawnOn, when it has the three repairs (S · waits for toolkit: LIB-SWIPE is on its main (noThrow() for a part with data-controlled, for an element that leaves the page during the stroke, and for a stroke that comes back to where it began))
+
+GRV-3 (24 Dec 2026): noThrow() of toolkit 81103dd leaves three gaps, each measured in grv, each with the next tap lost each time:
+- core.js does not call `sync` for a part with `data-controlled`, so the XY pad and the drum steps had no noThrow() at all.
+- A stroke that goes out and comes back within 5 px of its start counted as no stroke.
+- An element that leaves the page under the finger (a harmony lane at a chord change) takes its touches with it. grv gives each lane the listener.
+
+So grv has its own `drawnOn` in src/ui/components.tsx, which does what noThrow() does without the second gap.
 
 ## Ready
 
@@ -286,6 +291,12 @@ Section: Carried
 Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
+
+### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S)
+
+docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
+
+Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
 
 ### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S)
 

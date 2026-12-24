@@ -4,7 +4,7 @@ It proves that a change of the front end changes nothing that a person sees, fee
 
 ```
 npm run front                      # the check: 100 states and 101 cases against the record (about 90 s on 4 cores, about 135 s where the Chromium is another one than the record's; the gate runs it on a machine of its own, item 150)
-npm run front -- plant             # 66 planted faults: each one must be found (about 90 s)
+npm run front -- plant             # 67 planted faults: each one must be found (about 90 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
 FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule

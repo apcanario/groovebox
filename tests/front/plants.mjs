@@ -60,6 +60,7 @@ export const PLANTS = [
   { name: 'a file that the page does not find', files: edit('src/main.tsx', 'import "./tokens.css";', 'import "./tokens.css"; void fetch("./assets/none.js").then((r) => { if (!r.ok) console.error("missing file"); });'), feel: ['tabs: a tap'] },
   // GRV-3: a quick stroke takes the next tap away, one plant for each place that a finger draws on
   { name: 'a stroke on a dial or on the tempo takes the next tap away', files: parts('    ref: drawnOn,\n', ''), feel: ['throw: a tap after a quick stroke on a dial', 'throw: a tap after a quick stroke on the tempo'] },
+  { name: 'a stroke that comes back to where it began takes the next tap away', files: parts('from.set(t.identifier, "gone");', ''), feel: ['throw: a tap after a quick stroke on an XY pad'] },
   { name: 'a stroke on a send takes the next tap away', files: parts('      ref={drawnOn}\n      class="send"', '      class="send"'), feel: ['throw: a tap after a quick stroke on a send'] },
   { name: 'a stroke on a fader takes the next tap away', files: parts('        ref={drawnOn}\n        class="ftrack"', '        class="ftrack"'), feel: ['throw: a tap after a quick stroke on a fader'] },
   { name: 'a stroke on an XY pad takes the next tap away', files: parts('    drawnOn(el);\n    const heard', '    const heard'), feel: ['throw: a tap after a quick stroke on an XY pad'] },

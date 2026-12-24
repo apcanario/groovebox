@@ -1,7 +1,6 @@
 /** Reusable controls: Dial, XYPad, SendBar, Toggle, and the drag and long-press hooks. No hover states. */
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { noThrow } from "../lib/core.js";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
 import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
 
@@ -9,12 +8,27 @@ type PE = PointerEvent & { currentTarget: HTMLElement };
 
 /**
  * The `ref` of each element that a finger draws on or drags (GRV-3). A finger that leaves it while it still moves is a throw
- * for the browser, and the next tap, on any button of the page, then gives no click: noThrow() of the library stops that.
- * The XY pad and the drum steps need it here too: the library does not look at a part with `data-controlled`, so it does
- * not call noThrow() for them.
+ * for the browser, and the next tap, on any button of the page, then gives no click. So the element says that it uses the way
+ * of the finger itself. The noThrow() of the library does this too, but not when a stroke comes back to where it began, and
+ * not for a part with `data-controlled` (the XY pad, the drum steps): item 156.
  */
+const drawn = new WeakSet<HTMLElement>();
 export const drawnOn = (el: HTMLElement | null): void => {
-  if (el) noThrow(el, "*");
+  if (!el || drawn.has(el)) return;
+  drawn.add(el);
+  const from = new Map<number, Touch | "gone">(); // where each finger came down: one that only trembles (5 px) still taps
+  el.addEventListener("touchstart", (e) => { for (const t of e.changedTouches) from.set(t.identifier, t); }, { passive: true });
+  for (const end of ["touchend", "touchcancel"] as const) el.addEventListener(end, (e) => { for (const t of e.changedTouches) from.delete(t.identifier); }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    let gone = false;
+    for (const t of e.changedTouches) {
+      const at = from.get(t.identifier);
+      if (at && at !== "gone" && Math.hypot(t.clientX - at.clientX, t.clientY - at.clientY) <= 5) continue;
+      from.set(t.identifier, "gone");
+      gone = true;
+    }
+    if (gone && e.cancelable) e.preventDefault();
+  }, { passive: false });
 };
 
 /**

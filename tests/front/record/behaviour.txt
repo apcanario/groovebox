@@ -1259,6 +1259,8 @@
 - quick strokes on .dial with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on .dial with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .dial with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .dial with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .dial with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on a send
 - tap [data-appmode=advanced]
@@ -1279,6 +1281,8 @@
 - quick strokes on .send with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on .send with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .send with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .send with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .send with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on a fader
 - tap [data-appmode=advanced]
@@ -1296,11 +1300,15 @@
 - quick strokes on .ftrack with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on .ftrack with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .ftrack with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .ftrack with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .ftrack with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on the tempo
 - quick strokes on #bpm with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on #bpm with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on #bpm with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on #bpm with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on #bpm with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on an XY pad
 - tap [data-tab=bass]
@@ -1314,6 +1322,8 @@
 - quick strokes on .xy with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on .xy with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .xy with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .xy with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .xy with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on a drum step
 - tap [data-appmode=advanced]
@@ -1338,6 +1348,8 @@
 - quick strokes on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on [data-el=step] with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on a drum step of the desk
 - tap [data-appmode=advanced]
@@ -1356,6 +1368,8 @@
 - quick strokes on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on [data-el=step] with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on the harmony pad
 - tap #harmony
@@ -1366,6 +1380,8 @@
 - quick strokes on .hlanes with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on .hlanes with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .hlanes with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .hlanes with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .hlanes with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a quick stroke on a punch pad
 - tap [data-tab=mix]
@@ -1384,6 +1400,8 @@
 - quick strokes on .punchpad with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on .punchpad with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .punchpad with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .punchpad with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .punchpad with 2 fingers, a tap after each: 3 of 3 give a click
 
 ## throw: a tap after a stroke on the harmony pad from a lane that the next chord took away
 - tap #harmony
