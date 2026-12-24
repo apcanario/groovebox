@@ -27,7 +27,7 @@ export const PLANTS = [
   { name: 'the second finger does not take a pad that is held', files: parts('if (phase === "down" && !key) held.current = finger;', 'if (phase === "down" && !key) held.current ??= finger;'), feel: ['two fingers: the second'] },
   { name: 'a key does not move the pad', files: parts('const key = by === "key";', 'if (by === "key") return; const key = false;'), feel: ['keys: a dial, a fader'] },
   { name: 'the send reads the whole bar and not its track', files: parts('(e.currentTarget.querySelector(".trk") ?? e.currentTarget)', '(e.currentTarget)'), feel: ['send:'] },
-  { name: 'the shade does not close a sheet', files: parts('onClick={(e) => e.target === e.currentTarget && onClose()}\n      onKeyDown', 'onClick={(e) => e.target === null && onClose()}\n      onKeyDown'), feel: ['sheet: Songs opens'] },
+  { name: 'the shade does not close a sheet', files: parts('e.target === e.currentTarget && pressed.current) onClose()', 'e.target === null) onClose()'), feel: ['sheet: Songs opens'] },
   { name: 'Escape does nothing', files: parts('if (e.key !== "Escape" || e.defaultPrevented) return;', 'if (e.key !== "Esc" || e.defaultPrevented) return;'), feel: ['sheet: Escape'] },
   { name: 'the focus goes out of the sheet', files: edit('src/lib/sheet.js', "e.key !== 'Tab'", 'true'), feel: ['sheet: Tab from'] },
   { name: 'a sheet opens with the focus on its text field', files: parts('    el.focus(); // the sheet itself, not its first control\n', ''), feel: ['sheet: Songs opens'] },
