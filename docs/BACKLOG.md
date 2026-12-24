@@ -293,6 +293,18 @@ GRV-1 put the proof at the end of npm run check: about 70 s on 4 cores, more whe
 
 For Pedro: yes or no to the diff of `.agent/gate.toml` in the report of GRV-1 (a worker may not change that file).
 
+### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S)
+
+The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alone: "P10b downtempo: the width does not narrow over the wind-down (its last bar 0.126 holds 56% of the drop's extra width at that place; at most 50%)".
+
+**No change moved the sound.** The night before (run 51312489870, bdc7257) was green in the same part. Between the two commits, of what the app is built from, only src/lab/LabPage.tsx and the time limit of the unit tests in vite.config.ts changed. The controls of the wind-down were equal in the two nights: layers 0.4, -2.7, -13.4 dB against 0.5, -2.6, -13.4; spread 0.726, 0.301 against 0.725, 0.300.
+
+**How far it scatters.** 15 drops of Downtempo on main 52dfc4d in a cloud container (three browsers side by side, each Lo-fi first, 24 Dec 2026): none over this limit. The last bar's width was 0.039 to 0.076, the section's 0.057 to 0.062, the drop's 0.102 to 0.107. As a share of the drop's extra width (eight-bar mean, not the place in the loop): -43 % to +36 %, mean -3 %, standard deviation 28 points. So 50 % is about two standard deviations away: a red night now and then is expected. The two nights on GitHub gave about 32 % and 56 %.
+
+**Why.** The check reads the master's width of one bar. In that bar the extra layers are at -48 dB, so what it reads is the width of the section's own notes. A single bar can jump: one of the 15 read 0.114 in the bar before (layers -31.5 dB). In another of the 15 the check beside it failed the same way: "the width after the wind-down is not the section's (two bars 0.087, the section's 0.057 within 0.028)".
+
+**Recommendation.** Do not loosen the limit and do not touch the sound. Read two wind-downs of the vibe and judge their mean; the scatter falls to about 20 points. Until then it is a known flake (docs/RUN.md 3): run the part once more, and a second red is a finding. Lo-fi had the same at 51 % (item 042, C37).
+
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
