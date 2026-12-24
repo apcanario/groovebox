@@ -1,6 +1,6 @@
 /** Reusable controls: Dial, XYPad, SendBar, Toggle, and the drag and long-press hooks. No hover states. */
 import type { ComponentChildren } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
 import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
 
@@ -425,14 +425,71 @@ export function Toggle({
   );
 }
 
-/** A bottom sheet over the screen; tapping the shade closes it. */
+/**
+ * A bottom sheet over the screen; tapping the shade closes it, and so does Escape (GRV-1).
+ *
+ * GRV-1: it is the sheet of the toolkit's behaviour library (src/lib/sheet.js, a copy with a lock), on a native modal
+ * `dialog`, with `data-controlled`: the app draws it and says when it is open; the library keeps the focus inside and
+ * tells the app of a wish to close (`partchange`, open: false). The dialog is the shade, as large as the screen, so the
+ * look is the one from before. The browser puts the page behind it out of reach, gives the focus to the sheet when it
+ * opens and gives it back to where it was when it closes.
+ * - `closedby="none"`: Android's back button stays what it was (it does not close a sheet). So Escape is heard here.
+ * - The focus goes to the sheet itself (`tabindex="-1"`), not to its first control. The first control of two sheets is
+ *   a text field, and a phone would open its keyboard.
+ * - The name of the sheet for a screen reader is its heading.
+ */
 export function Sheet({ children, onClose }: { children: ComponentChildren; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement | null>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // The name of the sheet for a screen reader is its heading, read at each draw (the library writes nothing in a part that the app draws).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const name = el?.querySelector("h2")?.textContent?.trim();
+    if (el && name && el.getAttribute("aria-label") !== name) el.setAttribute("aria-label", name);
+  });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const had = document.activeElement as HTMLElement | null;
+    if (!el.open) el.showModal();
+    el.focus(); // the sheet itself, not its first control
+    // The browser lays the dialog that opened last on top. Before GRV-1 the sheet that stands later in the page lay on top (a
+    // take that ends under an open section sheet stays under it): each open sheet after this one is laid on top again, in
+    // the order of the page, and what had the focus there has it again.
+    for (const d of document.querySelectorAll<HTMLDialogElement>("dialog.shade[open]")) {
+      if (!(el.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      d.close();
+      d.showModal();
+      (had && d.contains(had) ? had : d).focus();
+    }
+    const wish = (e: Event): void => {
+      if (e.target === el && (e as CustomEvent<{ open?: boolean }>).detail?.open === false) close.current();
+    };
+    el.addEventListener("partchange", wish);
+    return () => {
+      el.removeEventListener("partchange", wish);
+      if (el.open) el.close(); // the browser gives the focus back to where it was
+    };
+  }, []);
   return (
-    <div class="shade" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet" role="dialog">
-        {children}
-      </div>
-    </div>
+    <dialog
+      ref={ref}
+      class="shade"
+      data-part="sheet"
+      data-controlled=""
+      closedby="none"
+      tabIndex={-1}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        e.preventDefault(); // a browser that does not know closedby would ask a second time, with `cancel`
+        e.stopPropagation(); // the top sheet alone, when one lies over another
+        onClose();
+      }}
+    >
+      <div class="sheet">{children}</div>
+    </dialog>
   );
 }
 

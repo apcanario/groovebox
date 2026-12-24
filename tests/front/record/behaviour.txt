@@ -396,16 +396,17 @@
     sheet: Section A · Intro
     notes: Four sections is the most a song holds.
     off: #section-copy,#section-add
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section A · Intro"
 - finger up
     focus: #section-name (ring)
-    behind: no
 - tap #section-close
     sheet: none
     notes: -
     off: -
-    focus: nothing
+    focus: [data-strip=0]
+    modal: 0
     told: -
 - finger 1 down on [data-strip="2"]
 - finger 1 to [data-strip="2"] at 0.5,1.4
@@ -1599,10 +1600,14 @@ fault of today: a finger that goes down on one step and slides over others turns
 - click #songs-open
     chosen: Signature1/1/2026 (0 gone)
     sheet: Songs
-    told: dialog named ""
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Songs"
 - click #songs-close
     chosen: (none new) (1 gone)
     sheet: none
+    focus: nothing
+    modal: 0
     told: -
 - click [data-strip="2"]
     3.400 engine switchSection(2)
@@ -1635,9 +1640,14 @@ fault of today: a finger that goes down on one step and slides over others turns
     focus: #songs-open (ring)
 - key Enter
     sheet: Songs
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Songs"
 - key Escape
+    sheet: none
+    focus: #songs-open (ring)
+    modal: 0
+    told: -
 - key Tab
     focus: #vibe-dice (ring)
 - key Tab
@@ -1645,8 +1655,9 @@ fault of today: a finger that goes down on one step and slides over others turns
 - key Tab
     focus: #vibe-open (ring)
 - key Space
-    sheet: Vibes > Songs
-    told: dialog named "Pick a vibe" > dialog named ""
+    sheet: Vibes
+    behind: the focus is behind the open sheet
+    told: dialog named "Pick a vibe"
 
 ## keys: the arrows in the Simple and Advanced switch
 fault of today: the two radios of the mode are two tab stops, and the arrow keys do not choose
@@ -1698,146 +1709,168 @@ fault of today: the sheet of a section opens by a hold alone: no key opens it
 ## sheet: Songs opens, Close closes, the shade closes
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap #songs-close
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #songs-open
+    modal: 0
     told: -
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap at 195,40
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #songs-open
+    modal: 0
     told: -
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - finger 1 down on .sheet h2 at 0.5,0.5
 - to 0.5,-6
 - finger 1 up
 
 ## sheet: Escape
-fault of today: Escape does not close a sheet
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - key Escape
+    sheet: none
     focus: #songs-open (ring)
+    modal: 0
+    told: -
+- key Escape
+- finger down on [data-strip="0"]
+- held 600 ms
+    sheet: Section A · Intro
+    notes: Four sections is the most a song holds.
+    off: #section-copy,#section-add
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Section A · Intro"
+- finger up
+- a take is ready
+    sheet: Take recorded > Section A · Intro
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song. (0 gone)
+    modal: 2
+    told: dialog named "Take recorded" > dialog named "Section A · Intro"
+- key Escape
+    sheet: Take recorded
+    notes: (none new) (1 gone)
+    off: -
+    modal: 1
+    told: dialog named "Take recorded"
+- key Escape
+    sheet: none
+    notes: -
+    focus: nothing
+    modal: 0
+    told: -
 - key Escape
 
 ## sheet: where the focus is when it opens, and after it closes
-fault of today: the focus stays on the button behind the open sheet; a sheet has no name for a screen reader, and the page behind it is not told to be out of reach
 - focus #songs-open
     focus: #songs-open (ring)
 - key Enter
     sheet: Songs
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Songs"
 - told of [role=dialog], dialog
-    div.sheet: role dialog, name "", tabindex none, focus no
+    dialog.shade: role dialog, name "Songs", tabindex -1, focus no
 - key Tab
-    focus: #vibe-dice (ring)
+    focus: #song-name (ring)
 - focus #songs-close
     focus: #songs-close (ring)
-    behind: no
 - key Enter
     sheet: none
-    focus: nothing
+    focus: #songs-open (ring)
+    modal: 0
     told: -
 
 ## sheet: Tab from the last control, Shift+Tab from the first
-fault of today: Tab leaves the open sheet and walks the page behind it
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - focus #songs-close
     focus: #songs-close
-    behind: no
 - key Tab
-    focus: nothing
+    focus: #song-name (ring)
 - key Tab
-    focus: #new-jam (ring)
-    behind: the focus is behind the open sheet
-- key Enter
-    sheet: Vibes > Songs
-    told: dialog named "Pick a vibe" > dialog named ""
+    focus: #song-rename (ring)
 - focus #song-name
     focus: #song-name (ring)
-    behind: no
 - key Shift+Tab
-    focus: [data-vibe=trap] (ring)
-    behind: the focus is behind the open sheet
+    focus: #songs-close (ring)
 - key Shift+Tab
-    focus: [data-vibe=electro] (ring)
+    focus: #song-delete (ring)
+- key Escape
+    sheet: none
+    focus: #songs-open (ring)
+    modal: 0
+    told: -
 
 ## sheet: a key behind the open sheet
-fault of today: with a sheet open, Enter on a control behind it still acts
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - focus [data-appmode=advanced]
-    focus: [data-appmode=advanced]
 - key Enter
-    1.400 stored groovebox.mode advanced
-    screen: tablet landscape atplay adv
-    mode: advanced
-    chosen: Advanced
-    focus: [data-appmode=advanced] (ring)
+    focus: dialog.shade (ring)
 - focus #play
-    focus: #play (ring)
 - key Enter
-    1.700 engine init(balanced)
-    play: Play (off)
-    focus: nothing
-    behind: no
 
 ## sheet: each of the five, opened and closed by its own button
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap #songs-close
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #songs-open
+    modal: 0
     told: -
 - finger down on [data-strip="0"]
 - held 600 ms
     sheet: Section A · Intro
     notes: Four sections is the most a song holds.
     off: #section-copy,#section-add
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section A · Intro"
 - finger up
     focus: #section-name (ring)
 - tap #section-close
     sheet: none
     notes: -
     off: -
-    focus: nothing
+    focus: #songs-open
+    modal: 0
     told: -
 - a take is ready
     sheet: Take recorded
     notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Take recorded"
 - tap #take-close
     sheet: none
     notes: -
+    focus: #songs-open
+    modal: 0
     told: -
 - tap [data-appmode=advanced]
     3.800 stored groovebox.mode advanced
@@ -1863,16 +1896,16 @@ fault of today: with a sheet open, Enter on a control behind it still acts
 - tap [data-fxpick="drums:0"]
     chosen: Crush (0 gone)
     sheet: Slot 1 effect
-    focus: button.btn.fxpick
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Slot 1 effect"
 - tap the first [data-fxeffect]:not(.on): [data-fxeffect=chorus]
     5.400 engine setFx(drums, 0, {effect:chorus})
     chosen: Slot 1 · Chorus (2 gone)
     dials: Mix=70 | Rate=0.4 | Depth=55
     sheet: none
-    focus: nothing
-    behind: no
+    focus: button.btn.fxpick
+    modal: 0
     told: -
 - tap [data-fxslot="drums:1"]
     chosen: Slot 2 · Echo
@@ -1881,14 +1914,14 @@ fault of today: with a sheet open, Enter on a control behind it still acts
 - tap [data-fxpick="drums:1"]
     chosen: Echo (0 gone)
     sheet: Slot 2 effect
-    focus: button.btn.fxpick
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Slot 2 effect"
 - tap at 195,40
     chosen: (none new) (1 gone)
     sheet: none
-    focus: nothing
-    behind: no
+    focus: button.btn.fxpick
+    modal: 0
     told: -
 
 ## sheet: the drum sound of the desk
@@ -1907,9 +1940,9 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     focus: [data-tab=drums]
 - tap #drums-sound
     sheet: Drum sound
-    focus: #drums-sound
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Drum sound"
 - tap the first .sheet [data-patch]:not(.on): button.chip
     2.200 engine setPatch(drums, punchy)
     2.200 engine setParams(drums, {fmRatio:0.25,fmIndex:0.3,lfoRate:0.5,lfoDepth:0,drift:0,driftRate:0.5,percLevel:1,percDecay:0.5,percPitch:0.5,shakerLevel:1,shakerDecay:0.5,wave:sine,attack:0.005,decay:0.25,sustain:0.3,release:0.3,cutoff:1,resonance:0,drive:0.4,delay:0,reverb:0.1,envAmount:0.3,detune:0.37,sub:1,glide:0,pitch:0.4,kickLevel:1,kickDecay:0.5,clapLevel:1,clapDecay:0.5,hatLevel:1,hatDecay:0.5,openLevel:1,openDecay:0.5})
@@ -1917,44 +1950,44 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     dials: Length=50
     xy: kick=50 40
     focus: button.chip.on
-    behind: no
 - tap #sound-close
     chosen: (none new) (1 gone)
     sheet: none
-    focus: nothing
+    focus: #drums-sound
+    modal: 0
     told: -
 - tap #drums-sound
     chosen: Punchy (0 gone)
     sheet: Drum sound
-    focus: #drums-sound
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Drum sound"
 - tap at 640,20
     chosen: (none new) (1 gone)
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #drums-sound
+    modal: 0
     told: -
 
 ## sheet: Songs, a new name, a new song, the first one again, delete asked two times
 - tap #songs-open
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - write "Night bus" in #song-name
 - tap #song-rename
     1.400 engine renameSong(Night bus)
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #songs-open
+    modal: 0
     told: -
 - tap #songs-open
     chosen: Night bus1/1/2026 (0 gone)
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap #song-new
     2.200 engine loadSong(a song)
     bpm: 122
@@ -1962,15 +1995,15 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     chosen: (none new) (1 gone)
     dials: Tempo, drag up or down=122
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #songs-open
+    modal: 0
     told: -
 - tap #songs-open
     chosen: Song 11/1/2026 (0 gone)
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap the first [data-song]:not(.on): [data-song=smjve7qew1]
     3.000 engine loadSong(a song)
     bpm: 125
@@ -1978,19 +2011,18 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     chosen: (none new) (1 gone)
     dials: Tempo, drag up or down=125
     sheet: none
-    focus: nothing
-    behind: no
+    focus: #songs-open
+    modal: 0
     told: -
 - tap #songs-open
     chosen: Night bus1/1/2026 (0 gone)
     sheet: Songs
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap #song-delete
     notes: Deletes “Night bus” and its last take's log. The MP3s you saved stay.
     focus: #song-delete
-    behind: no
 - tap #song-delete
     4.200 engine loadSong(a song)
     bpm: 122
@@ -1999,7 +2031,8 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     dials: Tempo, drag up or down=122
     sheet: none
     notes: -
-    focus: nothing
+    focus: #songs-open
+    modal: 0
     told: -
 
 ## sheet: Songs while it plays
@@ -2021,14 +2054,12 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: Songs
     notes: Stop to open, add or delete a song.
     off: #song-new,#song-delete
-    focus: #songs-open
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Songs"
 - tap #song-new
     bar: 1.3
     beat: Beat 3 of 4
-    focus: nothing
-    behind: no
 - tap #songs-close
     bar: 1.4
     beat: Beat 4 of 4
@@ -2036,6 +2067,8 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     off: -
+    focus: #songs-open
+    modal: 0
     told: -
 
 ## sheet: a section, a new name, copy, add, delete, edit without playing
@@ -2050,11 +2083,11 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: Section A · Intro
     notes: Four sections is the most a song holds.
     off: #section-copy,#section-add
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section A · Intro"
 - finger up
     focus: #section-edit
-    behind: no
 - write "Lift" in #section-name
 - tap #section-rename
     2.300 engine renameSection(0, Lift)
@@ -2062,14 +2095,17 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     off: -
-    focus: nothing
+    focus: [data-appmode=advanced]
+    modal: 0
     told: -
 - finger down on [data-strip="0"]
 - held 600 ms
     sheet: Section A · Lift
     notes: Four sections is the most a song holds.
     off: #section-copy,#section-add
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section A · Lift"
 - finger up
     focus: #section-edit
 - tap #section-delete
@@ -2078,14 +2114,17 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     off: -
-    focus: nothing
+    focus: [data-appmode=advanced]
+    modal: 0
     told: -
 - finger down on [data-strip="0"]
 - held 600 ms
     sheet: Section A · Groove
     notes: This section is playing: edits reach it as you make them.
     off: #section-edit
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section A · Groove"
 - finger up
 - tap #section-copy
     4.900 engine copySection(0)
@@ -2093,13 +2132,17 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     off: -
+    focus: [data-appmode=advanced]
+    modal: 0
     told: -
 - finger down on [data-strip="2"]
 - held 600 ms
     sheet: Section C · Break
     notes: Four sections is the most a song holds.
     off: #section-copy,#section-add
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section C · Break"
 - finger up
 - tap #section-add
 - finger down on [data-strip="0"]
@@ -2111,14 +2154,17 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     off: -
-    focus: nothing
+    focus: [data-appmode=advanced]
+    modal: 0
     told: -
 - finger down on [data-strip="0"]
 - held 600 ms
     sheet: Section A · Groove
     notes: Four sections is the most a song holds. | This section is playing: edits reach it as you make them.
     off: #section-edit,#section-copy,#section-add
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Section A · Groove"
 - finger up
 - tap #section-edit
 
@@ -2177,7 +2223,9 @@ fault of today: with a sheet open, Enter on a control behind it still acts
 - a take is ready
     sheet: Take recorded
     notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
-    told: dialog named ""
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Take recorded"
 - tap #take-save
     1.300 download Signature 2026-01-01 1200.mp3 a blob
     notes: Saved to Downloads. (0 gone)
@@ -2189,6 +2237,7 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     focus: nothing
+    modal: 0
     told: -
 - wait 61 s
 
@@ -2197,7 +2246,9 @@ fault of today: with a sheet open, Enter on a control behind it still acts
 - a take is ready
     sheet: Take recorded
     notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
-    told: dialog named ""
+    focus: dialog.shade (ring)
+    modal: 1
+    told: dialog named "Take recorded"
 - tap #take-share
     1.400 share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
     focus: #take-share
@@ -2205,13 +2256,16 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     sheet: none
     notes: -
     focus: nothing
+    modal: 0
     told: -
 - window.__noShare = true
 - a take is ready
     sheet: Take recorded
     notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
     off: #take-share
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Take recorded"
 - tap #take-share
 - tap #take-save
     3.000 download Signature 2026-01-01 1200.mp3 a blob
@@ -2238,15 +2292,15 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     beat: Beat 3 of 4
     sheet: Take recorded
     notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
-    behind: the focus is behind the open sheet
-    told: dialog named ""
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Take recorded"
 - tap #take-save
     11.400 download Signature 2026-01-01 1200.mp3 a blob
     bar: 1.4
     beat: Beat 4 of 4
     notes: Saved to Downloads. (0 gone)
     focus: #take-save
-    behind: no
 - wait 1.5 s
     12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
     12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
@@ -2262,7 +2316,8 @@ fault of today: with a sheet open, Enter on a control behind it still acts
     beat: Beat 4 of 4
     sheet: none
     notes: -
-    focus: nothing
+    focus: #play
+    modal: 0
     told: -
 - wait 0.5 s
     13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})

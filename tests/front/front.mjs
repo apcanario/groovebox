@@ -19,7 +19,7 @@ import { PLANTS } from './plants.mjs';
 const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? undefined : args.splice(i, 2)[1]; };
 const only = opt('--only')?.split(','), screens = opt('--screens')?.split(','), shots = opt('--shots'), dist = opt('--dist'), [command = 'check', from] = args;
 const LOOKS = join(HERE, 'record/looks.json.gz'), WORDS = join(HERE, 'record/behaviour.txt'), WORKERS = Math.max(2, availableParallelism());
-const known = JSON.parse(readFileSync(join(HERE, 'known.json'), 'utf8')); // { names: { old: selector }, looks: [{ states, where, what, why }] }, each a whole regular expression
+const known = JSON.parse(readFileSync(join(HERE, 'known.json'), 'utf8')); // cases: [{ name, why }], the cases whose block is meant to be another one than that of the record's commit; { names: { old: selector }, looks: [{ states, where, what, why }] }, each a whole regular expression
 const RULES = known.looks.map(r => { if (Object.keys(r).sort().join() !== 'states,what,where,why' || Object.values(r).some(v => typeof v !== 'string' || !v)) throw new Error(`known.json: a rule needs states, where, what and why: ${JSON.stringify(r)}`);
   const [s, w, x] = [r.states, r.where, r.what].map(v => new RegExp(`^(?:${v})$`)); return (id, k, p) => s.test(id) && w.test(k) && x.test(p); });
 const NEAR = 2; // of 255: other rounding when a layer is put together in another order. Nobody sees it
@@ -89,7 +89,7 @@ function differ(was, now) {
 }
 // the first place where two long texts part
 const part = (a, b) => { a = String(a); b = String(b); if (a.length < 70 && b.length < 70) return [a, b]; let i = 0; while (i < a.length && a[i] === b[i]) i++; const from = Math.max(0, i - 20); return [`…${a.slice(from, i + 40)}`, `…${b.slice(from, i + 40)}`]; };
-const tell = (d, n = 25) => { const by = new Map(); for (const [id, k, w, a, b] of d) { const [x, y] = part(a, b), key = `${k} ${w}: ${x} -> ${y}`.replace(/\n/g, '⏎'); by.set(key, [...(by.get(key) ?? []), id]); }
+const tell = (d, n = process.env.FRONT_ALL ? 9999 : 25) => { const by = new Map(); for (const [id, k, w, a, b] of d) { const [x, y] = part(a, b), key = `${k} ${w}: ${x} -> ${y}`.replace(/\n/g, '⏎'); by.set(key, [...(by.get(key) ?? []), id]); }
   return [...by].slice(0, n).map(([k, ids]) => `  ${k}   (${ids.length} states: ${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ', ...' : ''})`).join('\n') + (by.size > n ? `\n  and ${by.size - n} more` : ''); };
 const blocks = t => Object.fromEntries(t.split(/\n(?=## )/).map(c => [c.split('\n')[0], c.trimEnd()]));
 /** The cases that differ, by name; then their lines, was and now, as far as they fit. */
@@ -99,6 +99,8 @@ function lines(was, now, room = 80) {
     out.push(`  ${k}`, ...(gone.length + come.length ? [...gone.map(l => `  was ${l}`), ...come.map(l => `  now ${l}`)] : ['  the same lines in another order'])); }
   return out.length > room ? [`  ${names.length} cases: ${names.map(k => k.slice(3)).join(' | ')}`, ...out.slice(0, room), `  and ${out.length - room} lines more`] : out;
 }
+const MEANT = (known.cases ?? []).map(c => { if (!c.name || !c.why) throw new Error('known.json: a case needs name and why'); return new RegExp(`^(?:${c.name})$`); }), meant = block => MEANT.some(r => r.test(block.split('\n')[0].slice(3)));
+const unmeant = text => text.split(/\n(?=## )/).filter(c => !meant(c)).join('\n');
 const pick = (text, names) => (names ? text.split(/\n(?=## )/).filter(c => names.some(n => c.startsWith(`## ${n}`))).join('\n') : text);
 
 // ---- the commands ----
@@ -137,6 +139,12 @@ try {
     };
     for (const { name, found } of await pool(PLANTS.filter(p => wanted(p.name)), 3, one)) { if (found) { n++; console.log(`found: ${name}\n${found.replace(/^(.{200}).*$/gm, '$1...')}`); } else fail(`NOT FOUND: ${name}`); }
     console.log(`${n} found, ${bad} not found; ${secs()} s`);
+  } else if (command === 'accept') {
+    // The blocks of the cases that known.json names as meant are written new, from the app as it is here. No other block is touched.
+    const s = await site(from), now = blocks(await said(s.url)), was = blocks(readFileSync(WORDS, 'utf8')), done = []; s.close();
+    for (const [head, block] of Object.entries(now)) if (meant(block) && was[head] !== block) { was[head] = block; done.push(head.slice(3)); }
+    for (const head of Object.keys(was)) if (!now[head] && meant(was[head])) { delete was[head]; done.push(`gone: ${head.slice(3)}`); }
+    writeFileSync(WORDS, Object.keys(now).filter(h => was[h]).map(h => was[h]).join('\n\n') + '\n'); console.log(`${done.length} blocks written new:\n  ${done.join('\n  ')}`);
   } else if (command === 'check') {
     const s = await site(from), rec = unpack(readFileSync(LOOKS)), { app } = rec, small = process.env.GATE_TIER === 'small';
     // Another version of Chromium says a style in other words and draws other edge pixels. Then the record is no measure: the app of
@@ -150,7 +158,8 @@ try {
     const drawn = jobs.filter(j => got[j.id].picture), p = drawn.filter(j => was[j.id]?.picture !== got[j.id].picture);
     if (p.length) { const o2 = o ?? await site(`git:${app}`), old = await looks(o2.url, p, b, false, shots && join(shots, 'record'), {}); if (!o) o2.close();
       const far = j => old[j.id].px.reduce((m, v, i) => Math.max(m, Math.abs(v - got[j.id].px[i])), 0), q = p.filter(j => old[j.id].picture !== got[j.id].picture && (old[j.id].px.length !== got[j.id].px.length || far(j) > NEAR) && !RULES.some(r => r(j.id, '-', 'picture'))); if (q.length) fail(`${q.length} pictures: ${q.slice(0, 12).map(j => j.id).join(', ')}`); }
-    const w = same ? pick(readFileSync(WORDS, 'utf8'), only) : await said(o.url), now = await said(s.url); s.close(); o?.close();
+    // On another Chromium the measure is the app of the record's commit, which does not have the changes that are meant (known.json, cases): those blocks are left out there
+    const w = same ? pick(readFileSync(WORDS, 'utf8'), only) : unmeant(await said(o.url)), now0 = await said(s.url), now = same ? now0 : unmeant(now0); s.close(); o?.close();
     if (w.trim() !== now.trim()) fail(`behaviour\n${lines(w, now).join('\n')}`);
     if (!jobs.length && !cases(now)) fail('nothing was compared: no state and no case has this name');
     console.log(`${bad ? 'DIFFERENT' : 'EQUAL'}: ${jobs.length} states (${t} s), ${drawn.length} pictures${p.length ? `, ${p.length} of them drawn again from ${app.slice(0, 7)}` : same ? ' as in the record' : ''}, ${cases(now)} cases of behaviour; ${secs()} s; Chromium ${b.version()}`);

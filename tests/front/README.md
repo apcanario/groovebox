@@ -4,7 +4,7 @@ It proves that a change of the front end changes nothing that a person sees, fee
 
 ```
 npm run front                      # the check: 97 states and 72 cases against the record (about 70 s on 4 cores; `npm run check` ends with it)
-npm run front -- plant             # 34 planted faults: each one must be found (about 30 s)
+npm run front -- plant             # 42 planted faults: each one must be found (about 30 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
 FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule
@@ -21,16 +21,17 @@ FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the not
 | `still.js`, `app.mjs`, `front.mjs` | time held still in the page; the build, the server, the fingers; the commands |
 | `record/` | the answers of the app of `main`: `looks.json.gz`, `behaviour.txt`, `run.txt.gz` |
 
-## The faults of today that the record names (`fault` in `cases.mjs`); none is repaired here
+## The faults that the record names (`fault` in `cases.mjs`); none of the five is repaired
 1. While one finger is down, a second finger on a tab, a chip, a switch, a step or Play does nothing. DROP, the section tiles and the tiles of Play act on each finger.
 2. A finger that slides over the drum steps turns none of them.
 3. The two radios of the mode are two tab stops, and the arrow keys do not choose.
 4. A dial, a fader, a send and the tempo say that they are sliders, and no key reaches or moves them.
 5. The sheet of a section opens by a hold alone: no key opens it.
-6. Escape does not close a sheet.
-7. The focus stays behind the open sheet; a sheet has no name, and the page behind it is not out of reach.
-8. Tab leaves the open sheet and walks the page behind it.
-9. With a sheet open, Enter on a control behind it still acts.
+
+Repaired in GRV-1 (the five sheets on the library's `sheet`), and so no fault any more: Escape did not close a sheet; the focus stayed behind the open sheet, which had no name; Tab left the sheet and walked the page behind it; Enter on a control behind the sheet still acted. The vibe picker is not one of the five: it has its own markup, and these four faults stand there still (no case names them yet).
+
+## The record and what is meant to differ
+The record is of `main` 762b969. `known.json` holds each difference that GRV-1 meant: `looks` (a place, a property, a reason) and `cases` (the cases whose block is another one now). `npm run front -- accept` writes the blocks of those cases new, and no other block. After the merge of GRV-1 the next session makes the whole record again from the new `main` and empties `known.json`.
 
 ## What it does not prove
 - **How it sounds.** The audio of the page is the real one of the browser, with our clock under it, so what the page plays is not the sound of the app. The notes are proved in `run.test.ts`, where the audio graph is a stand-in.

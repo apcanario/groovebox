@@ -1,1 +1,35 @@
-{ "names": {}, "looks": [] }
+{
+  "names": {},
+  "looks": [
+    {
+      "states": ".*",
+      "where": "#app/0/(5|6|2|1/0/3/2|1/1/1/0/1/2/1)",
+      "what": "tag|overlay|unicode-bidi",
+      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+    },
+    {
+      "states": ".*",
+      "where": "#app/0/(5|6|2|1/0/3/2|1/1/1/0/1/2/1)::backdrop",
+      "what": "place",
+      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+    },
+    {
+      "states": "(p390|desk) sheet (songs|section|take|effect|drum sound).*|p390 focus in the songs sheet",
+      "where": "\\(names\\)",
+      "what": "text",
+      "why": "GRV-1, the repair: a sheet has a name for a screen reader now, its heading (dialog \"Songs\"), and the page behind it is out of reach. Read on 24 Dec 2026: no other line of the tree changed in these states"
+    },
+    {
+      "states": "p390 focus in the songs sheet",
+      "where": "#song-name|-",
+      "what": "outline-(color|style|width)|picture",
+      "why": "GRV-1, the repair: Tab with the Songs sheet open goes to its first control, the name field, which shows its focus mark. Before, the focus went to a control behind the sheet"
+    }
+  ],
+  "cases": [
+    {
+      "name": "sheet: .*|hold: a section tile.*|click: .*|keys: Tab over the header.*|take: .*",
+      "why": "GRV-1, the five sheets on the library's sheet. What changes in these blocks, and nothing else: an open sheet has the focus (before: the button behind it, or nothing), it has a name, the count of modal dialogs is 1, Tab and Shift+Tab stay in it, Escape closes it, a key behind it does nothing, and the focus goes back to where it was when the sheet closes. Four cases lost their `fault` word and two of them their steps that needed the fault"
+    }
+  ]
+}

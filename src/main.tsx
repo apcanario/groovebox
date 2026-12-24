@@ -1,6 +1,8 @@
 import "./tokens.css";
 import "./style.css";
 import { render } from "preact";
+import "./lib/sheet.js";
+import { mount } from "./lib/core.js";
 import { BASS_PRESETS, DRUM_PRESETS, EFFECT_DEFS, Engine, MACROS, SYNTH_PRESETS, type LatencyHint } from "./engine/index.ts";
 import { STYLES, STYLE_IDS, TOP_IDS, vibeBpmRange, vibeSong, vibeStart } from "./music/styles.ts";
 import { App } from "./ui/App.tsx";
@@ -57,6 +59,8 @@ async function boot(): Promise<void> {
   }
   // T1 (spec 9.1): the layout follows the screen's size live; `?size=` or `__size.force` holds one for smoke and shots.
   const sizes = startSizeWatch();
+  // GRV-1: the behaviour library (src/lib/, a copy with a lock) hears the sheets: one set of listeners on the document.
+  mount(document);
   render(<App engine={engine} hint={hint} keeper={keeper} sizes={sizes} />, document.querySelector<HTMLDivElement>("#app")!);
   console.log("release: page ready"); // the first screen is drawn (scripts/release/smoke.sh reads it)
   // Exposed for automated smoke tests.
