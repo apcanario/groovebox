@@ -1,6 +1,6 @@
 # The front end proof
 
-It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026), from `main` 762b969, before any change of the app.
+It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026).
 
 ```
 npm run front                      # the check: 97 states and 73 cases against the record (about 70 s on 4 cores, about 135 s where the Chromium is another one than the record's; `npm run check` ends with it)
@@ -31,7 +31,7 @@ FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the not
 Repaired in GRV-1 (the five sheets on the library's `sheet`), and so no fault any more: Escape did not close a sheet; the focus stayed behind the open sheet, which had no name; Tab left the sheet and walked the page behind it; Enter on a control behind the sheet still acted. The vibe picker is not one of the five: it has its own markup, and these four faults stand there still (no case names them yet).
 
 ## The record and what is meant to differ
-The record is of `main` 762b969. `known.json` holds each difference that GRV-1 meant: `looks` (a state, a place, a property, a reason; with `only`, the one part of a text that may differ) and `cases` (a case whose block is another one now; with `lines`, only those lines may differ and the rest is compared with `main`). `FRONT_OTHER=1 npm run front` takes the way of another Chromium on purpose. `npm run front -- accept` writes the blocks of those cases new, and no other block. After the merge of GRV-1 the next session makes the whole record again from the new `main` and empties `known.json`.
+The record is of `main` 52dfc4d (24 Dec 2026, after GRV-1; the blocks of behaviour and the notes were equal to the record before it, byte for byte). `known.json` holds each difference that a later row means: `looks` (a state, a place, a property, a reason; with `only`, the one part of a text that may differ) and `cases` (a case whose block is another one now; with `lines`, only those lines may differ and the rest is compared with `main`). `FRONT_OTHER=1 npm run front` takes the way of another Chromium on purpose. `npm run front -- accept` writes the blocks of those cases new, and no other block. After a row is merged, the next session makes the whole record again from the new `main` and empties `known.json`.
 
 ## What it does not prove
 - **How it sounds.** The audio of the page is the real one of the browser, with our clock under it, so what the page plays is not the sound of the app. The notes are proved in `run.test.ts`, where the audio graph is a stand-in.

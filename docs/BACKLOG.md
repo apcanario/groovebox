@@ -285,10 +285,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 148-the-record-of-the-front-proof-again-from-main-af · The record of the front proof again from main, after GRV-1 is merged (S)
-
-GRV-1 left the record of main 762b969 and named each meant difference in tests/front/known.json (five rules of looks, one of cases). One of them is wide: the tree of names in each state with a sheet. With a new record none is needed.
-
 ### 150-the-front-proof-as-a-part-of-its-own-in-the-gate · The front proof as a part of its own in the gate (S)
 
 GRV-1 put the proof at the end of npm run check: about 70 s on 4 cores, more when GitHub's Chromium is another version than the record's (then the app of the record's commit is built and looked at too). tests/** is in no list of gate.toml, so a change there runs check and the smoke step play.
@@ -432,6 +428,10 @@ L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). 
 ### 151-grv-1-the-proof-of-the-front-end-three-engines-f · GRV-1. The proof of the front end, three engines, file out, the five sheets, the map (M · closed 2026-12-24)
 
 Restructure step GRV-1, 24 Dec 2026: the first session that brings grv onto the shared library. The record: docs/CHANGELOG.md, 24 Dec 2026. The proof: tests/front/README.md.
+
+### 148-the-record-of-the-front-proof-again-from-main-af · The record of the front proof again from main, after GRV-1 is merged (S · closed 2026-12-24)
+
+GRV-1 left the record of main 762b969 and named each meant difference in tests/front/known.json (five rules of looks, one of cases). One of them is wide: the tree of names in each state with a sheet. With a new record none is needed.
 
 ### 147-the-gate-takes-18-minutes-when-a-change-touches · The gate takes 18 minutes when a change touches everything (S · closed 2026-12-23)
 
