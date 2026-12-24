@@ -1,4 +1,10 @@
-/** Seeded random generator (mulberry32). Every random choice in the app comes from here. */
+/**
+ * Seeded random generator (mulberry32). Every random choice in the app comes from here. The numbers are those of the
+ * toolkit's engine `random` (src/engines/random.js, a copy with a lock: never edited here); this file gives them the
+ * methods that the app's code calls. src/engines.test.ts holds the two equal, number for number.
+ */
+import { pick, rng } from "../engines/random.js";
+
 export interface Rng {
   /** Uniform in [0, 1). */
   next(): number;
@@ -11,22 +17,19 @@ export interface Rng {
   clone(): Rng;
 }
 
-export function createRng(seed: number): Rng {
-  let a = seed >>> 0;
-  const next = (): number => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+function dress(row: ReturnType<typeof rng>): Rng {
+  const next = row.next;
   return {
     next,
     int: (n) => Math.floor(next() * n),
     chance: (p) => next() < p,
-    pick: (items) => items[Math.floor(next() * items.length)],
-    clone: () => createRng(a),
+    pick: (items) => pick(row, items),
+    clone: () => dress(row.clone()),
   };
+}
+
+export function createRng(seed: number): Rng {
+  return dress(rng(seed));
 }
 
 /** Derive an independent seed from a seed and a stream number. */

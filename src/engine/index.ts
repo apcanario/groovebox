@@ -6,6 +6,7 @@
 import { HARMONY_GLIDE, expressionOffset, releaseSeconds, type HarmonyFollow, type HarmonyPos } from "../music/harmony.ts";
 import { kickSetting, KICK_KEYS, type KickKey, type KickSettings, type KickShape } from "../music/kick.ts";
 import * as Tone from "tone";
+import { hz } from "../engines/pitch.js";
 import { Graph, oscProbe } from "./audio.ts";
 import { oscPatchStats } from "./oscPatch.ts";
 import { bassRunStats } from "./bassRun.ts";
@@ -188,7 +189,6 @@ export interface RecordInfo {
 /** Seconds of tail recorded after Stop, so releases and the reverb are not cut off. */
 export const RECORD_TAIL = 1.5;
 
-const midiHz = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
 
 /** A copy of a song document without its mix and log: what the sequencer holds. */
 function bareSong(song: Song): Song {
@@ -2417,7 +2417,7 @@ export class Engine {
         }
         case "bass":
           g.instruments.bass.trigger(e.midi, e.len * sixteenth, t, e.vel);
-          g.fxNote("bass", midiHz(e.midi), t);
+          g.fxNote("bass", hz(e.midi), t);
           break;
         case "synth":
           if (e.bend) {
@@ -2426,7 +2426,7 @@ export class Engine {
           }
           g.instruments.synth.trigger(e.notes, e.len * sixteenth, t, e.vel);
           // P9 review M5: an empty chord has no lowest note.
-          if (e.notes.length) g.fxNote("synth", midiHz(Math.min(...e.notes)), t);
+          if (e.notes.length) g.fxNote("synth", hz(Math.min(...e.notes)), t);
           break;
         default: {
           if (e.bend) {
@@ -2434,7 +2434,7 @@ export class Engine {
             break;
           }
           // P9: Ring's Follow hears the layer's lowest note.
-          if (e.notes.length) g.fxNote(e.inst, midiHz(Math.min(...e.notes)), t);
+          if (e.notes.length) g.fxNote(e.inst, hz(Math.min(...e.notes)), t);
           // P7: a drone or a swooping pad starts its held notes, or glides them to the new chord's.
           if (e.hold) {
             g.instruments[e.inst].hold(e.notes, t, e.vel);
