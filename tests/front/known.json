@@ -1,5 +1,10 @@
 {
   "names": {},
   "looks": [],
-  "cases": []
+  "cases": [
+    {
+      "name": "throw: a tap after a quick stroke on (a tab|a section tile|a lane of Play|the ground|a tab of the desk)|throw: a tap after a stroke on a dial that went away.*",
+      "why": "Item 157: new cases, not in the record of main. A swipe on a button or on the ground took the next tap away there. The dial that goes away was right there and had no case"
+    }
+  ]
 }

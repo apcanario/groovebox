@@ -15,6 +15,7 @@ import { canShare as canShareFiles, save as saveFile, share as shareFiles } from
 import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { DrawnIcon, Icon } from "./icons.tsx";
+import { noThrows } from "./tap.ts";
 import { showLanes, startMotion } from "./motion.ts";
 import { deskColumns } from "./desk.ts";
 import { PunchPads } from "./punch.tsx";
@@ -310,7 +311,7 @@ function TabletShell(p: {
   );
   return (
     // The pads are always on screen: the Play tab's taller strip ("atplay") and, in Simple, the Now view ("now").
-    <div class={`shell tablet ${p.size} atplay${advanced ? " adv" : ""}${advanced || land ? "" : " now"}`}>
+    <div ref={noThrows} class={`shell tablet ${p.size} atplay${advanced ? " adv" : ""}${advanced || land ? "" : " now"}`}>
       {p.header}
       {/* One order in both orientations, so a rotation re-lays the halves without remounting them; portrait's CSS puts
           the panel above the dock. */}
@@ -630,7 +631,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   return (
     // P10d: "atplay" on the Play tab in both modes (the taller strip and DROP's row under the grid or the lanes, so DROP
     // and Morph keep one screen position); "now" on Simple's alone.
-    <div class={`shell${ptab === "play" ? " atplay" : ""}${ptab === "play" && !advanced ? " now" : ""}`}>
+    <div ref={noThrows} class={`shell${ptab === "play" ? " atplay" : ""}${ptab === "play" && !advanced ? " now" : ""}`}>
       {header}
 
       <main class="body" ref={bodyRef}>

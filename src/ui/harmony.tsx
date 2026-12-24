@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Ctx } from "./App.tsx";
 import { MOOD_TABLE, WIDE_WEIGHT } from "../engine/index.ts";
-import { Choice, drawnOn, radio } from "./components.tsx";
+import { Choice, radio } from "./components.tsx";
 import { deskLanes } from "./size.ts";
 import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, songLaneUnits, type PadCall, type PadState } from "./harmonyPad.ts";
 
@@ -139,7 +139,6 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
         {view.lanes.map((l, i) => (
           <div
             key={`${i}:${l.midi}`}
-            ref={drawnOn} // each lane, not the box: a chord change takes the lane under a finger away, and its touches go with it
             class={`hlane${l.wide ? " wide" : ""}${i === view.touched ? " hit" : ""}`}
             style={{ flexGrow: l.hi - l.lo }}
             data-lane={l.midi}

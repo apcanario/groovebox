@@ -1412,6 +1412,67 @@
 - quick strokes out and back on .punchpad with 2 fingers, a tap after each: 3 of 3 give a click
 - quick strokes on .punchpad with 1 finger that rested while another one tapped beside it, a tap after each: 3 of 3 give a click
 
+## throw: a tap after a quick stroke on a tab
+- quick strokes on [data-tab=mix] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on [data-tab=mix] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-tab=mix] with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-tab=mix] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-tab=mix] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-tab=mix] with 1 finger that rested while another one tapped beside it, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a section tile
+- quick strokes on [data-strip="1"] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on [data-strip="1"] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-strip="1"] with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-strip="1"] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-strip="1"] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-strip="1"] with 1 finger that rested while another one tapped beside it, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a lane of Play
+- quick strokes on [data-lane=drums] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on [data-lane=drums] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-lane=drums] with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-lane=drums] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-lane=drums] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-lane=drums] with 1 finger that rested while another one tapped beside it, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on the ground
+- quick strokes on .wordmark with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on .wordmark with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .wordmark with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .wordmark with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on .wordmark with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on .wordmark with 1 finger that rested while another one tapped beside it, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a quick stroke on a tab of the desk
+- quick strokes on [data-tab=mix] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes on [data-tab=mix] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-tab=mix] with 5 fingers, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-tab=mix] with 1 finger, a tap after each: 3 of 3 give a click
+- quick strokes out and back on [data-tab=mix] with 2 fingers, a tap after each: 3 of 3 give a click
+- quick strokes on [data-tab=mix] with 1 finger that rested while another one tapped beside it, a tap after each: 3 of 3 give a click
+
+## throw: a tap after a stroke on a dial that went away under the finger
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-tab=drums]
+- quick strokes on .dial with 1 finger, a tap after each: 1 of 1 give a click
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- quick strokes on .dial with 1 finger, a tap after each: 1 of 1 give a click
+
 ## throw: a tap after a stroke on the harmony pad from a lane that the next chord took away
 - tap #harmony
     switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" | #harmony true "Harmony" (1 gone)

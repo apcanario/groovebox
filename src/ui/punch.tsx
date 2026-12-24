@@ -12,7 +12,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PUNCH_PADS, type PunchPad } from "../engine/index.ts";
 import type { Ctx } from "./App.tsx";
-import { drawnOn } from "./components.tsx";
 import { Icon } from "./icons.tsx";
 import { PadPointers, punchLook } from "./logic.ts";
 
@@ -91,7 +90,7 @@ export function PunchPads({ ctx, band = false }: { ctx: Ctx; band?: boolean }) {
     touched((n) => n + 1);
   };
   return (
-    <div ref={drawnOn} class={`punchpads${band ? " punchslot" : ""}`} data-punch-slot={band ? "" : undefined} data-punchpads={band ? "band" : "page"}>
+    <div class={`punchpads${band ? " punchslot" : ""}`} data-punch-slot={band ? "" : undefined} data-punchpads={band ? "band" : "page"}>
       {PUNCH_PADS.map((pad) => {
         const s = states.find((x) => x.pad === pad) ?? { held: false, start: null, end: null };
         const look = punchLook(s, now);
