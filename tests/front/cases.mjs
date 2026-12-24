@@ -174,7 +174,8 @@ async function one(b, url, names, { name, go, fault, screen = 'p390', ...how }) 
   try { await go(r).catch(e => { if (process.env.FRONT_DEBUG) console.log(out.join('\n')); throw e; }); const bad = (await a.log()).filter(l => l[0] === 'error'); if (bad.length) out.push(...bad.map(l => `    error ${l[1]}`)); return out.join('\n'); }
   catch (e) { throw new Error(`case "${name}": ${e.message.split('\n')[0]}`); } finally { await a.close(); }
 }
-export async function behaviour(b, url, workers, names, only) {
+// skip: a case that is not played, by its name
+export async function behaviour(b, url, workers, names, only, skip = () => false) {
   const dup = CASES.map(c => c.name).filter((n, i, l) => l.indexOf(n) !== i); if (dup.length) throw new Error(`two cases have one name: ${dup}`);
-  return (await pool(CASES.filter(c => !only || only.some(n => c.name.startsWith(n))), workers, c => one(b, url, names, c))).join('\n\n') + '\n';
+  return (await pool(CASES.filter(c => !skip(c.name) && (!only || only.some(n => c.name.startsWith(n)))), workers, c => one(b, url, names, c))).join('\n\n') + '\n';
 }

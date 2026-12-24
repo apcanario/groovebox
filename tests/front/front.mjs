@@ -110,7 +110,7 @@ const pick = (text, names) => (names ? text.split(/\n(?=## )/).filter(c => names
 
 // ---- the commands ----
 const jobs = JOBS.filter(j => wanted(j.name) && (!screens || screens.includes(j.screen))), t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000);
-const cases = text => text.split(/^## /m).length - 1, said = async url => behaviour(b, url, WORKERS, known.names, only);
+const cases = text => text.split(/^## /m).length - 1, said = async (url, skip) => behaviour(b, url, WORKERS, known.names, only, skip);
 const site = async (what, plant) => serve(dist && !plant && what === undefined ? dist : await build(what, plant));
 const b = await browser();
 let bad = 0;
@@ -166,8 +166,8 @@ try {
     const drawn = jobs.filter(j => got[j.id].picture), p = drawn.filter(j => was[j.id]?.picture !== got[j.id].picture);
     if (p.length) { const o2 = o ?? await site(`git:${app}`), old = await looks(o2.url, p, b, false, shots && join(shots, 'record'), {}); if (!o) o2.close();
       const far = j => old[j.id].px.reduce((m, v, i) => Math.max(m, Math.abs(v - got[j.id].px[i])), 0), q = p.filter(j => old[j.id].picture !== got[j.id].picture && (old[j.id].px.length !== got[j.id].px.length || far(j) > NEAR) && !RULES.some(r => r(j.id, '-', 'picture'))); if (q.length) fail(`${q.length} pictures: ${q.slice(0, 12).map(j => j.id).join(', ')}`); }
-    // On another Chromium the measure is the app of the record's commit, which does not have the changes that are meant (known.json, cases): those blocks are left out there
-    const w = same ? pick(readFileSync(WORDS, 'utf8'), only) : unmeant(await said(o.url)), now0 = await said(s.url), now = same ? now0 : unmeant(now0); s.close(); o?.close();
+    // On another Chromium the measure is the app of the record's commit, which does not have the changes that are meant (known.json, cases): those blocks are left out there, and not played on it: a new case can stop on the old app
+    const w = same ? pick(readFileSync(WORDS, 'utf8'), only) : unmeant(await said(o.url, name => { const r = rule(`## ${name}`); return !!r && !r.lines; })), now0 = await said(s.url), now = same ? now0 : unmeant(now0); s.close(); o?.close();
     if (w.trim() !== now.trim()) fail(`behaviour\n${lines(w, now).join('\n')}`);
     if (!jobs.length && !cases(now)) fail('nothing was compared: no state and no case has this name');
     console.log(`${bad ? 'DIFFERENT' : 'EQUAL'}: ${jobs.length} states (${t} s), ${drawn.length} pictures${p.length ? `, ${p.length} of them drawn again from ${app.slice(0, 7)}` : same ? ' as in the record' : ''}, ${cases(now)} cases of behaviour; ${secs()} s; Chromium ${b.version()}`);
