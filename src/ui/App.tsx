@@ -11,6 +11,7 @@ import type { Keeper } from "../store/keeper.ts";
 import { Sheet, useLongPress, useVerticalDrag } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdAwake } from "./awake.ts";
+import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "./file-out.js";
 import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { DrawnIcon, Icon } from "./icons.tsx";
@@ -137,14 +138,15 @@ type NamedTake = Take & { name: string };
 
 /**
  * A finished take: save it to the phone or share it. In the APK both go through the native TakePlugin (G6 review E1,
- * takeOut.ts) and the message is the plugin's answer; in a browser the download link and the Web Share API.
+ * takeOut.ts) and the message is the plugin's answer; in a browser the download link and the Web Share API, through
+ * the engine file-out (GRV-1).
  */
 function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) {
   // Built once per take: App re-renders on every position change (G5 review M4).
   const { file, canShare, bridge } = useMemo(() => {
     const f = new File([take.file], take.name, { type: "audio/mpeg" });
     const b = takeBridge();
-    return { file: f, bridge: b, canShare: b !== null || (typeof navigator.canShare === "function" && navigator.canShare({ files: [f] })) };
+    return { file: f, bridge: b, canShare: b !== null || canShareFiles([f]) };
   }, [take]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -162,23 +164,14 @@ function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) 
       void native(() => nativeSave(bridge, file, take.name), "Saving…");
       return;
     }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = take.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    // GRV-1: the download and the share sheet are the engine file-out (src/ui/file-out.js).
+    saveFile(file);
     setMsg("Saved to Downloads.");
   };
   const share = async (): Promise<void> => {
     if (bridge) return native(() => nativeShare(bridge, file, take.name), "Opening share…");
-    try {
-      await navigator.share({ files: [file], title: take.name });
-    } catch {
-      // Cancelled by the user, or refused: the Save button still works.
-    }
+    // false when the user left the sheet, or the browser refused: the Save button still works.
+    await shareFiles([file], { title: take.name });
   };
   return (
     <Sheet onClose={onClose}>
