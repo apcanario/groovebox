@@ -11,7 +11,7 @@ import type { Keeper } from "../store/keeper.ts";
 import { Choice, Sheet, radio, useLongPress, useSliderKeys, useVerticalDrag } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdAwake } from "./awake.ts";
-import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "./file-out.js";
+import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "../engines/file-out.js";
 import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
 import { DrawnIcon, Icon } from "./icons.tsx";
@@ -165,7 +165,7 @@ function TakeSheet({ take, onClose }: { take: NamedTake; onClose: () => void }) 
       void native(() => nativeSave(bridge, file, take.name), "Saving…");
       return;
     }
-    // GRV-1: the download and the share sheet are the engine file-out (src/ui/file-out.js).
+    // GRV-1: the download and the share sheet are the engine file-out (src/engines/file-out.js).
     saveFile(file);
     setMsg("Saved to Downloads.");
   };

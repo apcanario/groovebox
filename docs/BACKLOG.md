@@ -121,25 +121,13 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
-### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S · waits for groovebox: a yes to one line of the check settings, .agent/gate.toml line 83 names src/engines/file-out.js in the place of src/ui/file-out.js)
-
-docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
-
-Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
-
-**Tried on 24 Dec 2026, blocked by one line.** The whole change is in docs/plans/grv-3/file-out.patch, made on main ebc142b (the patch of the toolkit no longer applies after GRV-3). With it: the file has the same bytes as the copy of today, `npm run front` is EQUAL, and the three planted faults of a saved file and a share are found. But `npm run check` is red in tools/test_smoke_parts.py ("gate.toml smoke.map names src/ui/file-out.js: no such file"), and a worker does not change .agent/. In .agent/gate.toml, line 83:
-
-    "src/ui/file-out.js" = ["play"]       becomes       "src/engines/file-out.js" = ["play"]
-
-It weakens nothing: the same smoke step for the same file at its new place. Then: `git apply --index docs/plans/grv-3/file-out.patch`, that line, `npm run check`.
-
 ### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
 
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
 
-The record is of main ebc142b, after GRV-3, and known.json is empty (24 Dec 2026). The throw of a stroke is stopped for the whole shell (`noThrows` in src/ui/tap.ts), so the library's dial needs nothing for it.
+The record is of main 692565b, after item 157, and known.json is empty (24 Dec 2026). The throw of a stroke is stopped for the whole shell (`noThrows` in src/ui/tap.ts), so the library's dial needs nothing for it.
 
 ## Ready
 
@@ -471,6 +459,14 @@ Restructure step GRV-1, 24 Dec 2026: the first session that brings grv onto the 
 GRV-1 put the proof at the end of npm run check: about 70 s on 4 cores, more when GitHub's Chromium is another version than the record's (then the app of the record's commit is built and looked at too). tests/** is in no list of gate.toml, so a change there runs check and the smoke step play.
 
 For Pedro: yes or no to the diff of `.agent/gate.toml` in the report of GRV-1 (a worker may not change that file).
+
+### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S · closed 2026-12-24)
+
+docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
+
+Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
+
+Done on 24 Dec 2026 (toolkit 81103dd). Pedro said yes to line 83 of .agent/gate.toml, which names the file at its new place. A change of this file alone starts the smoke step `play` as before, but no longer the front end proof before the night: that step hears src/ui/, and no engine has it. The file changes only through take.py and the lock.
 
 ### 148-the-record-of-the-front-proof-again-from-main-af · The record of the front proof again from main, after GRV-1 is merged (S · closed 2026-12-24)
 

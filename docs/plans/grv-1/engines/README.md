@@ -1,6 +1,6 @@
 # The engine `file-out`, for the toolkit
 
-Written in restructure step GRV-1 (24 Dec 2026), in the form of the toolkit's `engines/README.md`. Two apps have built it: groovebox (`src/ui/App.tsx:193` on `main` 762b969, the sheet of a take) and rstr (`src/app/App.tsx:410`, the export). The toolkit does not hold it yet. This folder is what a session with write access to the toolkit copies to `engines/file-out/`.
+Written in restructure step GRV-1 (24 Dec 2026), in the form of the toolkit's `engines/README.md`. Two apps have built it: groovebox (`src/ui/App.tsx:193` on `main` 762b969, the sheet of a take) and rstr (`src/app/App.tsx:410`, the export). The toolkit holds it since 24 Dec 2026, and grv takes it from there (item 149): this folder is history. This folder is what a session with write access to the toolkit copies to `engines/file-out/`.
 
 ```
 node <toolkit>/engines/check.mjs docs/plans/grv-1/engines     # engines ok: file-out (24 Dec 2026, toolkit 10a9068)
