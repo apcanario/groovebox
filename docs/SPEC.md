@@ -586,6 +586,10 @@ Six momentary performance effects, all synthesized, all landing in time.
 
 - Any number of controls can be used at once: two dials, the XY pad and a pad, several pads together.
 - No control cancels another's touch.
+- A tap on a button counts for each finger, also when two thumbs overlap (GRV-2). A thumb that slides on a button takes no touch away from another control.
+- A second finger on a dial, a fader, a send or an XY pad that is held takes it.
+- A drum step turns when the finger comes down, and a slide paints: the first step says on or off, and each step that the finger comes to gets the same (Pedro, 24 Dec 2026). Each finger has its own slide. A touch that the phone takes for itself (the back swipe, the shade from the top) takes back what it wrote. A slide ends when the voice, the view or the section changes under it.
+- With a keyboard: Tab goes to each dial, fader, send, pad and the tempo; an arrow is one step, Page Up and Page Down a tenth, Home and End the ends. A group of radio buttons is one tab stop, and the arrows choose. Shift+Enter or the menu key on a section opens its sheet, as a hold does.
 
 ## 10. Phase 4: straight in, leads that hold together, the harmony pad, the kick
 

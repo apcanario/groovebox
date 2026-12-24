@@ -27,6 +27,7 @@ const SHEETS = {
   'sheet section': then(hold('[data-strip="0"]')),
   'sheet section advanced, the playing one': then(adv, hold('[data-strip="1"]')),
   'sheet vibes': then(a => a.tap('#new-jam')),
+  'sheet borrow': then(tab('chords'), a => a.tap('#chord-vibe')),
   'sheet take': then(take),
   'sheet take, no share': then(a => a.page.evaluate(() => { window.__noShare = true; }), take),
   'sheet effect': then(adv, tab('drums'), page('drums:fx'), a => a.tap('[data-fxpick="drums:0"]')),
@@ -34,6 +35,7 @@ const SHEETS = {
 Object.assign(phone, SHEETS, {
   'sheet songs, delete asked': then(a => a.tap('#songs-open'), a => a.listed(), a => a.tap('#song-delete')),
   'sheet section over a sheet of a take': then(hold('[data-strip="0"]'), take),
+  'sheet borrow, a take waits under it': then(tab('chords'), a => a.tap('#chord-vibe'), take),
   // ---- states ----
   'harmony pad': then(a => a.tap('#harmony')),
   'harmony pad advanced': then(adv, a => a.tap('#harmony')),

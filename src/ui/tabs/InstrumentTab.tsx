@@ -27,6 +27,7 @@ import { SoundPicker } from "./SimpleTab.tsx";
 import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, simpleXYReadout, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
 import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
 import { Lane } from "../lanes.tsx";
+import { stepProps, useStepGrid } from "../steps.ts";
 import { FxPage, FxSlots } from "./fx.tsx";
 import { ClickDial, KickPad, RootSwitch } from "./kick.tsx";
 import { instShapes, probeProps, useFull, type Full } from "./full.ts";
@@ -199,6 +200,7 @@ function DrumBeat({ ctx }: { ctx: Ctx }) {
   const edited = drums.grid !== undefined;
   const sixteen = view !== "8";
   const half = view === "16b" ? SEQ_STEPS_16 / 2 : 0;
+  const grid = useStepGrid(engine, edit, `${voice} ${view}`, (_, i) => ({ voice, k: half + i, sixteen }));
   return (
     <>
       <GroupLabel thing="Sequencer">
@@ -227,7 +229,8 @@ function DrumBeat({ ctx }: { ctx: Ctx }) {
           Reset
         </button>
       </div>
-      <div class="drumseq">
+      <div class="drumseq" {...grid}>
+        <div class="seqrow" data-el="row">
         {Array.from({ length: SEQ_STEPS }, (_, i) => {
           if (sixteen) {
             // P7: one sixteenth per cell, half a bar at a time.
@@ -241,7 +244,7 @@ function DrumBeat({ ctx }: { ctx: Ctx }) {
                 data-step16={`${voice}:${k}`}
                 aria-pressed={lit}
                 aria-label={`${VOICE_NAME[voice]} sixteenth ${k + 1}`}
-                onClick={() => engine.toggleDrumStep(edit, voice, k, true)}
+                {...stepProps(i === 0)}
               >
                 {k + 1}
               </button>
@@ -256,12 +259,13 @@ function DrumBeat({ ctx }: { ctx: Ctx }) {
               data-step={`${voice}:${i}`}
               aria-pressed={lit}
               aria-label={`${VOICE_NAME[voice]} step ${i + 1}`}
-              onClick={() => engine.toggleDrumStep(edit, voice, i)}
+              {...stepProps(i === 0)}
             >
               {i + 1}
             </button>
           );
         })}
+        </div>
       </div>
     </>
   );
@@ -434,6 +438,8 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
   const edited = drums.grid !== undefined;
   const patch = song.patches.drums;
   const half = SEQ_STEPS_16 / 2;
+  // Two rows a voice, half a bar each.
+  const steps = useStepGrid(engine, edit, "all", (row, i) => ({ voice: DRUM_VOICES[Math.floor(row / 2)], k: (row % 2) * half + i, sixteen: true }));
   return (
     <section ref={f.ref} {...probeProps(f)} class="insttab whole drumwhole" data-whole="drums" style={{ "--c": INST_COLOR.drums, "--chip": INST_COLOR.drums }}>
       <div class="dleft">
@@ -445,11 +451,11 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
           label={(p) => presetName("beat", p)}
           onPick={(p) => engine.setDrumPreset(edit, p)}
         />
-        <div class="dgrid">
+        <div class="dgrid" {...steps}>
           {DRUM_VOICES.map((v, n) => (
             <div class={`dvoice${n % 2 ? " alt" : ""}`} key={v} data-voice-pair={v}>
             {[0, 1].map((h) => (
-              <div class="drow" key={`${v}${h}`} data-voice-row={`${v}:${h}`}>
+              <div class="drow" data-el="row" key={`${v}${h}`} data-voice-row={`${v}:${h}`}>
                 {Array.from({ length: half }, (_, i) => {
                   const k = h * half + i;
                   const lit = (grid[v][k] ?? 0) > 0;
@@ -461,7 +467,7 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
                       data-step16={`${v}:${k}`}
                       aria-pressed={lit}
                       aria-label={`${VOICE_NAME[v]} sixteenth ${k + 1}`}
-                      onClick={() => engine.toggleDrumStep(edit, v, k, true)}
+                      {...stepProps(n + k === 0)}
                     >
                       {k + 1}
                     </button>

@@ -1,0 +1,165 @@
+diff --git a/docs/plans/i5/faults.mjs b/docs/plans/i5/faults.mjs
+index bdd5174..75118d2 100644
+--- a/docs/plans/i5/faults.mjs
++++ b/docs/plans/i5/faults.mjs
+@@ -7,15 +7,15 @@ const JS = 'lib/instruments/dial.js', CSS = 'lib/instruments/dial.css', METER =
+ export const FAULTS = [
+   { name: 'up is less', file: JS, from: '(f.last - e.clientY)', to: '(e.clientY - f.last)' },
+   { name: 'all of it is 200 px', file: JS, from: 'const WAY = 220', to: 'const WAY = 200' },
+-  { name: 'a touch alone moves the value', file: JS, from: "if (Math.hypot(e.clientX - f.x, e.clientY - f.y) <= SLOP) return;", to: '' },
++  { name: 'a touch alone moves the value', file: JS, from: "if (Math.hypot(e.clientX - f.x, e.clientY - f.y) <= slop) return;", to: '' },
+   { name: 'the value jumps when the drag gets fine', file: JS, from: "f.raw += (f.last - e.clientY) / f.way * (fine ? FINE : 1);", to: "f.raw = placeOf(input) * 0 + 0.4 + (f.y - e.clientY) / f.way * (fine ? FINE : 1);" },
+   { name: 'far to the side is not fine', file: JS, from: ' || Math.abs(e.clientX - f.x) > ASIDE', to: '' },
+   { name: 'the event leaves in a later task', file: JS, from: "if (change(part, value, 'hand', fine)) f.told = true;", to: "setTimeout(() => { if (change(part, value, 'hand', fine)) f.told = true; });" },
+   { name: 'two taps give the lowest value', file: JS, from: "once(part, homeOf(inputOf(part)), 'home')", to: "once(part, ends(inputOf(part))[0], 'home')" },
+   { name: 'two slow taps are a double tap', file: JS, from: 'now.at - last.at < TWICE && ', to: '' },
+   { name: 'a finger that is up still turns', file: JS, from: '  fingers.delete(e.pointerId);\n', to: '' },
+-  { name: 'a second finger takes the dial over', file: JS, from: ' || [...fingers.values()].some(f => f.part === part)', to: '' },
+-  { name: 'a finger on another dial is not heard', file: JS, from: 'some(f => f.part === part)', to: 'some(f => f)' },
++  { name: 'a second finger takes the dial over', file: JS, from: "if (others.length && !part.hasAttribute('data-last')) return;", to: '' },
++  { name: 'a finger on another dial is not heard', file: JS, from: '.filter(([, f]) => f.part === part)', to: '' },
+   { name: 'the thumb runs away from the finger', file: JS, from: '.clientHeight - track.offsetHeight', to: '.clientHeight - 3 * track.offsetHeight' },
+   { name: 'a typed number goes over the limit', file: JS, from: 'const [min, max] = ends(input), v = Math.min(max, Math.max(min, value));', to: 'const [min, max] = ends(input), v = value; if (input.type === "number") return v;' },
+   { name: 'Escape keeps what is typed', file: JS, from: "if (number && e.key === 'Escape')", to: "if (number && e.key === 'Escapes')" },
+@@ -41,6 +41,12 @@ export const FAULTS = [
+   { name: 'a dial grows under the finger', file: PAGE, in: LOOKS, from: '.v-tail {', to: '[data-down] .v-radar.v-radar{inset:-3px;width:102px}.v-tail {' },
+   { name: 'a look has no mark of the focus', file: PAGE, in: LOOKS, from: '.v-tail {', to: '[data-focus]>.v-dial.v-dial{outline:none!important}.v-tail {' },
+   { name: 'the show is loud', file: PAGE, in: LOOKS, from: '.v-tail {', to: '[data-down]>.v-dial{background:red;box-shadow:0 0 0 20px red}.v-tail {' },
++  { name: 'data-plain has a dead way', file: JS, from: 'isPlain(part) ? 0 : SLOP', to: 'SLOP' },
++  { name: 'data-plain has a fine drag', file: JS, from: '!isPlain(part) && (e.shiftKey', to: '(e.shiftKey' },
++  { name: 'data-plain hears two taps', file: JS, from: 'if (isPlain(part)) return; // a tap', to: '// a tap' },
++  { name: 'the way is not the surface', file: JS, from: "part.dataset.way === 'surface'", to: "part.dataset.way === 'none'" },
++  { name: 'data-last: the second finger is not heard', file: JS, from: " && !part.hasAttribute('data-last')", to: '' },
++  { name: 'data-last: the first finger goes on too', file: JS, from: 'for (const [id, f] of others) { fingers.delete(id);', to: 'for (const [, f] of others) {' },
+ ];
+ 
+ const run = n => new Promise(done => {
+diff --git a/ui/lib/instruments/dial.js b/ui/lib/instruments/dial.js
+index 713b1c8..f656ba1 100644
+--- a/ui/lib/instruments/dial.js
++++ b/ui/lib/instruments/dial.js
+@@ -77,7 +77,9 @@ function cover(part, f, e) {
+   part.toggleAttribute('data-right', (left + right) / 2 - BESIDE < edgeOf(part));
+   say(part);
+ }
++const isPlain = part => part.hasAttribute('data-plain');
+ const wayOf = (part, input) => {
++  if (part.dataset.way === 'surface') return named(part, 'surface').getBoundingClientRect().height || WAY;
+   const track = part.querySelector('[data-thumb]');
+   return +part.dataset.way || (track ? named(part, 'surface').clientHeight - track.offsetHeight : 0) || (isNumber(input) ? NUMBER_WAY : WAY);
+ };
+@@ -92,6 +94,7 @@ function lift(e, whole = true) {
+   part.removeAttribute('data-right');
+   if (f.told) done(part);
+   if (f.moved || !whole || !part.isConnected || offPart(part)) return;
++  if (isPlain(part)) return; // a tap changes nothing
+   // a tap: two of them give the standard value. One on a number types it
+   const last = taps.get(part), now = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+   if (last && now.at - last.at < TWICE && Math.hypot(now.x - last.x, now.y - last.y) < NEAR) { taps.delete(part); once(part, homeOf(inputOf(part)), 'home'); }
+@@ -146,8 +149,11 @@ define(PART, {
+   on: {
+     pointerdown(e) {
+       const part = partOf(e, PART), surface = part && named(part, 'surface');
+-      // a second finger on the same one is not heard
+-      if (!surface?.contains(e.target) || e.button || offPart(part) || [...fingers.values()].some(f => f.part === part)) return;
++      if (!surface?.contains(e.target) || e.button || offPart(part)) return;
++      // a second finger on the same one is not heard, or takes it (data-last): then the first one is done
++      const others = [...fingers].filter(([, f]) => f.part === part);
++      if (others.length && !part.hasAttribute('data-last')) return;
++      for (const [id, f] of others) { fingers.delete(id); if (f.told) done(part); }
+       fingers.set(e.pointerId, { part, x: e.clientX, y: e.clientY, last: e.clientY, raw: null, way: 1, moved: false, told: false, words: placeOfValue(part) });
+       if (!isControlled(part)) { set(part, 'data-down', ''); cover(part, fingers.get(e.pointerId), e); }
+       // it has the finger until it goes up, also outside it and outside the window
+@@ -159,12 +165,13 @@ define(PART, {
+       const { part } = f, input = inputOf(part);
+       if (!e.buttons || !part.isConnected || offPart(part)) return lift(e, false);
+       if (!f.moved) {
+-        if (Math.hypot(e.clientX - f.x, e.clientY - f.y) <= SLOP) return;
++        const slop = isPlain(part) ? 0 : SLOP;
++        if (Math.hypot(e.clientX - f.x, e.clientY - f.y) <= slop) return;
+         if (isTyping(part)) { if (typed(part)) done(part); input.blur(); }
+-        Object.assign(f, { moved: true, raw: placeOf(input), way: wayOf(part, input), last: f.y + Math.max(-SLOP, Math.min(SLOP, e.clientY - f.y)) });
++        Object.assign(f, { moved: true, raw: placeOf(input), way: wayOf(part, input), last: f.y + Math.max(-slop, Math.min(slop, e.clientY - f.y)) });
+       }
+       // far to the side, or with Shift, the same way counts a fifth. The value goes on from where it is
+-      const fine = e.shiftKey || Math.abs(e.clientX - f.x) > ASIDE;
++      const fine = !isPlain(part) && (e.shiftKey || Math.abs(e.clientX - f.x) > ASIDE);
+       if (!isControlled(part)) part.toggleAttribute('data-fine', fine);
+       f.raw += (f.last - e.clientY) / f.way * (fine ? FINE : 1);
+       f.last = e.clientY;
+diff --git a/ui/lib/instruments/dial.json b/ui/lib/instruments/dial.json
+index a26fd99..3743788 100644
+--- a/ui/lib/instruments/dial.json
++++ b/ui/lib/instruments/dial.json
+@@ -1,12 +1,12 @@
+ {
+   "part": "dial",
+   "source": "https://github.com/apcanario/groovebox at 617f681: src/ui/components.tsx:13 (the drag), :193 (Dial), :360 (Fader); src/ui/App.tsx:483 and :617 (the tempo). A drag from anywhere, up is more, a touch alone changes nothing: from there. Of the library: the slop of 3 px, the fine drag, the standard value, the wheel, the keys, the typing. groovebox has no turn, and there is none here",
+-  "elements": { "dial": "any element; it is the part. data-form: none is the dial, \"number\", \"fader\". data-text: \"{value} %\", the words. data-way: px from one end to the other, when 220 (a number 400, a fader its track) is not right. data-hue: 1 to 6, for a look that has a colour for each voice", "surface": "what a finger holds", "input": "in the surface: type=range, or type=number for the form \"number\"; min, max, step. The attribute value is the standard value", "label": "the name, when the input has no aria-label", "value": "optional: an output with the value in words. The app writes it, or data-text does", "unit": "optional, for a number: it is said with the name", "meter": "optional, for a fader: the part meter beside the track (meter.json)" },
++  "elements": { "dial": "any element; it is the part. data-form: none is the dial, \"number\", \"fader\". data-text: \"{value} %\", the words. data-way: px from one end to the other, when 220 (a number 400, a fader its track) is not right; \"surface\": the height of the surface, for a fader with no thumb. data-plain: the bare drag of groovebox: the first px counts, no fine drag, and a tap never changes a value, for a control that is played on a stage. data-last: a second finger on the same one takes it. data-hue: 1 to 6, for a look that has a colour for each voice", "surface": "what a finger holds", "input": "in the surface: type=range, or type=number for the form \"number\"; min, max, step. The attribute value is the standard value", "label": "the name, when the input has no aria-label", "value": "optional: an output with the value in words. The app writes it, or data-text does", "unit": "optional, for a number: it is said with the name", "meter": "optional, for a fader: the part meter beside the track (meter.json)" },
+   "layout": "dial.css, the same in each look: the places, the sizes and the axes belong to the part. The dial is a square of 96, 144 or 192 px; the track is 56 px wide, its meter 16 px, its thumb 28 px; the number is 48 to 96 px high. The name and the value are over what a finger holds. A look draws in the surface: data-turn on an element turns it with the value (270 degrees, from the left of the foot over the top), data-thumb is the thumb of a fader, data-scale and data-mark are the scale of a number and the place of the value on it, data-point is a pointer that the look moves itself. --at, --angle, --to (how high a track is full), --mid (the middle of the thumb)",
+   "states": { "rest": "", "down": "data-down: a finger is on it", "fine": "data-fine: its way counts a fifth", "covered": "data-said: a finger is on the value, and dial.css shows its words beside it until the finger is up, at the left, or at the right with data-right; over a number in the middle", "focus": "data-focus, for a range: the focus came from a key. A tap gives the keys and no mark", "typing": "data-typing, for a number: it has the focus", "off": "input:disabled, or aria-disabled=\"true\" on the part", "minimum": "--at: 0", "maximum": "--at: 1" },
+   "events": { "partchange": "{ value, at, by, fine, item } before each change, in the task of the input; preventDefault() keeps the value. by: hand, home (the double tap), key, wheel, type, click (a screen reader). at: 0 to 1", "change": "native, on the input, when the change is done: a finger is up, a key, a notch of the wheel, a number that is typed" },
+   "calls": { "sync(part)": "of core.js: after the app wrote input.value" },
+-  "gestures": { "drag": "up is more, down is less, from where it is. It goes on outside the control. A way too far is a way back, as in groovebox", "fine": "72 px to the side, or Shift: a fifth. It goes on from the value that it has", "two taps": "the standard value", "one tap": "a number can be typed; on the others it only gives the keys", "wheel": "a fiftieth, with Shift one step; only on the one that has the focus, so that a page that scrolls past changes nothing" },
++  "gestures": { "drag": "up is more, down is less, from where it is. It goes on outside the control. A way too far is a way back, as in groovebox", "fine": "72 px to the side, or Shift: a fifth. It goes on from the value that it has", "two taps": "the standard value (not with data-plain)", "one tap": "a number can be typed; on the others it only gives the keys", "wheel": "a fiftieth, with Shift one step; only on the one that has the focus, so that a page that scrolls past changes nothing" },
+   "keys": { "ArrowUp, ArrowRight": "a step more", "ArrowDown, ArrowLeft": "a step less", "Shift with an arrow, PageUp, PageDown": "a tenth", "Home, End": "the ends", "Delete, Backspace": "the standard value", "a number": "ArrowUp, ArrowDown, PageUp and PageDown as above. The other keys type. Enter takes what is typed, Escape puts the value back, and so does what is no number" },
+   "sets": ["--at on the part", "aria-labelledby from label and unit", "aria-valuetext from the words of value", "aria-orientation=\"vertical\" on a range", "aria-live=\"off\" on value"],
+   "controlled": "data-controlled: the library writes nothing; the app writes input.value, --at, the words and data-down",
+diff --git a/ui/tests/lib-dial.spec.ts b/ui/tests/lib-dial.spec.ts
+index 0eb448e..e0e8c63 100644
+--- a/ui/tests/lib-dial.spec.ts
++++ b/ui/tests/lib-dial.spec.ts
+@@ -199,6 +199,28 @@ test('the wheel turns the one that has the focus, a fiftieth or a step; over ano
+   expect([await page.evaluate(() => scrollY), await value(page, 1), (await told(page)).every(t => t.by === 'wheel')]).toEqual([0, 40, true]);
+ });
+ 
++test('data-plain: the first px counts, there is no fine drag, and a tap or two change nothing; data-way="surface": the way is the height of the surface', async ({ page }) => {
++  const plain = (html: string, more = '') => html.replace('data-part="dial"', `data-part="dial" data-plain ${more}`);
++  await open(page, [plain(DIAL), plain(DIAL, 'data-way="surface"'), plain(NUMBER)]);
++  /** dragValue() of groovebox, src/ui/logic.ts, with a step of 1 */
++  const drag = (start: number, up: number, min: number, max: number, span: number) => Math.max(min, Math.min(max, min + Math.round(start - min + up / span * (max - min))));
++  for (const i of [0, 1]) {
++    const s = await surface(page, i), start = await value(page, i), way = i ? s.h : 220;
++    await page.mouse.move(s.x, s.y); await page.mouse.down();
++    for (const [aside, up] of [[0, 1], [0, 3], [100, 40], [100, 120], [0, 400], [200, -30]]) { await page.mouse.move(s.x + aside, s.y - up); expect(await value(page, i), `part ${i}, ${up} px`).toBe(drag(start, up, 0, 100, way)); }
++    await page.mouse.up();
++    expect((await told(page)).every(t => !t.fine)).toBe(true);
++    const was = await value(page, i);
++    await clear(page);
++    for (let n = 0; n < 2; n++) { await page.mouse.move(s.x, s.y); await page.mouse.down(); await page.mouse.up(); }
++    expect(await told(page), 'two taps').toEqual([]);
++    expect(await value(page, i)).toBe(was);
++  }
++  const n = await surface(page, 2);
++  await page.mouse.move(n.x, n.y); await page.mouse.down(); await page.mouse.up();
++  expect(await page.evaluate(() => (window as any).root.activeElement.matches('[data-el="input"][type="number"]')), 'a tap types nothing').toBe(false);
++});
++
+ test('names: a slider, a number with its unit, a meter; their words; the change of a screen reader', async ({ page }) => {
+   await open(page, [DIAL, NUMBER, FADER]);
+   await expect(page.getByRole('slider', { name: 'Tone' })).toHaveAttribute('aria-valuetext', '40 %');
+@@ -263,6 +285,23 @@ test.describe('touch', () => {
+     await expect.poll(() => value(page, 1)).toBeGreaterThan(was);
+     await f.up(2); await f.up(3);
+   });
++  test('data-last: a second finger on the same one takes it from the value that it has; the first one does nothing more, and its lift ends nothing', async ({ page }) => {
++    await open(page, [DIAL.replace('data-part="dial"', 'data-part="dial" data-plain data-last')]);
++    const h = await hand(page), s = await surface(page), start = await value(page);
++    await h.down(1, s); await h.move(1, { x: s.x, y: s.y - 22 });
++    await expect.poll(() => value(page)).toBe(start + 10);
++    await h.down(2, { x: s.x + 20, y: s.y });
++    expect(await ends(page), 'the drag of the first is done').toEqual([start + 10]);
++    await h.move(1, { x: s.x, y: s.y - 110 });
++    await page.waitForTimeout(100);
++    expect(await value(page), 'the first').toBe(start + 10);
++    await h.move(2, { x: s.x + 20, y: s.y - 44 });
++    await expect.poll(() => value(page), 'the second').toBe(start + 30);
++    await h.up(1); await h.move(2, { x: s.x + 20, y: s.y - 22 });
++    await expect.poll(() => value(page), 'after the lift of the first').toBe(start + 20);
++    await h.up(2);
++    expect(await ends(page)).toEqual([start + 10, start + 20]);
++  });
+   test('a drag does not scroll the page, also out of the control; beside it the page scrolls; two taps of a finger give the standard value', async ({ page }) => {
+     await open(page, [DIAL]);
+     const s = await surface(page), f = await hand(page);

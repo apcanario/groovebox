@@ -56,14 +56,14 @@
   }
 
   // ---- names: the id, or the place under the nearest id. A part that moves gets its old name in known.json ----
-  const over = window.__names ?? {}, by = new Map();
-  function bind() { by.clear(); for (const [old, now] of Object.entries(over)) { const el = now && document.querySelector(now); if (el) by.set(el, old); } }
+  const over = window.__names ?? {}, by = new Map(), taken = new Set();
+  function bind() { by.clear(); taken.clear(); for (const [old, now] of Object.entries(over)) { const el = now && document.querySelector(now); if (el) by.set(el, old); if (el || !now) taken.add(old); } } // a selector that finds nothing in this state moves nothing here
   const KEYS = ['data-tab', 'data-toggle', 'data-dial', 'data-send', 'data-fader', 'data-xy', 'data-strip', 'data-appmode', 'data-page', 'data-punch', 'data-fxeffect', 'data-song', 'data-vibe', 'data-step', 'data-pad', 'data-lane', 'data-more'];
   function name(el) {
     if (by.has(el)) return by.get(el);
     if (el === document.documentElement || el === document.body) return el.localName;
     const own = el.id ? '#' + el.id : el.parentElement ? `${name(el.parentElement)}/${[...el.parentElement.children].indexOf(el)}` : el.localName;
-    return own in over ? `new ${own}` : own; // the old name went to another element
+    return taken.has(own) ? `new ${own}` : own; // the old name went to another element
   }
   // for a person who reads a line of behaviour: the id, or the data- name of the control
   function short(el) {
@@ -147,7 +147,7 @@
     out.dials = q('[role=slider]').map(e => `${e.getAttribute('aria-label')}=${e.getAttribute('aria-valuetext') ?? e.getAttribute('aria-valuenow')}`).join(' | ') || '-';
     out.xy = q('[data-xy]').map(e => `${e.dataset.xy}=${e.dataset.value}`).join(' | ') || '-';
     const sheets = q('.sheet'); out.sheet = sheets.map(e => (e.querySelector('h2')?.textContent ?? e.getAttribute('aria-label') ?? '?').trim()).join(' > ') || 'none';
-    const pickers = q('.vibes[role=dialog]'); if (pickers.length) out.picker = pickers.map(e => e.getAttribute('aria-label')).join(); // named only while it is open
+    const pickers = q('.vibes'); if (pickers.length) out.picker = pickers.map(e => e.closest('[role=dialog]')?.getAttribute('aria-label')).join(); // named only while it is open
     out.notes = q('.sheet .note, .err').map(e => e.textContent.trim()).join(' | ') || '-';
     out.off = q('.sheet button:disabled').map(short).join() || '-';
     out.focus = a && a !== b ? `${short(a)}${a.matches(':focus-visible') ? ' (ring)' : ''}` : 'nothing';

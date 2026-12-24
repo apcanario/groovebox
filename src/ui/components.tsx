@@ -49,102 +49,44 @@ export function useVerticalDrag(
 }
 
 /**
- * Long-press (500 ms, finger held still) on an element; a short tap calls `onTap`. A press that
- * fired the long action does not also tap.
+ * Long-press (500 ms, finger held still) on an element; a short tap calls `onTap`. A press that fired the long action does
+ * not also tap. A tap by a finger that is not alone on the glass comes as a click too (tap.ts). A key has no hold, so
+ * Shift+Enter, the menu key and Shift+F10 do what the hold does (GRV-2, fault 5).
  */
-/**
- * F5 slice d (spec 9.6): Chrome makes a click only from the primary pointer's tap, so a second or third finger tapping a
- * button while another finger holds a pad would do nothing. A tap by a non-primary pointer (down and up on the control,
- * moved under 12 px) acts on its pointerup; a click arriving for it after that is swallowed. Primary taps, the mouse and
- * the keyboard still act on click, as before.
- */
-function useOtherFingerTap(onTap: () => void) {
-  const down = useRef<{ id: number; x: number; y: number } | null>(null);
-  const tapped = useRef(0);
-  return {
-    down(e: PointerEvent): void {
-      down.current = e.isPrimary ? null : { id: e.pointerId, x: e.clientX, y: e.clientY };
-    },
-    move(e: PointerEvent): void {
-      const d = down.current;
-      if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) down.current = null;
-    },
-    /** True when this pointerup was another finger's tap, now acted on. */
-    up(e: PointerEvent): boolean {
-      const d = down.current;
-      down.current = null;
-      if (!d || d.id !== e.pointerId) return false;
-      tapped.current = performance.now();
-      onTap();
-      return true;
-    },
-    cancel(): void {
-      down.current = null;
-    },
-    /** True when a click is the echo of a tap already acted on. */
-    echo(): boolean {
-      const was = tapped.current !== 0 && performance.now() - tapped.current < 700;
-      tapped.current = 0;
-      return was;
-    },
-  };
-}
-
-/** A button that acts on a tap, by any finger (9.6). */
-export function useTap(onTap: () => void) {
-  const other = useOtherFingerTap(onTap);
-  return {
-    onPointerDown: other.down,
-    onPointerMove: other.move,
-    onPointerUp: (e: PointerEvent) => void other.up(e),
-    onPointerCancel: other.cancel,
-    onClick() {
-      if (!other.echo()) onTap();
-    },
-  };
-}
-
 export function useLongPress(onTap: () => void, onLong: () => void, ms = 500) {
   const timer = useRef<number | null>(null);
   const fired = useRef(false);
   const origin = useRef<[number, number]>([0, 0]);
-  const other = useOtherFingerTap(onTap);
   const clear = (): void => {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
   };
   return {
+    "aria-keyshortcuts": "Shift+Enter",
     onPointerDown(e: PointerEvent) {
       fired.current = false;
       origin.current = [e.clientX, e.clientY];
-      other.down(e);
       clear();
       timer.current = window.setTimeout(() => {
         fired.current = true;
         timer.current = null;
-        other.cancel();
         onLong();
       }, ms);
     },
     onPointerMove(e: PointerEvent) {
       const [x, y] = origin.current;
-      other.move(e);
       if (Math.hypot(e.clientX - x, e.clientY - y) > 12) clear();
     },
-    onPointerUp(e: PointerEvent) {
-      clear();
-      other.up(e);
-    },
-    onPointerCancel() {
-      clear();
-      other.cancel();
-    },
-    onPointerLeave() {
-      clear();
-      other.cancel();
+    onPointerUp: clear,
+    onPointerCancel: clear,
+    onPointerLeave: clear,
+    onKeyDown(e: KeyboardEvent) {
+      fired.current = false; // a hold whose lift made no click (a phone makes none) does not eat the next key
+      if (!((e.key === "Enter" && e.shiftKey) || e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return;
+      e.preventDefault(); // no click from this Enter
+      if (!e.repeat) onLong();
     },
     onClick() {
-      if (other.echo()) return;
       if (fired.current) {
         fired.current = false;
         return;
@@ -154,6 +96,31 @@ export function useLongPress(onTap: () => void, onLong: () => void, ms = 500) {
     },
     onContextMenu(e: Event) {
       e.preventDefault();
+    },
+  };
+}
+
+/**
+ * The keys of a value that a finger drags (GRV-2, fault 4): the arrows go one step, or a hundredth of the way; Page Up and
+ * Page Down a tenth; Home and End to the ends. The app may round what it is given, so a row of key presses goes on from
+ * where the last one asked to be, as long as the value shown is that one, rounded.
+ */
+export function useSliderKeys(value: number, min: number, max: number, onChange: (v: number) => void, step = 0) {
+  const asked = useRef(value);
+  return {
+    tabIndex: 0,
+    onKeyDown(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const one = step || (max - min) / 100;
+      const ten = Math.max(one, (max - min) / 10);
+      const way: Record<string, number> = { ArrowUp: one, ArrowRight: one, ArrowDown: -one, ArrowLeft: -one, PageUp: ten, PageDown: -ten, Home: min - max, End: max - min };
+      const by = way[e.key];
+      if (by === undefined) return;
+      e.preventDefault();
+      const from = Math.abs(asked.current - value) <= one ? asked.current : value;
+      const to = dragValue(Math.max(min, Math.min(max, from + by)), 0, min, max, step);
+      asked.current = to;
+      if (to !== value) onChange(to);
     },
   };
 }
@@ -192,6 +159,7 @@ export interface DialProps {
  */
 export function Dial({ label, value, min, max, step = 0, display, onChange, id, name, dim }: DialProps) {
   const drag = useVerticalDrag(value, min, max, onChange, step);
+  const keys = useSliderKeys(value, min, max, onChange, step);
   const f = fraction(value, min, max);
   const text = display ?? String(Math.round(f * 100));
   return (
@@ -206,6 +174,7 @@ export function Dial({ label, value, min, max, step = 0, display, onChange, id, 
       aria-valuetext={text}
       data-dial={id ?? label.toLowerCase()}
       {...drag}
+      {...keys}
     >
       <DialFace f={f} text={text} label={name ?? label} />
     </div>
@@ -255,35 +224,69 @@ export interface XYPadProps {
   id?: string;
 }
 
-/** Filter cutoff (x) and resonance (y), both 0..1. Acts at once while the finger moves. */
+/** How many fingers the library follows on one pad. The last one that came down has the pad, so more than two are a spare. */
+const PAD_FINGERS = [0, 1, 2, 3, 4];
+
+/**
+ * Filter cutoff (x) and resonance (y), both 0..1. Acts at once while the finger moves.
+ *
+ * GRV-2: the `touch-pad` of the toolkit's behaviour library (src/lib/instruments/touch-pad.js, a copy with a lock), with
+ * `data-controlled`: the library hears the fingers and the keys and tells the app (`partchange`), the app draws the pad as
+ * before, with its own layout. For a finger it is the pad from before: a touch sets both values, out of the box holds the
+ * edge, and a second finger on a pad that is held takes it (the library gives each finger its number; the last one down
+ * counts). New are the keys and a name and a value for a screen reader: each axis is a native range that no eye sees.
+ */
 export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProps) {
-  const active = useRef<number | null>(null);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const held = useRef<number | null>(null);
+  const change = useRef(onChange);
+  change.current = onChange;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const heard = (e: Event): void => {
+      const { phase, finger, at, by } = (e as CustomEvent<{ phase: string; finger: number; at: { x: number; y: number }; by: string }>).detail;
+      const key = by === "key";
+      if (phase === "up") {
+        if (held.current === finger && !key) held.current = null;
+        return;
+      }
+      if (key && held.current !== null) return; // the finger has the pad
+      if (phase === "down" && !key) held.current = finger;
+      if (key || held.current === finger) change.current(at.x, at.y);
+    };
+    el.addEventListener("partchange", heard);
+    return () => el.removeEventListener("partchange", heard);
+  }, []);
   // L1b: the grid is 13 px (about 26 at 2x, as the v6 reference).
   const pitch = 13;
-  const move = (e: PE): void => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const ny = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
-    onChange(nx, ny);
-  };
+  const axis = (a: "x" | "y", label: string, value: number, set: (v: number) => void) => (
+    <input
+      type="range"
+      class="axis"
+      data-el={a}
+      min={0}
+      max={1}
+      step="any"
+      value={value}
+      tabIndex={a === "x" ? 0 : -1}
+      aria-label={label}
+      aria-orientation={a === "x" ? "horizontal" : "vertical"}
+      aria-valuetext={String(Math.round(value * 100))}
+      onInput={(e) => set(Number(e.currentTarget.value))}
+    />
+  );
   return (
     <div
+      ref={ref}
       class="xy"
       data-xy={id}
+      data-part="touch-pad"
+      data-controlled=""
       role="group"
       aria-label={`${xLabel} and ${yLabel}`}
       data-value={`${Math.round(x * 100)} ${Math.round(y * 100)}`}
       style={{ "--fx": x, "--fy": 1 - y }}
-      onPointerDown={(e: PE) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        active.current = e.pointerId;
-        move(e);
-      }}
-      onPointerMove={(e: PE) => {
-        if (active.current === e.pointerId) move(e);
-      }}
-      onPointerUp={(e: PE) => active.current === e.pointerId && (active.current = null)}
-      onPointerCancel={(e: PE) => active.current === e.pointerId && (active.current = null)}
     >
       <svg class="dots" aria-hidden="true">
         <defs>
@@ -299,6 +302,12 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
       <div class="ly">{yLabel}</div>
       <div class="lx">{xLabel}</div>
       {readout && <div class="rv">{readout}</div>}
+      {axis("x", xLabel, x, (v) => onChange(v, y))}
+      {axis("y", yLabel, y, (v) => onChange(x, v))}
+      {PAD_FINGERS.map((n) => (
+        <i key={n} data-el="finger" hidden />
+      ))}
+      <div class="surface" data-el="surface" />
     </div>
   );
 }
@@ -315,6 +324,10 @@ export interface SendBarProps {
 /** A horizontal amount: touch or drag anywhere on the bar to set it. */
 export function SendBar({ label, value, onChange, id }: SendBarProps) {
   const active = useRef<number | null>(null);
+  const keys = useSliderKeys(value, 0, 1, onChange, 0.01);
+  const lift = (e: PE): void => {
+    if (active.current === e.pointerId) active.current = null; // the lift of another finger leaves this drag alone
+  };
   const set = (e: PE): void => {
     // L1b: the amount is drawn in a track between the label and the value (.trk); the finger is read against that track.
     const r = (e.currentTarget.querySelector(".trk") ?? e.currentTarget).getBoundingClientRect();
@@ -337,8 +350,9 @@ export function SendBar({ label, value, onChange, id }: SendBarProps) {
       onPointerMove={(e: PE) => {
         if (active.current === e.pointerId) set(e);
       }}
-      onPointerUp={() => (active.current = null)}
-      onPointerCancel={() => (active.current = null)}
+      onPointerUp={lift}
+      onPointerCancel={lift}
+      {...keys}
     >
       <i class="trk">
         <div class="fill" style={{ width: `${value * 100}%` }} />
@@ -359,6 +373,10 @@ export function SendBar({ label, value, onChange, id }: SendBarProps) {
  */
 export function Fader({ label, name, value, meter, color, onChange, id }: { label: string; name?: ComponentChildren; value: number; meter: string; color: string; onChange: (v: number) => void; id: string }) {
   const drag = useRef<{ pointer: number; y0: number; v0: number } | null>(null);
+  const keys = useSliderKeys(value, 0, 1, onChange, 0.01);
+  const lift = (e: PE): void => {
+    if (drag.current?.pointer === e.pointerId) drag.current = null; // as the send
+  };
   return (
     <div class="fader">
       <b class="fval">{Math.round(value * 100)}</b>
@@ -381,8 +399,9 @@ export function Fader({ label, name, value, meter, color, onChange, id }: { labe
           const v = faderDrag(d.v0, d.y0, e.clientY, e.currentTarget.getBoundingClientRect().height);
           if (v !== value) onChange(v);
         }}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerUp={lift}
+        onPointerCancel={lift}
+        {...keys}
       >
         <div class="ffill" style={{ height: `${value * 100}%`, background: color }} />
         <div class="fmeter" data-meter={meter} />
@@ -442,14 +461,21 @@ export function Toggle({
 /** The sheets that another sheet closes and opens again at once, to keep the order (see Sheet). */
 const raised = new WeakSet<HTMLDialogElement>();
 
-export function Sheet({ children, onClose }: { children: ComponentChildren; onClose: () => void }) {
+/**
+ * GRV-2: the vibe picker and the borrow picker are this sheet too. `cls` is the class of the box in the shade, `label` the
+ * name where the heading is not the name, `bare` a shade that draws no ground (the borrow picker covers a phone; on a wide
+ * screen the page beside it stays as light as it was).
+ */
+export function Sheet({ children, onClose, cls = "sheet", label, bare }: { children: ComponentChildren; onClose: () => void; cls?: string; label?: string; bare?: boolean }) {
   const ref = useRef<HTMLDialogElement | null>(null);
   const close = useRef(onClose);
+  // A lift that began before the sheet came (a take ends while a finger is on DROP) makes a click on the shade: it is no tap on it.
+  const pressed = useRef(false);
   close.current = onClose;
   // The name of the sheet for a screen reader is its heading, read at each draw (the library writes nothing in a part that the app draws).
   useLayoutEffect(() => {
     const el = ref.current;
-    const name = el?.querySelector("h2")?.textContent?.trim();
+    const name = label ?? el?.querySelector("h2")?.textContent?.trim();
     if (el && name && el.getAttribute("aria-label") !== name) el.setAttribute("aria-label", name);
   });
   useLayoutEffect(() => {
@@ -489,13 +515,17 @@ export function Sheet({ children, onClose }: { children: ComponentChildren; onCl
   return (
     <dialog
       ref={ref}
-      class="shade"
+      class={bare ? "shade bare" : "shade"}
       role="dialog"
       data-part="sheet"
       data-controlled=""
       closedby="none"
       tabIndex={-1}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => (pressed.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && pressed.current) onClose();
+        pressed.current = false;
+      }}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || e.defaultPrevented) return;
         e.preventDefault(); // a browser that does not know closedby would ask a second time, with `cancel`
@@ -503,9 +533,47 @@ export function Sheet({ children, onClose }: { children: ComponentChildren; onCl
         onClose();
       }}
     >
-      <div class="sheet">{children}</div>
+      <div class={cls}>{children}</div>
     </dialog>
   );
+}
+
+// ---- One of a few: radios (GRV-2, fault 3) ---------------------------------------------
+
+/**
+ * Radio buttons, one of them on: the `choice` of the toolkit's behaviour library (src/lib/choice.js), with
+ * `data-controlled`. The app draws the state; the library makes the group one tab stop and lets the arrow keys choose, and
+ * tells the app of a tap or a key (`partchange`). `up`: the group is drawn from the bottom to the top, so the key up goes
+ * on in the list.
+ */
+export function Choice({ children, onPick, label, cls, up }: { children: ComponentChildren; onPick: (value: string) => void; label: string; cls: string; up?: boolean }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const pick = useRef(onPick);
+  pick.current = onPick;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const heard = (e: Event): void => pick.current((e as CustomEvent<{ value: string }>).detail.value);
+    el.addEventListener("partchange", heard);
+    return () => el.removeEventListener("partchange", heard);
+  }, []);
+  const turn = (e: KeyboardEvent): void => {
+    const key = ({ ArrowUp: "ArrowRight", ArrowDown: "ArrowLeft" } as Record<string, string>)[e.key];
+    if (!up || !key || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.target?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  };
+  return (
+    <div ref={ref} class={cls} role="radiogroup" aria-label={label} data-part="choice" data-controlled="" onKeyDown={turn}>
+      {children}
+    </div>
+  );
+}
+
+/** What each radio button of a Choice has. The library says nothing of a tap on the one that is on; the app hears that one itself, as before (a colour that waits for the bar is taken back so). */
+export function radio(value: string, on: boolean, onPick: (value: string) => void) {
+  return { "data-el": "item", "data-value": value, role: "radio" as const, "aria-checked": on, tabIndex: on ? 0 : -1, onClick: on ? () => onPick(value) : undefined };
 }
 
 // ---- Chips and pages (G3) -------------------------------------------------------------

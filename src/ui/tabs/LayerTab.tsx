@@ -10,7 +10,7 @@
 import { useState } from "preact/hooks";
 import { ARP_DIRECTIONS, LAYER_MODES, VOICING_STEPS, WAVES, voicingShift, type ArpDirection, type LayerInstrument } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
-import { Chips, Dial, GroupLabel, Pager } from "../components.tsx";
+import { Chips, Choice, Dial, GroupLabel, Pager, radio } from "../components.tsx";
 import {
   ARP_DIRECTION_LABEL,
   ARP_OCTAVES,
@@ -214,24 +214,23 @@ export function ModeRow({ ctx, id, toggle }: { ctx: Ctx; id: LayerInstrument; to
   const { engine, edit } = ctx;
   const layer = ctx.song.sections[edit][id];
   // L1b (spec 8.12, Icons): the app's own stair-step for Arp and three lines for Drone.
+  const pick = (m: string): void => void engine.setLayerMode(edit, id, m as (typeof LAYER_MODE_ORDER)[number]);
   const drawn: Partial<Record<string, DrawnName>> = { arp: "steps", drone: "lines3" };
   return (
     <div class={`modes${toggle ? " withtog" : ""}`}>
-      <div class="modegroup" role="radiogroup" aria-label="Mode">
+      <Choice cls="modegroup" label="Mode" onPick={pick}>
         {LAYER_MODE_ORDER.filter((m) => (LAYER_MODES as readonly string[]).includes(m)).map((m) => (
           <button
             key={m}
             class={`mode${layer.mode === m ? " on" : ""}`}
             data-mode={`${id}:${m}`}
-            role="radio"
-            aria-checked={layer.mode === m}
-            onClick={() => engine.setLayerMode(edit, id, m)}
+            {...radio(m, layer.mode === m, pick)}
           >
             {drawn[m] ? <DrawnIcon name={drawn[m]!} /> : <Icon thing={LAYER_MODE_LABEL[m]} />}
             <span>{LAYER_MODE_LABEL[m]}</span>
           </button>
         ))}
-      </div>
+      </Choice>
       {toggle && <InstToggle ctx={ctx} inst={id} />}
     </div>
   );

@@ -1,10 +1,17 @@
 {
   "repo": "apcanario/toolkit",
   "path": "ui/lib",
-  "commit": "10a90682a304d4afcc79332aa9f5776b09f9de2b",
+  "commit": "ea899ada5eedfcd25eabf8a51f95ebad1b4e77c6",
   "files": {
     "core.js": "ecbb4c6e39e9c24d03fb9c0301e33efbde1eb1ee53f6949f9613ecd7a455a857",
+    "choice.js": "399dc22518bd14886fa4dc13fd74e593851123b2e70e87166b3b9578141c60b2",
     "sheet.js": "521f10aa6f73062ba3c4cbc4e14c038f9e75bd3ccb35f453fe5095939bbdaf0c",
-    "lib.css": "6cf5839598c34532f8bf54be0851ece543c8e15e9e1c8d021a90792f3af6c9dc"
+    "lib.css": "6cf5839598c34532f8bf54be0851ece543c8e15e9e1c8d021a90792f3af6c9dc",
+    "instruments/step-grid.js": "41f87eb74de40a993c27b9b1e1f3163d3443b405edbcdb946dfb678c47ead8b7",
+    "instruments/step-grid.css": "e61f26e3e2d757b5bd1499fa19c68ce87f502cd43c0eb041f5406fdb632e6089",
+    "instruments/touch-pad.js": "499707051aa555eed61b97e579643b716364d4060562c9ee76d8e3f2335a5202",
+    "instruments/touch-pad.css": "7ae1d8594caf86bf01bc69b9a19ccc3ec168e8ac8ac949ab3f53d1de5e86c7b2",
+    "instruments/frames.js": "3249957cc083b741955c335e8d4e5fe9dce8a77cb17721d580cd160dccbf48b3",
+    "instruments/instruments.css": "d560bd79743b3d09e8704e6fd2bb9f0a072dabeba55c0e0365391dad75a0f5e0"
   }
 }

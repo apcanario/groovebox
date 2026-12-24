@@ -125,9 +125,11 @@ Minutes: 2
 
 docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
 
-### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: the dial has a setting for no dead way and no fine drag (the map of GRV-1, part 5, lines 5 to 7))
+### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
 
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
+
+GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
 
 ## Ready
 
@@ -285,25 +287,23 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 148-the-record-of-the-front-proof-again-from-main-af · The record of the front proof again from main, after GRV-1 is merged (S)
-
-GRV-1 left the record of main 762b969 and named each meant difference in tests/front/known.json (five rules of looks, one of cases). One of them is wide: the tree of names in each state with a sheet. With a new record none is needed.
-
 ### 150-the-front-proof-as-a-part-of-its-own-in-the-gate · The front proof as a part of its own in the gate (S)
 
 GRV-1 put the proof at the end of npm run check: about 70 s on 4 cores, more when GitHub's Chromium is another version than the record's (then the app of the record's commit is built and looked at too). tests/** is in no list of gate.toml, so a change there runs check and the smoke step play.
 
 For Pedro: yes or no to the diff of `.agent/gate.toml` in the report of GRV-1 (a worker may not change that file).
 
-### 152-grv-2a-faults-1-and-3-to-5-in-grv-and-the-two-pi · GRV-2a. Faults 1 and 3 to 5 in grv, and the two pickers on the sheet (M)
+### 155-the-width-check-of-the-wind-down-in-drop-4-fails · The width check of the wind-down in drop-4 fails by chance (Downtempo, night of 24 Dec 2026) (S)
 
-The map: docs/plans/grv-1/map.md, parts 6 and 8. The faults: tests/front/README.md.
+The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alone: "P10b downtempo: the width does not narrow over the wind-down (its last bar 0.126 holds 56% of the drop's extra width at that place; at most 50%)".
 
-### 153-grv-2b-the-drum-steps-on-the-step-grid-the-xy-pa · GRV-2b. The drum steps on the step grid, the XY pad on the touch pad (M)
+**No change moved the sound.** The night before (run 51312489870, bdc7257) was green in the same part. Between the two commits, of what the app is built from, only src/lab/LabPage.tsx and the time limit of the unit tests in vite.config.ts changed. The controls of the wind-down were equal in the two nights: layers 0.4, -2.7, -13.4 dB against 0.5, -2.6, -13.4; spread 0.726, 0.301 against 0.725, 0.300.
 
-The map: docs/plans/grv-1/map.md.
+**How far it scatters.** 15 drops of Downtempo on main 52dfc4d in a cloud container (three browsers side by side, each Lo-fi first, 24 Dec 2026): none over this limit. The last bar's width was 0.039 to 0.076, the section's 0.057 to 0.062, the drop's 0.102 to 0.107. As a share of the drop's extra width (eight-bar mean, not the place in the loop): -43 % to +36 %, mean -3 %, standard deviation 28 points. So 50 % is about two standard deviations away: a red night now and then is expected. The two nights on GitHub gave about 32 % and 56 %.
 
-Two answers of Pedro first (the map, part 9): may a drum step turn when the finger comes down, and may a slide write steps? A second finger on a held pad: take the pad, or nothing?
+**Why.** The check reads the master's width of one bar. In that bar the extra layers are at -48 dB, so what it reads is the width of the section's own notes. A single bar can jump: one of the 15 read 0.114 in the bar before (layers -31.5 dB). In another of the 15 the check beside it failed the same way: "the width after the wind-down is not the section's (two bars 0.087, the section's 0.057 within 0.028)".
+
+**Recommendation.** Do not loosen the limit and do not touch the sound. Read two wind-downs of the vibe and judge their mean; the scatter falls to about 20 points. Until then it is a known flake (docs/RUN.md 3): run the part once more, and a second red is a finding. Lo-fi had the same at 51 % (item 042, C37).
 
 ## Inbox
 
@@ -429,9 +429,23 @@ L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). 
 
 ## Done
 
+### 153-grv-2b-the-drum-steps-on-the-step-grid-the-xy-pa · GRV-2b. The drum steps on the step grid, the XY pad on the touch pad (M · closed 2026-12-24)
+
+The XY pad is done (GRV-2, 24 Dec 2026): it is on the touch pad and a finger feels no difference, also with two fingers.
+
+The drum steps are on the step grid (GRV-2). Pedro, 24 Dec 2026: "On touch, and slide to paint". How a paint by accident is told apart: the head of `src/ui/steps.ts`.
+
+### 152-grv-2a-faults-1-and-3-to-5-in-grv-and-the-two-pi · GRV-2a. Faults 1 and 3 to 5 in grv, and the two pickers on the sheet (M · closed 2026-12-24)
+
+The map: docs/plans/grv-1/map.md, parts 6 and 8. The faults: tests/front/README.md.
+
 ### 151-grv-1-the-proof-of-the-front-end-three-engines-f · GRV-1. The proof of the front end, three engines, file out, the five sheets, the map (M · closed 2026-12-24)
 
 Restructure step GRV-1, 24 Dec 2026: the first session that brings grv onto the shared library. The record: docs/CHANGELOG.md, 24 Dec 2026. The proof: tests/front/README.md.
+
+### 148-the-record-of-the-front-proof-again-from-main-af · The record of the front proof again from main, after GRV-1 is merged (S · closed 2026-12-24)
+
+GRV-1 left the record of main 762b969 and named each meant difference in tests/front/known.json (five rules of looks, one of cases). One of them is wide: the tree of names in each state with a sheet. With a new record none is needed.
 
 ### 147-the-gate-takes-18-minutes-when-a-change-touches · The gate takes 18 minutes when a change touches everything (S · closed 2026-12-23)
 

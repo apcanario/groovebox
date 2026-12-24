@@ -10,6 +10,7 @@ import type { StyleFamily } from "../music/data.ts";
 import type { Song } from "../engine/song.ts";
 import { drawLaunch, fixedSong, localBagStorage, tapSeed, vibeTake } from "../store/vibeBag.ts";
 import type { Ctx } from "./App.tsx";
+import { Sheet } from "./components.tsx";
 import { Icon } from "./icons.tsx";
 import { pickerPlan } from "./picker.ts";
 
@@ -76,20 +77,6 @@ async function loadWith(ctx: Ctx, pick: () => { doc: Song; section: number } | n
   return ok;
 }
 
-/**
- * A keyboard's Escape closes a picker (a desktop browser, and the scripts). C9 (P8, spec 8.6): the borrowing picker
- * has no title row and no Close, so the tiles and "This jam's vibe" fit at 360 x 640; "This jam's vibe" is the way back.
- */
-function useEscape(onClose: () => void): void {
-  useEffect(() => {
-    const key = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
-}
-
 /** F7 (spec 10.1): Signature's tile, a row of its own across both columns. */
 const isSig = (id: string): boolean => SIGNATURE_IDS.includes(id);
 
@@ -150,7 +137,6 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   const current = pending ? pending.style : song.style;
   const st = engine.recordInfo().state;
   const recording = st === "recording" || st === "finishing";
-  useEscape(onClose);
   const run = async (load: () => Promise<boolean>): Promise<void> => {
     if (busy || recording) return;
     setBusy(true);
@@ -169,59 +155,57 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
   );
   const showOthers = !plan.both && more;
   return (
-    <div class="shade" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet vpick" role="dialog" aria-label="Pick a vibe">
-        <div class="vphead">
-          <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
-          <button
-            class="btn vsurprise"
-            id="vibe-surprise"
-            aria-label="Surprise me: a vibe from the bag, load it and play"
-            disabled={recording}
-            onClick={() => void run(() => loadDrawn(ctx, true))}
-          >
-            <Icon thing="New idea" />
-            <span>Surprise me</span>
-          </button>
-        </div>
-        {showOthers ? group(others, "other") : group(top, "top")}
-        <div class={`vline${plan.both ? "" : " swap"}`}>
-          <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
-          <i aria-hidden="true" />
-          {!plan.both && (
-            <button
-              class={`btn vmore${more ? " on" : ""}`}
-              id="vibe-more"
-              aria-pressed={more}
-              aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
-              onClick={() => setMore(!more)}
-            >
-              {more ? "Back" : "More"}
-            </button>
-          )}
-        </div>
-        {plan.both && group(others, "other")}
+    <Sheet cls="sheet vpick" label="Pick a vibe" onClose={onClose}>
+      <div class="vphead">
+        <h2>{recording ? "Stop recording first" : "Vibes"}</h2>
+        <button
+          class="btn vsurprise"
+          id="vibe-surprise"
+          aria-label="Surprise me: a vibe from the bag, load it and play"
+          disabled={recording}
+          onClick={() => void run(() => loadDrawn(ctx, true))}
+        >
+          <Icon thing="New idea" />
+          <span>Surprise me</span>
+        </button>
       </div>
-    </div>
+      {showOthers ? group(others, "other") : group(top, "top")}
+      <div class={`vline${plan.both ? "" : " swap"}`}>
+        <span>{more && !plan.both ? "Top vibes" : "More vibes"}</span>
+        <i aria-hidden="true" />
+        {!plan.both && (
+          <button
+            class={`btn vmore${more ? " on" : ""}`}
+            id="vibe-more"
+            aria-pressed={more}
+            aria-label={more ? "Back: showing the other vibes; tap for the top vibes" : "More: show the other vibes"}
+            onClick={() => setMore(!more)}
+          >
+            {more ? "Back" : "More"}
+          </button>
+        )}
+      </div>
+      {plan.both && group(others, "other")}
+    </Sheet>
   );
 }
 
 /**
  * The vibe picker borrowing chords (P4): the same tiles on one screen; a tap chooses whose cards Simple Chords shows.
  * F7 (spec 8.6): with 25 vibes, "This jam's vibe" is the grid's first cell, beside Signature, so 13 rows of 48 px
- * still fit 360 x 640 (13 x 48 + 12 x 1 = 636 px).
+ * still fit 360 x 640 (13 x 48 + 12 x 1 = 636 px). C9 (P8, spec 8.6): it has no title row and no Close; "This jam's vibe"
+ * is the way back, and so are Escape and, on a screen that is wider than it, a tap beside it.
  */
 export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () => void; borrow: Borrow }) {
   const tiles = vibeTiles();
   const rows = Math.ceil((tiles.length + 1) / 2);
   const own = ctx.song.style;
-  useEscape(onClose);
   const pick = (id: string | undefined): void => {
     borrow.onPick(id);
     onClose();
   };
   return (
-    <div class="vibes" role="dialog" aria-label="Borrow a vibe's chords">
+    <Sheet cls="vibes" label="Borrow a vibe's chords" bare onClose={onClose}>
       <div class="vibegrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(48px, 64px))` }}>
         <button class="btn vcont" id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
           <span>This jam's vibe</span>
@@ -242,7 +226,7 @@ export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () =
         ))}
       </div>
       <p class="note vnote">The cards show this vibe's chords. Nothing else changes.</p>
-    </div>
+    </Sheet>
   );
 }
 

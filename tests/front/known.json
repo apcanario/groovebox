@@ -1,95 +1,112 @@
 {
-  "names": {},
+  "names": {
+    "body/1": ".vibes",
+    "#app/0/1/0/3/3/0": "[data-step=\"kick:0\"]",
+    "#app/0/1/0/3/3/1": "[data-step=\"kick:1\"]",
+    "#app/0/1/0/3/3/2": "[data-step=\"kick:2\"]",
+    "#app/0/1/0/3/3/3": "[data-step=\"kick:3\"]",
+    "#app/0/1/0/3/3/4": "[data-step=\"kick:4\"]",
+    "#app/0/1/0/3/3/5": "[data-step=\"kick:5\"]",
+    "#app/0/1/0/3/3/6": "[data-step=\"kick:6\"]",
+    "#app/0/1/0/3/3/7": "[data-step=\"kick:7\"]"
+  },
   "looks": [
     {
-      "states": "p390 sheet (songs.*|section|section advanced, the playing one|take|take, no share)|p390 focus in the songs sheet",
+      "states": "p390 sheet vibes",
       "where": "#app/0/5",
       "what": "tag|overlay|unicode-bidi",
-      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+      "why": "GRV-2, the two pickers: the shade is a native modal dialog of the library now (div to dialog), as in GRV-1. The browser has an open dialog in its top layer (it was over everything before too) and isolates the direction of a div, not of a dialog. Each other computed value and each box is equal"
     },
     {
-      "states": "p390 sheet (songs.*|section|section advanced, the playing one|take|take, no share)|p390 focus in the songs sheet",
+      "states": "p390 sheet vibes",
       "where": "#app/0/5::backdrop",
       "what": "place",
-      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+      "why": "GRV-2: the browser gives an open dialog a backdrop. It has no ground; the pictures hold it"
     },
     {
-      "states": "p390 sheet section over a sheet of a take",
-      "where": "#app/0/(5|6)",
-      "what": "tag|overlay|unicode-bidi",
-      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
-    },
-    {
-      "states": "p390 sheet section over a sheet of a take",
-      "where": "#app/0/(5|6)::backdrop",
-      "what": "place",
-      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
-    },
-    {
-      "states": "p390 sheet effect",
-      "where": "#app/0/1/0/3/2",
-      "what": "tag|overlay|unicode-bidi",
-      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
-    },
-    {
-      "states": "p390 sheet effect",
-      "where": "#app/0/1/0/3/2::backdrop",
-      "what": "place",
-      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
-    },
-    {
-      "states": "desk sheet (songs|section|section advanced, the playing one|take|take, no share)",
+      "states": "desk sheet vibes",
       "where": "#app/0/2",
       "what": "tag|overlay|unicode-bidi",
-      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
+      "why": "GRV-2, the two pickers: the shade is a native modal dialog of the library now (div to dialog), as in GRV-1. The browser has an open dialog in its top layer (it was over everything before too) and isolates the direction of a div, not of a dialog. Each other computed value and each box is equal"
     },
     {
-      "states": "desk sheet (songs|section|section advanced, the playing one|take|take, no share)",
+      "states": "desk sheet vibes",
       "where": "#app/0/2::backdrop",
       "what": "place",
-      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+      "why": "GRV-2: the browser gives an open dialog a backdrop. It has no ground; the pictures hold it"
     },
     {
-      "states": "desk sheet drum sound",
-      "where": "#app/0/1/1/1/0/1/2/1",
-      "what": "tag|overlay|unicode-bidi",
-      "why": "GRV-1, the five sheets: the shade is a native modal dialog of the library now (div to dialog). The browser has an open dialog in its top layer (it was over everything before too, by z-index) and isolates the direction of a div, not of a dialog; all words here go from left to right. Each other computed value and each box is equal"
-    },
-    {
-      "states": "desk sheet drum sound",
-      "where": "#app/0/1/1/1/0/1/2/1::backdrop",
+      "states": "p390 .*",
+      "where": "#app/0/1/0/[4-7]/(7|8|9|10|11|12|13|14)",
       "what": "place",
-      "why": "GRV-1: the browser gives an open dialog a backdrop. It has no ground (dialog.shade::backdrop); the dialog itself is the shade, as before. The pictures hold it"
+      "why": "GRV-2, the XY pad on the library's touch-pad: eight elements more in the pad, after the ones it had: the two ranges for the keys, five marks that say how many fingers it follows (hidden) and the surface that the finger is on. No eye sees one of them: the pictures and each box and value of the rest are equal"
     },
     {
-      "states": "(p390|desk) sheet (songs|section|take|effect|drum sound).*|p390 focus in the songs sheet",
+      "states": "desk .*",
+      "where": "#app/0/1/1/1/0/(1/1/2|1/6/0|1/6/1|2/1/2|3/1/2|6|7)/(7|8|9|10|11|12|13|14)",
+      "what": "place",
+      "why": "GRV-2, the XY pad on the library's touch-pad: the same eight elements on the desk"
+    },
+    {
+      "states": "(p390|desk) .*",
       "where": "\\(names\\)",
       "what": "text",
-      "only": "- dialog( \"[^\"]*\")?:",
-      "why": "GRV-1, the repair: a sheet has a name for a screen reader now, its heading (dialog \"Songs\"). `only`: the two trees are equal but for that name"
+      "only": "\\n *- slider \"(Cutoff|Resonance|Tone|Edge|Length|Punch)\"(: [^\\n]*)?|:(\\n *- text:)? ",
+      "why": "GRV-2, the XY pad on the library's touch-pad: a screen reader has a name and a value for each axis of a pad now. `only`: the two trees are equal but for those sliders"
     },
     {
-      "states": "p390 focus in the songs sheet",
-      "where": "\\(names\\)",
-      "what": "text",
-      "why": "GRV-1, the repair: Tab with the Songs sheet open goes to its name field, so the tree marks that field as active and not a button behind the sheet"
+      "states": "(p390|desk) sheet borrow.*",
+      "where": "new body/1(::backdrop)?",
+      "what": "place",
+      "why": "GRV-2, the borrow picker is the library's sheet: its box has a dialog round it, as large as the screen, with no ground. The name `body/1` is given to the box, so each box and value of it is compared"
     },
     {
-      "states": "p390 focus in the songs sheet",
-      "where": "#song-name|-",
-      "what": "outline-(color|style|width)|picture",
-      "why": "GRV-1, the repair: Tab with the Songs sheet open goes to its first control, the name field, which shows its focus mark. Before, the focus went to a control behind the sheet"
+      "states": "(p390|desk) sheet borrow.*",
+      "where": "body/1",
+      "what": "overlay|unicode-bidi",
+      "why": "GRV-2, the borrow picker is the library's sheet: its box has a dialog round it, as large as the screen, with no ground. The name `body/1` is given to the box, so each box and value of it is compared"
+    },
+    {
+      "states": "p390 sheet borrow, a take waits under it",
+      "where": "-",
+      "what": "picture",
+      "why": "GRV-2, the repair of the fault that GRV-1 left: a take that ends while the borrow picker is open waits under it again. On main it lay over it"
+    },
+    {
+      "states": ".*",
+      "where": "html|body",
+      "what": "touch-action",
+      "why": "GRV-2 (spec 9.6): a thumb that slides on a button was a scroll for the browser, which then took every touch away, also that of the other thumb. The page itself scrolls nothing. The list of songs and the lab scroll as before (tried by hand)"
+    },
+    {
+      "states": "p390 advanced drums steps",
+      "where": "new .*",
+      "what": "place",
+      "why": "GRV-2, the drum steps on the library's step grid: a row with no box of its own (display: contents) round the eight steps. The steps have their old names in `names`, so each box and value of them is compared"
     }
   ],
   "cases": [
     {
-      "name": "sheet: (Escape|where the focus is.*|Tab from the last control.*|a key behind the open sheet|a take ends while.*)|keys: Tab over the header.*",
-      "why": "GRV-1, the repair, with other steps or another end than on main: Escape closes a sheet, Tab stays in it, a key behind it does nothing, the sheet has a name. The last one is new: a take that ends while the borrow picker is open lies over the picker now (the browser's top layer), where it waited under it before"
+      "name": "any finger: a tab, a chip.*|keys: (the arrows|a dial, a fader|Space on a section tile).*|sheet: a take ends while the borrow picker is open",
+      "why": "GRV-2, the repair, with other steps or another end than on main: a second finger acts on each button (fault 1), the radios are one tab stop with arrows (fault 3), dial, fader, send, tempo and pad have keys (fault 4), a key opens the sheet of a section (fault 5), a take waits under the borrow picker"
     },
     {
-      "name": "sheet: .*|hold: a section tile.*|click: .*|take: .*",
+      "name": "two fingers: the second one on a dial.*|any finger: (a tap with|a step|two thumbs).*|keys: the drum steps|steps: (a slide|the phone|the voice|two fingers).*|keys: an arrow while.*|keys: a dial that rounds.*|sheet: (a take waits under|a take ends while a finger|a take ends while the vibe|the vibe picker with|the borrow picker with).*",
+      "why": "GRV-2: new cases, not in the record of main"
+    },
+    {
+      "name": "steps: a finger that slides over the steps",
+      "why": "GRV-2, fault 2: a drum step turns when the finger comes down and a slide paints (Pedro, 24 Dec 2026)"
+    },
+    {
+      "name": "(tempo|dial|fader|send|pad): .*",
+      "lines": "^    focus: .*$",
+      "why": "GRV-2, fault 4: a dial, a fader, a send, a pad and the tempo take the focus on a tap, as each button does, so the keys go on from there. No ring shows after a finger. Each other line is compared"
+    },
+    {
+      "name": "sheet: the vibes, a vibe.*|keys: Tab over the header.*",
       "lines": "^    (focus|modal|told|behind): .*$",
-      "why": "GRV-1, the five sheets on the library's sheet. Only these lines differ from main: an open sheet has the focus, it is 1 modal dialog, it has a name, and the focus goes back when it closes. Each other line of these blocks is compared"
+      "why": "GRV-2, the vibe picker on the library's sheet: it has the focus, it is a modal dialog with a name, and the focus goes back when it closes. Each other line is compared"
     }
   ]
 }
