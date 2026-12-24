@@ -436,7 +436,8 @@ export function Toggle({
  * - `closedby="none"`: Android's back button stays what it was (it does not close a sheet). So Escape is heard here.
  * - The focus goes to the sheet itself (`tabindex="-1"`), not to its first control. The first control of two sheets is
  *   a text field, and a phone would open its keyboard.
- * - The name of the sheet for a screen reader is its heading.
+ * - The name of the sheet for a screen reader is its heading. `role="dialog"` is written out, though a dialog has it:
+ *   tools/lookuse.py finds the open sheet by that attribute.
  */
 export function Sheet({ children, onClose }: { children: ComponentChildren; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement | null>(null);
@@ -476,6 +477,7 @@ export function Sheet({ children, onClose }: { children: ComponentChildren; onCl
     <dialog
       ref={ref}
       class="shade"
+      role="dialog"
       data-part="sheet"
       data-controlled=""
       closedby="none"
