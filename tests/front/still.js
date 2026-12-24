@@ -147,7 +147,7 @@
     out.dials = q('[role=slider]').map(e => `${e.getAttribute('aria-label')}=${e.getAttribute('aria-valuetext') ?? e.getAttribute('aria-valuenow')}`).join(' | ') || '-';
     out.xy = q('[data-xy]').map(e => `${e.dataset.xy}=${e.dataset.value}`).join(' | ') || '-';
     const sheets = q('.sheet'); out.sheet = sheets.map(e => (e.querySelector('h2')?.textContent ?? e.getAttribute('aria-label') ?? '?').trim()).join(' > ') || 'none';
-    const pickers = q('.vibes[role=dialog]'); if (pickers.length) out.picker = pickers.map(e => e.getAttribute('aria-label')).join(); // named only while it is open
+    const pickers = q('.vibes'); if (pickers.length) out.picker = pickers.map(e => e.closest('[role=dialog]')?.getAttribute('aria-label')).join(); // named only while it is open
     out.notes = q('.sheet .note, .err').map(e => e.textContent.trim()).join(' | ') || '-';
     out.off = q('.sheet button:disabled').map(short).join() || '-';
     out.focus = a && a !== b ? `${short(a)}${a.matches(':focus-visible') ? ' (ring)' : ''}` : 'nothing';

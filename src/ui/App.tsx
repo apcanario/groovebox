@@ -8,7 +8,7 @@ import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Position, type RecordInfo, type Song, type Take } from "../engine/index.ts";
 import type { Keeper } from "../store/keeper.ts";
-import { Sheet, useLongPress, useVerticalDrag } from "./components.tsx";
+import { Choice, Sheet, radio, useLongPress, useSliderKeys, useVerticalDrag } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdAwake } from "./awake.ts";
 import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "./file-out.js";
@@ -352,6 +352,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
     saveMode(on ? "advanced" : "simple");
     setAdvancedState(on);
   };
+  const pickMode = (m: string): void => setAdvanced(m === "advanced");
   const [held, setHeld] = useState<number | null>(null);
   const [songs, setSongs] = useState(false);
   // F1 (spec 10.1): the app opens on the Play tab with the launch jam loaded; the picker opens only when asked.
@@ -441,6 +442,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   const togglePlay = (): Promise<void> => tapPlay(engine, startAudio);
 
   const bpmDrag = useVerticalDrag(song.bpm, LIMITS.bpm[0], LIMITS.bpm[1], (v) => (engine.bpm = v), 1, 400);
+  const bpmKeys = useSliderKeys(song.bpm, LIMITS.bpm[0], LIMITS.bpm[1], (v) => (engine.bpm = v), 1);
   const ctx: Ctx = {
     engine,
     song,
@@ -499,7 +501,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       </button>
       {/* T1 (spec 9.2, and the portrait reference image): on a tablet the header carries the vibe control. */}
       {tablet && <VibeControl ctx={ctx} onOpen={() => setVibes(true)} />}
-      <div class="modesw" role="radiogroup" aria-label="Mode">
+      <Choice cls="modesw" label="Mode" onPick={pickMode}>
         {(["simple", "advanced"] as const).map((m) => {
           const on = (m === "advanced") === advanced;
           return (
@@ -507,15 +509,13 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
               key={m}
               class={`btn${on ? " on" : ""}`}
               data-appmode={m}
-              role="radio"
-              aria-checked={on}
-              onClick={() => setAdvanced(m === "advanced")}
+              {...radio(m, on, pickMode)}
             >
               {m === "simple" ? "Simple" : "Advanced"}
             </button>
           );
         })}
-      </div>
+      </Choice>
     </header>
   );
   const errors = (
@@ -574,7 +574,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       >
         <i />
       </button>
-      <div class="pill drag" id="bpm" role="slider" aria-label="Tempo, drag up or down" aria-valuenow={song.bpm} {...bpmDrag}>
+      <div class="pill drag" id="bpm" role="slider" aria-label="Tempo, drag up or down" aria-valuemin={LIMITS.bpm[0]} aria-valuemax={LIMITS.bpm[1]} aria-valuenow={song.bpm} {...bpmDrag} {...bpmKeys}>
         <b>{song.bpm}</b>
         <span>bpm</span>
       </div>

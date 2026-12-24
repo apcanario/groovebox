@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Ctx } from "./App.tsx";
 import { MOOD_TABLE, WIDE_WEIGHT } from "../engine/index.ts";
+import { Choice, radio } from "./components.tsx";
 import { deskLanes } from "./size.ts";
 import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, songLaneUnits, type PadCall, type PadState } from "./harmonyPad.ts";
 
@@ -18,9 +19,10 @@ import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, s
 function ColourStrip({ ctx }: { ctx: Ctx }) {
   const { engine, pending } = ctx;
   const c = engine.colourState();
+  const pick = (v: string): void => void engine.setColour(Number(v));
   const stops = c.moods.map((m, i) => ({ stop: i - 2, mood: m }));
   return (
-    <div class="hcolour" role="radiogroup" aria-label="Colour: darker to brighter, on the next bar line">
+    <Choice cls="hcolour" label="Colour: darker to brighter, on the next bar line" onPick={pick} up>
       {stops.map(({ stop, mood }) => {
         const on = stop === c.stop;
         const queued = pending.colour === stop && !on;
@@ -29,18 +31,16 @@ function ColourStrip({ ctx }: { ctx: Ctx }) {
             key={stop}
             class={`hstop${on ? " on" : ""}${queued ? " pending" : ""}${mood ? "" : " none"}`}
             style={{ "--k": String(stop) }}
-            role="radio"
-            aria-checked={on}
+            {...radio(String(stop), on, pick)}
             aria-label={mood ? `Colour ${MOOD_TABLE[mood].simple}${queued ? ", on the next bar" : ""}` : "Colour: not in this vibe"}
             data-colour={stop}
             disabled={!mood}
-            onClick={() => engine.setColour(stop)}
           >
             {mood && <span>{MOOD_TABLE[mood].simple}</span>}
           </button>
         );
       })}
-    </div>
+    </Choice>
   );
 }
 

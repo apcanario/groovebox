@@ -146,6 +146,7 @@ try {
     console.log(`${n} found, ${bad} not found; ${secs()} s`);
   } else if (command === 'accept') {
     // The blocks of the cases that known.json names as meant are written new, from the app as it is here. No other block is touched.
+    if (only || screens) throw new Error('accept: all cases, or the blocks of the others would go');
     const s = await site(from), first = await said(s.url), again = await said(s.url), now = blocks(first), was = blocks(readFileSync(WORDS, 'utf8')), done = []; s.close();
     if (first !== again) throw new Error(`two runs differ, nothing is written\n${lines(first, again).join('\n')}`);
     for (const [head, block] of Object.entries(now)) if (meant(block) && was[head] !== block) { was[head] = block; done.push(head.slice(3)); }
