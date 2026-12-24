@@ -1,0 +1,2473 @@
+## play: the first tap starts the audio and plays
+- tap #play, and the audio starts
+    engine init(balanced)
+    engine play()
+    engine wake()
+    play: Stop
+
+## play: on, two bars, off, on
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 4 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    13.900 engine setMacro(1, layer1, bright, 0.793)
+    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    13.900 engine setMacro(1, layer2, bright, 0.668)
+    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 3.1
+- tap #play
+    14.400 engine stop()
+    14.417 wake off
+    play: Play
+    bar: –
+    beat: Beat 0 of 4
+    strip: A:Intro B:Groove playing C:Break D:Outro
+- wait 1 s
+- tap #play
+    15.800 engine play()
+    15.800 engine wake()
+    15.800 audio resume
+    15.969 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+- wait 1 s
+    bar: 1.3
+    beat: Beat 3 of 4
+
+## play: two taps in 0.1 s
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    play: Stop
+    focus: #play
+- tap #play
+    10.100 engine stop()
+    play: Play
+- wait 1 s
+
+## tempo: a drag up, a drag down, past the end
+- finger 1 down on #bpm at 0.5,0.5
+- to 0.5,-0.5
+    1.000 engine bpm = 141
+    bpm: 141
+    dials: Tempo, drag up or down=141
+- to 0.5,-2
+    1.000 engine bpm = 164
+    bpm: 164
+    dials: Tempo, drag up or down=164
+- finger 1 up
+- finger 1 down on #bpm at 0.5,0.5
+- to 0.5,3
+    1.300 engine bpm = 125
+    bpm: 125
+    dials: Tempo, drag up or down=125
+- to 0.5,30
+    1.300 engine bpm = 60
+    bpm: 60
+    dials: Tempo, drag up or down=60
+- finger 1 up
+- tap #bpm
+
+## wake lock: play takes it, stop gives it back
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.5 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap #play
+    10.900 engine stop()
+    10.913 wake off
+    play: Play
+    bar: –
+    beat: Beat 0 of 4
+    strip: A:Intro B:Groove playing C:Break D:Outro
+- wait 0.5 s
+
+## next bar: a switch waits for the bar, then turns
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap [data-toggle=drums]
+    11.100 engine toggleInstrument(1, drums)
+    bar: 1.3
+    beat: Beat 3 of 4
+    switches: [data-toggle=drums] true waits "Next bar"
+    focus: [data-toggle=drums]
+- wait 0.7 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.1
+    beat: Beat 1 of 4
+    switches: [data-toggle=drums] false "Off"
+- wait 1.5 s
+    bar: 2.4
+    beat: Beat 4 of 4
+- tap [data-toggle=drums]
+    13.700 engine toggleInstrument(1, drums)
+    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    13.900 engine setMacro(1, layer1, bright, 0.793)
+    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    13.900 engine setMacro(1, layer2, bright, 0.668)
+    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 3.1
+    beat: Beat 1 of 4
+    switches: [data-toggle=drums] true "On"
+- tap [data-toggle=drums]
+    14.100 engine toggleInstrument(1, drums)
+    bar: 3.2
+    beat: Beat 2 of 4
+    switches: [data-toggle=drums] true waits "Next bar"
+- wait 2 s
+    15.850 engine setParams(bass, {cutoff:0.2196,envAmount:0.1294})
+    15.850 engine setParams(synth, {cutoff:0.3225,envAmount:0.4709})
+    15.850 engine setParams(synth, {delay:0.3318,reverb:0.336})
+    15.850 engine setMacro(1, layer1, bright, 0.783)
+    15.850 engine setParams(layer1, {delay:0.2178,reverb:0.186})
+    15.850 engine setMacro(1, layer2, bright, 0.658)
+    15.850 engine setParams(layer2, {delay:0.318,reverb:0.864})
+    bar: 4.2
+    switches: [data-toggle=drums] false "Off"
+
+## next bar: a section tile waits, then plays
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap [data-strip="2"]
+    11.100 engine switchSection(2)
+    bar: 1.3
+    beat: Beat 3 of 4
+    strip: A:Intro B:Playing playing C:Next bar pending D:Outro
+    focus: [data-strip=2]
+- wait 0.7 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Groove C:Playing playing D:Outro
+- wait 1.5 s
+    bar: 2.4
+    beat: Beat 4 of 4
+- tap [data-strip="0"]
+    13.700 engine switchSection(0)
+    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    13.900 engine setMacro(2, layer1, bright, 0.793)
+    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    13.900 engine setMacro(2, layer2, bright, 0.668)
+    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 3.1
+    beat: Beat 1 of 4
+    strip: A:Playing playing B:Groove C:Break D:Outro
+    focus: [data-strip=0]
+- tap [data-strip="3"]
+    14.100 engine switchSection(3)
+    bar: 3.2
+    beat: Beat 2 of 4
+    strip: A:Playing playing B:Groove C:Break D:Next bar pending
+    focus: [data-strip=3]
+- wait 2 s
+    15.850 engine setParams(bass, {cutoff:0.2196,envAmount:0.1294})
+    15.850 engine setParams(synth, {cutoff:0.3225,envAmount:0.4709})
+    15.850 engine setParams(synth, {delay:0.3318,reverb:0.336})
+    15.850 engine setMacro(0, layer1, bright, 0.783)
+    15.850 engine setParams(layer1, {delay:0.2178,reverb:0.186})
+    15.850 engine setMacro(0, layer2, bright, 0.658)
+    15.850 engine setParams(layer2, {delay:0.318,reverb:0.864})
+    bar: 4.2
+    strip: A:Intro B:Groove C:Break D:Playing playing
+
+## next bar: with no sound a switch and a section turn at once
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-toggle=drums]
+    1.400 engine toggleInstrument(1, drums)
+    switches: [data-toggle=drums] false "Off"
+    focus: [data-toggle=drums]
+- tap [data-strip="2"]
+    1.800 engine switchSection(2)
+    strip: A:Intro B:Groove C:Break playing D:Outro
+    focus: [data-strip=2]
+- tap [data-toggle=drums]
+    2.200 engine toggleInstrument(2, drums)
+    switches: [data-toggle=drums] true "On"
+    focus: [data-toggle=drums]
+
+## next bar: a tile of Play
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap [data-now=bass]
+    11.100 engine toggleInstrumentInPlaying(bass)
+    bar: 1.3
+    beat: Beat 3 of 4
+    focus: button.tile.now-tile.on.pending
+- wait 2 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.3
+    focus: button.tile.now-tile.off
+
+## next bar: a cell of the grid
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap [data-cell="1:synth"]
+    11.100 engine toggleInstrument(1, synth)
+    bar: 1.3
+    beat: Beat 3 of 4
+    focus: button.cell.on.pending.live
+- tap [data-cell="2:drums"]
+    11.500 engine toggleInstrument(2, drums)
+    bar: 1.4
+    beat: Beat 4 of 4
+    focus: button.cell.on
+- wait 2 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    13.900 engine setMacro(1, layer1, bright, 0.793)
+    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    13.900 engine setMacro(1, layer2, bright, 0.668)
+    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 2.4
+
+## next bar: the next vibe
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap #vibe-next
+    bar: 1.3
+    beat: Beat 3 of 4
+    focus: #vibe-next
+- wait 2.5 s
+    bar: 2.4
+    bpm: 120
+    beat: Beat 4 of 4
+    switches: #morph false "MorphOff"
+    dials: Tempo, drag up or down=120
+
+## hold: a section tile opens its sheet after 0.5 s; a short tap and a hold that moves do not
+- finger down on [data-strip="0"]
+- held 450 ms
+- finger up
+    1.450 engine switchSection(0)
+    strip: A:Intro playing B:Groove C:Break D:Outro
+    focus: [data-strip=0]
+- finger down on [data-strip="0"]
+- held 550 ms
+    sheet: Section A · Intro
+    notes: Four sections is the most a song holds.
+    off: #section-copy,#section-add
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- finger up
+    focus: #section-name (ring)
+    behind: no
+- tap #section-close
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    told: -
+- finger 1 down on [data-strip="2"]
+- finger 1 to [data-strip="2"] at 0.5,1.4
+- wait 0.6 s
+- finger 1 up
+
+## hold: a tile of Play opens its tab
+- finger down on [data-now=synth]
+- held 600 ms
+    screen: phone
+    tab: synth
+    switches: [data-toggle=synth] true "On" | button.tog.fxbtn.on true "Echo" | button.tog.fxbtn.off false "Chorus" (2 gone)
+    dials: Bright=20 | Punch=81 | Space=58 | Level=60 (0 gone)
+    xy: synth=30 20
+- finger up
+    focus: button.tog.fxbtn.on
+
+## hold: a row head of the grid
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- finger down on [data-row=bass]
+- held 600 ms
+- finger up
+    focus: button.rowhead
+
+## any finger: DROP, a section and a tile of Play by the second finger
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- finger 1 down on [data-lane=drums]
+- tap [data-now=bass] with finger 2
+    10.400 engine toggleInstrumentInPlaying(bass)
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap [data-strip="2"] with finger 2
+    10.700 engine switchSection(2)
+    strip: A:Intro B:Playing playing C:Next bar pending D:Outro
+- tap #drop with finger 2
+    11.000 engine drop()
+    bar: 1.3
+    beat: Beat 3 of 4
+- finger 1 up
+    bar: 1.4
+    beat: Beat 4 of 4
+- wait 1.5 s
+    bar: 2.3
+    beat: Beat 3 of 4
+    strip: A:Intro B:Groove C:Playing playing D:Outro
+
+## any finger: a tab, a chip, a switch and Play by the second finger
+fault of today: while one finger is down, a second finger on a tab, a chip, a switch, a step or Play does nothing: these act on the click of the browser, which only the first finger makes. DROP, the section tiles and the tiles of Play act on each finger
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on [data-xy=kick] at 0.2,0.2
+    1.400 engine setParams(drums, {kickDecay:0.2,kickPunch:0.8})
+    1.400 engine releaseMacros(drums, kickPunch)
+    dials: Punch=80
+    xy: kick=20 80
+- tap [data-tab=bass] with finger 2
+- tap [data-preset=thump] with finger 2
+- tap [data-toggle=drums] with finger 2
+- tap #play with finger 2
+- finger 1 up
+
+## two fingers: two dials at the same time
+- tap [data-tab=bass]
+    screen: phone
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz" (2 gone)
+    chosen: Long notes (0 gone)
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- finger 1 down on [data-dial="bass:macro:bright"]
+- finger 2 down on [data-dial="bass:macro:weight"]
+- finger 1 to [data-dial="bass:macro:bright"] at 0.5,-0.3
+    1.400 engine setMacro(1, bass, bright, 0.4738)
+    dials: Bright=47
+    xy: bass=41 25
+- finger 2 to [data-dial="bass:macro:weight"] at 0.5,1.2
+    1.400 engine setMacro(1, bass, weight, 0.72)
+    dials: Weight=72
+- finger 1 up
+- finger 2 to [data-dial="bass:macro:weight"] at 0.5,1.6
+    1.700 engine setMacro(1, bass, weight, 0.56)
+    dials: Weight=56
+- finger 2 up
+
+## two fingers: a pad and a dial
+- tap [data-tab=bass]
+    screen: phone
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz" (2 gone)
+    chosen: Long notes (0 gone)
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- finger 1 down on [data-xy=bass] at 0.5,0.5
+    1.400 engine setParams(bass, {cutoff:0.5,resonance:0.5})
+    1.400 engine releaseMacros(bass, cutoff)
+    dials: Bright=62
+    xy: bass=50 50
+- finger 2 down on [data-dial="bass:macro:level"]
+- finger 1 to [data-xy=bass] at 0.7,0.2
+    1.400 engine setParams(bass, {cutoff:0.7,resonance:0.8})
+    1.400 engine releaseMacros(bass, cutoff)
+    dials: Bright=92
+    xy: bass=70 80
+- finger 2 to [data-dial="bass:macro:level"] at 0.5,1.5
+    1.400 engine setMacro(1, bass, level, 0.3)
+    dials: Level=30
+- finger 2 up
+- finger 1 to [data-xy=bass] at 0.1,0.9
+    1.700 engine setParams(bass, {cutoff:0.1,resonance:0.1})
+    1.700 engine releaseMacros(bass, cutoff)
+    dials: Bright=0
+    xy: bass=10 10
+- finger 1 up
+
+## two fingers: the second one on a pad that is held
+- tap [data-tab=bass]
+    screen: phone
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz" (2 gone)
+    chosen: Long notes (0 gone)
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- finger 1 down on [data-xy=bass] at 0.5,0.5
+    1.400 engine setParams(bass, {cutoff:0.5,resonance:0.5})
+    1.400 engine releaseMacros(bass, cutoff)
+    dials: Bright=62
+    xy: bass=50 50
+- finger 2 down on [data-xy=bass] at 0.9,0.1
+    1.400 engine setParams(bass, {cutoff:0.9,resonance:0.9})
+    1.400 engine releaseMacros(bass, cutoff)
+    dials: Bright=100
+    xy: bass=90 90
+- finger 1 to [data-xy=bass] at 0.2,0.2
+- finger 1 up
+- finger 2 to [data-xy=bass] at 0.8,0.8
+    1.700 engine setParams(bass, {cutoff:0.8,resonance:0.2})
+    1.700 engine releaseMacros(bass, cutoff)
+    xy: bass=80 20
+- finger 2 up
+
+## five fingers: five punch pads down, then up one by one
+- tap [data-tab=mix]
+    screen: phone
+    tab: mix
+    switches: -
+    chosen: Master (0 gone)
+    pages: mix:master
+    dials: Tone=Open | Pump=75 | Grit=5 | Morph speed=50 (0 gone)
+    focus: [data-tab=mix]
+- tap [data-page="mix:punch"]
+    chosen: Punch
+    pages: mix:punch
+    dials: (none new) (4 gone)
+    focus: [data-page=mix:punch]
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- finger 1 down on [data-punch=cut]
+    10.400 engine punch(cut, true)
+    held: [data-punch=cut]
+- finger 2 down on [data-punch=filter]
+    10.460 engine punch(filter, true)
+    held: [data-punch=cut],[data-punch=filter]
+- finger 3 down on [data-punch=stutter]
+    10.520 engine punch(stutter, true)
+    held: [data-punch=cut],[data-punch=filter],[data-punch=stutter]
+- finger 4 down on [data-punch=echo]
+    10.580 engine punch(echo, true)
+    bar: 1.2
+    beat: Beat 2 of 4
+- finger 5 down on [data-punch=wash]
+    10.640 engine punch(wash, true)
+- wait 0.6 s
+    bar: 1.3
+    beat: Beat 3 of 4
+- finger 1 up
+    11.300 engine punch(cut, false)
+    held: [data-punch=filter],[data-punch=stutter]
+- finger 2 up
+    11.360 engine punch(filter, false)
+    held: [data-punch=stutter]
+- finger 3 up
+    11.420 engine punch(stutter, false)
+    held: -
+- finger 4 up
+    11.480 engine punch(echo, false)
+- finger 5 up
+    11.540 engine punch(wash, false)
+    bar: 1.4
+    beat: Beat 4 of 4
+- wait 0.6 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.1
+    beat: Beat 1 of 4
+
+## five fingers: a punch pad, a dial, DROP, a section and the tempo
+- tap [data-tab=mix]
+    tab: mix
+    switches: (none new) (5 gone)
+    chosen: Master (4 gone)
+    pages: mix:master
+    dials: Tone=Open | Pump=75 | Grit=5 | Morph speed=50 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 (1 gone)
+    focus: [data-tab=mix]
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- finger 1 down on [data-punch=cut]
+    10.400 engine punch(cut, true)
+    held: [data-punch=cut]
+- finger 2 down on [data-dial]
+- finger 2 to [data-dial] at 0.5,-0.5
+    10.400 engine setMix(sweep, 0.9455)
+    dials: Tone=Thin 95
+- tap #drop with finger 3
+    10.400 engine drop()
+- tap [data-strip="0"] with finger 4
+    10.600 engine switchSection(0)
+    bar: 1.2
+    beat: Beat 2 of 4
+    strip: A:After drop pending B:Playing playing C:Break D:Outro
+- finger 5 down on #bpm
+- finger 5 to #bpm at 0.5,-1
+    10.800 engine bpm = 148
+    bpm: 148
+    dials: Tempo, drag up or down=148
+- finger 5 up
+    bar: 1.3
+    beat: Beat 3 of 4
+- finger 2 up
+- finger 1 up
+    11.400 engine punch(cut, false)
+    bar: 1.4
+    beat: Beat 4 of 4
+    held: -
+- wait 2 s
+    bar: 3.1
+    beat: Beat 1 of 4
+
+## dial: a drag up, down, past both ends; a tap alone changes nothing
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-dial="drums:macro:punch"]
+    focus: nothing
+- finger 1 down on [data-dial="drums:macro:punch"] at 0.5,0.5
+- to 0.5,0.3
+    1.800 engine setMacro(1, drums, punch, 0.48)
+    dials: Punch=48
+    xy: kick=60 48
+- to 0.5,-0.4
+    1.800 engine setMacro(1, drums, punch, 0.76)
+    dials: Punch=76
+    xy: kick=60 76
+- to 0.5,-4
+    1.800 engine setMacro(1, drums, punch, 1)
+    dials: Punch=100
+    xy: kick=60 100
+- finger 1 up
+- finger 1 down on [data-dial="drums:macro:punch"] at 0.5,0.5
+- to 0.5,1.1
+    2.100 engine setMacro(1, drums, punch, 0.76)
+    dials: Punch=76
+    xy: kick=60 76
+- to 0.5,9
+    2.100 engine setMacro(1, drums, punch, 0)
+    dials: Punch=0
+    xy: kick=60 0
+- finger 1 up
+- finger 1 down on [data-dial="drums:macro:punch"] at 0.5,0.5
+- to 3,0.5
+- finger 1 up
+
+## dial: a drag that ends outside the dial, and one that the phone takes away
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on [data-dial="drums:macro:hats"] at 0.5,0.5
+- to 0.5,2.5
+    1.400 engine setMacro(1, drums, hats, 0.2)
+    dials: Hats=20
+- to -1,3
+    1.400 engine setMacro(1, drums, hats, 0)
+    dials: Hats=0
+- finger 1 up
+- finger 1 down on [data-dial="drums:macro:hats"] at 0.5,0.5
+- to 0.5,0.2
+    1.700 engine setMacro(1, drums, hats, 0.12)
+    dials: Hats=12
+- the phone takes the touch away
+- finger 1 down on [data-dial="drums:macro:hats"] at 0.5,0.5
+- to 0.5,0.3
+    1.800 engine setMacro(1, drums, hats, 0.2)
+    dials: Hats=20
+- finger 1 up
+
+## dial: each dial of Advanced bass, one step up
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=bass]
+    screen: phone
+    tab: bass
+    switches: [data-toggle=bass] true "On" (2 gone)
+    chosen: Rhythm | Long notes | Sine (0 gone)
+    pages: bass:rhythm
+    dials: Delay=0 | Reverb=0 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- wait 0.1 s
+
+## fader: a touch alone changes nothing, a drag moves it from where it was
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    tab: mix
+    switches: #lofi false "Lo-fi" | button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections" (5 gone)
+    chosen: Balanced | Moving | 8 | Hold | 4 (4 gone)
+    dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
+    focus: [data-tab=mix]
+- tap [data-fader="level:drums"] at 0.5,0.1
+    focus: nothing
+- finger 1 down on [data-fader="level:drums"] at 0.5,0.5
+- to 0.5,0.3
+    2.200 engine setParam(drums, level, 1)
+    dials: Drums=100
+- to 0.5,-1
+- finger 1 up
+- finger 1 down on [data-fader="level:drums"] at 0.5,0.2
+- to 0.5,0.7
+    2.500 engine setParam(drums, level, 0.5)
+    dials: Drums=50
+- to 0.5,4
+    2.500 engine setParam(drums, level, 0)
+    dials: Drums=0
+- finger 1 up
+
+## fader: two faders with two fingers
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    tab: mix
+    switches: #lofi false "Lo-fi" | button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections" (5 gone)
+    chosen: Balanced | Moving | 8 | Hold | 4 (4 gone)
+    dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
+    focus: [data-tab=mix]
+- finger 1 down on [data-fader="level:bass"] at 0.5,0.5
+- finger 2 down on [data-fader="level:synth"] at 0.5,0.5
+- finger 1 to [data-fader="level:bass"] at 0.5,0.2
+    1.800 engine setParam(bass, level, 1)
+    dials: Bass=100
+- finger 2 to [data-fader="level:synth"] at 0.5,0.8
+    1.800 engine setParam(synth, level, 0.3)
+    dials: Synth=30
+- finger 1 up
+- finger 2 up
+
+## send: a tap sets it, a drag follows, the ends hold
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-send=delay] at 0.5,0.5
+    1.800 engine setParam(drums, delay, 0.41)
+    dials: Delay=41
+    focus: nothing
+- finger 1 down on [data-send=delay] at 0.3,0.5
+    2.200 engine setParam(drums, delay, 0.03)
+    dials: Delay=3
+- to 0.6,0.5
+    2.200 engine setParam(drums, delay, 0.61)
+    dials: Delay=61
+- to 2,0.5
+    2.200 engine setParam(drums, delay, 1)
+    dials: Delay=100
+- finger 1 up
+- finger 1 down on [data-send=delay] at 0.5,0.5
+    2.500 engine setParam(drums, delay, 0.43)
+    dials: Delay=43
+- to -1,0.5
+    2.500 engine setParam(drums, delay, 0)
+    dials: Delay=0
+- finger 1 up
+
+## pad: a tap sets both values, a drag follows, out of the box holds the edge
+- tap [data-tab=synth]
+    screen: phone
+    tab: synth
+    switches: [data-toggle=synth] true "On" | button.tog.fxbtn.on true "Echo" | button.tog.fxbtn.off false "Chorus" (2 gone)
+    dials: Bright=20 | Punch=81 | Space=58 | Level=60 (0 gone)
+    xy: synth=30 20
+    focus: [data-tab=synth]
+- tap [data-xy=synth] at 0.25,0.75
+    1.400 engine setParams(synth, {cutoff:0.25,resonance:0.25})
+    1.400 engine releaseMacros(synth, cutoff)
+    dials: Bright=13
+    xy: synth=25 25
+    focus: nothing
+- finger 1 down on [data-xy=synth] at 0.5,0.5
+    1.800 engine setParams(synth, {cutoff:0.5,resonance:0.5})
+    1.800 engine releaseMacros(synth, cutoff)
+    dials: Bright=47
+    xy: synth=50 50
+- to 0.6,0.4
+    1.800 engine setParams(synth, {cutoff:0.6,resonance:0.6})
+    1.800 engine releaseMacros(synth, cutoff)
+    dials: Bright=60
+    xy: synth=60 60
+- to 1.5,-0.5
+    1.800 engine setParams(synth, {cutoff:1,resonance:1})
+    1.800 engine releaseMacros(synth, cutoff)
+    dials: Bright=100
+    xy: synth=100 100
+- finger 1 up
+- finger 1 down on [data-xy=synth] at 0.1,0.9
+    2.100 engine setParams(synth, {cutoff:0.1,resonance:0.1})
+    2.100 engine releaseMacros(synth, cutoff)
+    dials: Bright=0
+    xy: synth=10 10
+- to -1,2
+    2.100 engine setParams(synth, {cutoff:0,resonance:0})
+    2.100 engine releaseMacros(synth, cutoff)
+    xy: synth=0 0
+- finger 1 up
+
+## pad: the kick pad of Drums
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-xy=kick] at 0.8,0.2
+    1.400 engine setParams(drums, {kickDecay:0.8,kickPunch:0.8})
+    1.400 engine releaseMacros(drums, kickPunch)
+    dials: Punch=80
+    xy: kick=80 80
+    focus: nothing
+- finger 1 down on [data-xy=kick] at 0.5,0.5
+    1.800 engine setParams(drums, {kickDecay:0.5,kickPunch:0.5})
+    1.800 engine releaseMacros(drums, kickPunch)
+    dials: Punch=50
+    xy: kick=50 50
+- to 0.1,0.9
+    1.800 engine setParams(drums, {kickDecay:0.1,kickPunch:0.1})
+    1.800 engine releaseMacros(drums, kickPunch)
+    dials: Punch=10
+    xy: kick=10 10
+- finger 1 up
+
+## lane: a tap and a drag on a lane of Play
+- tap [data-lane=drums]
+- finger 1 down on [data-lane=bass] at 0.2,0.5
+- to 0.8,0.5
+- finger 1 up
+
+## harmony pad: a finger down, over the lanes, up; then two fingers
+- tap #harmony
+    switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" | #harmony true "Harmony" (1 gone)
+    chosen: Lead | Arp | Synth | Pad (0 gone)
+    dials: Harmony pad: up and down picks the note, left to right is expression=null (0 gone)
+    focus: #harmony
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- finger 1 down on .hlanes at 0.5,0.8
+    10.400 engine harmony({expression:0.5,height:0.2}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.2
+- to 0.5,0.5
+    10.400 engine harmony({expression:0.5,height:0.5}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.5
+- to 0.5,0.2
+    10.400 engine harmony({expression:0.5,height:0.8}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.8
+- to 0.9,0.2
+    10.400 engine harmony({expression:0.9,height:0.8}, {})
+- finger 1 up
+    10.400 engine harmony(null, {})
+    bar: 1.2
+    beat: Beat 2 of 4
+    dials: Harmony pad: up and down picks the note, left to right is expression=null
+- wait 1 s
+    bar: 1.4
+    beat: Beat 4 of 4
+- finger 1 down on .hlanes at 0.3,0.6
+    11.700 engine harmony({expression:0.3,height:0.4}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.4
+- finger 2 down on .hlanes at 0.7,0.3
+- finger 1 to .hlanes at 0.3,0.2
+    11.700 engine harmony({expression:0.3,height:0.8}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.8
+- finger 1 up
+    11.700 engine harmony(null, {})
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    dials: Harmony pad: up and down picks the note, left to right is expression=null
+- finger 2 up
+    bar: 2.1
+    beat: Beat 1 of 4
+- wait 1 s
+    bar: 2.3
+    beat: Beat 3 of 4
+
+## harmony pad: colour stops, follow and latch
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- tap [data-colour="-1"]
+    10.400 engine setColour(-1)
+    bar: 1.2
+    beat: Beat 2 of 4
+    focus: button.hstop.pending
+- tap [data-colour="1"]
+    bar: 1.3
+    beat: Beat 3 of 4
+    focus: nothing
+- tap [data-follow=lead]
+    11.200 engine harmony(null, {follow:{lead:false}})
+    bar: 1.4
+    beat: Beat 4 of 4
+    switches: button.chip.tog.off false "Lead"
+    chosen: (none new) (1 gone)
+    focus: button.chip.tog.off
+- tap [data-latch]
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    switches: button.chip.tog.latch.on true "Latch"
+    chosen: Latch (0 gone)
+    focus: button.chip.tog.latch.on
+- finger 1 down on .hlanes at 0.5,0.5
+    12.000 engine harmony({expression:0.5,height:0.5}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.5
+- to 0.5,0.3
+    12.000 engine harmony({expression:0.5,height:0.7}, {})
+    dials: Harmony pad: up and down picks the note, left to right is expression=0.7
+- finger 1 up
+    12.000 engine harmony(null, {latch:true})
+    bar: 2.1
+    beat: Beat 1 of 4
+- wait 2.5 s
+    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    13.900 engine setMacro(1, layer1, bright, 0.793)
+    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    13.900 engine setMacro(1, layer2, bright, 0.668)
+    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 3.2
+    beat: Beat 2 of 4
+
+## tabs: a tap on each, and on the chosen one
+- tap [data-tab=chords]
+    screen: phone
+    tab: chords
+    switches: -
+    chosen: Tense (0 gone)
+    focus: [data-tab=chords]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo"
+    chosen: Signature
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-tab=bass]
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz"
+    chosen: Long notes
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- tap [data-tab=synth]
+    tab: synth
+    switches: [data-toggle=synth] true "On" | button.tog.fxbtn.on true "Echo"
+    chosen: (none new) (1 gone)
+    dials: Bright=20 | Punch=81 | Space=58 | Level=60
+    xy: synth=30 20
+    focus: [data-tab=synth]
+- tap [data-tab=layer1]
+    tab: layer1
+    switches: [data-toggle=layer1] true "On" | button.tog.fxbtn.off false "Phaser"
+    chosen: Hook (0 gone)
+    dials: Busy=36 | Evolve=25 | Bright=81 | Space=33
+    xy: layer1=80 20
+    focus: [data-tab=layer1]
+- tap [data-tab=layer2]
+    tab: layer2
+    switches: [data-toggle=layer2] true "On" | button.tog.fxbtn.on true "Chorus" | button.tog.fxbtn.off false "Pan"
+    chosen: (none new) (1 gone)
+    dials: Bright=69 | Space=50
+    xy: layer2=70 5
+    focus: [data-tab=layer2]
+- tap [data-tab=mix]
+    tab: mix
+    switches: -
+    chosen: Master (0 gone)
+    pages: mix:master
+    dials: Tone=Open | Pump=75 | Grit=5 | Morph speed=50
+    xy: -
+    focus: [data-tab=mix]
+- tap [data-tab=mix]
+- tap [data-tab=play]
+    screen: atplay now
+    tab: play
+    switches: #morph true "MorphOn" | #harmony false "Harmony"
+    chosen: (none new) (1 gone)
+    pages: -
+    dials: (none new) (4 gone)
+    focus: [data-tab=play]
+
+## rail: a tap on each tab of the desk
+- tap [data-tab=chords]
+    tab: chords
+    switches: (none new) (5 gone)
+    chosen: Tense (4 gone)
+    dials: (none new) (1 gone)
+    focus: [data-tab=chords]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (0 gone)
+    chosen: Signature
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-tab=bass]
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz"
+    chosen: Long notes
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- tap [data-tab=synth]
+    tab: synth
+    switches: [data-toggle=synth] true "On" | button.tog.fxbtn.on true "Echo"
+    chosen: (none new) (1 gone)
+    dials: Bright=20 | Punch=81 | Space=58 | Level=60
+    xy: synth=30 20
+    focus: [data-tab=synth]
+- tap [data-tab=layer1]
+    tab: layer1
+    switches: [data-toggle=layer1] true "On" | button.tog.fxbtn.off false "Phaser"
+    chosen: Hook (0 gone)
+    dials: Busy=36 | Evolve=25 | Bright=81 | Space=33
+    xy: layer1=80 20
+    focus: [data-tab=layer1]
+- tap [data-tab=layer2]
+    tab: layer2
+    switches: [data-toggle=layer2] true "On" | button.tog.fxbtn.on true "Chorus" | button.tog.fxbtn.off false "Pan"
+    chosen: (none new) (1 gone)
+    dials: Bright=69 | Space=50
+    xy: layer2=70 5
+    focus: [data-tab=layer2]
+- tap [data-tab=mix]
+    tab: mix
+    switches: (none new) (3 gone)
+    chosen: Master (0 gone)
+    pages: mix:master
+    dials: Tone=Open | Pump=75 | Grit=5 | Morph speed=50 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 (4 gone)
+    xy: -
+    focus: [data-tab=mix]
+- tap [data-tab=harmony]
+    tab: harmony
+    switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" (0 gone)
+    chosen: Lead | Arp | Synth | Pad (1 gone)
+    pages: -
+    dials: Harmony pad: up and down picks the note, left to right is expression=null (9 gone)
+    focus: [data-tab=harmony]
+
+## mode: Advanced and Simple, stored, there after a new start
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-appmode=simple]
+    1.400 stored groovebox.mode simple
+    screen: atplay now
+    mode: simple
+    chosen: Simple
+    focus: [data-appmode=simple]
+- tap [data-appmode=advanced]
+    1.800 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- the page starts again
+    screen: atplay
+    tab: play
+    mode: advanced
+    play: Play
+    bar: –
+    bpm: 176
+    beat: Beat 0 of 4
+    rec: Record: arm pressed false
+    strip: A:Intro B:Groove playing C:Break D:Outro
+    switches: #morph false "MorphOff" | #harmony false "Harmony"
+    chosen: Advanced
+    pages: -
+    dials: Tempo, drag up or down=176
+    xy: -
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    behind: no
+    modal: 0
+    told: -
+    held: -
+    theme: #d0cdc5
+
+## steps: a tap turns a step, a second tap turns it back
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- tap [data-step="kick:1"]
+    2.200 engine toggleDrumStep(1, kick, 1)
+    focus: [data-step=kick:1]
+- tap [data-step="kick:1"]
+    2.600 engine toggleDrumStep(1, kick, 1)
+- tap [data-voice=clap]
+    chosen: Clap
+    focus: button.chip.on
+- tap [data-step="clap:3"]
+    3.400 engine toggleDrumStep(1, clap, 3)
+    focus: [data-step=clap:3]
+- tap [data-seqview="16a"]
+    chosen: 1–8
+    focus: button.chip.on
+- tap #drums-revert
+    4.200 engine revertDrums(1)
+    focus: nothing
+
+## steps: a finger that slides over the steps
+fault of today: a finger that goes down on one step and slides over others turns none of them: a step acts on a click
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+    focus: [data-page=drums:steps]
+- finger 1 down on [data-step="kick:1"] at 0.5,0.5
+- to 1.5,0.5
+- to 2.5,0.5
+- finger 1 up
+
+## steps: the grid of the desk
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- tap [data-step16="kick:1"]
+    1.800 engine toggleDrumStep(1, kick, 1, true)
+    chosen: (none new) (1 gone)
+    focus: button.cell.on
+- tap [data-step16="hat:2"]
+    2.200 engine toggleDrumStep(1, hat, 2, true)
+    focus: button.cell
+- tap [data-step16="kick:1"]
+    2.600 engine toggleDrumStep(1, kick, 1, true)
+
+## chips: a beat, More, a beat of page 2
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-preset=thump]
+    1.400 engine setDrumPreset(1, thump)
+    chosen: Thump
+    focus: button.chip.on
+- tap [data-more=preset]
+    chosen: (none new) (1 gone)
+    focus: [data-more=preset]
+- tap the first [data-preset]: button.chip
+    2.200 engine setDrumPreset(1, tropical)
+    chosen: Tropical (0 gone)
+    dials: Swing=33
+    focus: button.chip.on
+- tap [data-fx="drums:0"]
+    2.600 engine setFx(drums, 0, {on:true})
+    switches: button.tog.fxbtn.on true "Crush"
+    focus: button.tog.fxbtn.on
+- tap [data-fx="drums:0"]
+    3.000 engine setFx(drums, 0, {on:false})
+    switches: button.tog.fxbtn.off false "Crush"
+    focus: button.tog.fxbtn.off
+
+## chords: a feel, a card, the key up and down
+- tap [data-tab=chords]
+    screen: phone
+    tab: chords
+    switches: -
+    chosen: Tense (0 gone)
+    focus: [data-tab=chords]
+- tap [data-feel=warm]
+    chosen: Warm
+    focus: button.chip.on
+- tap the first [data-prog]:not(.playing): button.tile.card
+    1.800 engine setProgression(1, deep, [{degree:0,bars:1},{degree:6,bars:1},{degree:3,bars:1},{degree:0,bars:1}])
+    focus: button.tile.card.playing
+- tap [data-transpose="1"]
+    2.200 engine setKeyMood(E, deep)
+    focus: button.btn
+- tap [data-transpose="-1"]
+    2.600 engine setKeyMood(D#, deep)
+- tap #chord-more
+    focus: #chord-more
+
+## chords: Advanced, a degree, a step, the key
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=chords]
+    screen: phone
+    tab: chords
+    switches: -
+    chosen: Chords · B (0 gone)
+    pages: chords:chords
+    focus: [data-tab=chords]
+- tap [data-seq="1"]
+    focus: button.step.on
+- tap [data-degree="3"]
+    2.200 engine setChords(1, [{degree:0,bars:1},{degree:3,bars:1},{degree:4,bars:1},{degree:0,bars:1}])
+    focus: button.degree
+- tap #chord-right
+    2.600 engine setChords(1, [{degree:0,bars:1},{degree:4,bars:1},{degree:3,bars:1},{degree:0,bars:1}])
+    focus: #chord-right
+- tap #chord-length
+    3.000 engine setChords(1, [{degree:0,bars:1},{degree:4,bars:1},{degree:3,bars:2},{degree:0,bars:1}])
+    focus: #chord-length
+- tap [data-page="chords:key"]
+    chosen: Key · D# Minor | Minor | D# (1 gone)
+    pages: chords:key
+    focus: [data-page=chords:key]
+- tap [data-mood=major]
+    3.800 engine setKeyMood(D#, major)
+    chosen: Key · D# Major | Major
+    focus: button.chip.on
+- tap [data-key=C]
+    4.200 engine setKeyMood(C, major)
+    chosen: Key · C Major | C
+
+## layer: a mode, a style, a new idea and back
+- tap [data-tab=layer1]
+    screen: phone
+    tab: layer1
+    switches: [data-toggle=layer1] true "On" | button.tog.fxbtn.on true "Echo" | button.tog.fxbtn.off false "Phaser" (2 gone)
+    chosen: Hook (0 gone)
+    dials: Busy=36 | Evolve=25 | Bright=81 | Space=33 (0 gone)
+    xy: layer1=80 20
+    focus: [data-tab=layer1]
+- tap [data-mode="layer1:arp"]
+    1.400 engine setLayerMode(1, layer1, arp)
+    chosen: (none new) (1 gone)
+    focus: button.mode.on
+- tap [data-mode="layer1:generative"]
+    1.800 engine setLayerMode(1, layer1, generative)
+    chosen: Hook (0 gone)
+- tap [data-leadstyle=phrase]
+    2.200 engine setGen(1, layer1, {style:phrase})
+    chosen: Phrase
+    focus: button.chip.on
+- tap [data-seed=layer1]
+    2.600 engine newSeed(1, layer1)
+    focus: button.btn.seedbtn.idea
+- tap [data-back=layer1]
+    3.000 engine prevSeed(1, layer1)
+    focus: nothing
+
+## vibes: the dice, next and previous, with no sound
+- tap #vibe-dice
+    1.000 stored groovebox.vibeBag 227 characters
+    1.000 engine loadSong(a song, 1)
+    bpm: 176
+    switches: #morph false "MorphOff"
+    dials: Tempo, drag up or down=176
+    focus: #vibe-dice
+- tap #vibe-next
+    1.400 engine loadSong(a song, 1)
+    bpm: 131
+    dials: Tempo, drag up or down=131
+    focus: #vibe-next
+- tap #vibe-prev
+    1.800 engine loadSong(a song, 1)
+    bpm: 174
+    dials: Tempo, drag up or down=174
+    focus: #vibe-prev
+
+## drop: a tap while it plays, four bars, a second tap
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- tap #drop
+    11.100 engine drop()
+    bar: 1.3
+    beat: Beat 3 of 4
+    focus: #drop
+- wait 8 s
+    bar: 5.4
+    beat: Beat 4 of 4
+- tap #drop
+    19.500 engine drop()
+    19.700 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    19.700 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    19.700 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    19.700 engine setMacro(1, layer1, bright, 0.803)
+    19.700 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    19.700 engine setMacro(1, layer2, bright, 0.678)
+    19.700 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 6.1
+    beat: Beat 1 of 4
+- wait 3 s
+    21.600 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    21.600 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    21.600 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    21.600 engine setMacro(1, layer1, bright, 0.793)
+    21.600 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    21.600 engine setMacro(1, layer2, bright, 0.668)
+    21.600 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 7.3
+    beat: Beat 3 of 4
+
+## morph: off, on, with no sound
+- tap #morph
+    1.000 engine setMorph({on:false})
+    switches: #morph false "MorphOff"
+    focus: #morph
+- tap #morph
+    1.400 engine setMorph({on:true})
+    switches: #morph true "MorphOn"
+
+## mix: the pages of Advanced, the drop and morph switches, the audio and motion choices
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    screen: phone
+    tab: mix
+    switches: -
+    chosen: Master (0 gone)
+    pages: mix:master
+    dials: Filter=Open | Pump=75 | Saturate=5 (0 gone)
+    focus: [data-tab=mix]
+- tap [data-page="mix:drop"]
+    chosen: Drop | 8 | Hold | 4 (1 gone)
+    pages: mix:drop
+    dials: Width=100 (3 gone)
+    focus: [data-page=mix:drop]
+- tap [data-dropbuild="2"]
+    2.200 engine setDrop({build:2})
+    chosen: 2
+    focus: button.on
+- tap [data-dropcliff=gap]
+    2.600 engine setDrop({cliff:gap})
+    chosen: Gap
+- tap [data-page="mix:morph"]
+    switches: button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections"
+    chosen: Morph (4 gone)
+    pages: mix:morph
+    dials: Speed=50 | Depth=70 (1 gone)
+    focus: [data-page=mix:morph]
+- tap [data-morphthing=sections]
+    3.400 engine setMorph({moves:{sections:true}})
+    switches: button.tog.fxbtn.on true "Sections"
+    focus: button.tog.fxbtn.on
+- tap [data-page="mix:audio"]
+    switches: -
+    chosen: Audio | Balanced | Moving (1 gone)
+    pages: mix:audio
+    dials: (none new) (2 gone)
+    focus: [data-page=mix:audio]
+- tap [data-motion=off]
+    4.200 stored groovebox.motion off
+    chosen: Still
+    focus: button.on
+- tap [data-hint=interactive]
+    focus: button.armed
+- tap [data-page="mix:space"]
+    switches: #lofi false "Lo-fi"
+    chosen: Space (3 gone)
+    pages: mix:space
+    dials: Tail s=6.0 | Air=35 (0 gone)
+    focus: [data-page=mix:space]
+- tap #lofi
+    5.400 engine setMix(lofi, 1)
+    switches: #lofi true "Lo-fi"
+    focus: #lofi
+
+## record: armed and put away, with no sound playing
+- the audio is started; the time is 10 s
+- tap #rec
+    10.000 engine record()
+    rec: Record armed, starts with Play; tap to disarm pressed true
+    focus: #rec
+- tap #rec
+    10.400 engine record()
+    rec: Record: arm pressed false
+
+## click: with no finger and no key, as a screen reader does it
+- click [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+- click [data-toggle=drums]
+    1.300 engine toggleInstrument(1, drums)
+    switches: [data-toggle=drums] false "Off"
+- click [data-preset=thump]
+    1.600 engine setDrumPreset(1, thump)
+    chosen: Thump
+- click [data-appmode=advanced]
+    1.900 stored groovebox.mode advanced
+    mode: advanced
+    switches: (none new) (2 gone)
+    chosen: Advanced | Beat (1 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (4 gone)
+    xy: drums=100 0
+- click [data-page="drums:steps"]
+    chosen: Steps | Kick | 8 steps (2 gone)
+    pages: drums:steps
+- click [data-step="kick:2"]
+    2.500 engine toggleDrumStep(1, kick, 2)
+- click #songs-open
+    chosen: Signature1/1/2026 (0 gone)
+    sheet: Songs
+    told: dialog named ""
+- click #songs-close
+    chosen: (none new) (1 gone)
+    sheet: none
+    told: -
+- click [data-strip="2"]
+    3.400 engine switchSection(2)
+    strip: A:Intro B:Groove C:Break playing D:Outro
+- click [data-tab=play]
+    screen: atplay
+    tab: play
+    switches: #morph true "MorphOn" | #harmony false "Harmony" (1 gone)
+    chosen: (none new) (3 gone)
+    pages: -
+    dials: (none new) (2 gone)
+    xy: -
+- click #drop
+    4.000 engine drop()
+- click #morph
+    4.300 engine setMorph({on:false})
+    switches: #morph false "MorphOff"
+- click #harmony
+    switches: button.chip.tog.on true "Lead" | button.chip.tog.on true "Arp" | button.chip.tog.on true "Synth" | button.chip.tog.on true "Pad" | button.chip.tog.latch.off false "Latch" | #harmony true "Harmony" (1 gone)
+    chosen: Lead | Arp | Synth | Pad (0 gone)
+    dials: Harmony pad: up and down picks the note, left to right is expression=null (0 gone)
+- click #play
+    4.900 engine init(balanced)
+    play: Play (off)
+
+## keys: Tab over the header, Enter and Space press
+- key Tab
+    focus: #new-jam (ring)
+- key Tab
+    focus: #songs-open (ring)
+- key Enter
+    sheet: Songs
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- key Escape
+- key Tab
+    focus: #vibe-dice (ring)
+- key Tab
+    focus: #vibe-prev (ring)
+- key Tab
+    focus: #vibe-open (ring)
+- key Space
+    sheet: Vibes > Songs
+    told: dialog named "Pick a vibe" > dialog named ""
+
+## keys: the arrows in the Simple and Advanced switch
+fault of today: the two radios of the mode are two tab stops, and the arrow keys do not choose
+- focus [data-appmode=simple]
+    focus: [data-appmode=simple] (ring)
+- key ArrowRight
+- key ArrowLeft
+- key Tab
+    focus: [data-appmode=advanced] (ring)
+
+## keys: a dial, a fader, a send, a pad and the tempo
+fault of today: a dial, a fader, a send and the tempo say that they are sliders, and no key reaches or moves them: they take no focus. The pad has no value in words
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    tab: mix
+    switches: #lofi false "Lo-fi" | button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections" (5 gone)
+    chosen: Balanced | Moving | 8 | Hold | 4 (4 gone)
+    dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
+    focus: [data-tab=mix]
+- focus [data-dial]
+- key ArrowUp
+    focus: [data-tab=mix] (ring)
+- focus [data-fader]
+- key ArrowUp
+- focus #bpm
+- key ArrowUp
+- told of [role=slider]
+    #bpm: role slider, name "Tempo, drag up or down", tabindex none, focus no
+    [data-dial=sweep]: role slider, name "Filter", tabindex none, focus no
+    [data-dial=pump]: role slider, name "Pump", tabindex none, focus no
+    [data-dial=saturation]: role slider, name "Saturate", tabindex none, focus no
+
+## keys: Space on a section tile, and the long press that a key cannot make
+fault of today: the sheet of a section opens by a hold alone: no key opens it
+- focus [data-strip="2"]
+    focus: [data-strip=2] (ring)
+- key Space
+    1.000 engine switchSection(2)
+    strip: A:Intro B:Groove C:Break playing D:Outro
+- key Enter
+    1.300 engine switchSection(2)
+- key ContextMenu
+
+## sheet: Songs opens, Close closes, the shade closes
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap #songs-close
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap at 195,40
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- finger 1 down on .sheet h2 at 0.5,0.5
+- to 0.5,-6
+- finger 1 up
+
+## sheet: Escape
+fault of today: Escape does not close a sheet
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- key Escape
+    focus: #songs-open (ring)
+- key Escape
+
+## sheet: where the focus is when it opens, and after it closes
+fault of today: the focus stays on the button behind the open sheet; a sheet has no name for a screen reader, and the page behind it is not told to be out of reach
+- focus #songs-open
+    focus: #songs-open (ring)
+- key Enter
+    sheet: Songs
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- told of [role=dialog], dialog
+    div.sheet: role dialog, name "", tabindex none, focus no
+- key Tab
+    focus: #vibe-dice (ring)
+- focus #songs-close
+    focus: #songs-close (ring)
+    behind: no
+- key Enter
+    sheet: none
+    focus: nothing
+    told: -
+
+## sheet: Tab from the last control, Shift+Tab from the first
+fault of today: Tab leaves the open sheet and walks the page behind it
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- focus #songs-close
+    focus: #songs-close
+    behind: no
+- key Tab
+    focus: nothing
+- key Tab
+    focus: #new-jam (ring)
+    behind: the focus is behind the open sheet
+- key Enter
+    sheet: Vibes > Songs
+    told: dialog named "Pick a vibe" > dialog named ""
+- focus #song-name
+    focus: #song-name (ring)
+    behind: no
+- key Shift+Tab
+    focus: [data-vibe=trap] (ring)
+    behind: the focus is behind the open sheet
+- key Shift+Tab
+    focus: [data-vibe=electro] (ring)
+
+## sheet: a key behind the open sheet
+fault of today: with a sheet open, Enter on a control behind it still acts
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- focus [data-appmode=advanced]
+    focus: [data-appmode=advanced]
+- key Enter
+    1.400 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced] (ring)
+- focus #play
+    focus: #play (ring)
+- key Enter
+    1.700 engine init(balanced)
+    play: Play (off)
+    focus: nothing
+    behind: no
+
+## sheet: each of the five, opened and closed by its own button
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap #songs-close
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- finger down on [data-strip="0"]
+- held 600 ms
+    sheet: Section A · Intro
+    notes: Four sections is the most a song holds.
+    off: #section-copy,#section-add
+    told: dialog named ""
+- finger up
+    focus: #section-name (ring)
+- tap #section-close
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    told: -
+- a take is ready
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    told: dialog named ""
+- tap #take-close
+    sheet: none
+    notes: -
+    told: -
+- tap [data-appmode=advanced]
+    3.800 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" (2 gone)
+    chosen: Beat | Signature (0 gone)
+    pages: drums:beat
+    dials: Delay=0 | Reverb=10 (0 gone)
+    xy: drums=100 0
+    focus: [data-tab=drums]
+- tap [data-page="drums:fx"]
+    switches: button.tog.fxbtn.off false "Off" (0 gone)
+    chosen: FX | Slot 1 · Crush
+    pages: drums:fx
+    dials: Bits=5 | Rate=6.9k | Mix=80 (0 gone)
+    focus: [data-page=drums:fx]
+- tap [data-fxpick="drums:0"]
+    chosen: Crush (0 gone)
+    sheet: Slot 1 effect
+    focus: button.btn.fxpick
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap the first [data-fxeffect]:not(.on): [data-fxeffect=chorus]
+    5.400 engine setFx(drums, 0, {effect:chorus})
+    chosen: Slot 1 · Chorus (2 gone)
+    dials: Mix=70 | Rate=0.4 | Depth=55
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap [data-fxslot="drums:1"]
+    chosen: Slot 2 · Echo
+    dials: Mix=45 | Time=1/4 | Feedback=45
+    focus: button.on
+- tap [data-fxpick="drums:1"]
+    chosen: Echo (0 gone)
+    sheet: Slot 2 effect
+    focus: button.btn.fxpick
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap at 195,40
+    chosen: (none new) (1 gone)
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+
+## sheet: the drum sound of the desk
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- tap #drums-sound
+    sheet: Drum sound
+    focus: #drums-sound
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap the first .sheet [data-patch]:not(.on): button.chip
+    2.200 engine setPatch(drums, punchy)
+    2.200 engine setParams(drums, {fmRatio:0.25,fmIndex:0.3,lfoRate:0.5,lfoDepth:0,drift:0,driftRate:0.5,percLevel:1,percDecay:0.5,percPitch:0.5,shakerLevel:1,shakerDecay:0.5,wave:sine,attack:0.005,decay:0.25,sustain:0.3,release:0.3,cutoff:1,resonance:0,drive:0.4,delay:0,reverb:0.1,envAmount:0.3,detune:0.37,sub:1,glide:0,pitch:0.4,kickLevel:1,kickDecay:0.5,clapLevel:1,clapDecay:0.5,hatLevel:1,hatDecay:0.5,openLevel:1,openDecay:0.5})
+    chosen: Punchy (0 gone)
+    dials: Length=50
+    xy: kick=50 40
+    focus: button.chip.on
+    behind: no
+- tap #sound-close
+    chosen: (none new) (1 gone)
+    sheet: none
+    focus: nothing
+    told: -
+- tap #drums-sound
+    chosen: Punchy (0 gone)
+    sheet: Drum sound
+    focus: #drums-sound
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap at 640,20
+    chosen: (none new) (1 gone)
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+
+## sheet: Songs, a new name, a new song, the first one again, delete asked two times
+- tap #songs-open
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- write "Night bus" in #song-name
+- tap #song-rename
+    1.400 engine renameSong(Night bus)
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #songs-open
+    chosen: Night bus1/1/2026 (0 gone)
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap #song-new
+    2.200 engine loadSong(a song)
+    bpm: 122
+    switches: #morph false "MorphOff"
+    chosen: (none new) (1 gone)
+    dials: Tempo, drag up or down=122
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #songs-open
+    chosen: Song 11/1/2026 (0 gone)
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap the first [data-song]:not(.on): [data-song=smjve7qew1]
+    3.000 engine loadSong(a song)
+    bpm: 125
+    switches: #morph true "MorphOn"
+    chosen: (none new) (1 gone)
+    dials: Tempo, drag up or down=125
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #songs-open
+    chosen: Night bus1/1/2026 (0 gone)
+    sheet: Songs
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap #song-delete
+    notes: Deletes “Night bus” and its last take's log. The MP3s you saved stay.
+    focus: #song-delete
+    behind: no
+- tap #song-delete
+    4.200 engine loadSong(a song)
+    bpm: 122
+    switches: #morph false "MorphOff"
+    chosen: (none new) (1 gone)
+    dials: Tempo, drag up or down=122
+    sheet: none
+    notes: -
+    focus: nothing
+    told: -
+
+## sheet: Songs while it plays
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- tap #songs-open
+    bar: 1.2
+    beat: Beat 2 of 4
+    chosen: Signature1/1/2026 (0 gone)
+    sheet: Songs
+    notes: Stop to open, add or delete a song.
+    off: #song-new,#song-delete
+    focus: #songs-open
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap #song-new
+    bar: 1.3
+    beat: Beat 3 of 4
+    focus: nothing
+    behind: no
+- tap #songs-close
+    bar: 1.4
+    beat: Beat 4 of 4
+    chosen: (none new) (1 gone)
+    sheet: none
+    notes: -
+    off: -
+    told: -
+
+## sheet: a section, a new name, copy, add, delete, edit without playing
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: atplay
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- finger down on [data-strip="0"]
+- held 600 ms
+    sheet: Section A · Intro
+    notes: Four sections is the most a song holds.
+    off: #section-copy,#section-add
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- finger up
+    focus: #section-edit
+    behind: no
+- write "Lift" in #section-name
+- tap #section-rename
+    2.300 engine renameSection(0, Lift)
+    strip: A:Lift B:Groove playing C:Break D:Outro
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    told: -
+- finger down on [data-strip="0"]
+- held 600 ms
+    sheet: Section A · Lift
+    notes: Four sections is the most a song holds.
+    off: #section-copy,#section-add
+    told: dialog named ""
+- finger up
+    focus: #section-edit
+- tap #section-delete
+    3.600 engine deleteSection(0)
+    strip: A:Groove playing B:Break C:Outro
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    told: -
+- finger down on [data-strip="0"]
+- held 600 ms
+    sheet: Section A · Groove
+    notes: This section is playing: edits reach it as you make them.
+    off: #section-edit
+    told: dialog named ""
+- finger up
+- tap #section-copy
+    4.900 engine copySection(0)
+    strip: A:Groove playing B:Groove 2 C:Break D:Outro
+    sheet: none
+    notes: -
+    off: -
+    told: -
+- finger down on [data-strip="2"]
+- held 600 ms
+    sheet: Section C · Break
+    notes: Four sections is the most a song holds.
+    off: #section-copy,#section-add
+    told: dialog named ""
+- finger up
+- tap #section-add
+- finger down on [data-strip="0"]
+- held 600 ms
+- finger up
+    focus: #section-edit
+- tap #section-edit
+    strip: A:Groove playing B:Groove 2 C:Editing edit D:Outro
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    told: -
+- finger down on [data-strip="0"]
+- held 600 ms
+    sheet: Section A · Groove
+    notes: Four sections is the most a song holds. | This section is playing: edits reach it as you make them.
+    off: #section-edit,#section-copy,#section-add
+    told: dialog named ""
+- finger up
+- tap #section-edit
+
+## sheet: the vibes, a vibe, Surprise me, the shade
+- the audio is started; the time is 10 s
+- tap #new-jam
+    sheet: Vibes
+    focus: #new-jam
+    behind: the focus is behind the open sheet
+    told: dialog named "Pick a vibe"
+- tap the first .vpick [data-vibe]:not(.on): [data-vibe=deepTechno]
+    10.400 engine loadSong(a song, 1)
+    10.400 engine play()
+    10.400 engine wake()
+    10.400 audio resume
+    10.561 wake on
+    play: Stop
+    bar: 1.1
+    bpm: 126
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    switches: #morph false "MorphOff"
+    dials: Tempo, drag up or down=126
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #vibe-open
+    bar: 1.2
+    beat: Beat 2 of 4
+    sheet: Vibes
+    focus: #vibe-open
+    behind: the focus is behind the open sheet
+    told: dialog named "Pick a vibe"
+- tap #vibe-surprise
+    11.200 stored groovebox.vibeBag 227 characters
+    11.200 engine play()
+    bar: 1.3
+    beat: Beat 3 of 4
+    sheet: none
+    focus: nothing
+    behind: no
+    told: -
+- tap #vibe-open
+    bar: 1.4
+    beat: Beat 4 of 4
+    sheet: Vibes
+    focus: #vibe-open
+    behind: the focus is behind the open sheet
+    told: dialog named "Pick a vibe"
+- tap at 195,20
+    focus: nothing
+    behind: no
+
+## take: Save MP3, Share, Close
+- a take is ready
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    told: dialog named ""
+- tap #take-save
+    1.300 download Signature 2026-01-01 1200.mp3 a blob
+    notes: Saved to Downloads. (0 gone)
+    focus: #take-save
+- tap #take-share
+    1.700 share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
+    focus: #take-share
+- tap #take-close
+    sheet: none
+    notes: -
+    focus: nothing
+    told: -
+- wait 61 s
+
+## take: a phone that cannot share, and a share that the person leaves
+- window.__shareRefused = true
+- a take is ready
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    told: dialog named ""
+- tap #take-share
+    1.400 share Signature 2026-01-01 1200.mp3 audio/mpeg title Signature 2026-01-01 1200.mp3
+    focus: #take-share
+- tap #take-close
+    sheet: none
+    notes: -
+    focus: nothing
+    told: -
+- window.__noShare = true
+- a take is ready
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    off: #take-share
+    told: dialog named ""
+- tap #take-share
+- tap #take-save
+    3.000 download Signature 2026-01-01 1200.mp3 a blob
+    notes: Saved to Downloads. (0 gone)
+    focus: #take-save
+
+## take: saved while the music plays
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- a take is ready
+    bar: 1.3
+    beat: Beat 3 of 4
+    sheet: Take recorded
+    notes: Signature 2026-01-01 1200.mp3 · 0:12 · 40 KB MP3 | The event log of this take is saved with the song.
+    behind: the focus is behind the open sheet
+    told: dialog named ""
+- tap #take-save
+    11.400 download Signature 2026-01-01 1200.mp3 a blob
+    bar: 1.4
+    beat: Beat 4 of 4
+    notes: Saved to Downloads. (0 gone)
+    focus: #take-save
+    behind: no
+- wait 1.5 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.3
+    beat: Beat 3 of 4
+- tap #take-close
+    bar: 2.4
+    beat: Beat 4 of 4
+    sheet: none
+    notes: -
+    focus: nothing
+    told: -
+- wait 0.5 s
+    13.900 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    13.900 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    13.900 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    13.900 engine setMacro(1, layer1, bright, 0.793)
+    13.900 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    13.900 engine setMacro(1, layer2, bright, 0.668)
+    13.900 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    bar: 3.1
+    beat: Beat 1 of 4
+
+## phone: the page is hidden and comes back while it plays
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- the page is told
+    11.100 wake taken away
+    bar: 1.3
+    beat: Beat 3 of 4
+- wait 1 s
+    12.000 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    12.000 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    12.000 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    12.000 engine setMacro(1, layer1, bright, 0.803)
+    12.000 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    12.000 engine setMacro(1, layer2, bright, 0.678)
+    12.000 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.1
+    beat: Beat 1 of 4
+- the page is told
+    12.200 wake on
+- wait 1 s
+    bar: 2.3
+    beat: Beat 3 of 4
+
+## phone: a tab in the background, five seconds with no timer
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- 5 s with no timer
+- wait 2 s
+    16.100 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    16.100 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    16.100 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    16.100 engine setMacro(1, layer1, bright, 0.803)
+    16.100 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    16.100 engine setMacro(1, layer2, bright, 0.678)
+    16.100 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    16.100 engine setParams(bass, {cutoff:0.2131,envAmount:0.1196})
+    16.100 engine setParams(synth, {cutoff:0.315,envAmount:0.4806})
+    16.100 engine setParams(synth, {delay:0.3378,reverb:0.324})
+    16.100 engine setMacro(1, layer1, bright, 0.793)
+    16.100 engine setParams(layer1, {delay:0.2118,reverb:0.174})
+    16.100 engine setMacro(1, layer2, bright, 0.668)
+    16.100 engine setParams(layer2, {delay:0.312,reverb:0.876})
+    16.100 engine setParams(bass, {cutoff:0.2196,envAmount:0.1294})
+    16.100 engine setParams(synth, {cutoff:0.3225,envAmount:0.4709})
+    16.100 engine setParams(synth, {delay:0.3318,reverb:0.336})
+    16.100 engine setMacro(1, layer1, bright, 0.783)
+    16.100 engine setParams(layer1, {delay:0.2178,reverb:0.186})
+    16.100 engine setMacro(1, layer2, bright, 0.658)
+    16.100 engine setParams(layer2, {delay:0.318,reverb:0.864})
+    17.750 engine setParams(bass, {cutoff:0.2261,envAmount:0.1392})
+    17.750 engine setParams(synth, {cutoff:0.33,envAmount:0.4612})
+    17.750 engine setParams(synth, {delay:0.3258,reverb:0.348})
+    17.750 engine setMacro(1, layer1, bright, 0.773)
+    17.750 engine setParams(layer1, {delay:0.2238,reverb:0.198})
+    17.750 engine setMacro(1, layer2, bright, 0.648)
+    17.750 engine setParams(layer2, {delay:0.324,reverb:0.852})
+    17.750 engine toggleInstrument(1, layer1)
+    bar: 5.1
+    beat: Beat 1 of 4
+
+## phone: a call, the audio clock stands for five seconds
+- the audio is started; the time is 10 s
+- tap #play
+    10.000 engine play()
+    10.000 engine wake()
+    10.000 audio resume
+    10.161 wake on
+    play: Stop
+    bar: 1.1
+    beat: Beat 1 of 4
+    strip: A:Intro B:Playing playing C:Break D:Outro
+    focus: #play
+- wait 0.7 s
+    bar: 1.2
+    beat: Beat 2 of 4
+- the audio clock stands
+- wait 5 s
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- the audio clock goes on
+- wait 2 s
+    17.400 engine setParams(bass, {cutoff:0.2066,envAmount:0.1098})
+    17.400 engine setParams(synth, {cutoff:0.3075,envAmount:0.4903})
+    17.400 engine setParams(synth, {delay:0.3438,reverb:0.312})
+    17.400 engine setMacro(1, layer1, bright, 0.803)
+    17.400 engine setParams(layer1, {delay:0.2058,reverb:0.162})
+    17.400 engine setMacro(1, layer2, bright, 0.678)
+    17.400 engine setParams(layer2, {delay:0.306,reverb:0.888})
+    bar: 2.3
+    beat: Beat 3 of 4
+
+## phone: it turns on its side and back
+- the screen is 844 x 390
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- the screen is 390 x 844
+
+## phone: a tablet upright
+- the screen is 820 x 1180
+    screen: tablet portrait atplay now
+    tab: chords
+    switches: (none new) (1 gone)
+    chosen: Tense (0 gone)
+- tap [data-tab=bass]
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz" (0 gone)
+    chosen: Long notes
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70 (0 gone)
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- the screen is 1180 x 820
+    screen: tablet landscape atplay
+    focus: nothing
+
+## phone: a new start keeps the song
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-preset=thump]
+    1.400 engine setDrumPreset(1, thump)
+    chosen: Thump
+    focus: button.chip.on
+- wait 3 s
+- the page starts again
+    screen: atplay now
+    tab: play
+    mode: simple
+    play: Play
+    bar: –
+    bpm: 176
+    beat: Beat 0 of 4
+    rec: Record: arm pressed false
+    strip: A:Intro B:Groove playing C:Break D:Outro
+    switches: #morph false "MorphOff" | #harmony false "Harmony"
+    chosen: Simple
+    pages: -
+    dials: Tempo, drag up or down=176
+    xy: -
+    sheet: none
+    notes: -
+    off: -
+    focus: nothing
+    behind: no
+    modal: 0
+    told: -
+    held: -
+    theme: #d0cdc5
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Rolling fast (0 gone)
+    dials: Punch=70 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=35 70
+    focus: [data-tab=drums]

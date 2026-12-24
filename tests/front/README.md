@@ -1,0 +1,39 @@
+# The front end proof
+
+It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026), from `main` 762b969, before any change of the app.
+
+```
+npm run front                      # the check: 97 states and 72 cases against the record (about 70 s on 4 cores; `npm run check` ends with it)
+npm run front -- plant             # 34 planted faults: each one must be found (about 30 s)
+npm run front -- twice             # two runs of the same app: 0 differences
+npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
+FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule
+```
+`--only a,b` takes the states and cases whose name begins so, `--screens p390,desk` one screen, `--shots <dir>` keeps each picture.
+
+| File | What |
+|---|---|
+| `states.mjs` | each tab, page, sheet and state, on the phone (390 by 844) and on the desk (1280 by 800): the picture, the words, the tree of names, each computed style and box of each element |
+| `cases.mjs` | what a hand does: a tap by any finger, two and five fingers, a hold, a drag on dial, fader, send, pad and lane, "next bar", the keys, each sheet, save and share, a hidden page, a call. After each step: each call of the engine with its values, what is stored, what the phone is asked, the words that changed |
+| `run.test.ts` | the notes, times and values of a seeded song in each style, with a fake audio context: 25 vibes, two songs each, and three runs with a hand on them. It is a unit test, so `vitest` runs it |
+| `plants.mjs` | the planted faults |
+| `known.json` | each difference that is meant, with its reason |
+| `still.js`, `app.mjs`, `front.mjs` | time held still in the page; the build, the server, the fingers; the commands |
+| `record/` | the answers of the app of `main`: `looks.json.gz`, `behaviour.txt`, `run.txt.gz` |
+
+## The faults of today that the record names (`fault` in `cases.mjs`); none is repaired here
+1. While one finger is down, a second finger on a tab, a chip, a switch, a step or Play does nothing. DROP, the section tiles and the tiles of Play act on each finger.
+2. A finger that slides over the drum steps turns none of them.
+3. The two radios of the mode are two tab stops, and the arrow keys do not choose.
+4. A dial, a fader, a send and the tempo say that they are sliders, and no key reaches or moves them.
+5. The sheet of a section opens by a hold alone: no key opens it.
+6. Escape does not close a sheet.
+7. The focus stays behind the open sheet; a sheet has no name, and the page behind it is not out of reach.
+8. Tab leaves the open sheet and walks the page behind it.
+9. With a sheet open, Enter on a control behind it still acts.
+
+## What it does not prove
+- **How it sounds.** The audio of the page is the real one of the browser, with our clock under it, so what the page plays is not the sound of the app. The notes are proved in `run.test.ts`, where the audio graph is a stand-in.
+- **The lift after a long press.** A phone makes no click when a finger lifts after a hold. The browser of the proof makes one, so the proof takes that click away. What the phone does there is not measured.
+- **Another browser.** Chromium alone. On another version of Chromium than that of the record, the check builds the app of the record's commit and compares with that.
+- **A take.** A real take has the length of real time: the sheet is shown with a take of fixed size, and the MP3 worker does not run here.
