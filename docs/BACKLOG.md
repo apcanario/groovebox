@@ -121,13 +121,25 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
+### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S · waits for groovebox: a yes to one line of the check settings, .agent/gate.toml line 83 names src/engines/file-out.js in the place of src/ui/file-out.js)
+
+docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
+
+Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
+
+**Tried on 24 Dec 2026, blocked by one line.** The whole change is in docs/plans/grv-3/file-out.patch, made on main ebc142b (the patch of the toolkit no longer applies after GRV-3). With it: the file has the same bytes as the copy of today, `npm run front` is EQUAL, and the three planted faults of a saved file and a share are found. But `npm run check` is red in tools/test_smoke_parts.py ("gate.toml smoke.map names src/ui/file-out.js: no such file"), and a worker does not change .agent/. In .agent/gate.toml, line 83:
+
+    "src/ui/file-out.js" = ["play"]       becomes       "src/engines/file-out.js" = ["play"]
+
+It weakens nothing: the same smoke step for the same file at its new place. Then: `git apply --index docs/plans/grv-3/file-out.patch`, that line, `npm run check`.
+
 ### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
 
 As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
 
 GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
 
-The record is of main c40bb4d since GRV-3 (24 Dec 2026). When GRV-3 is merged, it comes again from the new main and known.json is emptied, first of all. The dial, the tempo and the fader have `drawnOn` (src/ui/components.tsx): with the library's dial look if its noThrow() has the repairs of item 156.
+The record is of main ebc142b, after GRV-3, and known.json is empty (24 Dec 2026). The dial, the tempo and the fader have `drawnOn` (src/ui/components.tsx): with the library's dial look if its noThrow() has the repairs of item 156.
 
 ### 156-take-drawnon-off-the-pad-and-the-steps-when-the · The library's noThrow in the place of grv's own drawnOn, when it has the three repairs (S · waits for toolkit: LIB-SWIPE is on its main (noThrow() for a part with data-controlled, for an element that leaves the page during the stroke, and with no rule of 5 px))
 
@@ -293,12 +305,6 @@ Section: Carried
 Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
-
-### 149-the-engine-file-out-goes-to-the-toolkit-then-grv · The engine file-out goes to the toolkit; then grv takes it with the lock (S)
-
-docs/plans/grv-1/engines/README.md. Green with the toolkit's engines/check.mjs on 24 Dec 2026 (toolkit 10a9068). rstr has the same pair (src/app/App.tsx:410).
-
-Ready since 24 Dec 2026: the engine is on the toolkit's main (81103dd), and docs/plans/en5/groovebox.patch there has the rest of the change with its proof.
 
 ### 157-a-quick-stroke-that-begins-on-a-plain-button-or · A quick stroke that begins on a plain button or on the empty ground takes the next tap away (S)
 
