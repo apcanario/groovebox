@@ -174,6 +174,10 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
+### 161-the-phone-layout-on-a-screen-600-to-633-px-tall · The phone layout on a screen 600 to 633 px tall (S)
+
+Found on 25 Dec 2026 with item 022. The phone layout fits from 634 px of height: at 600 px Advanced's Steps page is 34 px taller than its place, Simple's Drums, Bass and Synth 27 px, the layers 3 px, the Kick page 2 px. It was so before for a phone of that height; since item 022 a small tablet of 600 to 799 px wide gets this layout too, where the dock it had before fitted less.
+
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear

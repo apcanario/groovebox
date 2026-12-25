@@ -533,7 +533,7 @@
 - tap [data-step="kick:1"] with finger 2
     2.200 engine toggleDrumStep(1, kick, 1)
 - tap [data-page="drums:kick"] with finger 2
-    switches: button.rootsw.on true "RootOn" (0 gone)
+    switches: button.rootsw.on true "RootKey" (0 gone)
     chosen: (none new) (2 gone)
     pages: drums:kick
     dials: Kick=100 | Length=60 | Tune=Root | K drive=40 | Click=5 (0 gone)
@@ -1122,10 +1122,10 @@
     focus: [data-appmode=advanced]
 - tap [data-tab=drums]
     tab: drums
-    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
     chosen: Signature (4 gone)
     dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
-    xy: drums=100 0 | kick=60 40
+    xy: kick=60 40
     focus: [data-tab=drums]
 - finger 1 down on [data-dial="drums:kickLevel"] at 0.5,0.5
 - to 0.5,0.2
@@ -1548,10 +1548,10 @@
     focus: [data-appmode=advanced]
 - tap [data-tab=drums]
     tab: drums
-    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
     chosen: Signature (4 gone)
     dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
-    xy: drums=100 0 | kick=60 40
+    xy: kick=60 40
     focus: [data-tab=drums]
 - quick strokes on [data-el=step] with 1 finger, a tap after each: 3 of 3 give a click
 - quick strokes on [data-el=step] with 2 fingers, a tap after each: 3 of 3 give a click
@@ -2046,10 +2046,10 @@
     focus: [data-appmode=advanced]
 - tap [data-tab=drums]
     tab: drums
-    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
     chosen: Signature (4 gone)
     dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
-    xy: drums=100 0 | kick=60 40
+    xy: kick=60 40
     focus: [data-tab=drums]
 - the audio is started; the time is 10 s
 - tap #play
@@ -2090,10 +2090,10 @@
     focus: [data-appmode=advanced]
 - tap [data-tab=drums]
     tab: drums
-    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
     chosen: Signature (4 gone)
     dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
-    xy: drums=100 0 | kick=60 40
+    xy: kick=60 40
     focus: [data-tab=drums]
 - focus [data-step16="kick:0"]
     focus: button.cell.on.beat
@@ -2127,10 +2127,10 @@
     focus: [data-appmode=advanced]
 - tap [data-tab=drums]
     tab: drums
-    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
     chosen: Signature (4 gone)
     dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
-    xy: drums=100 0 | kick=60 40
+    xy: kick=60 40
     focus: [data-tab=drums]
 - tap [data-step16="kick:1"]
     1.800 engine toggleDrumStep(1, kick, 1, true)
@@ -3129,12 +3129,13 @@
     focus: [data-appmode=advanced]
 - tap [data-tab=drums]
     tab: drums
-    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
     chosen: Signature (4 gone)
     dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
-    xy: drums=100 0 | kick=60 40
+    xy: kick=60 40
     focus: [data-tab=drums]
 - tap #drums-sound
+    xy: drums=100 0 (0 gone)
     sheet: Drum sound
     focus: dialog.shade
     modal: 1
@@ -3148,22 +3149,74 @@
     focus: button.chip.on
 - tap #sound-close
     chosen: (none new) (1 gone)
+    xy: (none new) (1 gone)
     sheet: none
     focus: #drums-sound
     modal: 0
     told: -
 - tap #drums-sound
     chosen: Punchy (0 gone)
+    xy: drums=100 0 (0 gone)
     sheet: Drum sound
     focus: dialog.shade
     modal: 1
     told: dialog named "Drum sound"
 - tap at 640,20
     chosen: (none new) (1 gone)
+    xy: (none new) (1 gone)
     sheet: none
     focus: #drums-sound
     modal: 0
     told: -
+
+## sheet: the filter pad of the drums, in the drum sound sheet of the desk
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootKey" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap #drums-sound
+    xy: drums=100 0 (0 gone)
+    sheet: Drum sound
+    focus: dialog.shade
+    modal: 1
+    told: dialog named "Drum sound"
+- tap .sheet [data-xy=drums] at 0.25,0.6
+    2.200 engine setParams(drums, {cutoff:0.25,resonance:0.4})
+    xy: drums=25 40
+    focus: input.axis
+- finger 1 down on .sheet [data-xy=drums] at 0.5,0.7
+    2.600 engine setParams(drums, {cutoff:0.5,resonance:0.3})
+    xy: drums=50 30
+- to 0.8,0.4
+    2.600 engine setParams(drums, {cutoff:0.8,resonance:0.6})
+    xy: drums=80 60
+- finger 1 up
+- tap #sound-close
+    xy: (none new) (1 gone)
+    sheet: none
+    focus: #drums-sound
+    modal: 0
+    told: -
+- finger 1 down on [data-xy=kick] at 0.3,0.5
+    3.300 engine setParams(drums, {kickDecay:0.3,kickPunch:0.5})
+    3.300 engine releaseMacros(drums, kickPunch)
+    dials: Length=30
+    xy: kick=30 50
+- to 0.7,0.2
+    3.300 engine setParams(drums, {kickDecay:0.7,kickPunch:0.8})
+    3.300 engine releaseMacros(drums, kickPunch)
+    dials: Length=70
+    xy: kick=70 80
+- finger 1 up
 
 ## sheet: Songs, a new name, a new song, the first one again, delete asked two times
 - tap #songs-open
