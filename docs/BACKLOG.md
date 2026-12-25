@@ -174,9 +174,9 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 161-the-phone-layout-on-a-screen-600-to-633-px-tall · The phone layout on a screen 600 to 633 px tall (S)
+### 163-the-error-line-is-coral-on-the-body-and-color-sc · The error line is coral on the body, and color-scheme says dark (S)
 
-Found on 25 Dec 2026 with item 022. The phone layout fits from 634 px of height: at 600 px Advanced's Steps page is 34 px taller than its place, Simple's Drums, Bass and Synth 27 px, the layers 3 px, the Kick page 2 px. It was so before for a phone of that height; since item 022 a small tablet of 600 to 799 px wide gets this layout too, where the dock it had before fitted less.
+From item 144, where they stood beside the light words on a colour. `.err` ("recording failed", 13 px coral on the body) is 1.84 to 1. `color-scheme: dark` on `:root` is older than the light look; `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
 
 ## Inbox
 
@@ -298,6 +298,8 @@ L4, 22 Dec 2026. In the vibe picker the chosen tile's name is drawn in --body on
 
 The same light text is in two more places, also from before L4: `.rootsw.on` (the kick's Root switch, on its instrument's colour) and `.err` ("recording failed", 13 px coral on the body, 1.84 to 1). `color-scheme: dark` on `:root` is also older than L4: the look is light, so `light` is right, but a phone that forces dark pages may then recolour the app; try it on the phone first.
 
+**Picture, 25 Dec 2026 (GRV-7).** `docs/reviews/GRV-7-ink/old-new.jpg`: the vibe picker and the Kick page, old and new, 412 x 915. The change is not in the app; it waits for Pedro's yes. It is three lines in `src/style.css`: `var(--body)` becomes `var(--ink)` in `.vibe.on`, `.rootsw.on` and `.rootsw.on span`. Measured: the vibe on violet 1.78 to 1, then 5.07; Root on coral 1.84, then 4.91. `.err` and `color-scheme` are not in the picture and not in the done_when.
+
 ### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
 
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
@@ -329,11 +331,23 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
 
+### 164-at-384-px-wide-the-words-of-the-page-tabs-touch · At 384 px wide the words of the page tabs touch the edge of their tab (S)
+
+Found on 25 Dec 2026 with item 161, in the build before it and at any height: at 384 px wide the words of the page tabs stand 1 px or less from the edge of their tab, not 2 px: `Rhythm` 1.1 px, `Drone · B` 0.2 px past it. The rule that stacks the icon over the word ends at 383.98 px, and textroom.py reads 360, 390 and 412 px. A page opened at 412 x 600 shows the same (`Drone · B` 0.4 px past it), before and after item 161; at 412 x 915 there is no fault.
+
+### 165-under-640-px-of-height-the-two-vibe-pickers-are · Under 640 px of height the two vibe pickers are taller than their place (S)
+
+Found by the reader of item 161 on 25 Dec 2026; the same in the build before it. At 700 x 600 the bottom row of the vibe picker (508 to 556 px) stands 16 px under the line with the More switch (from 540 px). In the borrow picker the last row ends at 636 px, below a screen of 600 or 620 px; not checked: if it scrolls. `tools/textroom.py` does not see either.
+
 ## Done
 
 ### 162-the-page-hangs-when-the-tempo-is-set-again-to-wh · The page hangs when the tempo is set again to what it is (S · closed 2026-12-25)
 
 Found on 25 Dec 2026 in another app that runs this engine. When the tempo glides to the tempo it has but for a rounding error, Tone's clock loses ticks, throws, or finds the same tick again without end, and the page hangs. Here it needs a playing song: a step up and back in one moment of the audio clock hung the page at 145 and 153 bpm, and gave page errors at 132; the lab gave the errors at each second side of a vibe at 132. Repaired the same day (GRV-6): src/engine/tempo.ts.
+
+### 161-the-phone-layout-on-a-screen-600-to-633-px-tall · The phone layout on a screen 600 to 633 px tall (S · closed 2026-12-25)
+
+Found on 25 Dec 2026 with item 022. The phone layout fits from 634 px of height: at 600 px Advanced's Steps page is 34 px taller than its place, Simple's Drums, Bass and Synth 27 px, the layers 3 px, the Kick page 2 px. It was so before for a phone of that height; since item 022 a small tablet of 600 to 799 px wide gets this layout too, where the dock it had before fitted less.
 
 ### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S · closed 2026-12-25)
 

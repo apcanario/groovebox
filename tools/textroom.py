@@ -23,7 +23,7 @@ import subprocess
 import sys
 import time
 
-PHONES = [(360, 740), (390, 844), (412, 915)]
+PHONES = [(700, 600), (360, 600), (360, 740), (390, 844), (412, 915)]  # the first two: the phone layout on a short screen (item 161)
 TABLETS = [(1280, 800), (600, 960)]
 SCALES = (1.0, 1.15)
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]

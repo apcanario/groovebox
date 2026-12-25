@@ -1,3 +1,12 @@
+GRV-7 (item 161, the phone layout on a short screen; item 144 only as a picture): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: the block "under 640 px of height" at the end of `src/style.css`; `tools/textroom.py` reads 700 x 600 and 360 x 600. The pull request is that of `restructure/GRV-7`.
+Evidence: docs/CHANGELOG.md, 25 Dec 2026.
+Not verified: a real phone or small tablet of that height.
+For Pedro: `docs/reviews/GRV-7-ink/old-new.jpg` (item 144): yes or no to ink on the chosen vibe and on Root.
+Where: C-cloud | Model: the one in the item | Other place: none named in this repo
+Next: with a yes, item 144 (three lines, in the item). Then the paste line of GRV-5, below.
+
 GRV-6 (item 162, the page could hang when the tempo was set again to what it is): DONE
 Ran in: C-cloud, one worker session
 Did: `src/engine/tempo.ts`, used by the dial and by `loadSong`. The pull request is that of `restructure/GRV-6`.

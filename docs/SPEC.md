@@ -231,7 +231,7 @@ The images in `docs/design/look/` are the reference for how screens look (sectio
 - Simple is complete on its own: a whole jam, from picking a vibe to changing chords, beats, sounds and leads, without opening Advanced.
 
 **Advanced never scrolls vertically.**
-- Every tab fits the screen at 360 x 640 and up. The page itself never scrolls.
+- Every tab fits the screen at 360 x 640 and up. The page itself never scrolls. From 600 to 639 px of height, down to 360 px wide, every tab fits too (item 161): the header, the strip, the transport and the tab bar give their spare height and keep their keys at 48 px, the same on every tab; the dials of a Simple tab are 72 px tall.
 - A tab with more controls than fit uses pages, switched by large page chips at the top of the tab. Advanced is where the fine control lives.
 - The saved-jams list is the one thing that scrolls. It contains only tappable rows.
 
@@ -247,7 +247,7 @@ The images in `docs/design/look/` are the reference for how screens look (sectio
 4. The transport bar: play and stop, bpm, the bar counter, the four beat lights, record. The vibe is shown in the vibe control; key and mood are on the Chords tab.
 5. The tab bar.
 
-The transport bar is in the same place on every tab, and so is the strip's bottom edge. On the Play tab the strip is the taller one in both modes, 64 px against 52 px on every other tab (under 700 px of screen height it is 52 px on the Play tab too), so at 700 px of height and up the strip's top edge moves 12 px when leaving the Play tab; DROP and Morph keep one place (below). On the Advanced Play tab the strip is indented to line up under the grid's four columns, so the strip is the grid's column labels. On a phone's Play tab (and its Harmony page) the strip starts with the Harmony switch (10.4) in both modes, a cell as wide as the grid's row heads (76 px), so in Simple too the section pads there are narrower than on the other tabs and sit to the right of it; leaving the Play tab they widen into its place. The strip's bottom edge and the place of DROP and Morph do not change with it.
+The transport bar is in the same place on every tab, and so is the strip's bottom edge. On the Play tab the strip is the taller one in both modes, 64 px against 52 px on every other tab (under 700 px of screen height it is 52 px on the Play tab too, under 640 px 48 px on every tab), so at 700 px of height and up the strip's top edge moves 12 px when leaving the Play tab; DROP and Morph keep one place (below). On the Advanced Play tab the strip is indented to line up under the grid's four columns, so the strip is the grid's column labels. On a phone's Play tab (and its Harmony page) the strip starts with the Harmony switch (10.4) in both modes, a cell as wide as the grid's row heads (76 px), so in Simple too the section pads there are narrower than on the other tabs and sit to the right of it; leaving the Play tab they widen into its place. The strip's bottom edge and the place of DROP and Morph do not change with it.
 
 **One row of sections.**
 - The section strip appears once on every screen, above the transport bar. On the Advanced Play tab the grid sits over it, with only DROP's row between them, and uses it as its column labels; there is no second row.
@@ -261,7 +261,7 @@ The transport bar is in the same place on every tab, and so is the strip's botto
 - P10: under 700 px of screen height the vibe control and DROP are 48 px tall and sit 2 px from the lanes, and the strip is not taller, so the five lanes keep 48 px at 360 x 640 (an exception to the group gap of section 8.12; the body's top padding is 4 px).
 - **The vibe control** sits at the top of the Simple Play tab: the current vibe as one large button with an arrow button on each side. An arrow loads the previous or next vibe from the next bar line; the middle button opens the vibe picker. The replaced jam is kept in Songs.
 - **Advanced, "Song":** the instruments-by-sections grid built in G2, filling the tab from the header down to the DROP button and the Morph switch, which sit directly above the strip as on Simple Play (P10d, from Pedro's note).
-- **DROP and Morph keep one place** (P10d, from Pedro's note: muscle memory). On every phone size their top edge is the same on Simple and Advanced Play and on every visit to the tab: their row sits directly on the strip, the strip on the Play tab is the taller one in both modes (64 px; under 700 px of height 52 px, not taller), and DROP is 48 px tall under 700 px of height in both modes. What the tab has above them (the lanes, the grid) takes the height that is left; no empty band sits above or below DROP's row.
+- **DROP and Morph keep one place** (P10d, from Pedro's note: muscle memory). On every phone size their top edge is the same on Simple and Advanced Play and on every visit to the tab: their row sits directly on the strip, the strip on the Play tab is the taller one in both modes (64 px; under 700 px of height 52 px, not taller; under 640 px 48 px), and DROP is 48 px tall under 700 px of height in both modes. What the tab has above them (the lanes, the grid) takes the height that is left; no empty band sits above or below DROP's row.
 
 **The last jam survives a reload.** G5 built this: the song is saved automatically and reopens on launch.
 
@@ -528,7 +528,7 @@ Settled on 23 Nov 2026. On a tablet the app should feel like a synth and pad con
 | Tablet portrait | 600 px wide or more, taller than wide, 960 px tall or more | free |
 | Tablet landscape | 800 px wide or more, where tablet portrait does not fit (wider than tall, square, or under 960 px tall) | free |
 
-- A small tablet that fits neither (under 800 px wide and under 960 px tall, 700 x 700 say) gets the phone layout.
+- A small tablet that fits neither (under 800 px wide and under 960 px tall, 700 x 700 say) gets the phone layout, which fits from 600 px of height.
 
 - **Rotating mid-jam** changes the layout with no gap in the audio and nothing lost.
 - **Extra space shows more at once.** It is not used to make the phone layout bigger.

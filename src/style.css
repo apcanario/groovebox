@@ -5319,3 +5319,50 @@ html:not(.running) .cell.live.pending::after {
     min-height: 82px;
   }
 }
+
+/* A phone, or a small tablet in the phone layout, under 640 px of height (item 161). The room comes from the frame first:
+ * the header, the strip, the transport and the tab bar give their spare height and keep their keys at 48 px, the same on
+ * every tab, so nothing moves between tabs. Then the four dials of a Simple tab take 72 px, as Simple Lead's do on a short
+ * phone, and a layer's page row loses the 6 px over it. */
+@media (max-height: 639.98px) {
+  .shell:not(.tablet) .hdr {
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+  }
+  .shell:not(.tablet) .body {
+    padding-top: var(--space-4);
+  }
+  .shell:not(.tablet) .secs {
+    padding-top: var(--space-2);
+  }
+  .shell:not(.tablet) .sec,
+  .shell:not(.tablet) .play,
+  .shell:not(.tablet) .rec,
+  .shell:not(.tablet) .pill,
+  .shell:not(.tablet) .beats {
+    height: var(--hit);
+  }
+  .shell:not(.tablet) .top {
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+  }
+  .shell:not(.tablet) .top::before {
+    top: var(--space-1);
+    bottom: var(--space-1);
+  }
+  .shell:not(.tablet) .tab {
+    min-height: var(--hit);
+    gap: var(--space-2);
+  }
+  .shell:not(.tablet) .insttab.simple .dials.macros {
+    grid-auto-rows: 72px;
+  }
+  .shell:not(.tablet) .layertab .pager {
+    margin-top: 0;
+  }
+}
+@media (max-height: 639.98px) and (max-width: 383px) {
+  .shell:not(.tablet) .tabs .marker {
+    transform: translate(calc(var(--ti4x) * 100%), calc(var(--ti4y) * var(--hit)));
+  }
+}
