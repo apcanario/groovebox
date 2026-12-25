@@ -1,6 +1,6 @@
-# GRV-4: three reds by chance, and their causes
+# GRV-4: four reds by chance, and their causes
 
-25 Dec 2026, in Chromium in a cloud container of four cores. One was a fault of the app (item 159), two were faults of the check (items 042 and 003). **No sound was changed.** The old and the new check functions played on the same build.
+25 Dec 2026, in Chromium in a cloud container of four cores. One was a fault of the app (item 159), three were faults of the check (item 042 two times, and item 003). **No sound was changed.** The old and the new check functions played on the same build.
 
 ## 1. The bar counter passes its edge with larger text (item 159, the app)
 The page makes the text of a control smaller when it does not fit (`src/ui/fit.ts`). The counter starts no such pass, because it changes on each beat. So it kept the size that fitted the text of the last pass. A pass at bar 8 left room for "8.4", and "24.2" passed the edge.
@@ -33,16 +33,16 @@ The whole old walk on an idle machine: 0 red of 18.
 
 **The ear:** when the clap's dial goes to 0 between two claps, the first clap after it stood at -88 dB or lower, five times of five. A clap at 0.68 stands at -24 dB. The way back up was not measured.
 
-The repair, in `tools/smoke.py` alone (`wait_for_gain`): the gain must be at its value within 0.1 s of the voice's next hit, by the audio clock. On a full machine, at 0.29 of the wall clock, it was red in 0 of 23 good reads; in the nine where the old check read beside it, that was red in 4.
+The repair, in `tools/smoke.py` alone (`wait_for_gain`): the gain must be at its value within 0.1 s of the voice's next hit, by the audio clock. On a full machine, at 0.2 to 0.3 of the wall clock, it was red in 0 of 45 good reads; in the nine where the old check read beside it, that was red in 4.
 
 A gain made late on purpose, just the clap, idle machine:
 
 | Late by | Old check finds it | New check finds it |
 |---|---|---|
-| 0.3 s | 0 of 11 | 3 of 11 |
-| 0.6 s | 6 of 11 | 7 of 11 |
-| 0.9 s | 7 of 11 | 10 of 11 |
-| 1.05 s and more | 33 of 33 | 33 of 33 |
+| 0.3 s | 1 of 17 | 3 of 17 |
+| 0.6 s | 7 of 17 | 10 of 17 |
+| 0.9 s | 12 of 17 | 16 of 17 |
+| 1.05 s and more | 51 of 51 | 51 of 51 |
 
 A first form counted the old second from the next hit. It let a gain pass that came up to a bar late, so it was thrown away.
 
@@ -55,11 +55,23 @@ The repair, in `tools/smoke.py` alone (`follow_turn`): this one knob is read in 
 
 | | Old check | New check |
 |---|---|---|
-| A good sound, the machine full of browsers that play: false reds in 190 readings | 8, all on Layer 1 | 0, the largest 1.28 |
-| A real click planted (the oscillator cut and started again), five instruments: found | 211 of 270 | 218 of 270 |
-| The same click on Layer 1 alone: found | 27 of 54 | 32 of 54 |
+| A good sound, the machine full of browsers that play: false reds in 235 readings | 10, all on Layer 1 | 0, the largest 1.28 |
+| A real click planted (the oscillator cut and started again), five instruments: found | 313 of 400 | 319 of 400 |
+| The same click on Layer 1 alone: found | 38 of 80 | 43 of 80 |
 
-The clicks that neither finds are cuts that fell where the wave hardly jumped. Two forms before this one were thrown away. One judged the whole turn against its highest note, and hid small clicks on Layer 1. The other cut its slices by the wall clock; on a full machine they were too short to hold the crest of the wave, and gave false reds.
+The clicks that neither finds are cuts that fell where the wave hardly jumped. Two forms before this one were thrown away. One judged the whole turn against its highest note, and hid small clicks on Layer 1. The other cut its slices by the wall clock; on a full machine they were too short to hold the crest of the wave, and gave false reds. A turn in which the audio clock stands, or an instrument is silent, is red now; before, it passed with nothing measured.
+
+## 4. "axes: Punch 1 adds -7 zero crossings to the first 30 ms" (item 042, the check)
+Seen in December and on GitHub on 25 Dec 2026 ("18 -> 11"). A stall of the main thread hands a kick to the audio clock late, up to 27 ms in these runs. Until its wave starts, the drive's oversampler leaves a ripple of 1e-19 to 1e-14 of full scale, under -270 dB. The check counted each sign of that ripple as a crossing, up to 30 in one hit, and its window of 30 ms cut the end of the late wave. Every hit with such a count was a late one. The click of the kick was the first suspect, and it was not the cause.
+
+The repair, in `tools/kickcheck.py` alone: the window starts where the wave starts (over -60 dB of its peak), and a crossing counts when the wave goes from over that floor on one side to over it on the other. The line of 2 crossings is the same. A clean count finds a Punch that is only too weak less often than the scatter of the old one did, so there is a second line: at Punch 1 the wave must go from its first to its fourth crossing 1.8 times as fast as at Punch 0. Measured on 244 hits: 1.88 to 1.99.
+
+| All pairs of the same captured hits, Punch 1 plays as | 0 | 0.1 | 0.2 | 0.3 | 0.5 | 0.75 | 1 (good) |
+|---|---|---|---|---|---|---|---|
+| Red with the old check | 98.0 % | 28.9 % | 75.0 % | 16.9 % | 10.9 % | 20.9 % | 1.9 % |
+| Red with the new check | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 0 % |
+
+The real check, played: good app 0 red of 12 (old 1 of 12); Punch 1 planted as 0.1, 0.5 and 0.75, 24 red of 24 (old, at 0.75, 3 of 8).
 
 ## Not verified
 The three green runs of part `clicks` on GitHub that item 003 asks for. A real phone with larger text. WebKit.
