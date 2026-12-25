@@ -6,7 +6,7 @@
  */
 import type { Ctx } from "../App.tsx";
 import { Dial, XYPad } from "../components.tsx";
-import { KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobPos, knobText, simpleXYReadout } from "../logic.ts";
+import { KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobPos, knobText, rootWord, simpleXYReadout } from "../logic.ts";
 import { kickSetting } from "../../music/kick.ts";
 
 /** The kick quadrant: up is Punch, right is Length. Its readout is Length · Punch, 0..100, as the other pads read. */
@@ -45,7 +45,7 @@ export function ClickDial({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/** Advanced: the Root switch. On, the kick's body sits on the song's root; off, Tune sets it. */
+/** Advanced: the Root switch. On, the kick's body sits on the song's root; off, Tune sets it. Its second line says which. */
 export function RootSwitch({ ctx }: { ctx: Ctx }) {
   const on = kickRootOn(ctx.song.patches.drums);
   return (
@@ -58,7 +58,7 @@ export function RootSwitch({ ctx }: { ctx: Ctx }) {
       onClick={() => ctx.engine.setParam("drums", "kickRoot", on ? 0 : 1)}
     >
       <b>Root</b>
-      <span>{on ? "On" : "Off"}</span>
+      <span>{rootWord(on)}</span>
     </button>
   );
 }

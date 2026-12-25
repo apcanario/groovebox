@@ -2745,7 +2745,7 @@ dialog.shade.bare {
   .dials.kickdials > :nth-child(6) { grid-area: f; }
   .dials.kickdials > .xy { grid-area: q; }
 }
-/* The Root switch, a tile the size of a dial: its name over On or Off, filled in the instrument's colour when on. */
+/* The Root switch, a tile the size of a dial: its name over Key or Tune, filled in the instrument's colour when on. */
 .rootsw {
   min-width: var(--hit);
   min-height: var(--hit);

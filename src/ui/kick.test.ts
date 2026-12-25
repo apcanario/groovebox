@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultPatch } from "../engine/song.ts";
 import { KICK_DEFAULTS } from "../music/kick.ts";
-import { KIT_KNOBS, KNOB_PAGES, KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobText } from "./logic.ts";
+import { KIT_KNOBS, KNOB_PAGES, KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobText, rootWord } from "./logic.ts";
 import kickSrc from "./tabs/kick.tsx?raw";
 import instSrc from "./tabs/InstrumentTab.tsx?raw";
 import simpleSrc from "./tabs/SimpleTab.tsx?raw";
@@ -81,6 +81,12 @@ describe("the Root switch and Click (spec 10.5)", () => {
     expect(kickRootOn(defaultPatch("drums"))).toBe(false);
     expect(kickRootOn({ ...defaultPatch("drums"), kickRoot: 1 })).toBe(true);
     expect(kickRootOn({ ...defaultPatch("drums"), kickRoot: 0 })).toBe(false);
+  });
+  it("the switch says what sets the pitch: Key when on, Tune when off (D13, item 024)", () => {
+    expect(rootWord(true)).toBe("Key");
+    expect(rootWord(false)).toBe("Tune");
+    const src: string = kickSrc;
+    expect(src).toMatch(/<b>Root<\/b>\s*<span>\{rootWord\(on\)\}<\/span>/);
   });
   it("Click shows 0..100", () => {
     expect(knobText(KICK_CLICK_KNOB, 0.35)).toBe("35");

@@ -400,6 +400,9 @@ export const KICK_CLICK_KNOB: KnobCurve = { label: "Click" };
 /** The Root switch reads on from 0.5 up, as the engine does (src/music/kick.ts). */
 export const kickRootOn = (patch: Patch): boolean => kickSetting(patch, "kickRoot") >= 0.5;
 
+/** What the Root switch says under its name: what sets the kick's pitch, the song's key or the Tune dial (D13, item 024). */
+export const rootWord = (on: boolean): string => (on ? "Key" : "Tune");
+
 /** The Simple XY pad's readout: Tone and Edge as 0..100, no hertz. */
 export function simpleXYReadout(x: number, y: number): string {
   return `${Math.round(x * 100)} · ${Math.round(y * 100)}`;
