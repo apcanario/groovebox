@@ -372,7 +372,7 @@ Section: Later
 - **core, lab's fallback box, a cause to try** (F5, 2 Dec 2026): the selection is made in a `useEffect` (`src/lab/LabPage.tsx` 160 to 165), after paint, and the check reads it as soon as the box is in the DOM; `useLayoutEffect` would select it in the same commit. Failed once more in F5 (8e9eb64), passed on the rerun.
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 - **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
-- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time.
+- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`).
 
 Section: Later
 
@@ -385,6 +385,22 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 ### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
 
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
+
+### 158-the-check-gate-in-under-5-minutes · The check gate in under 5 minutes (S · needs Pedro)
+
+The plan, the patch, the seconds and the proof: docs/plans/grv-3/gate-5min.md. It changes .agent/gate.toml, a guarded file.
+
+#### For Pedro
+Device: phone
+App: Claude
+Button: Open the chat of the restructure run.
+Paste: Notes: yes to the check in under 5 minutes (item 158).
+You see: The answer that the settings change goes in as a pull request.
+Minutes: 1
+
+### 159-the-bar-counter-passes-its-edge-with-larger-text · The bar counter passes its edge with larger text (S)
+
+Found on 25 Dec 2026, on main too, with the same numbers. At 1.3 times larger text the counter in the transport bar (.pill.bar in src/style.css) passes the edge of its field from bar 10 on: by up to 9.3 px at 360 and 412 px wide, 7.3 at 390, 2.4 at 375. At normal text and at 1.15 it fits. The smoke part text sees it only when it reads the header at such a bar, so it is red by chance: once in three runs that day ("24.2bar", 375x812). The repair changes what a person sees with larger text: a picture goes to Pedro first.
 
 ## Done
 
