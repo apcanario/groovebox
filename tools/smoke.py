@@ -442,6 +442,43 @@ def wait_for_value(page, expr: str, want: float, seconds: float = 1.0) -> float:
     return v
 
 
+# Item 042: when each drum voice was last told to hit, by the audio clock. `false` takes the watch off.
+DRUM_HITS = """(on) => {
+  const d = window.__groovebox.graph.instruments.drums;
+  delete d.trigger;
+  window.__drumHits = {};
+  if (!on) return;
+  const trigger = d.trigger;
+  d.trigger = function (voice, time, ...rest) { (window.__drumHits[voice] ??= []).push(time); return trigger.call(this, voice, time, ...rest); };
+}"""
+
+
+# How long after a hit's start a drum voice's gain may take to its value, in audio time: the ramp is over in 60 ms.
+GAIN_LANDS_S = 0.1
+
+
+def wait_for_gain(page, voice: str, want: float) -> float:
+    """The native value of a drum voice's gain after its dial moved: it must be there within GAIN_LANDS_S of the voice's
+    next hit, by the audio clock (item 042); returns the last reading. Chrome moves a gain only while sound runs through
+    it: between two claps (983 ms at 122 bpm) the native value stands, or stops half way in its ramp when a clap ends, and
+    goes on with the next clap. Nobody hears it, as the voice is silent then. A second by the wall, counted from the dial,
+    was too short for that on a full machine, where the audio clock runs slower. A gain that comes later than the hit is
+    red, also when it comes in the same second. Each voice of the preset hits in every bar; with no hit in a bar the value
+    is judged as it stands."""
+    bar = 4 * 60 / page.evaluate(f"{SONG}.bpm")
+    at = page.evaluate("window.__groovebox.fxClock().now")
+    read = f"""() => {{
+      const now = window.__groovebox.fxClock().now, hit = (window.__drumHits.{voice} ?? []).find((t) => t > {at});
+      return [window.__groovebox.drumGain('{voice}'), now > Math.min(hit ?? Infinity, {at + bar}) + {GAIN_LANDS_S}];
+    }}"""
+    end = time.time() + 15.0  # the audio clock stands: judged as it is
+    v, late = page.evaluate(read)
+    while abs(v - want) > 1e-3 and not late and time.time() < end:
+        time.sleep(0.03)
+        v, late = page.evaluate(read)
+    return v
+
+
 def walk_drum_levels(page, saved: dict, failures: list) -> None:
     """Each drum voice alone (G3 review E1): its level at 0 brings its own gain to 0, with the other
     three at their settings, and takes that voice out of the sound; back at its setting it returns."""
@@ -453,6 +490,7 @@ def walk_drum_levels(page, saved: dict, failures: list) -> None:
     page.evaluate("()=>window.__groovebox.setParams('drums', {delay: 0, reverb: 0, cutoff: 1, kickDecay: 0.5, clapDecay: 0.5, hatDecay: 0.5, openDecay: 0.5})")
     solo = "(keep)=>{const e=window.__groovebox;for(const l of %r)e.setLayer(l,keep===null||l===keep)}" % LAYERS
     page.evaluate(solo, "drums")
+    page.evaluate(DRUM_HITS, True)
     read_level(page, 0.0, settle=4.0)
     report = []
     for v in DRUM_VOICES:
@@ -460,10 +498,10 @@ def walk_drum_levels(page, saved: dict, failures: list) -> None:
         # 1. Every voice at its setting, then this one to 0: its gain reaches 0, the others' stay.
         for o in DRUM_VOICES:
             want = TRIMS[o] * saved[o + "Level"]
-            if abs(wait_for_value(page, gain % o, want) - want) > 1e-3:
+            if abs(wait_for_gain(page, o, want) - want) > 1e-3:
                 failures.append(f"{o}Level back to {saved[o + 'Level']} left its gain at {page.evaluate(gain % o):.3f}")
         page.evaluate(set_level, [v, 0])
-        g = wait_for_value(page, gain % v, 0.0)
+        g = wait_for_gain(page, v, 0.0)
         if abs(g) > 1e-3:
             failures.append(f"{v}Level 0 left its gain at {g:.3f}")
         for o in others:
@@ -474,7 +512,7 @@ def walk_drum_levels(page, saved: dict, failures: list) -> None:
         for o in others:
             page.evaluate(set_level, [o, 0])
         page.evaluate(set_level, [v, saved[v + "Level"]])
-        g = wait_for_value(page, gain % v, TRIMS[v] * saved[v + "Level"])
+        g = wait_for_gain(page, v, TRIMS[v] * saved[v + "Level"])
         if abs(g - TRIMS[v] * saved[v + "Level"]) > 1e-3:
             failures.append(f"{v}Level back to {saved[v + 'Level']} left its gain at {g:.3f}")
         alone = read_peak(page, 3.0, settle=1.0)
@@ -491,6 +529,7 @@ def walk_drum_levels(page, saved: dict, failures: list) -> None:
             failures.append(f"{v}Level 0 did not silence the {v} ({alone:.1f} -> {gone:.1f} dB)")
         for o in DRUM_VOICES:
             page.evaluate(set_level, [o, saved[o + "Level"]])
+    page.evaluate(DRUM_HITS, False)
     page.evaluate(solo, None)
     page.evaluate("(p)=>window.__groovebox.setParams('drums', p)", saved)
     print("drum voices alone, level at setting -> 0 (peak dBFS): " + ", ".join(report))
@@ -3048,6 +3087,58 @@ def fx_switch_at(page, insts: list, fx: str, on: bool, t0: float, t_on: float, s
     return r["t"]
 
 
+# Item 003: the notes told to each instrument's effects (Ring's Follow), with the audio times at which they start:
+# never before 30 ms from now (`soon` in src/engine/fx.ts), so a note that is told late starts late. `false` takes the watch off.
+FX_NOTES = """(on) => {
+  const g = window.__groovebox.graph;
+  delete g.fxNote;
+  window.__fxNotes = [];
+  if (!on) return;
+  const tell = g.fxNote;
+  g.fxNote = function (id, hz, time) { window.__fxNotes.push([id, hz, Math.max(time, window.__groovebox.fxClock().now + 0.03)]); return tell.call(this, id, hz, time); };
+}"""
+
+
+# Turns Follow up and reads the jumps in slices of 40 ms for 0.6 s, both by the audio clock (a shorter slice can miss the
+# crest of the wave, and its peak is then too low), each with the audio times it lies between.
+FOLLOW_TURN = """async (a) => {
+  const e = window.__groovebox, all = () => Promise.all(a.ids.map((i) => e.jumps(i))), out = [];
+  await all();
+  let from = e.fxClock().now;
+  const turn = from, told = window.__fxNotes.length, stop = performance.now() + 15000;
+  for (const i of a.ids) e.setFx(i, 0, { knobs: a.k });
+  while (from < turn + 0.6 && performance.now() < stop) {
+    do await new Promise((r) => setTimeout(r, 5)); while (e.fxClock().now < from + 0.04 && performance.now() < stop);
+    const asked = e.fxClock().now, jumps = await all();
+    out.push([from, e.fxClock().now, jumps.map((j) => [j.jump, j.peak])]);
+    from = asked;
+  }
+  return { turn, told, slices: out, notes: window.__fxNotes, rate: e.info().sampleRate };
+}"""
+
+
+def follow_turn(page, knobs: list, dry: dict) -> dict:
+    """Ring's Follow turned up (item 003): per instrument, the largest jump over peak of any slice of the turn, each as a
+    multiple of what the notes of that slice make by themselves, and no others. The carrier is a sine at the note, so that
+    is 2 pi f / rate (the sine of the probe alone, `dry`, where that is more). At the turn the carrier goes to the last note
+    told by then (Ring.set in src/engine/fx.ts), then to each note told since. A note counts from 30 ms before its time to
+    60 ms after the next one's: the glide between them, and how exactly the page reads the audio clock."""
+    r = page.evaluate(FOLLOW_TURN, {"ids": LAYERS, "k": knobs})
+    out = {}
+    for n, i in enumerate(LAYERS):
+        line = [(r["turn"], hz) for id_, hz, _t in r["notes"][: r["told"]] if id_ == i][-1:]
+        line += [(max(t, r["turn"]), hz) for id_, hz, t in r["notes"][r["told"]:] if id_ == i]
+        ends = [t for t, _hz in line[1:]] + [math.inf]
+        worst = 0.0
+        for start, end, jumps in r["slices"]:
+            jump, peak = jumps[n]
+            top = max((hz for (t, hz), e in zip(line, ends) if t - 0.03 <= end and start <= e + 0.06), default=0.0)
+            if peak > 1e-3:
+                worst = max(worst, jump / peak / max(dry[i], 2 * math.pi * top / r["rate"]))
+        out[i] = worst
+    return out
+
+
 def fx_click_checks(page, failures: list, effects: list) -> None:
     """P9 review E2, S4: every effect, on every instrument at once. Stepped switches (fxHardSwitch) must be caught,
     at least 6 of 8 on every instrument, and the shipped ramped ones never; each knob turned low to high, and the slot's
@@ -3057,6 +3148,7 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
     cap = page.evaluate(f"{E}.fxState().cap")
     page.evaluate(f"{E}.fxCapForCost(10)")
     all_fx_off(page)
+    page.evaluate(FX_NOTES, True)
     time.sleep(0.5)
     t0 = page.evaluate(f"(ids) => {E}.fxProbe({PROBE_HZ}, ids)", LAYERS)["t0"]
     time.sleep(1.0)
@@ -3111,6 +3203,9 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
         # while the reads round it hold lower ones: 3.6 times in one full smoke run, 1.0 to 1.7 in twenty runs of the
         # check alone. K1 review S6: every one of the TURNS turns is judged, with the same threshold; a knob that
         # clicks above CLICK_FACTOR on any turn on an instrument fails (before K1 it failed only if all three clicked).
+        # Item 003: Follow turned up puts the carrier on the arp's notes, 220 to 1568 Hz, and the reads after the turn often
+        # held lower ones than the turn: the note's own wave was called a click. So this one knob is read in slices, each
+        # judged against its own notes (follow_turn). The factor is the same.
         label_of = lambda k: page.evaluate(f"window.__fx.defs[{fx!r}].knobs[{k}].label")  # noqa: E731
         for k in range(3):
             lo = list(knobs)
@@ -3119,19 +3214,24 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
             hi[k] = 1.0
             clicked: set = set()
             seen: dict = {}
+            follow = fx == "ring" and k == 2
             for _turn in range(KNOB_TURNS):
                 page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": lo})
                 time.sleep(0.4)
                 # The largest read, not the median (settings that move by themselves).
-                before = steady_many(page, LAYERS, 0.5, "max")
-                read_many(page, LAYERS)
-                page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": hi})
-                time.sleep(0.6)
-                turned = read_many(page, LAYERS)
-                after = steady_many(page, LAYERS, 0.5, "max")
+                if follow:
+                    ratios = follow_turn(page, hi, dry)
+                else:
+                    before = steady_many(page, LAYERS, 0.5, "max")
+                    read_many(page, LAYERS)
+                    page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": hi})
+                    time.sleep(0.6)
+                    turned = read_many(page, LAYERS)
+                    after = steady_many(page, LAYERS, 0.5, "max")
+                    refs = {i: max(dry[i], before[i], after[i]) for i in LAYERS}
+                    ratios = {i: turned[i][2] / refs[i] if refs[i] > 0 else 0.0 for i in LAYERS}
                 for i in LAYERS:
-                    ref = max(dry[i], before[i], after[i])
-                    ratio = turned[i][2] / ref if ref > 0 else 0.0
+                    ratio = ratios[i]
                     seen.setdefault(i, []).append(ratio)
                     if ratio > CLICK_FACTOR:
                         clicked.add(i)
@@ -3160,6 +3260,7 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
         page.evaluate("(ids) => { for (const i of ids) window.__groovebox.setFx(i, 0, { on: false }); }", LAYERS)
         time.sleep(0.4)
         prev = fx
+    page.evaluate(FX_NOTES, False)
     page.evaluate(f"{E}.fxProbe(null)")
     page.evaluate(f"{E}.fxCapForCost({cap})")
     all_fx_off(page)
