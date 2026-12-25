@@ -210,7 +210,7 @@ class Channel {
     this.input.chain(this.filter, this.dry, this.gate);
     if (this.drive) this.drive.chain(this.wet, this.gate);
     const [a, b] = DEFAULT_FX[inst];
-    this.fx = new FxRackNode(clock, [a, b], [EFFECT_DEFS[a].defaults, EFFECT_DEFS[b].defaults]);
+    this.fx = new FxRackNode(clock, [a, b], [EFFECT_DEFS[a].defaults, EFFECT_DEFS[b].defaults], inst !== "drums" && inst !== "bass");
     Tone.connect(this.gate, this.fx.input);
     Tone.connect(this.fx.output, this.level);
     if (this.panner) this.level.chain(this.panner, out);

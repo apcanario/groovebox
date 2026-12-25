@@ -31,6 +31,19 @@
       "where": "-",
       "what": "picture",
       "why": "GRV-5, items 018, 024 and 025: what the three rules above mean, seen; each box and value of the rest is compared. docs/reviews/GRV-5-desk-kick/"
+    },
+    {
+      "states": "p390 advanced drums kick|desk (advanced drums|sheet drum sound)|(p390|desk) sheet vibes|p390 sheet borrow(, a take waits under it)?|desk sheet borrow",
+      "where": "#app/0/1/0/3/0/5(/[01])?|#app/0/1/1/1/0/1/3/5(/[01])?|#app/0/[25]/0/1/0(/0)?|body/1/0/0/1(/0)?",
+      "what": "color|.*-color",
+      "only": "rgb\\((208, 205, 197|43, 42, 39)\\)",
+      "why": "GRV-7, item 144: the words of the chosen vibe and of the Root switch are ink on their colour (spec 8.12). `only`: from the body's colour to ink and to no other"
+    },
+    {
+      "states": "(p390|desk) sheet vibes|p390 sheet borrow(, a take waits under it)?|desk sheet borrow",
+      "where": "-",
+      "what": "picture",
+      "why": "GRV-7, item 144: the same, seen. docs/reviews/GRV-7-ink/"
     }
   ],
   "cases": [

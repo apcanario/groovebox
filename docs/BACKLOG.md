@@ -58,33 +58,7 @@ Paste: Notes: <one line for each thing that is wrong. Say the vibe and the contr
 You see: The Play page with a vibe that plays.
 Minutes: 30
 
-### 013-h4-install-the-apk-and-play-it · H4. Install the APK and play it (S · needs Pedro)
-
-**H4. Install the APK and play it** (27 Nov 2026): once the `apk.yml` run on `main` is green, download `groovebox-debug.apk` from https://github.com/apcanario/groovebox/releases/tag/latest and follow `docs/INSTALL.md` (uninstall any earlier APK once). Check: first tap starts the sound, the screen stays on while playing, backing out of the app stops the jam, a take saves to Downloads and shares, a phone stays portrait, a tablet rotates. Say in the next `Notes:` what breaks. Open until Pedro says done.
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://github.com/apcanario/groovebox/releases/tag/latest and press groovebox-debug.apk. Open the file and press Install. Remove an older grv first if the phone says so.
-Paste: Notes: APK. Sound at the first tap: <yes/no>. Screen stays on: <yes/no>. Back button stops the jam: <yes/no>. A take saves and shares: <yes/no>. What breaks: <text> (send it in a chat on apcanario/groovebox)
-You see: The app grv opens, and the first tap on play starts the sound.
-Minutes: 10
-
-### 014-h9-the-labs-short-round · H9. The lab's short round (S · needs Pedro)
-
-**H9. The lab's short round** (29 Nov 2026 as round 2; deferred by Pedro, 30 Nov 2026; moved by V1 to after bundle 11g; **made short by V2, 1 Dec 2026**, MELODY-SPEC 8.5: round 2 was 288 plays, too long and too tiring to judge fairly, and round 1's leads were hard to hear). After bundle 11g lands, open `#lab`. The short round is the default: versions 3 and 4 only, ten vibes, three seeds each, 30 pairs at most and fewer when a vibe's first two answers agree. Each side plays 8 bars and stops. One question, one tap: which one has a theme, A, B, Same, or Neither if both are boring. The lead is brought forward and brightened on both sides so the notes can be heard; the switches are at the top. Every tap is saved, so stop when your ears are tired and come back: the page opens where you left off. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it. Round 2 is still there if you want all three versions on a vibe. The reply that closes bundle 11g lists, per vibe, what is still open in C60, so you know where to listen hardest. One number per vibe sets how far version 4 leaves the chord (`tension`): write "plainer" or "freer" beside a vibe's name in `Notes:` and M9 moves it.
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://apcanario.github.io/groovebox/#lab. For each pair press A, B, Same or Neither. At the end press Copy results. You can stop and come back: the page keeps your place.
-Paste: Notes: <paste the copied results here> (send it in a chat on apcanario/groovebox)
-You see: One pair at a time, 8 bars for each side, 30 pairs at most.
-Minutes: 30
+**Answer, 25 Dec 2026.** Pedro, with headphones: "High notes crackle". It is an item of its own (166).
 
 ### 015-h5-reach-test-on-the-y700 · H5. Reach test on the Y700 (S · needs Pedro)
 
@@ -174,9 +148,9 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 161-the-phone-layout-on-a-screen-600-to-633-px-tall · The phone layout on a screen 600 to 633 px tall (S)
+### 163-the-error-line-is-coral-on-the-body-and-color-sc · The error line is coral on the body, and color-scheme says dark (S)
 
-Found on 25 Dec 2026 with item 022. The phone layout fits from 634 px of height: at 600 px Advanced's Steps page is 34 px taller than its place, Simple's Drums, Bass and Synth 27 px, the layers 3 px, the Kick page 2 px. It was so before for a phone of that height; since item 022 a small tablet of 600 to 799 px wide gets this layout too, where the dock it had before fitted less.
+From item 144, where they stood beside the light words on a colour. `.err` ("recording failed", 13 px coral on the body) is 1.84 to 1. `color-scheme: dark` on `:root` is older than the light look; `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
 
 ## Inbox
 
@@ -289,14 +263,9 @@ Section: Later
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 - **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
 - **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`). **Cause found and repaired, 25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** Chrome moves a gain only while sound runs through it, so the clap's value stands between two claps, and the check's second went by the wall clock while the audio clock ran slower. The gain must land within 0.1 s of the voice's next hit now, by the audio clock. On a full machine the old check was red in 36 of 44 reads, the new one in 0 of 45; a gain made 0.9 s late is found in 16 of 17, before in 12. The readings of `songs` and `morph` stay open. **Punch's zero crossings too, the same day:** the check counted a ripple under -270 dB before the wave of a late kick as crossings. It starts at the wave now, and a second line holds the speed of the sweep: 0 false reds of 12, a weakened Punch found 24 times of 24. **Left open:** with six other browsers that played, part `clicks` saw only 5 of 8 planted stepped Gate switches; alone, 8 of 8. The likely cause, not shown: `fx_switch_at` waits by the wall clock for a switch that is timed by the audio clock.
+- **Two more under load** (GRV-7, 25 Dec 2026): with `check` and the smoke part `effects` at the same time, `effects` read Echo as still connected after its switch went off (drums, bass), and `lookStyle.test.ts` got no output from its browser ("Unexpected end of JSON input"). Alone, each passed the next time. Not diagnosed.
 
 Section: Later
-
-### 144-the-chosen-vibe-s-name-is-light-on-its-colour · The chosen vibe's name is light on its colour (S)
-
-L4, 22 Dec 2026. In the vibe picker the chosen tile's name is drawn in --body on the vibe's colour (coral: 1.8 to 1). Spec 8.12 says text on a colour fill is ink. It was so in look 6 as Pedro approved it, and L4 changed no picture, so it stays. Fix: .vibe.on takes color: var(--ink) in src/style.css (base layer), and tools/lookuse.py reads the colour of a chosen item's text.
-
-The same light text is in two more places, also from before L4: `.rootsw.on` (the kick's Root switch, on its instrument's colour) and `.err` ("recording failed", 13 px coral on the body, 1.84 to 1). `color-scheme: dark` on `:root` is also older than L4: the look is light, so `light` is right, but a phone that forces dark pages may then recolour the app; try it on the phone first.
 
 ### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
 
@@ -329,11 +298,43 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
 
+### 164-at-384-px-wide-the-words-of-the-page-tabs-touch · At 384 px wide the words of the page tabs touch the edge of their tab (S)
+
+Found on 25 Dec 2026 with item 161, in the build before it and at any height: at 384 px wide the words of the page tabs stand 1 px or less from the edge of their tab, not 2 px: `Rhythm` 1.1 px, `Drone · B` 0.2 px past it. The rule that stacks the icon over the word ends at 383.98 px, and textroom.py reads 360, 390 and 412 px. A page opened at 412 x 600 shows the same (`Drone · B` 0.4 px past it), before and after item 161; at 412 x 915 there is no fault.
+
+### 165-under-640-px-of-height-the-two-vibe-pickers-are · Under 640 px of height the two vibe pickers are taller than their place (S)
+
+Found by the reader of item 161 on 25 Dec 2026; the same in the build before it. At 700 x 600 the bottom row of the vibe picker (508 to 556 px) stands 16 px under the line with the More switch (from 540 px). In the borrow picker the last row ends at 636 px, below a screen of 600 or 620 px; not checked: if it scrolls. `tools/textroom.py` does not see either.
+
 ## Done
+
+### 166-high-notes-crackle · High notes crackle (M · closed 2026-12-25)
+
+Pedro, 25 Dec 2026, with headphones: "High notes crackle" (item 012, the listen list). Repair the cause, not the volume.
+
+**Measured on 25 Dec 2026 (GRV-7), in headless Chrome, not on a phone.** All 25 vibes in the Groove section, and most of them in one or two more, each pitched instrument read at its own channel for sound over 14 kHz, where no note has a tone. Ruled out there: the limiter (its gain moves by 1 dB or less; not read on Drone), clicks at the start or the end of a note, the FM wave, the reverb and the delay. Acid house's lead has bright edges at an accent: that is the saw with its filter open. The steady hiss of many vibes is the air layer.
+
+**One cause found and repaired: Crush on a pitched instrument.** It is on in one vibe only, on Lo-fi's keys, and in any song where a hand turns it on. Holding samples adds tones that grow with the pitch: 24 dB under note 48, 10 under note 81, 5 under note 91. Now only the low part of the sound is held (`src/engine/crush.ts`): 17 to 18 dB under notes 72 and 76, 21 dB or more from note 81 up, and within 0.5 dB of before up to note 67. That is at Lo-fi's setting of the knobs. In the app, on Lo-fi's chords of five notes, the false tones from 2.4 to 10 kHz are 5 to 6 dB lower. For the ear: `docs/plans/grv-7/lofi-keys-before.mp3` and `lofi-keys-after.mp3`, 10 s each, the keys alone.
+
+**Open: is this what Pedro hears?** If he hears it in another vibe, this is not it. Then the next suspect is the phone: sound that comes too late for the buffer crackles too, and that cannot be measured here.
+
+#### For Pedro
+Device: phone, with headphones
+App: Chrome
+Button: Play docs/plans/grv-7/lofi-keys-before.mp3, then lofi-keys-after.mp3. Then open the app and play the vibe in which you heard the crackle.
+Paste: Notes: crackle. The vibe: <name>. The instrument: <synth, layer 1 or layer 2>. Does it stop with the other instruments off: <yes/no>. Before and after: <same or better> (send it in a chat on apcanario/groovebox)
+You see: The Play page with that vibe.
+Minutes: 5
+
+**Closed, 25 Dec 2026.** Pedro heard the two files: "Grv is better now", and of the crackle: "For now it's gone" (both passed on by the conductor of the run). No more causes were looked for. If it comes back: the vibe and the instrument first, then the phone's buffer.
 
 ### 162-the-page-hangs-when-the-tempo-is-set-again-to-wh · The page hangs when the tempo is set again to what it is (S · closed 2026-12-25)
 
 Found on 25 Dec 2026 in another app that runs this engine. When the tempo glides to the tempo it has but for a rounding error, Tone's clock loses ticks, throws, or finds the same tick again without end, and the page hangs. Here it needs a playing song: a step up and back in one moment of the audio clock hung the page at 145 and 153 bpm, and gave page errors at 132; the lab gave the errors at each second side of a vibe at 132. Repaired the same day (GRV-6): src/engine/tempo.ts.
+
+### 161-the-phone-layout-on-a-screen-600-to-633-px-tall · The phone layout on a screen 600 to 633 px tall (S · closed 2026-12-25)
+
+Found on 25 Dec 2026 with item 022. The phone layout fits from 634 px of height: at 600 px Advanced's Steps page is 34 px taller than its place, Simple's Drums, Bass and Synth 27 px, the layers 3 px, the Kick page 2 px. It was so before for a phone of that height; since item 022 a small tablet of 600 to 799 px wide gets this layout too, where the dock it had before fitted less.
 
 ### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S · closed 2026-12-25)
 
@@ -425,6 +426,16 @@ GRV-1 left the record of main 762b969 and named each meant difference in tests/f
 Measured on 23 Dec 2026 (pull request 13): unit about 3 min, then pages 305 s, play 257 s, sound 163 s, low 81 s, lab 56 s, one after the other: 1,054 s. The guard stops at 20 minutes. A normal change starts one row step and takes 6 to 9 minutes. The steps wait for music most of the time, so two at a time may be the way; the timing checks must stay steady.
 
 **Done, 23 Dec 2026.** The check `gate` runs its tests on several machines at the same time (pull request 16, toolkit v0.28.0). A run that changed `package.json` took 412 s on GitHub, 1,231 machine seconds on 6 machines, no check dropped: run 51368036849, pull request 17 (a trial, not merged).
+
+### 144-the-chosen-vibe-s-name-is-light-on-its-colour · The chosen vibe's name is light on its colour (S · closed 2026-12-25)
+
+L4, 22 Dec 2026. In the vibe picker the chosen tile's name is drawn in --body on the vibe's colour (coral: 1.8 to 1). Spec 8.12 says text on a colour fill is ink. It was so in look 6 as Pedro approved it, and L4 changed no picture, so it stays. Fix: .vibe.on takes color: var(--ink) in src/style.css (base layer), and tools/lookuse.py reads the colour of a chosen item's text.
+
+The same light text is in two more places, also from before L4: `.rootsw.on` (the kick's Root switch, on its instrument's colour) and `.err` ("recording failed", 13 px coral on the body, 1.84 to 1). `color-scheme: dark` on `:root` is also older than L4: the look is light, so `light` is right, but a phone that forces dark pages may then recolour the app; try it on the phone first.
+
+**Picture, 25 Dec 2026 (GRV-7).** `docs/reviews/GRV-7-ink/old-new.jpg`: the vibe picker and the Kick page, old and new, 412 x 915. The change is not in the app; it waits for Pedro's yes. It is three lines in `src/style.css`: `var(--body)` becomes `var(--ink)` in `.vibe.on`, `.rootsw.on` and `.rootsw.on span`. Measured: the vibe on violet 1.78 to 1, then 5.07; Root on coral 1.84, then 4.91. `.err` and `color-scheme` are not in the picture and not in the done_when.
+
+**In the app, 25 Dec 2026 (GRV-7).** Pedro said yes to the picture; the conductor of the run passed it on. `tools/lookuse.py` shows the chosen vibe in both pickers and the Root switch on, and reads the contrast of the words on each chosen colour: four texts red on the build before (1.78 and 1.84 to 1), none after. `.err` and `color-scheme` are item 163.
 
 ### 143-g4-the-css-values-come-from-design-tokens-json · G4: the CSS values come from design/tokens.json (M · closed 2026-12-22)
 
@@ -1153,6 +1164,38 @@ Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is sp
 Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 014-h9-the-labs-short-round · H9. The lab's short round (S · closed 2026-12-25)
+
+**H9. The lab's short round** (29 Nov 2026 as round 2; deferred by Pedro, 30 Nov 2026; moved by V1 to after bundle 11g; **made short by V2, 1 Dec 2026**, MELODY-SPEC 8.5: round 2 was 288 plays, too long and too tiring to judge fairly, and round 1's leads were hard to hear). After bundle 11g lands, open `#lab`. The short round is the default: versions 3 and 4 only, ten vibes, three seeds each, 30 pairs at most and fewer when a vibe's first two answers agree. Each side plays 8 bars and stops. One question, one tap: which one has a theme, A, B, Same, or Neither if both are boring. The lead is brought forward and brightened on both sides so the notes can be heard; the switches are at the top. Every tap is saved, so stop when your ears are tired and come back: the page opens where you left off. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it. Round 2 is still there if you want all three versions on a vibe. The reply that closes bundle 11g lists, per vibe, what is still open in C60, so you know where to listen hardest. One number per vibe sets how far version 4 leaves the chord (`tension`): write "plainer" or "freer" beside a vibe's name in `Notes:` and M9 moves it.
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: Open https://apcanario.github.io/groovebox/#lab. For each pair press A, B, Same or Neither. At the end press Copy results. You can stop and come back: the page keeps your place.
+Paste: Notes: <paste the copied results here> (send it in a chat on apcanario/groovebox)
+You see: One pair at a time, 8 bars for each side, 30 pairs at most.
+Minutes: 30
+
+**Answer, 25 Dec 2026.** Pedro, about the melodies: "It can stay for now but i will research generative melodies later". So the round was not played, and there is no result in docs/reviews/; M9 waits for his research.
+
+### 013-h4-install-the-apk-and-play-it · H4. Install the APK and play it (S · closed 2026-12-25)
+
+**H4. Install the APK and play it** (27 Nov 2026): once the `apk.yml` run on `main` is green, download `groovebox-debug.apk` from https://github.com/apcanario/groovebox/releases/tag/latest and follow `docs/INSTALL.md` (uninstall any earlier APK once). Check: first tap starts the sound, the screen stays on while playing, backing out of the app stops the jam, a take saves to Downloads and shares, a phone stays portrait, a tablet rotates. Say in the next `Notes:` what breaks. Open until Pedro says done.
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: Open https://github.com/apcanario/groovebox/releases/tag/latest and press groovebox-debug.apk. Open the file and press Install. Remove an older grv first if the phone says so.
+Paste: Notes: APK. Sound at the first tap: <yes/no>. Screen stays on: <yes/no>. Back button stops the jam: <yes/no>. A take saves and shares: <yes/no>. What breaks: <text> (send it in a chat on apcanario/groovebox)
+You see: The app grv opens, and the first tap on play starts the sound.
+Minutes: 10
+
+**Answer, 25 Dec 2026.** Pedro: "Installed, all works".
 
 ### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not · closed 2026-12-22)
 

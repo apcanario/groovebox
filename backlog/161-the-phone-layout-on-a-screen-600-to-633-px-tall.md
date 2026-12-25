@@ -2,7 +2,7 @@
 id: 161-the-phone-layout-on-a-screen-600-to-633-px-tall
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: at 700 x 600 and at 360 x 600 no page of the phone layout is taller than its place, read as tools/textroom.py reads it
 claim:
+closed: 2026-12-25
 ---
 
 # The phone layout on a screen 600 to 633 px tall
