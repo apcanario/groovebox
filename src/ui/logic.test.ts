@@ -13,6 +13,7 @@ import {
   LAYER_PATCH_KNOBS,
   PAD_KNOBS,
   barLabel,
+  widestBar,
   beatLights,
   chordName,
   cycleLength,
@@ -78,6 +79,13 @@ describe("transport and sections", () => {
     expect(barLabel(false, 3, 3)).toBe("–");
     expect(barLabel(true, 98, 12)).toBe("99.4");
     expect(barLabel(true, 99, 12)).toBe("100");
+  });
+  it("the counter is fitted for one text up to bar 999, and for one digit more from bar 1000 (item 160)", () => {
+    for (const bar of [0, 9, 98, 99, 998]) expect(widestBar(true, bar)).toBe("90.4");
+    expect(widestBar(true, 999)).toBe("0000");
+    expect(widestBar(true, 9998)).toBe("0000");
+    expect(widestBar(true, 9999)).toBe("00000");
+    expect(widestBar(false, 999)).toBe("90.4");
   });
   it("edited section follows the playing one unless another is chosen", () => {
     expect(editedSection(null, 2, 4)).toBe(2);

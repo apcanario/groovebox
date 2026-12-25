@@ -9,6 +9,8 @@ For every control on screen, the box of its words and icons (text ranges and svg
 - header: the two words of the Simple and Advanced switch in two sizes, or under 12 px.
 - counter: the bar counter's text past its edge at any bar from 1 to 100. It changes while the app plays and starts no fit,
   so its texts are read one after the other in the page as it stands (item 159), not only the one of the moment.
+  From bar 1000 on it has one more digit and one new fit (item 160): the app is told that it stands there, and each digit
+  is read four times over. Up to bar 999 the size must be that of bar 1.
 With larger text (x1.15, as Android's font size gives) a side needs half: 3 px, 4 px in the header. At x1.3 nothing is cut.
 
 Text sizes are scaled in the stylesheet itself, so the page's own fit (src/ui/fit.ts) acts as it does on the phone.
@@ -132,8 +134,42 @@ COUNTER = r"""() => {
   return [worst[0], worst[1], n];
 }"""
 
+# Item 160: the app is told that it plays bar 999, then bar 1000 (the listeners of the engine's position, as in a jam), and
+# may fit again. Returns the px left at bar 1000, the text, and the sizes at bar 1, 999 and 1000; a string says why not.
+COUNTER_1000 = r"""async () => {
+  const b = document.querySelector('#bar'), field = b?.closest('.pill'), g = window.__groovebox;
+  if (!b || !field || !field.getClientRects().length) return null;
+  const at = async (bar) => {  // a jam that plays beside this check says its own bar in between: then once more
+    for (let i = 0; i < 40; i++) {
+      for (const fn of g.listeners) fn({ ...g.position(), playing: true, bar: bar - 1, step: 5 });
+      for (let k = 0; k < 3; k++) await new Promise((r) => requestAnimationFrame(r));
+      if (b.textContent === (bar < 100 ? `${bar}.2` : `${bar}`)) return parseFloat(getComputedStyle(b).fontSize);
+    }
+    throw new Error(`the counter does not show bar ${bar} but "${b.textContent}"`);
+  };
+  try {
+    const one = await at(1), last = await at(999), px = await at(1000);
+    const t = b.firstChild, shown = t.data, unit = field.querySelector('span'), edge = field.getBoundingClientRect().right;
+    const right = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right; };
+    let worst = [Infinity, ''];
+    for (const text of [shown, ...Array.from({ length: 10 }, (_, d) => String(d).repeat(4))]) {
+      t.data = text;
+      const room = edge - Math.max(right(b), right(unit));
+      if (room < worst[0]) worst = [room, text];
+    }
+    t.data = shown;
+    return [...worst, one, last, px];
+  } catch (e) {
+    return String(e.message ?? e);
+  } finally {
+    for (const fn of g.listeners) fn(g.position());
+    for (let k = 0; k < 3; k++) await new Promise((r) => requestAnimationFrame(r));
+  }
+}"""
+
 
 counter_texts = [0]  # the texts of the counter read in this walk
+counter_1000: set = set()  # the sizes, text scales and modes at which it was read at bar 1000: the header is the same on each tab
 
 
 def read(page, found: dict, where: str, sizes: list, scales=SCALES) -> int:
@@ -149,6 +185,19 @@ def read(page, found: dict, where: str, sizes: list, scales=SCALES) -> int:
             counter_texts[0] += counter[2] if counter else 0
             if counter and counter[0] < -0.5:
                 found.setdefault(("counter", "#bar"), []).append(f"{w}x{h} x{k:g} {where}: \"{counter[1]}\" passes its field's edge by {-counter[0]:.1f} px")
+            place = (w, h, k, page.evaluate("document.querySelector('[data-appmode].on')?.dataset.appmode"))
+            late = page.evaluate(COUNTER_1000) if counter and place not in counter_1000 else None
+            if isinstance(late, str):
+                found.setdefault(("counter", "#bar"), []).append(f"{w}x{h} x{k:g} {where}: {late}")
+            elif late:
+                counter_1000.add(place)
+                room, text, one, last, px = late
+                if room < -0.5:
+                    found.setdefault(("counter", "#bar"), []).append(f"{w}x{h} x{k:g} {where}: \"{text}\" passes its field's edge by {-room:.1f} px")
+                if one != last:
+                    found.setdefault(("counter", "#bar"), []).append(f"{w}x{h} x{k:g} {where}: {last} px at bar 999, not the {one} px of bar 1")
+                if "TEXTROOM_SIZES" in os.environ:
+                    print(f"  {place}: bar 1 {one} px, bar 1000 {px} px, \"{text}\" leaves {room:.1f} px")
             n += 1
     return n
 
@@ -161,6 +210,7 @@ def walk_text_room(page, failures: list) -> dict:
     """Every tab and page in both modes, the sheets and the desk's panels; leaves the phone at 390 x 844 on Play."""
     found: dict = {}
     counter_texts[0] = 0
+    counter_1000.clear()
     n = 0
     for sizes, tabs in ((PHONES, TABS), *(([t], ["harmony", *TABS[1:]]) for t in TABLETS)):
         page.evaluate(SCALE, 1)
@@ -210,9 +260,11 @@ def walk_text_room(page, failures: list) -> dict:
     page.set_viewport_size({"width": 390, "height": 844})
     if not counter_texts[0]:
         failures.append("text room, counter: the bar counter was not read once")
+    if not counter_1000:
+        failures.append("text room, counter: the bar counter was not read at bar 1000")
     for (kind, who), places in found.items():
         failures.append(f"text room, {kind}: {who}: {places[0]}" + (f" (and {len(places) - 1} more)" if len(places) > 1 else ""))
-    print(f"text room: {n} readings, normal and larger text; {len(found)} controls without it")
+    print(f"text room: {n} readings, normal and larger text, the counter at bar 1000 in {len(counter_1000)}; {len(found)} controls without it")
     return found
 
 

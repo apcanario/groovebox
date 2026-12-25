@@ -38,6 +38,15 @@ export function barLabel(playing: boolean, bar: number, step: number): string {
 /** The widest text the counter shows from bar 1 to bar 999, by the digits of the app's font: it is fitted for this one. */
 export const WIDEST_BAR = "90.4";
 
+/**
+ * The text the counter is fitted for at this bar (item 160): WIDEST_BAR up to bar 999, so the size of bar 1 stays; from
+ * bar 1000 on the widest number of as many digits, so the size changes once there and not at each bar.
+ */
+export function widestBar(playing: boolean, bar: number): string {
+  const digits = String(bar + 1).length;
+  return playing && digits > 3 ? "0".repeat(digits) : WIDEST_BAR;
+}
+
 export function sectionLetter(i: number): string {
   return String.fromCharCode(65 + i);
 }

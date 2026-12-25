@@ -156,12 +156,14 @@ export function fitSoon(): void {
 
 /**
  * Readouts that change while playing (bar counter, beat lights, record clock) and are sized in CSS to
- * fit: changes inside them do not start a fit pass, so the step clock costs no layout.
+ * fit: changes inside them do not start a fit pass, so the step clock costs no layout. Only a new `data-widest` does:
+ * the bar counter gets one more digit at bar 1000 (item 160).
  */
 export const NO_FIT = "[data-nofit]";
 
 function worthFitting(records: MutationRecord[]): boolean {
   return records.some((r) => {
+    if (r.attributeName === "data-widest") return true;
     const el = r.target instanceof Element ? r.target : r.target.parentElement;
     return !el || !el.closest(NO_FIT);
   });
@@ -172,7 +174,7 @@ export function startFit(root: HTMLElement): () => void {
   const mo = new MutationObserver((records) => {
     if (worthFitting(records)) fitSoon();
   });
-  mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "data-widest"] });
   window.addEventListener("resize", fitSoon);
   fitSoon();
   return () => {

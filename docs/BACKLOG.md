@@ -264,12 +264,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S)
-
-Found on 25 Dec 2026 with item 159. The counter is fitted for its widest text up to bar 999. A fourth digit, after about 33 minutes at 122 bpm, passes the field's edge by up to 5.8 px at 1.3 times larger text (360 to 412 px wide), 1.9 px at 430, up to 5 px at 1.15, and by 1.8 px at normal text on a phone 320 px wide. A fit for four digits from bar 1 makes the number smaller for everybody with larger text, so it was not done.
-
-Before item 159 a later fit pass could still make the fourth digit fit, by chance; since then none does, as the counter is fitted once for all bars.
-
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
@@ -422,6 +416,12 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
 
 ## Done
+
+### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S · closed 2026-12-25)
+
+Found on 25 Dec 2026 with item 159. The counter is fitted for its widest text up to bar 999. A fourth digit, after about 33 minutes at 122 bpm, passes the field's edge by up to 5.8 px at 1.3 times larger text (360 to 412 px wide), 1.9 px at 430, up to 5 px at 1.15, and by 1.8 px at normal text on a phone 320 px wide. A fit for four digits from bar 1 makes the number smaller for everybody with larger text, so it was not done.
+
+Before item 159 a later fit pass could still make the fourth digit fit, by chance; since then none does, as the counter is fitted once for all bars.
 
 ### 159-the-bar-counter-passes-its-edge-with-larger-text · The bar counter passes its edge with larger text (S · closed 2026-12-25)
 
