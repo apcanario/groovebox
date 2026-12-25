@@ -133,6 +133,8 @@ Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). F
 
 The line is 2.5. K2 holds the older failures, about one run in three. Smoke part `clicks`.
 
+**25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check now also counts the notes of the turn itself, with the line of 2.5 unchanged: the old one was red in 5 of 6 runs, the new one in 0 of 6, and both find a planted click. The whole part passed once in a cloud container, with 1.12 as the largest jump. **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
+
 ### 005-android-the-version-name-holds-the-run-number · Android: the version name holds the run number (S)
 
 `scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
@@ -262,6 +264,12 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
+### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S)
+
+Found on 25 Dec 2026 with item 159. The counter is fitted for its widest text up to bar 999. A fourth digit, after about 33 minutes at 122 bpm, passes the field's edge by up to 5.8 px at 1.3 times larger text (360 to 412 px wide), 1.9 px at 430, up to 5 px at 1.15, and by 1.8 px at normal text on a phone 320 px wide. A fit for four digits from bar 1 makes the number smaller for everybody with larger text, so it was not done.
+
+Before item 159 a later fit pass could still make the fourth digit fit, by chance; since then none does, as the counter is fitted once for all bars.
+
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
@@ -372,7 +380,7 @@ Section: Later
 - **core, lab's fallback box, a cause to try** (F5, 2 Dec 2026): the selection is made in a `useEffect` (`src/lab/LabPage.tsx` 160 to 165), after paint, and the check reads it as soon as the box is in the DOM; `useLayoutEffect` would select it in the same commit. Failed once more in F5 (8e9eb64), passed on the rerun.
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 - **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
-- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`).
+- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`). **Cause found and repaired, 25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** Chrome moves a gain only while sound runs through it, so the clap's value stands between two claps, and the check's second went by the wall clock while the audio clock ran slower. On a full machine the old check was red in 36 of 44 reads, the new one in 0 of 46. The readings of `songs` and `morph` stay open.
 
 Section: Later
 
@@ -398,11 +406,13 @@ Paste: Notes: yes to the check in under 5 minutes (item 158).
 You see: The answer that the settings change goes in as a pull request.
 Minutes: 1
 
-### 159-the-bar-counter-passes-its-edge-with-larger-text · The bar counter passes its edge with larger text (S)
+## Done
+
+### 159-the-bar-counter-passes-its-edge-with-larger-text · The bar counter passes its edge with larger text (S · closed 2026-12-25)
 
 Found on 25 Dec 2026, on main too, with the same numbers. At 1.3 times larger text the counter in the transport bar (.pill.bar in src/style.css) passes the edge of its field from bar 10 on: by up to 9.3 px at 360 and 412 px wide, 7.3 at 390, 2.4 at 375. At normal text and at 1.15 it fits. The smoke part text sees it only when it reads the header at such a bar, so it is red by chance: once in three runs that day ("24.2bar", 375x812). The repair changes what a person sees with larger text: a picture goes to Pedro first.
 
-## Done
+**Repaired 25 Dec 2026 (GRV-4).** The counter is fitted for its widest text and keeps one size for all bars; `tools/textroom.py` reads it at every bar from 1 to 100. The picture for Pedro, before above and after below: `docs/reviews/159-bar-counter/larger-text-360.jpg` and `-412.jpg`. From bar 1000 on: item 160.
 
 ### 157-a-quick-stroke-that-begins-on-a-plain-button-or · A quick stroke that begins on a plain button or on the empty ground takes the next tap away (S · closed 2026-12-24)
 

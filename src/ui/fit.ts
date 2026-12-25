@@ -59,15 +59,34 @@ export function overflows(c: HTMLElement, ls: HTMLElement[] = leaves(c), roomPx 
 
 /**
  * What a control was last fitted for: its size, its class (a chip that turns on is set bolder, so wider)
- * and its text. Read without walking its tree.
+ * and its text (for a readout that runs, its widest one). Read without walking its tree.
  */
 function keyOf(c: HTMLElement): string {
-  return `${c.clientWidth}x${c.clientHeight}|${c.className}|${c.textContent ?? ""}`;
+  return `${c.clientWidth}x${c.clientHeight}|${c.className}|${c.querySelector<HTMLElement>(WIDEST)?.dataset.widest ?? c.textContent ?? ""}`;
 }
 
+/**
+ * A readout that changes while playing starts no fit pass (NO_FIT), so it is fitted for the widest text it can show
+ * (`data-widest`), never for the one it shows at that moment: a counter fitted at bar 8 passed its edge at bar 10 with
+ * larger text (item 159).
+ */
+const WIDEST = "[data-widest]";
+
 function fit(c: HTMLElement): void {
-  const key = keyOf(c);
-  if (done.get(c) === key) return;
+  if (done.get(c) === keyOf(c)) return;
+  const run = c.querySelector<HTMLElement>(WIDEST);
+  const text = run?.firstChild;
+  if (!run || !(text instanceof Text)) return fitText(c);
+  const shown = text.data;
+  text.data = run.dataset.widest ?? shown;
+  try {
+    fitText(c);
+  } finally {
+    text.data = shown;
+  }
+}
+
+function fitText(c: HTMLElement): void {
   const ls = leaves(c);
   for (const l of ls) l.style.fontSize = "";
   if (overflows(c, ls)) {

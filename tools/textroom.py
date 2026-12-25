@@ -7,6 +7,8 @@ For every control on screen, the box of its words and icons (text ranges and svg
 - touch: the words of two controls nearer than 4 px to each other, or over each other;
 - uneven: content that is centred, but has 4 px more at one side than at the other, or 6 px at the top or the bottom;
 - header: the two words of the Simple and Advanced switch in two sizes, or under 12 px.
+- counter: the bar counter's text past its edge at any bar from 1 to 100. It changes while the app plays and starts no fit,
+  so its texts are read one after the other in the page as it stands (item 159), not only the one of the moment.
 With larger text (x1.15, as Android's font size gives) a side needs half: 3 px, 4 px in the header. At x1.3 nothing is cut.
 
 Text sizes are scaled in the stylesheet itself, so the page's own fit (src/ui/fit.ts) acts as it does on the phone.
@@ -112,6 +114,27 @@ MEASURE = r"""({ scale, cutOnly }) => {
   return out;
 }"""
 
+# Item 159: every text of the bar counter from bar 1 to bar 100, in the size the fit left. Returns the worst: the px that it
+# leaves to its field's edge, the text and the number of texts read.
+COUNTER = r"""() => {
+  const b = document.querySelector('#bar'), t = b?.firstChild, field = b?.closest('.pill');
+  if (!t || !field || !field.getClientRects().length) return null;
+  const shown = t.data, unit = field.querySelector('span'), edge = field.getBoundingClientRect().right;
+  const right = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right; };
+  let worst = [Infinity, '', 0], n = 0;
+  for (let bar = 1; bar <= 100; bar++) for (let beat = 1; beat <= (bar < 100 ? 4 : 1); beat++) {
+    t.data = bar < 100 ? `${bar}.${beat}` : `${bar}`;
+    const room = edge - Math.max(right(b), right(unit));
+    n++;
+    if (room < worst[0]) worst = [room, t.data, 0];
+  }
+  t.data = shown;
+  return [worst[0], worst[1], n];
+}"""
+
+
+counter_texts = [0]  # the texts of the counter read in this walk
+
 
 def read(page, found: dict, where: str, sizes: list, scales=SCALES) -> int:
     """Measures the screen shown at each size and text scale. `found`: (kind, control, what) -> the places."""
@@ -122,6 +145,10 @@ def read(page, found: dict, where: str, sizes: list, scales=SCALES) -> int:
             page.evaluate(SCALE, k)
             for kind, who, what in page.evaluate(MEASURE, {"scale": k, "cutOnly": k > 1.2}):
                 found.setdefault((kind, who), []).append(f"{w}x{h} x{k:g} {where}: {what}")
+            counter = page.evaluate(COUNTER)
+            counter_texts[0] += counter[2] if counter else 0
+            if counter and counter[0] < -0.5:
+                found.setdefault(("counter", "#bar"), []).append(f"{w}x{h} x{k:g} {where}: \"{counter[1]}\" passes its field's edge by {-counter[0]:.1f} px")
             n += 1
     return n
 
@@ -133,6 +160,7 @@ def pages_of(page) -> list:
 def walk_text_room(page, failures: list) -> dict:
     """Every tab and page in both modes, the sheets and the desk's panels; leaves the phone at 390 x 844 on Play."""
     found: dict = {}
+    counter_texts[0] = 0
     n = 0
     for sizes, tabs in ((PHONES, TABS), *(([t], ["harmony", *TABS[1:]]) for t in TABLETS)):
         page.evaluate(SCALE, 1)
@@ -180,6 +208,8 @@ def walk_text_room(page, failures: list) -> dict:
         page.click('[data-appmode="simple"]')
     page.evaluate(SCALE, 1)
     page.set_viewport_size({"width": 390, "height": 844})
+    if not counter_texts[0]:
+        failures.append("text room, counter: the bar counter was not read once")
     for (kind, who), places in found.items():
         failures.append(f"text room, {kind}: {who}: {places[0]}" + (f" (and {len(places) - 1} more)" if len(places) > 1 else ""))
     print(f"text room: {n} readings, normal and larger text; {len(found)} controls without it")

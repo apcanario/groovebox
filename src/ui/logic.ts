@@ -35,6 +35,9 @@ export function barLabel(playing: boolean, bar: number, step: number): string {
   return bar + 1 >= 100 ? `${bar + 1}` : `${bar + 1}.${Math.floor(step / 4) + 1}`;
 }
 
+/** The widest text the counter shows from bar 1 to bar 999, by the digits of the app's font: it is fitted for this one. */
+export const WIDEST_BAR = "90.4";
+
 export function sectionLetter(i: number): string {
   return String.fromCharCode(65 + i);
 }
