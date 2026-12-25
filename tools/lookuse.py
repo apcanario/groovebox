@@ -53,6 +53,11 @@ CHECKS = r"""(opts) => {
     p.remove();
     return v;
   };
+  const light = (rgb) => {
+    const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => { const [x, y] = [light(a), light(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const shell0 = document.querySelector('.shell');
   // L2 slice b: with a sheet or a picker open (a role=dialog), the screen is that dialog: what is behind its shade
   // cannot be pressed, so every test reads the dialog alone.
@@ -196,6 +201,12 @@ CHECKS = r"""(opts) => {
       continue;
     }
     if (!COLOURS.some((k) => T[k] === g)) out.chosen.push(`${tag(el)}: chosen, background ${name(g)}`);
+    // Item 144: the words on the colour are ink (8.12), read as contrast: 4.5 to 1 or more.
+    for (const w of [el, ...el.querySelectorAll('*')]) {
+      if (![...w.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !w.getClientRects().length) continue;
+      const c = contrast(getComputedStyle(w).color, g);
+      if (c < 4.5) out.chosen.push(`${tag(el)}: "${w.textContent.trim().slice(0, 20)}" is ${c.toFixed(2)} to 1 on its colour, not 4.5`);
+    }
     if (el.matches('.sec') && g !== T.teal) out.chosen.push(`${tag(el)}: the playing section is ${name(g)}, not teal`);
     for (const s of sibs) if (ground(s) === g) out.chosen.push(`${tag(el)}: chosen and ${tag(s)} share ${name(g)}`);
   }
@@ -406,6 +417,29 @@ def each_sheet(page, mode: str):
     shots._settle(page)
 
 
+def each_chosen(page):
+    """Item 144: what the walk's own song never shows: the chosen vibe in both pickers and the Root switch on. A name for
+    each, or what is not there to be read."""
+    page.click("#new-jam")
+    shots._settle(page)
+    yield "vibe-picker, a vibe chosen", ".vibe.on"
+    page.keyboard.press("Escape")
+    page.click('[data-tab="chords"]')
+    page.click("#chord-vibe")
+    page.locator("[data-borrow]").first.click()
+    page.click("#chord-vibe")
+    shots._settle(page)
+    yield "borrow-picker, a vibe chosen", ".vibe.on"
+    page.keyboard.press("Escape")
+    page.click('[data-appmode="advanced"]')
+    page.click('[data-tab="drums"]')
+    page.click('[data-page="drums:kick"]')
+    if not page.locator(".rootsw.on").count():
+        page.click(".rootsw")
+    shots._settle(page)
+    yield "kick, Root on", ".rootsw.on"
+
+
 def each_page(page, tab: str, paged: bool):
     """Yield a name for each page of the tab shown, after showing it: the tab alone when it has no sub-tabs or is not
     walked by page."""
@@ -592,6 +626,16 @@ def main() -> int:
                     shots._settle(page)
                     res["chosen"] += [f"advanced-play: {x}" for x in page.evaluate(PLAYING_COLUMN)]
             page.click("#play")
+            pg = browser.new_page(viewport={"width": size[0], "height": size[1]})
+            pg.add_init_script(BAG_SEED)
+            pg.goto(f"http://localhost:{port}/index.html")
+            pg.wait_for_function("!!window.__groovebox", timeout=10000)
+            shots.close_picker(pg)
+            for where, sel in each_chosen(pg):
+                if not pg.locator(sel).filter(visible=True).count():
+                    res["chosen"].append(f"{where}: no {sel} on the screen, so nothing was read")
+                res["chosen"] += [f"{where}: {x}" for x in dict.fromkeys(pg.evaluate(CHECKS)["chosen"])]
+            pg.close()
             if tablet:
                 walk_tablet(browser, port, res)
             for w, h in [] if no_room else [(412, 915), (390, 844)]:

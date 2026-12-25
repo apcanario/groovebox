@@ -95,24 +95,6 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
-### 166-high-notes-crackle · High notes crackle (M · needs Pedro)
-
-Pedro, 25 Dec 2026, with headphones: "High notes crackle" (item 012, the listen list). Repair the cause, not the volume.
-
-**Measured on 25 Dec 2026 (GRV-7), in headless Chrome, not on a phone.** All 25 vibes in the Groove section, and most of them in one or two more, each pitched instrument read at its own channel for sound over 14 kHz, where no note has a tone. Ruled out there: the limiter (its gain moves by 1 dB or less; not read on Drone), clicks at the start or the end of a note, the FM wave, the reverb and the delay. Acid house's lead has bright edges at an accent: that is the saw with its filter open. The steady hiss of many vibes is the air layer.
-
-**One cause found and repaired: Crush on a pitched instrument.** It is on in one vibe only, on Lo-fi's keys, and in any song where a hand turns it on. Holding samples adds tones that grow with the pitch: 24 dB under note 48, 10 under note 81, 5 under note 91. Now only the low part of the sound is held (`src/engine/crush.ts`): 17 to 18 dB under notes 72 and 76, 21 dB or more from note 81 up, and within 0.5 dB of before up to note 67. That is at Lo-fi's setting of the knobs. In the app, on Lo-fi's chords of five notes, the false tones from 2.4 to 10 kHz are 5 to 6 dB lower. For the ear: `docs/plans/grv-7/lofi-keys-before.mp3` and `lofi-keys-after.mp3`, 10 s each, the keys alone.
-
-**Open: is this what Pedro hears?** If he hears it in another vibe, this is not it. Then the next suspect is the phone: sound that comes too late for the buffer crackles too, and that cannot be measured here.
-
-#### For Pedro
-Device: phone, with headphones
-App: Chrome
-Button: Play docs/plans/grv-7/lofi-keys-before.mp3, then lofi-keys-after.mp3. Then open the app and play the vibe in which you heard the crackle.
-Paste: Notes: crackle. The vibe: <name>. The instrument: <synth, layer 1 or layer 2>. Does it stop with the other instruments off: <yes/no>. Before and after: <same or better> (send it in a chat on apcanario/groovebox)
-You see: The Play page with that vibe.
-Minutes: 5
-
 ## Ready
 
 ### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)
@@ -285,14 +267,6 @@ Section: Later
 
 Section: Later
 
-### 144-the-chosen-vibe-s-name-is-light-on-its-colour · The chosen vibe's name is light on its colour (S)
-
-L4, 22 Dec 2026. In the vibe picker the chosen tile's name is drawn in --body on the vibe's colour (coral: 1.8 to 1). Spec 8.12 says text on a colour fill is ink. It was so in look 6 as Pedro approved it, and L4 changed no picture, so it stays. Fix: .vibe.on takes color: var(--ink) in src/style.css (base layer), and tools/lookuse.py reads the colour of a chosen item's text.
-
-The same light text is in two more places, also from before L4: `.rootsw.on` (the kick's Root switch, on its instrument's colour) and `.err` ("recording failed", 13 px coral on the body, 1.84 to 1). `color-scheme: dark` on `:root` is also older than L4: the look is light, so `light` is right, but a phone that forces dark pages may then recolour the app; try it on the phone first.
-
-**Picture, 25 Dec 2026 (GRV-7).** `docs/reviews/GRV-7-ink/old-new.jpg`: the vibe picker and the Kick page, old and new, 412 x 915. The change is not in the app; it waits for Pedro's yes. It is three lines in `src/style.css`: `var(--body)` becomes `var(--ink)` in `.vibe.on`, `.rootsw.on` and `.rootsw.on span`. Measured: the vibe on violet 1.78 to 1, then 5.07; Root on coral 1.84, then 4.91. `.err` and `color-scheme` are not in the picture and not in the done_when.
-
 ### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
 
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
@@ -333,6 +307,26 @@ Found on 25 Dec 2026 with item 161, in the build before it and at any height: at
 Found by the reader of item 161 on 25 Dec 2026; the same in the build before it. At 700 x 600 the bottom row of the vibe picker (508 to 556 px) stands 16 px under the line with the More switch (from 540 px). In the borrow picker the last row ends at 636 px, below a screen of 600 or 620 px; not checked: if it scrolls. `tools/textroom.py` does not see either.
 
 ## Done
+
+### 166-high-notes-crackle · High notes crackle (M · closed 2026-12-25)
+
+Pedro, 25 Dec 2026, with headphones: "High notes crackle" (item 012, the listen list). Repair the cause, not the volume.
+
+**Measured on 25 Dec 2026 (GRV-7), in headless Chrome, not on a phone.** All 25 vibes in the Groove section, and most of them in one or two more, each pitched instrument read at its own channel for sound over 14 kHz, where no note has a tone. Ruled out there: the limiter (its gain moves by 1 dB or less; not read on Drone), clicks at the start or the end of a note, the FM wave, the reverb and the delay. Acid house's lead has bright edges at an accent: that is the saw with its filter open. The steady hiss of many vibes is the air layer.
+
+**One cause found and repaired: Crush on a pitched instrument.** It is on in one vibe only, on Lo-fi's keys, and in any song where a hand turns it on. Holding samples adds tones that grow with the pitch: 24 dB under note 48, 10 under note 81, 5 under note 91. Now only the low part of the sound is held (`src/engine/crush.ts`): 17 to 18 dB under notes 72 and 76, 21 dB or more from note 81 up, and within 0.5 dB of before up to note 67. That is at Lo-fi's setting of the knobs. In the app, on Lo-fi's chords of five notes, the false tones from 2.4 to 10 kHz are 5 to 6 dB lower. For the ear: `docs/plans/grv-7/lofi-keys-before.mp3` and `lofi-keys-after.mp3`, 10 s each, the keys alone.
+
+**Open: is this what Pedro hears?** If he hears it in another vibe, this is not it. Then the next suspect is the phone: sound that comes too late for the buffer crackles too, and that cannot be measured here.
+
+#### For Pedro
+Device: phone, with headphones
+App: Chrome
+Button: Play docs/plans/grv-7/lofi-keys-before.mp3, then lofi-keys-after.mp3. Then open the app and play the vibe in which you heard the crackle.
+Paste: Notes: crackle. The vibe: <name>. The instrument: <synth, layer 1 or layer 2>. Does it stop with the other instruments off: <yes/no>. Before and after: <same or better> (send it in a chat on apcanario/groovebox)
+You see: The Play page with that vibe.
+Minutes: 5
+
+**Closed, 25 Dec 2026.** Pedro heard the two files: "Grv is better now", and of the crackle: "For now it's gone" (both passed on by the conductor of the run). No more causes were looked for. If it comes back: the vibe and the instrument first, then the phone's buffer.
 
 ### 162-the-page-hangs-when-the-tempo-is-set-again-to-wh · The page hangs when the tempo is set again to what it is (S · closed 2026-12-25)
 
@@ -432,6 +426,16 @@ GRV-1 left the record of main 762b969 and named each meant difference in tests/f
 Measured on 23 Dec 2026 (pull request 13): unit about 3 min, then pages 305 s, play 257 s, sound 163 s, low 81 s, lab 56 s, one after the other: 1,054 s. The guard stops at 20 minutes. A normal change starts one row step and takes 6 to 9 minutes. The steps wait for music most of the time, so two at a time may be the way; the timing checks must stay steady.
 
 **Done, 23 Dec 2026.** The check `gate` runs its tests on several machines at the same time (pull request 16, toolkit v0.28.0). A run that changed `package.json` took 412 s on GitHub, 1,231 machine seconds on 6 machines, no check dropped: run 51368036849, pull request 17 (a trial, not merged).
+
+### 144-the-chosen-vibe-s-name-is-light-on-its-colour · The chosen vibe's name is light on its colour (S · closed 2026-12-25)
+
+L4, 22 Dec 2026. In the vibe picker the chosen tile's name is drawn in --body on the vibe's colour (coral: 1.8 to 1). Spec 8.12 says text on a colour fill is ink. It was so in look 6 as Pedro approved it, and L4 changed no picture, so it stays. Fix: .vibe.on takes color: var(--ink) in src/style.css (base layer), and tools/lookuse.py reads the colour of a chosen item's text.
+
+The same light text is in two more places, also from before L4: `.rootsw.on` (the kick's Root switch, on its instrument's colour) and `.err` ("recording failed", 13 px coral on the body, 1.84 to 1). `color-scheme: dark` on `:root` is also older than L4: the look is light, so `light` is right, but a phone that forces dark pages may then recolour the app; try it on the phone first.
+
+**Picture, 25 Dec 2026 (GRV-7).** `docs/reviews/GRV-7-ink/old-new.jpg`: the vibe picker and the Kick page, old and new, 412 x 915. The change is not in the app; it waits for Pedro's yes. It is three lines in `src/style.css`: `var(--body)` becomes `var(--ink)` in `.vibe.on`, `.rootsw.on` and `.rootsw.on span`. Measured: the vibe on violet 1.78 to 1, then 5.07; Root on coral 1.84, then 4.91. `.err` and `color-scheme` are not in the picture and not in the done_when.
+
+**In the app, 25 Dec 2026 (GRV-7).** Pedro said yes to the picture; the conductor of the run passed it on. `tools/lookuse.py` shows the chosen vibe in both pickers and the Root switch on, and reads the contrast of the words on each chosen colour: four texts red on the build before (1.78 and 1.84 to 1), none after. `.err` and `color-scheme` are item 163.
 
 ### 143-g4-the-css-values-come-from-design-tokens-json · G4: the CSS values come from design/tokens.json (M · closed 2026-12-22)
 

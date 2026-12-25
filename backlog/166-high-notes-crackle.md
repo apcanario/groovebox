@@ -2,7 +2,7 @@
 id: 166-high-notes-crackle
 type: code
 size: M
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: In which vibe do the high notes crackle, and does it stop when you play less at once?
@@ -10,6 +10,7 @@ place: phone
 model:
 done_when: the voice, the notes and the level that crackle are named; a check gives a number that is red before the repair and green after; low and middle notes measure the same as before; two short files, before and after, are in docs/plans/grv-7/ for Pedro's ears
 claim:
+closed: 2026-12-25
 ---
 
 # High notes crackle
@@ -29,3 +30,5 @@ Button: Play docs/plans/grv-7/lofi-keys-before.mp3, then lofi-keys-after.mp3. Th
 Paste: Notes: crackle. The vibe: <name>. The instrument: <synth, layer 1 or layer 2>. Does it stop with the other instruments off: <yes/no>. Before and after: <same or better> (send it in a chat on apcanario/groovebox)
 You see: The Play page with that vibe.
 Minutes: 5
+
+**Closed, 25 Dec 2026.** Pedro heard the two files: "Grv is better now", and of the crackle: "For now it's gone" (both passed on by the conductor of the run). No more causes were looked for. If it comes back: the vibe and the instrument first, then the phone's buffer.

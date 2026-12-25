@@ -1490,7 +1490,7 @@ dialog.shade.bare {
 }
 .vibe.on {
   background: var(--c);
-  color: var(--body);
+  color: var(--ink);
 }
 .vnote {
   flex: none;
@@ -2771,10 +2771,10 @@ dialog.shade.bare {
 }
 .rootsw.on {
   background: var(--c);
-  color: var(--body);
+  color: var(--ink);
 }
 .rootsw.on span {
-  color: var(--body);
+  color: var(--ink);
 }
 /* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px).
    Each dial row of the column is 58 px, with 2 px less under its name (below), so the knob keeps its size (D1). */
