@@ -685,7 +685,7 @@ Replaces Later row L10. A theremin for the whole piece: the patterns keep their 
 
 ### 10.5 The kick, and Thump
 
-- **A kick with four parts,** replacing the membrane voice: a click of a few milliseconds; a pitch sweep from 150 to 200 Hz down to the body; a sine body at 45 to 60 Hz; a tail of 0.15 to 0.5 s. Then the drive as built. Tune follows the song's root by default in the top vibes (a Root switch; off gives the Pitch dial as built).
+- **A kick with four parts,** replacing the membrane voice: a click of a few milliseconds; a pitch sweep from 150 to 200 Hz down to the body; a sine body at 45 to 60 Hz; a tail of 0.07 to 0.57 s (Length), shorter at a fast tempo or where the next kick comes sooner. Then the drive as built. Tune follows the song's root by default in the top vibes (a Root switch; off gives the Pitch dial as built).
 - **The other ten vibes must sound as before:** the new voice's defaults reproduce the old kick's level and length within what the smoke already measures.
 - **Kick quadrant** on the Drums panel in both modes: up is Punch (sweep depth and click together), right is Length (tail). Advanced adds Click, Tune and the Root switch to the kick's voice controls. Pump stays where it is.
 - **Thump** is a new beat: the kick on every beat and nothing else. It sits beside Four floor. Other voices can be added in the sequencer as with any beat.

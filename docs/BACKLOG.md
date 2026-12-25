@@ -175,17 +175,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 023-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
-- The ten other vibes need the old curve unchanged.
-- The range covers the spec's at both ends.
-- Override if: Length's ends sound too clicky or too boomy.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
 ### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant)
 
 **C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
@@ -1095,6 +1084,17 @@ Section: Carried
 - On or Off does not say that Tune is dead (F2 M6).
 - The screen reader label already says it this way.
 - Override if: you read On and Off faster.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 023-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
+- The ten other vibes need the old curve unchanged.
+- The range covers the spec's at both ends.
+- Override if: Length's ends sound too clicky or too boomy.
 
 Section: Decisions for Pedro
 
