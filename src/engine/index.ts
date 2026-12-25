@@ -48,6 +48,7 @@ import {
   type Wave,
   type ChordStep,
 } from "./song.ts";
+import { glideTempo } from "./tempo.ts";
 import type { KeyName, Mood } from "../music/scales.ts";
 import type { BassPreset, DrumPreset, DrumVoice, SynthPreset } from "../music/presets.ts";
 import type { ArpParams } from "../music/arp.ts";
@@ -439,7 +440,7 @@ export class Engine {
     this.takeFx();
     if (this.graph) {
       this.applyAll();
-      Tone.getTransport().bpm.rampTo(song.bpm, 0.1);
+      glideTempo(Tone.getTransport().bpm, song.bpm, 0.1, Tone.now());
     }
     this.emit({ ...this.pos, section: this.seq.section });
     this.changed(true);
@@ -1195,7 +1196,7 @@ export class Engine {
     if (bpm !== this.seq.song.bpm) this.note("bpm", [bpm]);
     this.seq.song.bpm = bpm;
     if (this.graph) {
-      Tone.getTransport().bpm.rampTo(bpm, 0.05);
+      glideTempo(Tone.getTransport().bpm, bpm, 0.05, Tone.now());
       this.graph.setTempo(bpm);
     }
     this.changed();

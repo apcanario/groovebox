@@ -22,7 +22,7 @@ const h = vi.hoisted(() => {
 // Tone's nodes are stand-ins: the kick voice's settings and Drums.apply are what is tested, not sound.
 vi.mock("tone", () => {
   const ctx = { currentTime: 0, sampleRate: 48000, rawContext: {}, latencyHint: "balanced" };
-  const transport = { state: "stopped", ticks: 0, PPQ: 192, bpm: { value: 120, rampTo: () => undefined, setValueAtTime: () => undefined },
+  const transport = { state: "stopped", ticks: 0, PPQ: 192, bpm: { value: 120, getValueAtTime: () => 120, setRampPoint: () => undefined, rampTo: () => undefined, setValueAtTime: () => undefined },
     start: () => undefined, stop: () => undefined, scheduleRepeat: () => 0 };
   const own: Record<string, unknown> = { setContext: () => undefined, start: async () => undefined, getContext: () => ctx,
     getTransport: () => transport, getDraw: () => ({ schedule: () => undefined }), now: () => ctx.currentTime };

@@ -19,7 +19,7 @@ export function fakeClock<R = unknown>(rawContext = {} as R) {
     state: "stopped" as "started" | "stopped",
     ticks: 0,
     PPQ: 192,
-    bpm: { value: 120, rampTo: () => undefined, setValueAtTime: () => undefined },
+    bpm: { value: 120, getValueAtTime: () => 120, setRampPoint: () => undefined, rampTo: () => undefined, setValueAtTime: () => undefined },
     start() {
       this.state = "started";
     },

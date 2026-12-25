@@ -331,6 +331,10 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 ## Done
 
+### 162-the-page-hangs-when-the-tempo-is-set-again-to-wh · The page hangs when the tempo is set again to what it is (S · closed 2026-12-25)
+
+Found on 25 Dec 2026 in another app that runs this engine. When the tempo glides to the tempo it has but for a rounding error, Tone's clock loses ticks, throws, or finds the same tick again without end, and the page hangs. Here it needs a playing song: a step up and back in one moment of the audio clock hung the page at 145 and 153 bpm, and gave page errors at 132; the lab gave the errors at each second side of a vibe at 132. Repaired the same day (GRV-6): src/engine/tempo.ts.
+
 ### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S · closed 2026-12-25)
 
 Found on 25 Dec 2026 with item 159. The counter is fitted for its widest text up to bar 999. A fourth digit, after about 33 minutes at 122 bpm, passes the field's edge by up to 5.8 px at 1.3 times larger text (360 to 412 px wide), 1.9 px at 430, up to 5 px at 1.15, and by 1.8 px at normal text on a phone 320 px wide. A fit for four digits from bar 1 makes the number smaller for everybody with larger text, so it was not done.
