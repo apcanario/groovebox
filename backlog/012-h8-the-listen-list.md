@@ -33,3 +33,5 @@ Button: Open https://apcanario.github.io/groovebox/ and press play. Go through t
 Paste: Notes: <one line for each thing that is wrong. Say the vibe and the control.> (send it in a chat on apcanario/groovebox)
 You see: The Play page with a vibe that plays.
 Minutes: 30
+
+**Answer, 25 Dec 2026.** Pedro, with headphones: "High notes crackle". It is an item of its own (166).

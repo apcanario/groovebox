@@ -2,7 +2,7 @@
 id: 014-h9-the-labs-short-round
 type: code
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: Compare two melodies at a time in the lab. Which one has a theme?
@@ -10,6 +10,7 @@ place: phone
 model:
 done_when: the pasted result is in docs/reviews/ and M9 can start
 claim:
+closed: 2026-12-25
 ---
 
 # H9. The lab's short round
@@ -25,3 +26,5 @@ Button: Open https://apcanario.github.io/groovebox/#lab. For each pair press A, 
 Paste: Notes: <paste the copied results here> (send it in a chat on apcanario/groovebox)
 You see: One pair at a time, 8 bars for each side, 30 pairs at most.
 Minutes: 30
+
+**Answer, 25 Dec 2026.** Pedro, about the melodies: "It can stay for now but i will research generative melodies later". So the round was not played, and there is no result in docs/reviews/; M9 waits for his research.

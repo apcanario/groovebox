@@ -58,33 +58,7 @@ Paste: Notes: <one line for each thing that is wrong. Say the vibe and the contr
 You see: The Play page with a vibe that plays.
 Minutes: 30
 
-### 013-h4-install-the-apk-and-play-it · H4. Install the APK and play it (S · needs Pedro)
-
-**H4. Install the APK and play it** (27 Nov 2026): once the `apk.yml` run on `main` is green, download `groovebox-debug.apk` from https://github.com/apcanario/groovebox/releases/tag/latest and follow `docs/INSTALL.md` (uninstall any earlier APK once). Check: first tap starts the sound, the screen stays on while playing, backing out of the app stops the jam, a take saves to Downloads and shares, a phone stays portrait, a tablet rotates. Say in the next `Notes:` what breaks. Open until Pedro says done.
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://github.com/apcanario/groovebox/releases/tag/latest and press groovebox-debug.apk. Open the file and press Install. Remove an older grv first if the phone says so.
-Paste: Notes: APK. Sound at the first tap: <yes/no>. Screen stays on: <yes/no>. Back button stops the jam: <yes/no>. A take saves and shares: <yes/no>. What breaks: <text> (send it in a chat on apcanario/groovebox)
-You see: The app grv opens, and the first tap on play starts the sound.
-Minutes: 10
-
-### 014-h9-the-labs-short-round · H9. The lab's short round (S · needs Pedro)
-
-**H9. The lab's short round** (29 Nov 2026 as round 2; deferred by Pedro, 30 Nov 2026; moved by V1 to after bundle 11g; **made short by V2, 1 Dec 2026**, MELODY-SPEC 8.5: round 2 was 288 plays, too long and too tiring to judge fairly, and round 1's leads were hard to hear). After bundle 11g lands, open `#lab`. The short round is the default: versions 3 and 4 only, ten vibes, three seeds each, 30 pairs at most and fewer when a vibe's first two answers agree. Each side plays 8 bars and stops. One question, one tap: which one has a theme, A, B, Same, or Neither if both are boring. The lead is brought forward and brightened on both sides so the notes can be heard; the switches are at the top. Every tap is saved, so stop when your ears are tired and come back: the page opens where you left off. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it. Round 2 is still there if you want all three versions on a vibe. The reply that closes bundle 11g lists, per vibe, what is still open in C60, so you know where to listen hardest. One number per vibe sets how far version 4 leaves the chord (`tension`): write "plainer" or "freer" beside a vibe's name in `Notes:` and M9 moves it.
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://apcanario.github.io/groovebox/#lab. For each pair press A, B, Same or Neither. At the end press Copy results. You can stop and come back: the page keeps your place.
-Paste: Notes: <paste the copied results here> (send it in a chat on apcanario/groovebox)
-You see: One pair at a time, 8 bars for each side, 30 pairs at most.
-Minutes: 30
+**Answer, 25 Dec 2026.** Pedro, with headphones: "High notes crackle". It is an item of its own (166).
 
 ### 015-h5-reach-test-on-the-y700 · H5. Reach test on the Y700 (S · needs Pedro)
 
@@ -177,6 +151,10 @@ Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 ### 163-the-error-line-is-coral-on-the-body-and-color-sc · The error line is coral on the body, and color-scheme says dark (S)
 
 From item 144, where they stood beside the light words on a colour. `.err` ("recording failed", 13 px coral on the body) is 1.84 to 1. `color-scheme: dark` on `:root` is older than the light look; `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
+
+### 166-high-notes-crackle · High notes crackle (M)
+
+Pedro, 25 Dec 2026, with headphones: "High notes crackle" (item 012, the listen list). Repair the cause, not the volume.
 
 ## Inbox
 
@@ -1167,6 +1145,38 @@ Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is sp
 Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 014-h9-the-labs-short-round · H9. The lab's short round (S · closed 2026-12-25)
+
+**H9. The lab's short round** (29 Nov 2026 as round 2; deferred by Pedro, 30 Nov 2026; moved by V1 to after bundle 11g; **made short by V2, 1 Dec 2026**, MELODY-SPEC 8.5: round 2 was 288 plays, too long and too tiring to judge fairly, and round 1's leads were hard to hear). After bundle 11g lands, open `#lab`. The short round is the default: versions 3 and 4 only, ten vibes, three seeds each, 30 pairs at most and fewer when a vibe's first two answers agree. Each side plays 8 bars and stops. One question, one tap: which one has a theme, A, B, Same, or Neither if both are boring. The lead is brought forward and brightened on both sides so the notes can be heard; the switches are at the top. Every tap is saved, so stop when your ears are tired and come back: the page opens where you left off. Then tap Copy results and paste it into the next `Notes:` line. M9 runs on it. Round 2 is still there if you want all three versions on a vibe. The reply that closes bundle 11g lists, per vibe, what is still open in C60, so you know where to listen hardest. One number per vibe sets how far version 4 leaves the chord (`tension`): write "plainer" or "freer" beside a vibe's name in `Notes:` and M9 moves it.
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: Open https://apcanario.github.io/groovebox/#lab. For each pair press A, B, Same or Neither. At the end press Copy results. You can stop and come back: the page keeps your place.
+Paste: Notes: <paste the copied results here> (send it in a chat on apcanario/groovebox)
+You see: One pair at a time, 8 bars for each side, 30 pairs at most.
+Minutes: 30
+
+**Answer, 25 Dec 2026.** Pedro, about the melodies: "It can stay for now but i will research generative melodies later". So the round was not played, and there is no result in docs/reviews/; M9 waits for his research.
+
+### 013-h4-install-the-apk-and-play-it · H4. Install the APK and play it (S · closed 2026-12-25)
+
+**H4. Install the APK and play it** (27 Nov 2026): once the `apk.yml` run on `main` is green, download `groovebox-debug.apk` from https://github.com/apcanario/groovebox/releases/tag/latest and follow `docs/INSTALL.md` (uninstall any earlier APK once). Check: first tap starts the sound, the screen stays on while playing, backing out of the app stops the jam, a take saves to Downloads and shares, a phone stays portrait, a tablet rotates. Say in the next `Notes:` what breaks. Open until Pedro says done.
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: Open https://github.com/apcanario/groovebox/releases/tag/latest and press groovebox-debug.apk. Open the file and press Install. Remove an older grv first if the phone says so.
+Paste: Notes: APK. Sound at the first tap: <yes/no>. Screen stays on: <yes/no>. Back button stops the jam: <yes/no>. A take saves and shares: <yes/no>. What breaks: <text> (send it in a chat on apcanario/groovebox)
+You see: The app grv opens, and the first tap on play starts the sound.
+Minutes: 10
+
+**Answer, 25 Dec 2026.** Pedro: "Installed, all works".
 
 ### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not · closed 2026-12-22)
 
