@@ -418,13 +418,14 @@ def read_peak(page, seconds: float, settle: float) -> float:
     return peak
 
 
-def solo_level(page, layer: str, seconds: float = 2.0, settle: float = 0.4) -> float:
-    """Loudest master reading with one instrument soloed, after `settle` seconds (the shared reverb tail)."""
+def solo_level(page, layer: str, seconds: float = 2.0, settle: float = 0.4, windows: int = 1) -> float:
+    """Loudest master reading with one instrument soloed, after `settle` seconds (the shared reverb tail). `windows`: the
+    middle of that many readings of `seconds` each, one after the other (an odd number)."""
     solo = "(keep)=>{const e=window.__groovebox;for(const l of %r)e.setLayer(l,keep===null||l===keep)}" % LAYERS
     page.evaluate(solo, layer)
-    peak = read_level(page, seconds, settle)
+    peaks = sorted(read_level(page, seconds, 0.0 if i else settle) for i in range(windows))
     page.evaluate(solo, None)
-    return peak
+    return peaks[windows // 2]
 
 
 DRUM_VOICES = ["kick", "clap", "hat", "open"]
@@ -1053,7 +1054,9 @@ def walk_c4(page, failures: list) -> None:
         page.evaluate(f"()=>window.__groovebox.setGen(1, '{lid}', {{hits: 9, density: 1, lock: 0.5}})")
         for mode in ["generative", "arp", "pad"]:
             page.evaluate(f"()=>window.__groovebox.setLayerMode(1, '{lid}', '{mode}')")
-            levels[(lid, mode)] = solo_level(page, lid, seconds=3.0, settle=1.0)
+            # Item 002: one window of 3 s jumps by some dB with the same music, and Layer 2's lead stands 5 dB over the
+            # median (docs/reviews/002-c4-levels.md)
+            levels[(lid, mode)] = solo_level(page, lid, seconds=3.0, settle=1.0, windows=9)
     mid = sorted(levels.values())[len(levels) // 2]
     print("C4, solo levels (dB): " + ", ".join(f"{l} {m} {v:.1f}" for (l, m), v in levels.items()) + f"; median {mid:.1f}")
     for (lid, mode), v in levels.items():
