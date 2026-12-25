@@ -23,44 +23,87 @@ function usePart<T>(fn: (detail: T) => void) {
   return ref;
 }
 
-/**
- * GRV-2c (item 154): dial, tempo and fader are the `dial` of the toolkit's behaviour library (src/lib/instruments/dial.js, a
- * copy with a lock). Up raises, down lowers, from anywhere on it and from the value that it has, also outside it. The
- * library hears the fingers and the keys and tells the app, the app draws (`data-controlled`), and the feel is that of
- * grv: the first px counts and a tap changes nothing (`data-plain`), a second finger takes it (`data-last`).
- */
-export function useDial(onChange: (v: number) => void, way?: string) {
-  const ref = usePart<{ value: number }>((d) => onChange(d.value));
-  return { ref, "data-part": "dial", "data-controlled": "", "data-plain": "", "data-last": "", "data-way": way };
+/** The last thing a hand did was a key: only then a control that gets the focus shows its ring. */
+let keyed = false;
+if (typeof document !== "undefined") for (const type of ["keydown", "pointerdown"]) document.addEventListener(type, () => (keyed = type === "keydown"), true);
+
+/** `data-ring` on a control whose focus is on a range that no eye sees: a ring after a key, none after a finger. */
+function ring(e: Event): void {
+  const part = (e.currentTarget as HTMLElement).closest("[data-part]")!;
+  if (e.type === "blur") part.removeAttribute("data-ring");
+  else if (keyed) part.setAttribute("data-ring", "");
+}
+const RING = { onFocus: ring, onBlur: ring };
+
+/** For a surface: with a tap handler it is a target of the browser's touch adjustment, so a finger near its edge stays on it
+ * and is not moved onto the button beside it (G7). */
+const noop = (): void => {};
+
+export interface DialRangeProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  /** None: the range counts in hundredths of the way, so that a screen reader has a step of one hundredth. */
+  step?: number;
+  /** The value in words. */
+  text?: string;
+  about?: string;
+  /** The way of the finger from one end to the other: px, or the height of the control itself. */
+  way?: string;
+  onChange: (v: number) => void;
 }
 
 /**
- * The last child of such a control: what the finger is on, over all of it, and the range that has the value for the keys and
- * for a screen reader. No eye sees them. What the control shows of its name and value is hidden from a screen reader.
+ * GRV-2c (item 154): dial, tempo and fader are the `dial` of the toolkit's behaviour library (src/lib/instruments/dial.js, a
+ * copy with a lock). Up raises, down lowers, from anywhere on it and from the value that it has, also outside it. The
+ * library hears the fingers and tells the app, the app draws and has the keys (`data-controlled`), and the feel is that of
+ * grv: the first px counts and a tap changes nothing (`data-plain`), a second finger takes it (`data-last`).
+ *
+ * Gives back what the control takes, and its last child: the surface that the finger is on, over all of it, and the range
+ * that has the value for the keys and for a screen reader. No eye sees them. What the control shows of its name and value is
+ * hidden from a screen reader.
  */
-export function DialRange({ label, value, min, max, step = 0, text, about, onChange }: { label: string; value: number; min: number; max: number; step?: number; text?: string; about?: string; onChange: (v: number) => void }) {
-  return (
-    <div class="surface" data-el="surface">
+export function useDial({ label, value, min, max, step = 0, text, about, way, onChange }: DialRangeProps) {
+  const real = (v: number): number => (step ? v : min + (v / 100) * (max - min));
+  const told = useRef(NaN);
+  const ref = usePart<{ value: number }>((d) => {
+    if (d.value === told.current) return; // a finger that goes to the side: what another hand set meanwhile stays
+    told.current = d.value;
+    onChange(real(d.value));
+  });
+  const keys = useSliderKeys(value, min, max, onChange, step);
+  const held = useRef(false); // Ctrl, Alt or Meta: not our key, and the range must not take it either
+  const range = (
+    <div class="surface" data-el="surface" onClick={noop}>
       <input
         type="range"
         class="axis"
         data-el="input"
-        min={min}
-        max={max}
+        min={step ? min : 0}
+        max={step ? max : 100}
         step={step || "any"}
-        value={value}
+        value={step ? value : fraction(value, min, max) * 100}
         aria-label={label}
-        aria-orientation="vertical"
         aria-valuetext={text}
         aria-description={about}
-        onInput={(e) => onChange(Number(e.currentTarget.value))}
-        onKeyDown={(e) => {
-          e.currentTarget.closest("[data-part]")!.setAttribute("data-focus", ""); // a ring after a key, none after a finger
-          if (e.key === "Delete" || e.key === "Backspace") e.preventDefault(); // the library sets the standard value, and grv has none
+        onInput={(e) => {
+          if (held.current) e.currentTarget.value = String(step ? value : fraction(value, min, max) * 100);
+          else onChange(real(Number(e.currentTarget.value)));
         }}
+        {...keys}
+        onKeyDown={(e) => {
+          ring(e);
+          held.current = e.ctrlKey || e.metaKey || e.altKey;
+          if (held.current) setTimeout(() => (held.current = false));
+          if (e.key === "Delete" || e.key === "Backspace") e.preventDefault(); // the library sets a standard value on these
+          keys.onKeyDown(e);
+        }}
+        {...RING}
       />
     </div>
   );
+  return [{ ref, onPointerDown: () => void (told.current = NaN), "data-part": "dial", "data-controlled": "", "data-plain": "", "data-last": "", "data-way": way }, range] as const;
 }
 
 /**
@@ -173,13 +216,13 @@ export interface DialProps {
  * spec 8.12 says (DialFace): a flat cap with a pointer, the value and the name under it.
  */
 export function Dial({ label, value, min, max, step = 0, display, onChange, id, name, dim }: DialProps) {
-  const part = useDial(onChange);
   const f = fraction(value, min, max);
   const text = display ?? String(Math.round(f * 100));
+  const [part, range] = useDial({ label, value, min, max, step, text, about: dim ? "Not heard now" : undefined, onChange });
   return (
-    <div {...part} class={dim ? "dial dim" : "dial"} data-dial={id ?? label.toLowerCase()}>
+    <div {...part} class={dim ? "dial dim" : "dial"} data-dial={id ?? label.toLowerCase()} data-value={value}>
       <DialFace f={f} text={text} label={name ?? label} />
-      <DialRange {...{ label, value, min, max, step, text, onChange }} about={dim ? "Not heard now" : undefined} />
+      {range}
     </div>
   );
 }
@@ -269,6 +312,8 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
       aria-orientation={a === "x" ? "horizontal" : "vertical"}
       aria-valuetext={String(Math.round(value * 100))}
       onInput={(e) => set(Number(e.currentTarget.value))}
+      onKeyDown={ring}
+      {...RING}
     />
   );
   return (
@@ -302,7 +347,7 @@ export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProp
       {PAD_FINGERS.map((n) => (
         <i key={n} data-el="finger" hidden />
       ))}
-      <div class="surface" data-el="surface" />
+      <div class="surface" data-el="surface" onClick={noop} />
     </div>
   );
 }
@@ -367,14 +412,18 @@ export function SendBar({ label, value, onChange, id }: SendBarProps) {
  * The value sits at the top, the name at the bottom.
  */
 export function Fader({ label, name, value, meter, color, onChange, id }: { label: string; name?: ComponentChildren; value: number; meter: string; color: string; onChange: (v: number) => void; id: string }) {
-  const part = useDial(onChange, "surface");
+  const percent = Math.round(value * 100);
+  const [part, range] = useDial({ label, value, min: 0, max: 1, text: String(percent), way: "surface", onChange: (v) => {
+    const hundredth = Math.round(v * 100) / 100;
+    if (hundredth !== value) onChange(hundredth);
+  } });
   return (
     <div class="fader">
-      <b class="fval">{Math.round(value * 100)}</b>
+      <b class="fval">{percent}</b>
       <div {...part} class="ftrack" data-fader={id}>
         <div class="ffill" style={{ height: `${value * 100}%`, background: color }} />
         <div class="fmeter" data-meter={meter} />
-        <DialRange {...{ label, value, onChange }} min={0} max={1} step={0.01} text={String(Math.round(value * 100))} />
+        {range}
       </div>
       <span class="fname">{name ?? label}</span>
     </div>

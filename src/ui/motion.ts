@@ -100,8 +100,7 @@ export const MOVERS = ".nowlist, .grid, .secs, .tog, .rec, .lane:not(.nowlist .l
 /** The dials that something other than a finger moves (spec 9.5): the Mix's Filter dial and each LFO dial. */
 export const GHOSTS = '.dial[data-dial="sweep"], .dial[data-dial$=":lfoDepth"]';
 
-/** The value of a dial stands on its range. */
-const valueOf = (dial: Element | null): number => dial?.querySelector("input")?.valueAsNumber ?? NaN;
+const valueOf = (dial: HTMLElement | null): number => Number(dial?.dataset.value ?? NaN);
 
 /** One frame of the ghost pointers: a dial's ghost is set only when its place or opacity changes. */
 function moveGhosts(engine: Engine, dials: HTMLElement[], key: WeakMap<HTMLElement, string>, live: boolean, beats: number): void {

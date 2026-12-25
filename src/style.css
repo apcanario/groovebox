@@ -950,8 +950,14 @@ dialog.shade.bare {
 }
 .surface > .axis {
   pointer-events: none;
+  /* a vertical range, also for a screen reader; its foot is the least */
+  writing-mode: vertical-lr;
+  direction: rtl;
 }
-[data-part="dial"][data-focus] {
+[data-part="dial"] > .surface {
+  border-radius: var(--r);
+}
+[data-part="dial"][data-ring] {
   outline: auto 1px -webkit-focus-ring-color;
 }
 .axis {
@@ -962,7 +968,7 @@ dialog.shade.bare {
   opacity: 0;
   appearance: none;
 }
-.xy[data-focus] {
+.xy[data-ring] {
   outline: auto;
   outline-offset: -2px;
 }

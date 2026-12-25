@@ -355,12 +355,13 @@ def walk_shell(page, failures: list) -> None:
 
 def turn(page, selector: str) -> float:
     """Drag a dial up (or down when it sits high) and return how far its value moved."""
-    # Item 154: the value, its limits and its words stand on the dial's range.
-    before, lo, hi = (float(page.evaluate(f"(s) => document.querySelector(s + ' input').{k}", selector)) for k in ("value", "min", "max"))
-    up = before < (lo + hi) / 2
+    # Item 154: the limits stand on the dial's range (with no step it counts from 0 to 100), the app's own value on the dial.
+    value = "(s) => Number(document.querySelector(s).dataset.value)"
+    before = page.evaluate(value, selector)
+    up = page.evaluate("(s) => { const r = document.querySelector(s + ' input'); return r.valueAsNumber < (Number(r.min) + Number(r.max)) / 2; }", selector)
     drag(page, selector, 0, -70 if up else 70)
     time.sleep(0.03)
-    return abs(float(page.evaluate("(s) => document.querySelector(s + ' input').value", selector)) - before)
+    return abs(page.evaluate(value, selector) - before)
 
 
 def dials_on_screen(page, where: str, failures: list) -> list:

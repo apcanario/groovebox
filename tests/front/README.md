@@ -3,8 +3,8 @@
 It proves that a change of the front end changes nothing that a person sees, feels or hears. The way of work is that of `apcanario/esc`, `test/front/`. Made in restructure step GRV-1 (24 Dec 2026).
 
 ```
-npm run front                      # the check: 100 states and 109 cases against the record (about 90 s on 4 cores, about 135 s where the Chromium is another one than the record's; the gate runs it on a machine of its own, item 150)
-npm run front -- plant             # 78 planted faults: each one must be found (about 120 s)
+npm run front                      # the check: 100 states and 113 cases against the record (about 90 s on 4 cores, about 135 s where the Chromium is another one than the record's; the gate runs it on a machine of its own, item 150)
+npm run front -- plant             # 83 planted faults: each one must be found (about 120 s)
 npm run front -- twice             # two runs of the same app: 0 differences
 npm run front -- write <commit>    # the record again, from a commit of main. Never to make a red check green
 FRONT_RUN=write npx vitest run tests/front/run.test.ts   # the record of the notes again, the same rule
@@ -30,7 +30,7 @@ In GRV-1, for the five sheets: Escape did not close a sheet; the focus stayed be
 - 5: no key opened the sheet of a section;
 - and what GRV-1 left: a take that ended while the borrow picker was open lay over it.
 
-Not in the record, and repaired in GRV-3: a quick stroke took the next tap away (the browser takes a stroke that ends while it moves for a throw). The cases `throw: ...` play it with real touch input at the speed of a finger, and the browser alone decides if the tap gives a click. One place stops the throw for the whole app: `noThrows` in `src/ui/tap.ts`, on the shell. A list that scrolls must be named there, as the songs list is. A new control that a finger draws on needs nothing but a case and a line in `plants.mjs`.
+Not in the record, and repaired in GRV-3: a quick stroke took the next tap away (the browser takes a stroke that ends while it moves for a throw). The cases `throw: ...` play it with real touch input at the speed of a finger, and the browser alone decides if the tap gives a click. One place stops the throw for the whole app: `noThrows` in `src/ui/tap.ts`, on the shell. A list that scrolls must be named there, as the songs list is. A new control that a finger draws on needs nothing but a case and a line in `plants.mjs`. Its surface needs a tap handler, also an empty one, or a thumb at its edge goes to the button beside it: `r.wide(12)` gives the finger of a case the width of a thumb.
 
 A case with the word `fault` in `cases.mjs` names a fault of today. There is none now.
 

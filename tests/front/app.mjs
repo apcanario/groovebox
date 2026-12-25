@@ -102,7 +102,7 @@ export async function open(b, url, screen, { stored, low, media, script, names =
   const still = (f, ...x) => page.evaluate(([k, v]) => window.__still[k](...v), [f, x]);
   const run = ms => still('run', ms);
   const arrived = async () => { await still('frames'); await run(0); }; // the event is handled, its transitions stand at 0
-  const fingers = type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...at].map(([id, p]) => ({ x: p.x, y: p.y, id })) });
+  const fingers = type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...at].map(([id, p]) => ({ x: p.x, y: p.y, id, ...app.wide && { radiusX: app.wide, radiusY: app.wide } })) }); // wide: a thumb covers that many px round its middle, and the browser may give the touch to a button beside
   // where: a selector, or [x, y]; part: the share of the width and the height
   const place = async (where, part = [0.5, 0.5]) => Array.isArray(where) ? where : page.evaluate(([s, p]) => { const el = document.querySelector(s); if (!el) throw new Error(`no ${s}`); const r = el.getBoundingClientRect(); return [r.x + r.width * p[0], r.y + r.height * p[1]]; }, [where, part]);
   // Playwright waits with the timers of the page, which stand here: wait on this side

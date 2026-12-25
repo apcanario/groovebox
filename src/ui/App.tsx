@@ -8,7 +8,7 @@ import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Position, type RecordInfo, type Song, type Take } from "../engine/index.ts";
 import type { Keeper } from "../store/keeper.ts";
-import { Choice, DialRange, Sheet, radio, useDial, useLongPress } from "./components.tsx";
+import { Choice, Sheet, radio, useDial, useLongPress } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdAwake } from "./awake.ts";
 import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "../engines/file-out.js";
@@ -442,8 +442,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
 
   const togglePlay = (): Promise<void> => tapPlay(engine, startAudio);
 
-  const setBpm = (v: number): void => void (engine.bpm = v);
-  const bpmPart = useDial(setBpm, "400"); // px from the slowest to the fastest
+  const [bpmPart, bpmRange] = useDial({ label: "Tempo, drag up or down", value: song.bpm, min: LIMITS.bpm[0], max: LIMITS.bpm[1], step: 1, way: "400", onChange: (v) => (engine.bpm = v) });
   const ctx: Ctx = {
     engine,
     song,
@@ -578,7 +577,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       <div {...bpmPart} class="pill drag" id="bpm">
         <b aria-hidden="true">{song.bpm}</b>
         <span aria-hidden="true">bpm</span>
-        <DialRange label="Tempo, drag up or down" value={song.bpm} min={LIMITS.bpm[0]} max={LIMITS.bpm[1]} step={1} onChange={setBpm} />
+        {bpmRange}
       </div>
       <div class="pill bar" aria-label="Bar and beat" data-nofit>
         <b id="bar">{barLabel(pos.playing, pos.bar, pos.step)}</b>

@@ -17,13 +17,8 @@
   ],
   "cases": [
     {
-      "name": "keys: (a dial, a fader, a send, a pad and the tempo|a dial that rounds what it is given)",
-      "lines": "^    focus: .*$",
-      "why": "Item 154, dial, tempo and fader on the library's dial: a script that gives a dial the focus gives it the ring too, for the library knows only a tap and all else. A person sees no difference: no ring after a finger, a ring after Tab and after a key"
-    },
-    {
-      "name": "keys: Delete on a dial and on the tempo does nothing|dial: the dials in the rows of the drum grid on the desk turn no step",
-      "why": "Item 154: new cases, not in the record of main. The library sets the standard value on Delete, and grv has none; the event of a dial rises to the step grid that it stands in"
+      "name": "keys: Delete on a dial and on the tempo does nothing|keys: Shift, Ctrl and Alt with.*|dial: (the dials in the rows|a finger at the very edge|another finger changes|no ring after).*",
+      "why": "Item 154: new cases, not in the record of main, for what a fresh player and the smoke found"
     }
   ]
 }

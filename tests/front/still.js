@@ -152,7 +152,7 @@
     out.notes = q('.sheet .note, .err').map(e => e.textContent.trim()).join(' | ') || '-';
     out.off = q('.sheet button:disabled').map(short).join() || '-';
     const dial = a?.closest('[data-part=dial]'); // there the ring is round the control, not round its range
-    out.focus = a && a !== b ? `${short(a)}${(dial ? dial.hasAttribute('data-focus') : a.matches(':focus-visible')) ? ' (ring)' : ''}` : 'nothing';
+    out.focus = a && a !== b ? `${short(a)}${(dial ? dial.hasAttribute('data-ring') : a.matches(':focus-visible')) ? ' (ring)' : ''}` : 'nothing';
     out.behind = sheets.length && a && a !== b && !sheets.at(-1).contains(a) && !a.contains(sheets.at(-1)) ? 'the focus is behind the open sheet' : 'no';
     out.modal = String(document.querySelectorAll('dialog:modal').length);
     out.told = sheets.map(e => { const d = e.closest('[role=dialog], dialog') ?? e; return `${d.getAttribute('role') ?? d.localName}${d.getAttribute('aria-modal') ? ' modal' : ''} named "${(d.getAttribute('aria-labelledby') ?? '').split(/\s+/).map(i => document.getElementById(i)?.textContent.trim()).filter(Boolean).join(' ') || d.getAttribute('aria-label') || ''}"`; }).join(' > ') || '-';
