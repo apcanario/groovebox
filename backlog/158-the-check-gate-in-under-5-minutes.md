@@ -5,7 +5,7 @@ size: S
 state: inbox
 blocked_by: []
 touches:
-needs_pedro: May the steps of the check be cut in two, so that it takes about 4 minutes and not 10? The tests stay the same.
+needs_pedro:
 place: C-cloud
 model: opus
 done_when: docs/plans/grv-3/gate-5min.patch is applied after Pedro's yes, a planted fault in each half is found, and three runs on GitHub are green in under 5 minutes

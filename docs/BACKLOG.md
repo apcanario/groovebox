@@ -386,7 +386,7 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
 
-### 158-the-check-gate-in-under-5-minutes · The check gate in under 5 minutes (S · needs Pedro)
+### 158-the-check-gate-in-under-5-minutes · The check gate in under 5 minutes (S)
 
 The plan, the patch, the seconds and the proof: docs/plans/grv-3/gate-5min.md. It changes .agent/gate.toml, a guarded file.
 
