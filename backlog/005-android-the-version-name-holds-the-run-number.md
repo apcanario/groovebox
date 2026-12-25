@@ -2,7 +2,7 @@
 id: 005-android-the-version-name-holds-the-run-number
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: release.py open --bump minor --dry-run prints its plan with no refusal, and tools/release_check.py passes
 claim:
+closed: 2026-12-25
 ---
 
 # Android: the version name holds the run number

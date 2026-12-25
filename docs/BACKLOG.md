@@ -135,10 +135,6 @@ The line is 2.5. K2 holds the older failures, about one run in three. Smoke part
 
 **25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 235 readings on a full machine, before 10, and more of the same planted clicks found (319 of 400, before 313). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
 
-### 005-android-the-version-name-holds-the-run-number · Android: the version name holds the run number (S)
-
-`scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
-
 ### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S)
 
 `release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
@@ -1210,6 +1206,10 @@ Minutes: 5
 Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at full, Punch 1, Click 1) read `a bar of the drop is +2.96 dB from the section`, then `+2.83 dB`, the first bar only, when it ran straight after `walk_drop` in one browser. After the five drops of drop group 1, where it has always run, it passed in the night of 22 Dec 2026. So something that the walk leaves behind changes the next song's drop: a setting that a new song does not reset, or the check's own order. Not looked into.
 
 Done: docs/reviews/006-first-bar.md. The check read the bar of the impact, because its settings went to the old song. The app is right.
+
+### 005-android-the-version-name-holds-the-run-number · Android: the version name holds the run number (S · closed 2026-12-25)
+
+`scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
 
 ### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S · closed 2026-12-22)
 
