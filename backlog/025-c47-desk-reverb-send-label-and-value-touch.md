@@ -2,7 +2,7 @@
 id: 025-c47-desk-reverb-send-label-and-value-touch
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [018-d1-the-desk-kick-quadrant]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: the Drums column's Reverb send bar shows its label and its value with a gap at 1280 x 800 Advanced (tools/shots.py picture), and npm run check passes
 claim:
+closed: 2026-12-25
 ---
 
 # C47. Desk Reverb send label and value touch

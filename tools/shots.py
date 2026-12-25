@@ -1051,6 +1051,26 @@ DROP_MORPH = r"""() => {
 KICK_SIZES = [(360, 640), (412, 915), (800, 1280), (1280, 800)]
 # D1 (item 018): on the desk's whole Drums panel the quadrant has the column's foot and is this long on its short side.
 DESK_QUADRANT_PX = 120
+# Item 025: beside the name of a send of the desk's Drums column stands its value, 6 px or more away at "100" too.
+SEND_WORDS = r"""async () => {
+  const g = window.__groovebox, was = g.getSong().patches.drums, bad = [];
+  const frames = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); };
+  g.setParams('drums', { delay: 1, reverb: 1 });
+  await frames();
+  const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const sends = [...document.querySelectorAll('.drumwhole .sends .send')];
+  if (sends.length !== 2) bad.push(`${sends.length} sends in the Drums column, not 2`);
+  for (const s of sends) {
+    const n = box(s.querySelector('span')), v = box(s.querySelector('b')), e = s.getBoundingClientRect();
+    const what = `the ${s.querySelector('span').textContent} send`;
+    if (s.querySelector('b').textContent !== '100') bad.push(`${what} reads "${s.querySelector('b').textContent}" at its end, not "100"`);
+    if (v.left - n.right < 6) bad.push(`${what}: ${(v.left - n.right).toFixed(1)} px between its name and "100", not 6`);
+    if (n.left < e.left || v.right > e.right) bad.push(`${what}: its words pass its edge`);
+  }
+  g.setParams('drums', { delay: was.delay, reverb: was.reverb });
+  await frames();
+  return bad;
+}"""
 
 
 def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
@@ -1090,6 +1110,8 @@ def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
             n += 1
             if "w" in got:
                 print(f"kick quadrant {where}: {got['w']:.0f} x {got['h']:.0f} px")
+                if size == (1280, 800) and mode == "advanced":  # item 025: each send's name and value, at the widest value
+                    failures.extend(f"{where}: {b}" for b in page.evaluate(SEND_WORDS))
                 if size == (1280, 800) and mode == "advanced" and min(got["w"], got["h"]) < DESK_QUADRANT_PX - 0.5:
                     failures.append(f"{where}: the desk's kick quadrant is {got['w']:.0f} x {got['h']:.0f} px, not {DESK_QUADRANT_PX} px on its short side")
                 box = page.locator('[data-xy="kick"]').first.bounding_box()

@@ -4948,6 +4948,8 @@ button,
   grid-row: 1;
   grid-column: 2;
   font-size: var(--type-12);
+  /* so "reverb" keeps 6 px to "100" (item 025) */
+  margin-right: calc(-1 * var(--space-4));
 }
 .drumwhole .sends .send .trk {
   grid-row: 2;

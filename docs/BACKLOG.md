@@ -163,12 +163,6 @@ Runs only when the starter's `Notes:` line carries the lab's Copy results text w
 
 Section: Bundle 13: retouch
 
-### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant)
-
-**C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
-
-Section: Carried
-
 ### 026-d10-the-apks-internet-permission · D10. The APK's INTERNET permission (S · blocked by 013-h4-install-the-apk-and-play-it)
 
 **D10. The APK's INTERNET permission** (decision; C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
@@ -1063,6 +1057,12 @@ Section: Carried
 ### 043-c12-c31-c32-c34-c38-c39-c40-c41-c42-decision-d1 · C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13
 
 **C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13** (29 Nov 2026, K1). Each choice these items held is an entry under "Decisions for Pedro". The full text of every Carried item K1 closed, as it stood before K1, is in `docs/archive/backlog-carried-k1.md`.
+
+Section: Carried
+
+### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant · closed 2026-12-25)
+
+**C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
 
 Section: Carried
 
