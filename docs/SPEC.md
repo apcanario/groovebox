@@ -524,11 +524,11 @@ Settled on 23 Nov 2026. On a tablet the app should feel like a synth and pad con
 
 | Layout | When | Orientation |
 |---|---|---|
-| Phone | under 600 px wide | portrait only |
+| Phone | under 600 px wide, or where neither tablet layout fits | portrait only |
 | Tablet portrait | 600 px wide or more, taller than wide, 960 px tall or more | free |
 | Tablet landscape | 800 px wide or more, where tablet portrait does not fit (wider than tall, square, or under 960 px tall) | free |
 
-- A tablet that fits neither (under 800 px wide and under 960 px tall) gets tablet portrait.
+- A small tablet that fits neither (under 800 px wide and under 960 px tall, 700 x 700 say) gets the phone layout.
 
 - **Rotating mid-jam** changes the layout with no gap in the audio and nothing lost.
 - **Extra space shows more at once.** It is not used to make the phone layout bigger.

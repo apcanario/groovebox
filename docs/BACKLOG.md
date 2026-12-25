@@ -209,18 +209,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 022-d7-small-tablets-get-the-portrait-dock · D7. Small tablets get the portrait dock (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D7. Small tablets get the portrait dock** (decision; C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
-- The phone layout fits from 360 px wide.
-- A layout that does not fit is worse than a narrower one.
-- The Y700 is not in that range.
-- Override if: you want the pad grid on a split-screen tablet.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
 ### 023-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 011-l4-look-6-becomes-the-app)
 
 **D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
@@ -1145,6 +1133,18 @@ Section: Carried
 **C12, C31, C32, C34, C38, C39, C40, C41, C42: decision, D1 to D13** (29 Nov 2026, K1). Each choice these items held is an entry under "Decisions for Pedro". The full text of every Carried item K1 closed, as it stood before K1, is in `docs/archive/backlog-carried-k1.md`.
 
 Section: Carried
+
+### 022-d7-small-tablets-get-the-portrait-dock · D7. Small tablets get the portrait dock (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D7. Small tablets get the portrait dock** (decision; C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
+- The phone layout fits from 360 px wide.
+- A layout that does not fit is worse than a narrower one.
+- The Y700 is not in that range.
+- Override if: you want the pad grid on a split-screen tablet.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
 ### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not · closed 2026-12-22)
 

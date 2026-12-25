@@ -7,8 +7,8 @@
  * sideways in a browser stays a phone; the APK locks phones to portrait). A tablet taller than wide is portrait when it
  * is 960 px tall or more, the least height that holds the header, a panel of the phone's height and the dock. Any other
  * tablet (wider than tall, square, or taller than wide but under 960 px tall) gets the desk from 800 px wide, the least
- * width that holds the rail of seven beside the pads; a tablet that fits neither (under 800 px wide and under 960 px
- * tall) is portrait.
+ * width that holds the rail of seven beside the pads; a screen that fits neither (under 800 px wide and under 960 px
+ * tall) gets the phone layout (D7, item 022).
  */
 export type SizeClass = "phone" | "portrait" | "landscape";
 
@@ -27,7 +27,7 @@ export function sizeClass(w: number, h: number): SizeClass {
   if (Math.min(w, h) < TABLET_MIN_PX) return "phone";
   if (h > w && h >= PORTRAIT_MIN_H_PX) return "portrait";
   if (w >= LANDSCAPE_MIN_PX) return "landscape";
-  return "portrait";
+  return "phone";
 }
 
 /** A forced class from the URL (`?size=phone|portrait|landscape`), for smoke and screenshots; null when none. */

@@ -2,7 +2,7 @@
 id: 022-d7-small-tablets-get-the-portrait-dock
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: a 700 x 700 screen gets the phone layout (tested), spec 9.1 says it, and npm run check passes
 claim:
+closed: 2026-12-25
 ---
 
 # D7. Small tablets get the portrait dock
