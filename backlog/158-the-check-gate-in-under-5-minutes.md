@@ -23,3 +23,5 @@ Button: Open the chat of the restructure run.
 Paste: Notes: yes to the check in under 5 minutes (item 158).
 You see: The answer that the settings change goes in as a pull request.
 Minutes: 1
+
+The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 December 2026, on Pedro's yes, with the files that go with them. Open: a planted fault in each half, three green runs on GitHub, and their measured seconds in `[split.seconds]`.

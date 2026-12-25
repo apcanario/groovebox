@@ -2291,7 +2291,7 @@ def load_vibe_and_check(page, failures: list, v: dict, how: str) -> bool:
     return True
 
 
-def walk_p3(page, failures: list) -> None:
+def walk_p3(page, failures: list, half: int) -> None:
     """P3: every vibe loads from the picker mid-jam, lands on the bar line as a new song, and plays every instrument
     audibly in its groove section; the arrows step to the next vibe from the next bar. F7: Signature loads from the bag
     and every one of its sections sounds (walk_signature_bag)."""
@@ -2308,7 +2308,8 @@ def walk_p3(page, failures: list) -> None:
     vibes = page.evaluate("window.__vibes")
     timed = 0
     fx_rates = 0
-    for v in vibes:
+    mine = vibes[:13] if half == 1 else vibes[13:]
+    for v in mine:
         page.click("#new-jam")
         wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
         page.evaluate(CUTOFF_TRACE, "synth")
@@ -2354,8 +2355,10 @@ def walk_p3(page, failures: list) -> None:
         failures.append(f"the synth cutoff was checked across only {timed} vibe landings, expected at least 3")
     print(f"vibe landings: synth cutoff old before the bar line, new after it, on {timed} landings; synced effect rates at the vibe's tempo checked: {fx_rates}")
     after = page.evaluate("window.__keeper.list().then(l => l.length)")
-    if after != before + len(vibes):
-        failures.append(f"each vibe should be a new song kept in Songs: {before} songs before, {after} after {len(vibes)} vibes")
+    if after != before + len(mine):
+        failures.append(f"each vibe should be a new song kept in Songs: {before} songs before, {after} after {len(mine)} vibes")
+    if half == 1:
+        return
     # The arrows: the next vibe from the next bar line; the middle opens the picker.
     wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
     page.click("#vibe-next")
@@ -4466,28 +4469,36 @@ def part_text(browser, page, failures: list, shot) -> None:
     walk_text_room(page, failures)
 
 
-def tablet_half(page, failures: list, layout: str) -> None:
+def tablet_half(page, failures: list, layout: str, half: int) -> None:
     """T1: the tablet sizes of one layout (the desk in landscape, the dock in portrait) in both modes, every panel and page,
     each with the frame checks and its layout's own, and a pad and a panel's dial used without changing screen. T2 compares
     a whole panel with the phone's pages, so the frame walk at 412 x 915 comes first, in this browser."""
     start_groove(page, failures)
     n = walk_frame(page, failures, None, SIZES[1:])
     print(f"frame walk: {n} screens at {SIZES[1][0]} x {SIZES[1][1]}, both modes")
-    n = walk_tablet(page, failures, None, layout)
-    print(f"tablet walk: {n} screens, {layout}, both modes")
+    n = walk_tablet(page, failures, None, layout, half)
+    print(f"tablet walk: {n} screens, {layout}, half {half}, both modes")
     # F5 slice c (spec 10.4): every harmony pad the walks opened has its wide lanes at least 48 px.
     failures += harmony_failures(HARMONY_SIZES)
     still_playing(page, failures, "tablet")
 
 
 def part_desk(browser, page, failures: list, shot) -> None:
-    tablet_half(page, failures, "landscape")
+    tablet_half(page, failures, "landscape", 1)
     # F6 slice c (spec 10.6): at the Y700 viewport every performing control 10 mm and inside its thumb's reach.
     walk_perform_mm(page, failures)
 
 
+def part_desk_2(browser, page, failures: list, shot) -> None:
+    tablet_half(page, failures, "landscape", 2)
+
+
 def part_dock(browser, page, failures: list, shot) -> None:
-    tablet_half(page, failures, "portrait")
+    tablet_half(page, failures, "portrait", 1)
+
+
+def part_dock_2(browser, page, failures: list, shot) -> None:
+    tablet_half(page, failures, "portrait", 2)
 
 
 def part_hands(browser, page, failures: list, shot) -> None:
@@ -4525,7 +4536,11 @@ def part_lab(browser, page, failures: list, shot) -> None:
 
 def part_vibes(browser, page, failures: list, shot) -> None:
     # P3's vibes (25 since F7) from the picker and P4's Simple Chords.
-    walk_p3(page, failures)
+    walk_p3(page, failures, 1)
+
+
+def part_vibes_2(browser, page, failures: list, shot) -> None:
+    walk_p3(page, failures, 2)
     walk_p4(page, failures)
     # S2 review S3: one drawn take, the switch off, through the real engine.
     walk_drawn_take(page, failures)
@@ -4782,11 +4797,14 @@ PARTS = [
     ("screens", part_screens, None),
     ("text", part_text, None),
     ("desk", part_desk, None),
+    ("desk-2", part_desk_2, None),
     ("dock", part_dock, None),
+    ("dock-2", part_dock_2, None),
     ("hands", part_hands, None),
     ("harmony", part_harmony, None),
     ("lab", part_lab, None),
     ("vibes", part_vibes, setup_vibes),
+    ("vibes-2", part_vibes_2, setup_vibes),
     ("additions", part_additions, None),
     ("effects", part_effects, None),
     ("clicks", part_clicks, None),
