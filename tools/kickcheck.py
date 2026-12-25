@@ -209,13 +209,17 @@ RAW_READ = """async ([seconds, pre]) => {
 TUNE_CENTS = 30.0
 TUNE_KEYS = ["A", "G", "F#", "C"]
 SETTLE_S, BODY_S = 0.07, 0.25
-# Punch's ends: the first FIRST_S of a hit must differ by at least FIRST_DIFF (the RMS of the difference over the RMS of
+# Punch's ends: the first FIRST_S of a hit's wave must differ by at least FIRST_DIFF (the RMS of the difference over the RMS of
 # Punch 0's) and in its count of zero crossings by at least FIRST_CROSSINGS. Length's ends: the tail at least
 # LENGTH_MOVE_S apart. Length is the Decay dial as built, whose decay starts at the hit, so its short end also thins the
 # first 30 ms (printed, not judged): the defaults must play the old kick, whose envelope had no hold.
 FIRST_S = 0.030
 FIRST_DIFF = 0.3
 FIRST_CROSSINGS = 2
+# Item 042: and Punch 1's sweep must go from its first to its fourth crossing FIRST_FASTER times as fast. Measured on 244 hits: 1.88 to 1.99,
+# and at most 1.77 with Punch 1 playing as 0.1 to 0.75, which the count alone finds only by chance.
+FIRST_FASTER = 1.8
+CROSSING_FLOOR = 0.001  # of the hit's peak (-60 dB)
 LENGTH_MOVE_S = 0.1
 
 
@@ -255,8 +259,30 @@ def fundamental(x, sr: float, lo: float, hi: float) -> float:
     return (len(ups) - 1) / ((ups[-1] - ups[0]) / sr)
 
 
-def crossings(x) -> int:
-    return int(sum(1 for a, b in zip(x, x[1:]) if (a <= 0 < b) or (a > 0 >= b)))
+def wave_start(x) -> int:
+    """The first sample of a hit over CROSSING_FLOOR of its peak: where its wave starts. A stall of the main thread hands a
+    hit to the audio clock up to 27 ms late (item 042), and a window cut from its logged time then misses its end."""
+    import numpy as np
+    a = np.abs(np.asarray(x, dtype=float))
+    return int(np.argmax(a > CROSSING_FLOOR * a.max(initial=0.0)))
+
+
+def crossing_places(x) -> list:
+    """Where the wave goes to the other side of zero, in samples: from over CROSSING_FLOOR of its peak on one side to over
+    it on the other (item 042). Before the wave of a late hit starts, the drive's oversampler leaves a ripple of 1e-19 to
+    1e-14, under -270 dB; each of its signs was counted too, up to 30 in one hit."""
+    import numpy as np
+    x = np.asarray(x, dtype=float)
+    at = np.nonzero(np.abs(x) > CROSSING_FLOOR * np.abs(x).max(initial=0.0))[0]
+    side = np.sign(x[at])
+    return [int(i) for i in at[1:][side[1:] != side[:-1]]]
+
+
+def sweep_time(x, sr: float) -> float:
+    """Seconds from a hit's first zero crossing to its fourth, NaN with fewer: how fast the sweep goes, with no part of it
+    by chance (the phase that the wave starts on drops out)."""
+    c = crossing_places(x)
+    return (c[3] - c[0]) / sr if len(c) > 3 else float("nan")
 
 
 def hit_length(x, sr: float) -> float:
@@ -310,15 +336,19 @@ def check_axes(page) -> list:
         got[name] = one_hit(page)
     n = int(FIRST_S * got["punch0"][1])
     def first(k):
-        return got[k][0][:n]
+        x = got[k][0]
+        return x[wave_start(x):][:n]
     def diff(a, b):
         return float(np.sqrt(np.mean((first(a) - first(b)) ** 2)) / max(np.sqrt(np.mean(first(a) ** 2)), 1e-9))
-    dp, cp = diff("punch0", "punch1"), (crossings(first("punch0")), crossings(first("punch1")))
-    print(f"axes: Punch 0 -> 1, first {FIRST_S * 1000:.0f} ms: difference {dp:.2f} of Punch 0's level, zero crossings {cp[0]} -> {cp[1]}")
+    dp, cp = diff("punch0", "punch1"), [len(crossing_places(first(k))) for k in ("punch0", "punch1")]
+    faster = sweep_time(first("punch0"), got["punch0"][1]) / sweep_time(first("punch1"), got["punch1"][1])
+    print(f"axes: Punch 0 -> 1, first {FIRST_S * 1000:.0f} ms: difference {dp:.2f} of Punch 0's level, zero crossings {cp[0]} -> {cp[1]}, the first four {faster:.2f} times faster")
     if dp < FIRST_DIFF:
         failures.append(f"axes: Punch's ends differ by {dp:.2f} over the first 30 ms (at least {FIRST_DIFF})")
     if cp[1] - cp[0] < FIRST_CROSSINGS:
         failures.append(f"axes: Punch 1 adds {cp[1] - cp[0]} zero crossings to the first 30 ms (at least {FIRST_CROSSINGS})")
+    if not faster >= FIRST_FASTER:
+        failures.append(f"axes: Punch 1's sweep is {faster:.2f} times as fast as Punch 0's over the first four zero crossings (at least {FIRST_FASTER})")
     l0, l1 = hit_length(got["len0"][0], got["len0"][1]), hit_length(got["len1"][0], got["len1"][1])
     dl = diff("len0", "len1")
     print(f"axes: Length 0 -> 1: tail {l0:.3f} -> {l1:.3f} s; first {FIRST_S * 1000:.0f} ms differ by {dl:.2f}")
