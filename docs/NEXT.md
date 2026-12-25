@@ -1,3 +1,10 @@
+GRV-6 (item 162, the page could hang when the tempo was set again to what it is): DONE
+Ran in: C-cloud, one worker session
+Did: `src/engine/tempo.ts`, used by the dial and by `loadSong`. The pull request is that of `restructure/GRV-6`.
+Evidence: docs/CHANGELOG.md, 25 Dec 2026; `src/engine/tempo.test.ts`.
+Not verified: the full smoke; a real phone.
+Carried from GRV-5, below: its concerns and its next step stand.
+
 GRV-5 (ten items: 160, 005, 022, 024, 019, 020, 021, 023, 018 with 025): DONE_WITH_CONCERNS
 Ran in: C-cloud, one worker session; one fresh reader
 Did: each item to its own "Done when", one commit each. The pull request is that of `restructure/GRV-5`; it also brings commit 053f23e of GRV-4 (the check of Punch's zero crossings), which came after the merge of pull request 30.
