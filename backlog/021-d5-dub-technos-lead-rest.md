@@ -2,7 +2,7 @@
 id: 021-d5-dub-technos-lead-rest
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: spec 10.3 says that Dub techno's lead rests about half its phrase
 claim:
+closed: 2026-12-25
 ---
 
 # D5. Dub techno's lead rest

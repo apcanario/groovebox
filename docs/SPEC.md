@@ -642,7 +642,7 @@ The lead styles, their names and their twelve knobs (8.5) stay. What changes is 
 | Deep techno | Hook. A one-bar cell of 2 to 4 notes on root, flat third, fifth, flat seventh; one note changes every 8 bars. | Thump, long dark kick, sparse hats |
 | Melodic techno | Phrase, 8 bars, minor, climbing to one peak | Thump or Techno, offbeat hat |
 | Minimal techno | Hook. Two or three notes, mostly rest. | Minimal, short dry kick |
-| Dub techno | Drift, nearly absent: the echoing chord is the melody | Dub, soft round kick |
+| Dub techno | Drift. The lead rests about half its phrase; the echoing chord is the melody | Dub, soft round kick |
 | Deep house | Hook. Two-bar call and response, short notes, minor pentatonic, at least 40% rest. | Thump or House shuffle, round kick |
 | Progressive | Phrase, 8 bars, slow rise | Progressive |
 | Drum and bass | Phrase, half-time long notes, one leap of a sixth or an octave per 8 bars | DnB two-step |

@@ -175,17 +175,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 021-d5-dub-technos-lead-rest · D5. Dub techno's lead rest (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
-- Every knob audible is a rule for every lead.
-- Dub techno plays no lead in any section anyway.
-- Override if: Dub techno's line sounds busy in the lab.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
 ### 023-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 011-l4-look-6-becomes-the-app)
 
 **D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
@@ -1118,6 +1107,17 @@ Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is sp
 - A layout that does not fit is worse than a narrower one.
 - The Y700 is not in that range.
 - Override if: you want the pad grid on a split-screen tablet.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 021-d5-dub-technos-lead-rest · D5. Dub techno's lead rest (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
+- Every knob audible is a rule for every lead.
+- Dub techno plays no lead in any section anyway.
+- Override if: Dub techno's line sounds busy in the lab.
 
 Section: Decisions for Pedro
 
