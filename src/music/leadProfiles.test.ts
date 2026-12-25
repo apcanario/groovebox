@@ -387,9 +387,8 @@ describe("lead profiles (F3 slice d, F4 slices a and b, spec 10.3)", () => {
     }
   });
 
-  // Not the row's "never realign within 64 bars": the phrase loops unchanged, so the rhythm repeats every 8 bars
-  // (docs/reviews/F4.md E1; F4-after.md, Done-when unmet).
-  it("Ambient: no chain start falls on a bar line inside a phrase; over 64 bars its rhythm repeats only at the 8-bar loop points", () => {
+  // One loop, as every vibe (spec 10.3; D2, item 019): the phrase loops unchanged, so the rhythm repeats every 8 bars.
+  it("Ambient: no chain start falls on a bar line inside a phrase; its rhythm repeats at every 8-bar loop point and nowhere else", () => {
     const cells = profileCells(profileOf("ambient"));
     const { gen, song } = auditLead("ambient");
     const bars = phraseBars(gen);
@@ -398,13 +397,15 @@ describe("lead profiles (F3 slice d, F4 slices a and b, spec 10.3)", () => {
       const cycle = chainPick(cells, seed).reduce((a, c) => a + 4 * c.beats, 0);
       // The chain's tops inside the phrase: none after the first is on a bar line.
       for (let top = cycle; top < 16 * bars; top += cycle) expect(top % 16, `seed ${seed} top ${top}`).not.toBe(0);
-      // Over 64 bars, the bars whose rhythm restarts the phrase's (bar k's 8 bars equal bars 0..7) are the loop's tops only.
-      const ns = playLead({ ...gen, seed, lock: 1 }, 64, song, { version: V, vibe: "ambient" });
+      // Over eight loops, the bars whose rhythm restarts the phrase's (bar k's 8 bars equal bars 0..7) are the loop's tops only.
+      const all = 8 * bars;
+      const ns = playLead({ ...gen, seed, lock: 1 }, all, song, { version: V, vibe: "ambient" });
       const rhythm = (b: number) => ns.filter((n) => Math.floor(n.at / 16) === b).map((n) => n.at % 16).join(",");
       const first = Array.from({ length: bars }, (_, b) => rhythm(b)).join("|");
-      for (let k = 1; k + bars <= 64; k++) {
+      for (let k = 1; k + bars <= all; k++) {
         const at = Array.from({ length: bars }, (_, b) => rhythm(k + b)).join("|");
         if (k % bars !== 0) expect(at, `seed ${seed} bar ${k}`).not.toBe(first);
+        else expect(at, `seed ${seed} loop at bar ${k}`).toBe(first);
       }
     }
   });

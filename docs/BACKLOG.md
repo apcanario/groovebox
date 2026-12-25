@@ -175,18 +175,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 019-d2-ambients-8-bar-lead-loop · D2. Ambient's 8-bar lead loop (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D2. Ambient's 8-bar lead loop** (decision; C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: drop F4's 64-bar line for Ambient; one loop kept.**
-- Ambient plays no lead in any section; heard only through Layer 1.
-- One loop rule for every vibe keeps Lock simple.
-- M7 does not keep version 3's chain: Ambient's version 4 onsets differ from version 3's on 8 of 8 seeds (C54c); N1 builds the chain.
-- Override if: you hear Ambient's lead repeat every 8 bars and mind it.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
 ### 020-d3-drones-groove-beat · D3. Drone's Groove beat (S · blocked by 011-l4-look-6-becomes-the-app)
 
 **D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
@@ -1141,6 +1129,18 @@ Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is sp
 - A layout that does not fit is worse than a narrower one.
 - The Y700 is not in that range.
 - Override if: you want the pad grid on a split-screen tablet.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 019-d2-ambients-8-bar-lead-loop · D2. Ambient's 8-bar lead loop (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D2. Ambient's 8-bar lead loop** (decision; C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: drop F4's 64-bar line for Ambient; one loop kept.**
+- Ambient plays no lead in any section; heard only through Layer 1.
+- One loop rule for every vibe keeps Lock simple.
+- M7 does not keep version 3's chain: Ambient's version 4 onsets differ from version 3's on 8 of 8 seeds (C54c); N1 builds the chain.
+- Override if: you hear Ambient's lead repeat every 8 bars and mind it.
 
 Section: Decisions for Pedro
 

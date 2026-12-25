@@ -649,7 +649,7 @@ The lead styles, their names and their twelve knobs (8.5) stay. What changes is 
 | 2-step | Hook. Short syncopated, bright (major or dorian). | 2-step |
 | Breakbeat | Hook. Pentatonic riff, call and response. | Breakbeat |
 | Lo-fi | Phrase. Lazy, behind the beat, pentatonic. | Boom bap, soft kick |
-| Ambient | Drift. Two or three cells of unequal length (7, 11, 13 beats) that never line up. | None, or Thump very soft |
+| Ambient | Drift. Two or three cells of unequal length (7, 11, 13 beats), end to end; inside the phrase none after the first starts on a bar line. The phrase is 8 bars and loops unchanged. | None, or Thump very soft |
 | Drone | Drift. One or two held tones moving a step every several bars. | None |
 | Downtempo | Phrase, 4 bars, long gaps | Downtempo |
 | Synthwave | Hook, 4 bars, eighth notes, heavy repetition | Synthwave |

@@ -2,7 +2,7 @@
 id: 019-d2-ambients-8-bar-lead-loop
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: F4's 64-bar line is gone from the spec and its test for Ambient, and npm run check passes
 claim:
+closed: 2026-12-25
 ---
 
 # D2. Ambient's 8-bar lead loop

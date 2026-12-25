@@ -106,7 +106,7 @@ The full plan is `docs/SPEC.md` sections 8 to 10 and `docs/BACKLOG.md`.
 | F1 | Straight in: a top vibe from the bag on a cold start, the dice, the picker as a sheet with the top vibes first | Done (28 Nov 2026); how it feels to open is for the ear and the thumb (H8) |
 | F2 | The kick and Thump: a four-part kick tuned to the root, the kick quadrant, Thump, kick settings in the fourteen top vibes | Done (28 Nov 2026); how it thumps is for the ear (H8) |
 | F3 | The lead planner, the measures and the lab: four vibes plan leads from rhythm cells; `#lab` | Done (29 Nov 2026); how the lines sound is for the ear (H8) |
-| F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line unmet and Drone's steps met in part (decisions D2, D3); for the ear (H8) |
+| F4 | Leads for the other ten top vibes, the drum direction, the lab for fourteen | Done (29 Nov 2026), Ambient's 64-bar line dropped (D2) and Drone's steps met in part; for the ear (H8) |
 | K1 | Housekeeping and the list of decisions for Pedro | Done |
 | GRV-1 | The front end proof (`npm run front`), the toolkit's engines `random`, `pitch` and `wake-lock`, the engine file out, the five sheets on the shared library, the map for the controls (`docs/plans/grv-1/map.md`) | Done (24 Dec 2026); nothing sounds or looks different; on a phone the sheets are not yet tried by hand |
 | GRV-2 | Taps by any finger, keys for each control, the two pickers on the shared sheet, the XY pad on the shared touch pad, the drum steps on the shared step grid; options for the shared dial as a patch (`docs/plans/grv-2/toolkit/`) | Done (24 Dec 2026); the dials, the tempo and the faders wait for the toolkit; not yet tried by hand on a phone |
