@@ -21,4 +21,9 @@
 
 ## The repair, in the tools alone
 - `song_landed` (`tools/dropcheck.py`): wait until no song is queued and the style is the new one. All loads in `dropcheck.py`, `check_peak` and the probe of `basscheck.py` use it.
-- The limit of the wait goes with the length of the build, and a drop that does not come is a failure with its own line.
+- The limit of the wait goes with the length of the build. A drop that does not come, by the conductor's own marks, is a failure with its own line. When it came and only the button shows it late (C35), that is said and is no failure. Both were tried with a planted case.
+
+## The probe of `basscheck.py`
+24 drops, the six vibes in three browsers side by side. One level line failed: Drum and bass rep 0, the two bars after the wind-down at -1.02 dB, limit 1.0. Not from this change: five drops of it read -0.76 to -0.84 dB with the tools of today, and -0.09 to -0.85 with those of c40bb4d. So this vibe always stands near that limit. One width line failed too, Minimal techno rep 0 (0.175 to 0.086 in the first bar of the wind-down), a line that this row did not touch.
+
+One time (IDM, the first drop of a fresh browser) the wait for the drop ran out, 10.7 s after the press, and the drop was on when it was asked again. In 33 more first drops, traced, it came after 6.1 to 6.7 s. The cause is not known; the line that it prints now has the marks.

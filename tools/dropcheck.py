@@ -468,12 +468,18 @@ def one_drop(page, v: dict, failures: list, label: str) -> dict | None:
          "width": sum(b["width"] for b in sec_bars) / WINDOW, "peak": max(b["peak"] for b in sec_bars)}
     song_before = doc(page)
     moves.append(morph_last(page))
+    pressed_at = page.evaluate(f"{E}.position().bar")
     page.evaluate(f"{E}.drop()")
     # The build (from the next bar line) and its cliffhanger, then the impact's bar: read separately. Item 006: the limit
     # goes with the build's own length. With a limit of 4 bars + 2 s a 4-bar build ended 0.03 s before it, or after it,
     # and then the impact's bar was read as the drop's first (+2.3 to +3 dB).
     if not wait_for(page, f"{E}.dropShown().phase === 'on'", (page.evaluate(f"{E}.dropRecipe().build") + 2) * bar_s(page) + 2.0):
-        failures.append(f"P10 {label}: the drop did not come on after its build")
+        # The conductor's marks say if it came; the button can show it late (C35: a stall drops the bar line's callbacks).
+        marks = page.evaluate(f"{E}.dropMarks.filter(m => m.bar > {pressed_at}).map(m => m.bar + ' ' + m.phase + (m.impact ? ' impact' : ''))")
+        if any("impact" in m for m in marks):
+            print(f"  P10 {label}: the button showed the drop late (C35): pressed in bar {pressed_at}, now bar {page.evaluate(f'{E}.position().bar')}, {shown(page)}, marks {marks}")
+        else:
+            failures.append(f"P10 {label}: the drop did not come on after its build (pressed in bar {pressed_at}, marks {marks})")
     p_build = page.evaluate(f"{E}.stereo()")
     next_bar(page)  # the impact's bar
     p_imp = page.evaluate(f"{E}.stereo()")
