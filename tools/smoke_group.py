@@ -18,16 +18,18 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUPS = {
     # screens and controls: every tab, panel and page, each control turned
-    "pages": [["controls", "layers", "text"], ["desk"], ["dock", "screens"]],
+    "pages-1": [["desk", "screens"], ["dock"], ["controls"]],
+    "pages-2": [["desk-2"], ["dock-2"], ["layers", "text"]],
     # playing: switching, songs, every vibe, Morph, the harmony pad
-    "play": [["vibes"], ["core", "songs", "harmony"], ["morph"]],
+    "play-1": [["vibes"], ["core", "songs"], ["harmony"]],
+    "play-2": [["vibes-2"], ["morph"]],
     # sound chains: effects, additions, the Drop, and the punch pads that sit on them
     "sound": [["effects"], ["additions", "hands"], ["drop"]],
     # the low end, alone on the machine
     "low": [["kick", "bass"]],
 }
 # steps that are no part of tools/smoke.py: a program of its own, on the build
-PROGRAMS = {"front": ["node", "tests/front/front.mjs", "--dist"]}  # the front end proof (tests/front/README.md)
+PROGRAMS = {f"front-{h}": ["node", "tests/front/front.mjs", "--half", h, "--dist"] for h in ("looks", "hands")}  # the front end proof (tests/front/README.md)
 PORT = 4180
 
 

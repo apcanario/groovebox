@@ -1885,7 +1885,7 @@ def beside(page, failures: list, where: str, pad_for) -> None:
         failures.append(f"{where}: the pads left the screen while the panel was used")
 
 
-def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | None = None) -> int:
+def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | None = None, half: int | None = None) -> int:
     """T1: the tablet sizes (1280 x 800, 1024 x 768 and 880 x 620 landscape, the desk; 800 x 1280, 768 x 1024 and 600 x 960
     portrait, the dock), in both modes, with every panel of the rail (each layer in each mode) and every page, a pad (or,
     on Simple portrait, an instrument's lane) waiting for the next bar and a section queued. Each screen gets the frame walk's
@@ -1897,6 +1897,8 @@ def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | No
     The smoke's parts desk and dock run it without screenshots, each on the sizes of one layout (`layout_only`), after
     walk_frame at 412 x 915, which gives the phone's panels to compare with. Leaves the phone at 390 x 844 in Simple, on the Play tab."""
     tablets = [t for t in TABLET_SIZES if layout_only in (None, t[1])]
+    if half:      # the smoke: the first size (whole panels) in one part, the other two in another
+        tablets = tablets[:1] if half == 1 else tablets[1:]
     w = Walk(page, failures, out_dir)
     sec = page.evaluate(f"{E}.position().section")
     modes = {lid: page.evaluate(f"{E}.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}

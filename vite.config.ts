@@ -1,6 +1,16 @@
 import { defineConfig } from "vite";
 import { configDefaults } from "vitest/config";
+import { BaseSequencer, type TestSpecification } from "vitest/node";
 import { viteSingleFile } from "vite-plugin-singlefile";
+
+/** The longest files first: a fresh machine does not know their times, and one that starts last leaves the others idle. */
+const LONG = /look(States|Style)\.test|w2Links\.test/;
+class LongFirst extends BaseSequencer {
+  async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+    const all = await super.sort(files);
+    return [...all.filter((f) => LONG.test(f.moduleId)), ...all.filter((f) => !LONG.test(f.moduleId))];
+  }
+}
 
 // "single" mode inlines everything into one HTML file (used for quick previews).
 export default defineConfig(({ mode }) => ({
@@ -14,6 +24,6 @@ export default defineConfig(({ mode }) => ({
   // one passed vitest's own 5 s (red by chance, 23 Dec 2026).
   // docs/ is left out (GRV-1): docs/plans/grv-1/engines/ holds an engine in the toolkit's form, and its interface test runs with
   // node's own runner under the toolkit's engines/check.mjs, not with vitest.
-  test: { testTimeout: 30_000, css: { include: [/style\.css/, /tokens\.css/] }, exclude: [...configDefaults.exclude, "docs/**", "dist/**", ".gate/**"] },
+  test: { sequence: { sequencer: LongFirst }, testTimeout: 30_000, css: { include: [/style\.css/, /tokens\.css/] }, exclude: [...configDefaults.exclude, "docs/**", "dist/**", ".gate/**"] },
   build: { target: "es2022", chunkSizeWarningLimit: 1200 },
 }));

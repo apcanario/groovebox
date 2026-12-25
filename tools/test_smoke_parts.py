@@ -62,7 +62,7 @@ class PartFingerprints(unittest.TestCase):
                 fh.write(text)
 
     def test_parts_named(self):
-        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "text", "desk", "dock", "hands", "harmony", "lab", "vibes",
+        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "text", "desk", "desk-2", "dock", "dock-2", "hands", "harmony", "lab", "vibes", "vibes-2",
                                       "additions", "effects", "clicks", "drop"] + DROPS + ["kick", "kick-sweep", "bass", "morph", "morph-long", "cost"])
 
     def test_every_check_in_a_part(self):
@@ -85,7 +85,7 @@ class PartFingerprints(unittest.TestCase):
     def test_ui_only_change_leaves_drop_and_morph_green(self):
         gone = self.changed(os.path.join("src", "ui", "tabs", "ChordsTab.tsx"))
         self.assertIn("core", gone)
-        self.assertIn("vibes", gone)
+        self.assertIn("vibes-2", gone)
         for n in DROPS + ["morph", "additions", "cost"]:
             self.assertNotIn(n, gone)
 
@@ -253,9 +253,10 @@ class GateSteps(unittest.TestCase):
         self.assertEqual(set(self.group.GROUPS) - set(self.cfg["smoke"]["parts"]), set())
 
     def test_one_file_starts_one_row_step(self):
-        rows = set(self.group.GROUPS) | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
+        whole = lambda p: p[:-2] if p[-2:] in ("-1", "-2") else p  # noqa: E731  the halves of one step start together
+        rows = {whole(g) for g in self.group.GROUPS} | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
         for f in self.files:
-            got = [p for p in self.steps(f) if p != "front"]      # the front end proof stands beside the one step
+            got = {whole(p) for p in self.steps(f) if p not in self.group.PROGRAMS}      # the front end proof stands beside the one step
             self.assertLessEqual(len(got), 1, f"{f} starts {got}")
             self.assertLessEqual(set(got), rows, f"{f} starts {got}, a part of the night")
 

@@ -50,10 +50,10 @@ build = "npx vite build"
 command = "sh -c 'python3 tools/smoke_group.py dist \"$GROOVEBOX_SMOKE_PART\"'"
 parts_env = "GROOVEBOX_SMOKE_PART"
 # The first four are the row steps. tools/test_smoke_parts.py: each part of tools/smoke.py is in exactly one step.
-# front is the front end proof (tests/front/), item 150: no part of the smoke, a step of its own beside them.
-parts = ["pages", "play", "sound", "low", "levels", "lab", "front",
+# front is the front end proof (tests/front/), item 150: no part of the smoke, two steps of their own beside them.
+parts = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "levels", "lab", "front-looks", "front-hands",
   "clicks", "kick-sweep", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6", "morph-long", "cost"]
-default = ["play"]
+default = ["play-1", "play-2"]
 default_for = ["src/**"]
 timeout_minutes = 45
 
@@ -70,57 +70,57 @@ timeout_minutes = 45
 "src/music/melodyAudit.ts" = []
 "src/music/melodyMeasure.ts" = []
 # what everything is built from
-"package.json" = ["pages", "play", "sound", "low", "front"]
-"package-lock.json" = ["pages", "play", "sound", "low", "front"]
-"vite.config.ts" = ["pages", "play", "sound", "low", "front"]
-"tsconfig.json" = ["pages", "play", "sound", "low", "front"]
-"index.html" = ["pages", "play", "sound", "low", "front"]
+"package.json" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
+"package-lock.json" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
+"vite.config.ts" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
+"tsconfig.json" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
+"index.html" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
 # screens: each file by name, because a file that two lines match runs the steps of both. The front end proof looks at all of them
-"src/ui/**" = ["front"]
-"src/lib/**" = ["front"]
-"tests/front/**" = ["front"]
-"src/ui/awake.ts" = ["play"]
-"src/engines/file-out.js" = ["play", "front"]
-"src/ui/tap.ts" = ["play"]
-"src/ui/App.tsx" = ["pages"]
-"src/ui/background.ts" = ["pages"]
-"src/ui/components.tsx" = ["pages"]
-"src/ui/desk.ts" = ["pages"]
+"src/ui/**" = ["front-looks", "front-hands"]
+"src/lib/**" = ["front-looks", "front-hands"]
+"tests/front/**" = ["front-looks", "front-hands"]
+"src/ui/awake.ts" = ["play-1", "play-2"]
+"src/engines/file-out.js" = ["play-1", "play-2", "front-looks", "front-hands"]
+"src/ui/tap.ts" = ["play-1", "play-2"]
+"src/ui/App.tsx" = ["pages-1", "pages-2"]
+"src/ui/background.ts" = ["pages-1", "pages-2"]
+"src/ui/components.tsx" = ["pages-1", "pages-2"]
+"src/ui/desk.ts" = ["pages-1", "pages-2"]
 "src/ui/drop.tsx" = ["sound"]
-"src/ui/fit.ts" = ["pages"]
-"src/ui/harmony.tsx" = ["play"]
-"src/ui/harmonyPad.ts" = ["play"]
-"src/ui/icon-paths.ts" = ["pages"]
-"src/ui/icons.tsx" = ["pages"]
-"src/ui/keepAwake.ts" = ["pages"]
-"src/ui/lanes.tsx" = ["pages"]
-"src/ui/logic.ts" = ["pages"]
-"src/ui/mode.ts" = ["pages"]
-"src/ui/morph.tsx" = ["play"]
-"src/ui/motion.ts" = ["pages"]
-"src/ui/picker.ts" = ["play"]
+"src/ui/fit.ts" = ["pages-1", "pages-2"]
+"src/ui/harmony.tsx" = ["play-1", "play-2"]
+"src/ui/harmonyPad.ts" = ["play-1", "play-2"]
+"src/ui/icon-paths.ts" = ["pages-1", "pages-2"]
+"src/ui/icons.tsx" = ["pages-1", "pages-2"]
+"src/ui/keepAwake.ts" = ["pages-1", "pages-2"]
+"src/ui/lanes.tsx" = ["pages-1", "pages-2"]
+"src/ui/logic.ts" = ["pages-1", "pages-2"]
+"src/ui/mode.ts" = ["pages-1", "pages-2"]
+"src/ui/morph.tsx" = ["play-1", "play-2"]
+"src/ui/motion.ts" = ["pages-1", "pages-2"]
+"src/ui/picker.ts" = ["play-1", "play-2"]
 "src/ui/punch.tsx" = ["sound"]
-"src/ui/sheets.tsx" = ["play"]
-"src/ui/size.ts" = ["pages"]
-"src/ui/tabs/ChordsTab.tsx" = ["pages"]
-"src/ui/tabs/DeskPads.tsx" = ["pages"]
-"src/ui/tabs/InstrumentTab.tsx" = ["pages"]
-"src/ui/tabs/LayerTab.tsx" = ["pages"]
-"src/ui/tabs/MixTab.tsx" = ["pages"]
-"src/ui/tabs/PlayTab.tsx" = ["pages"]
-"src/ui/tabs/SimpleChords.tsx" = ["pages"]
-"src/ui/tabs/SimpleTab.tsx" = ["pages"]
-"src/ui/tabs/full.ts" = ["pages"]
+"src/ui/sheets.tsx" = ["play-1", "play-2"]
+"src/ui/size.ts" = ["pages-1", "pages-2"]
+"src/ui/tabs/ChordsTab.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/DeskPads.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/InstrumentTab.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/LayerTab.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/MixTab.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/PlayTab.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/SimpleChords.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/SimpleTab.tsx" = ["pages-1", "pages-2"]
+"src/ui/tabs/full.ts" = ["pages-1", "pages-2"]
 "src/ui/tabs/fx.tsx" = ["sound"]
 "src/ui/tabs/kick.tsx" = ["low"]
-"src/ui/tabs/lead.tsx" = ["pages"]
-"src/ui/takeOut.ts" = ["pages"]
-"src/ui/theme.tsx" = ["pages"]
-"src/ui/vibes.tsx" = ["play"]
-"src/style.css" = ["pages", "front"]
-"src/tokens.css" = ["pages", "front"]
-"src/assets/**" = ["pages", "front"]
-"src/main.tsx" = ["play", "front"]
+"src/ui/tabs/lead.tsx" = ["pages-1", "pages-2"]
+"src/ui/takeOut.ts" = ["pages-1", "pages-2"]
+"src/ui/theme.tsx" = ["pages-1", "pages-2"]
+"src/ui/vibes.tsx" = ["play-1", "play-2"]
+"src/style.css" = ["pages-1", "pages-2", "front-looks", "front-hands"]
+"src/tokens.css" = ["pages-1", "pages-2", "front-looks", "front-hands"]
+"src/assets/**" = ["pages-1", "pages-2", "front-looks", "front-hands"]
+"src/main.tsx" = ["play-1", "play-2", "front-looks", "front-hands"]
 # sound
 "src/engine/audio.ts" = ["sound"]
 "src/engine/fx.ts" = ["sound"]
@@ -137,38 +137,41 @@ timeout_minutes = 45
 "src/engine/kick.ts" = ["low"]
 "src/music/kick.ts" = ["low"]
 # leads: every vibe plays them (play); their level is `levels` (quarantined, see below), version 4 is `lab` (at night)
-"src/music/lead.ts" = ["play", "levels"]
-"src/music/leadDrift.ts" = ["play", "levels"]
-"src/music/leadHook.ts" = ["play", "levels"]
-"src/music/leadKit.ts" = ["play", "levels"]
-"src/music/leadMotif.ts" = ["play"]
-"src/music/leadMotifLock.ts" = ["play"]
-"src/music/leadPhrase.ts" = ["play", "levels"]
-"src/music/leadPlanned.ts" = ["play", "levels"]
-"src/music/leadRoll.ts" = ["play", "levels"]
-"src/music/leadStyles.ts" = ["play", "levels"]
+"src/music/lead.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadDrift.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadHook.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadKit.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadMotif.ts" = ["play-1", "play-2"]
+"src/music/leadMotifLock.ts" = ["play-1", "play-2"]
+"src/music/leadPhrase.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadPlanned.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadRoll.ts" = ["play-1", "play-2", "levels"]
+"src/music/leadStyles.ts" = ["play-1", "play-2", "levels"]
 # the smoke's own code: the step that plays it
-"tools/smoke.py" = ["play"]
-"tools/smoke_group.py" = ["play"]
-"tools/mp3check.py" = ["play"]
-"tools/morphcheck.py" = ["play"]
-"tools/shots.py" = ["pages"]
+"tools/smoke.py" = ["play-1", "play-2"]
+"tools/smoke_group.py" = ["play-1", "play-2"]
+"tools/mp3check.py" = ["play-1", "play-2"]
+"tools/morphcheck.py" = ["play-1", "play-2"]
+"tools/shots.py" = ["pages-1", "pages-2"]
 "tools/dropcheck.py" = ["sound"]
 "tools/basscheck.py" = ["low"]
 "tools/kickcheck.py" = ["low"]
-"requirements.txt" = ["play"]
+"requirements.txt" = ["play-1", "play-2"]
 
 # The check `gate` runs the steps on several machines at the same time (toolkit gate/README.md, "More than one machine").
 # Seconds on GitHub, read on 23 Dec 2026 from a run of every test. The job `gate` prints the new ones: "measured, for [split.seconds]".
 # No unit.shards: `check` is ten programs one after the other, and `pages` takes longer than it.
 [split.seconds]
-unit = 140
-pages = 312
-play = 259
-sound = 161
-low = 79
+unit = 165
+pages-1 = 178
+pages-2 = 179
+play-1 = 136
+play-2 = 178
+sound = 164
+low = 80
 lab = 57
-front = 100
+front-looks = 109
+front-hands = 173
 
 [quarantine]
 # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
