@@ -68,6 +68,7 @@
   // for a person who reads a line of behaviour: the id, or the data- name of the control
   function short(el) {
     if (!el || el === document.body) return 'nothing';
+    if (el.matches('[data-part=dial] input')) el = el.closest('[data-part=dial]'); // the range of a dial, a fader or the tempo is that control
     if (el.id) return '#' + el.id;
     for (const k of KEYS) if (el.hasAttribute(k)) return `[${k}=${el.getAttribute(k)}]`;
     return `${el.localName}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`;
@@ -144,13 +145,14 @@
     out.switches = q('[role=switch]').map(e => `${short(e)} ${e.getAttribute('aria-checked')}${e.classList.contains('pending') ? ' waits' : ''} "${e.textContent.trim()}"`).join(' | ') || '-';
     out.chosen = q('.chip.on, .seg .on, .btn.on').map(e => e.textContent.trim()).join(' | ') || '-';
     out.pages = q('[data-page].on').map(e => e.dataset.page).join() || '-';
-    out.dials = q('[role=slider]').map(e => `${e.getAttribute('aria-label')}=${e.getAttribute('aria-valuetext') ?? e.getAttribute('aria-valuenow')}`).join(' | ') || '-';
+    out.dials = q('[role=slider], [data-part=dial] input').map(e => `${e.getAttribute('aria-label')}=${e.getAttribute('aria-valuetext') ?? e.getAttribute('aria-valuenow') ?? e.value ?? null}`).join(' | ') || '-';
     out.xy = q('[data-xy]').map(e => `${e.dataset.xy}=${e.dataset.value}`).join(' | ') || '-';
     const sheets = q('.sheet'); out.sheet = sheets.map(e => (e.querySelector('h2')?.textContent ?? e.getAttribute('aria-label') ?? '?').trim()).join(' > ') || 'none';
     const pickers = q('.vibes'); if (pickers.length) out.picker = pickers.map(e => e.closest('[role=dialog]')?.getAttribute('aria-label')).join(); // named only while it is open
     out.notes = q('.sheet .note, .err').map(e => e.textContent.trim()).join(' | ') || '-';
     out.off = q('.sheet button:disabled').map(short).join() || '-';
-    out.focus = a && a !== b ? `${short(a)}${a.matches(':focus-visible') ? ' (ring)' : ''}` : 'nothing';
+    const dial = a?.closest('[data-part=dial]'); // there the ring is round the control, not round its range
+    out.focus = a && a !== b ? `${short(a)}${(dial ? dial.hasAttribute('data-focus') : a.matches(':focus-visible')) ? ' (ring)' : ''}` : 'nothing';
     out.behind = sheets.length && a && a !== b && !sheets.at(-1).contains(a) && !a.contains(sheets.at(-1)) ? 'the focus is behind the open sheet' : 'no';
     out.modal = String(document.querySelectorAll('dialog:modal').length);
     out.told = sheets.map(e => { const d = e.closest('[role=dialog], dialog') ?? e; return `${d.getAttribute('role') ?? d.localName}${d.getAttribute('aria-modal') ? ' modal' : ''} named "${(d.getAttribute('aria-labelledby') ?? '').split(/\s+/).map(i => document.getElementById(i)?.textContent.trim()).filter(Boolean).join(' ') || d.getAttribute('aria-label') || ''}"`; }).join(' > ') || '-';

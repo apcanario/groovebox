@@ -1696,7 +1696,7 @@ def walk_fingers(page, failures: list) -> None:
         t.lift_all()
         time.sleep(0.3)
         mix = page.evaluate("""() => Object.fromEntries(['sweep', 'pump'].map((k) =>
-          [k, Number(document.querySelector(`[data-dial="${k}"]`).getAttribute('aria-valuenow'))]))""")
+          [k, document.querySelector(`[data-dial="${k}"] input`).valueAsNumber]))""")
         if not mix["sweep"] > 0.15:
             failures.append(f"fingers: the Filter dial turned up by one finger while another turned Pump reads {mix['sweep']:.2f} (wanted above 0.15)")
         if not mix["pump"] < 0.35:

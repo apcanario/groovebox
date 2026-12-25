@@ -8,7 +8,7 @@ import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Position, type RecordInfo, type Song, type Take } from "../engine/index.ts";
 import type { Keeper } from "../store/keeper.ts";
-import { Choice, Sheet, radio, useLongPress, useSliderKeys, useVerticalDrag } from "./components.tsx";
+import { Choice, DialRange, Sheet, radio, useDial, useLongPress } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdAwake } from "./awake.ts";
 import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "../engines/file-out.js";
@@ -442,8 +442,8 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
 
   const togglePlay = (): Promise<void> => tapPlay(engine, startAudio);
 
-  const bpmDrag = useVerticalDrag(song.bpm, LIMITS.bpm[0], LIMITS.bpm[1], (v) => (engine.bpm = v), 1, 400);
-  const bpmKeys = useSliderKeys(song.bpm, LIMITS.bpm[0], LIMITS.bpm[1], (v) => (engine.bpm = v), 1);
+  const setBpm = (v: number): void => void (engine.bpm = v);
+  const bpmPart = useDial(setBpm, "400"); // px from the slowest to the fastest
   const ctx: Ctx = {
     engine,
     song,
@@ -575,9 +575,10 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       >
         <i />
       </button>
-      <div class="pill drag" id="bpm" role="slider" aria-label="Tempo, drag up or down" aria-valuemin={LIMITS.bpm[0]} aria-valuemax={LIMITS.bpm[1]} aria-valuenow={song.bpm} {...bpmDrag} {...bpmKeys}>
-        <b>{song.bpm}</b>
-        <span>bpm</span>
+      <div {...bpmPart} class="pill drag" id="bpm">
+        <b aria-hidden="true">{song.bpm}</b>
+        <span aria-hidden="true">bpm</span>
+        <DialRange label="Tempo, drag up or down" value={song.bpm} min={LIMITS.bpm[0]} max={LIMITS.bpm[1]} step={1} onChange={setBpm} />
       </div>
       <div class="pill bar" aria-label="Bar and beat" data-nofit>
         <b id="bar">{barLabel(pos.playing, pos.bar, pos.step)}</b>

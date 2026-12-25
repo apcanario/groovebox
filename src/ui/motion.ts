@@ -100,6 +100,9 @@ export const MOVERS = ".nowlist, .grid, .secs, .tog, .rec, .lane:not(.nowlist .l
 /** The dials that something other than a finger moves (spec 9.5): the Mix's Filter dial and each LFO dial. */
 export const GHOSTS = '.dial[data-dial="sweep"], .dial[data-dial$=":lfoDepth"]';
 
+/** The value of a dial stands on its range. */
+const valueOf = (dial: Element | null): number => dial?.querySelector("input")?.valueAsNumber ?? NaN;
+
 /** One frame of the ghost pointers: a dial's ghost is set only when its place or opacity changes. */
 function moveGhosts(engine: Engine, dials: HTMLElement[], key: WeakMap<HTMLElement, string>, live: boolean, beats: number): void {
   const beatSec = 60 / engine.bpm;
@@ -110,11 +113,11 @@ function moveGhosts(engine: Engine, dials: HTMLElement[], key: WeakMap<HTMLEleme
     if (live && d.dataset.dial === "sweep") {
       if (filter === null) filter = punchSweep(engine.punchState().find((p) => p.pad === "filter"), engine.audioNow(), beatSec, FILTER_SWEEP_BEATS);
       on = filter > 0;
-      mv = sweepGhost(Number(d.getAttribute("aria-valuenow")), filter);
+      mv = sweepGhost(valueOf(d), filter);
     } else if (live) {
       const inst = d.dataset.dial!.split(":")[0];
-      const depth = Number(d.getAttribute("aria-valuenow"));
-      const rate = Number(document.querySelector(`.dial[data-dial="${inst}:lfoRate"]`)?.getAttribute("aria-valuenow") ?? NaN);
+      const depth = valueOf(d);
+      const rate = valueOf(document.querySelector(`.dial[data-dial="${inst}:lfoRate"]`));
       on = depth > 0 && Number.isFinite(rate);
       mv = on ? lfoPull(beats, rate, depth) : 0;
     }

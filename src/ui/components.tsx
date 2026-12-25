@@ -2,50 +2,65 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
-import { chipPage, dragValue, faderDrag, fraction } from "./logic.ts";
+import { chipPage, dragValue, fraction } from "./logic.ts";
 
 type PE = PointerEvent & { currentTarget: HTMLElement };
 
+/** What a part of the library tells the app (`partchange`), and the ref of the part. */
+function usePart<T>(fn: (detail: T) => void) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const now = useRef(fn);
+  now.current = fn;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const heard = (e: Event): void => {
+      if (e.target === el) now.current((e as CustomEvent<T>).detail); // not a part in it: the event rises
+    };
+    el.addEventListener("partchange", heard);
+    return () => el.removeEventListener("partchange", heard);
+  }, []);
+  return ref;
+}
+
 /**
- * Vertical drag from anywhere on an element: up raises, down lowers. Returns the pointer handlers.
- * The value is read at the start of each drag, so the control stays in sync with outside changes.
+ * GRV-2c (item 154): dial, tempo and fader are the `dial` of the toolkit's behaviour library (src/lib/instruments/dial.js, a
+ * copy with a lock). Up raises, down lowers, from anywhere on it and from the value that it has, also outside it. The
+ * library hears the fingers and the keys and tells the app, the app draws (`data-controlled`), and the feel is that of
+ * grv: the first px counts and a tap changes nothing (`data-plain`), a second finger takes it (`data-last`).
  */
-export function useVerticalDrag(
-  value: number,
-  min: number,
-  max: number,
-  onChange: (v: number) => void,
-  step = 0,
-  span?: number,
-): {
-  onPointerDown: (e: PE) => void;
-  onPointerMove: (e: PE) => void;
-  onPointerUp: (e: PE) => void;
-  onPointerCancel: (e: PE) => void;
-} {
-  const drag = useRef<{ id: number; y: number; start: number; last: number } | null>(null);
-  return {
-    onPointerDown(e) {
-      e.currentTarget.setPointerCapture(e.pointerId);
-      drag.current = { id: e.pointerId, y: e.clientY, start: value, last: value };
-    },
-    onPointerMove(e) {
-      const d = drag.current;
-      if (!d || d.id !== e.pointerId) return;
-      const v = dragValue(d.start, e.clientY - d.y, min, max, step, span);
-      if (v !== d.last) {
-        d.last = v;
-        onChange(v);
-      }
-    },
-    // T3 (spec 9.6): only this dial's own finger ends its drag.
-    onPointerUp(e) {
-      if (drag.current?.id === e.pointerId) drag.current = null;
-    },
-    onPointerCancel(e) {
-      if (drag.current?.id === e.pointerId) drag.current = null;
-    },
-  };
+export function useDial(onChange: (v: number) => void, way?: string) {
+  const ref = usePart<{ value: number }>((d) => onChange(d.value));
+  return { ref, "data-part": "dial", "data-controlled": "", "data-plain": "", "data-last": "", "data-way": way };
+}
+
+/**
+ * The last child of such a control: what the finger is on, over all of it, and the range that has the value for the keys and
+ * for a screen reader. No eye sees them. What the control shows of its name and value is hidden from a screen reader.
+ */
+export function DialRange({ label, value, min, max, step = 0, text, about, onChange }: { label: string; value: number; min: number; max: number; step?: number; text?: string; about?: string; onChange: (v: number) => void }) {
+  return (
+    <div class="surface" data-el="surface">
+      <input
+        type="range"
+        class="axis"
+        data-el="input"
+        min={min}
+        max={max}
+        step={step || "any"}
+        value={value}
+        aria-label={label}
+        aria-orientation="vertical"
+        aria-valuetext={text}
+        aria-description={about}
+        onInput={(e) => onChange(Number(e.currentTarget.value))}
+        onKeyDown={(e) => {
+          e.currentTarget.closest("[data-part]")!.setAttribute("data-focus", ""); // a ring after a key, none after a finger
+          if (e.key === "Delete" || e.key === "Backspace") e.preventDefault(); // the library sets the standard value, and grv has none
+        }}
+      />
+    </div>
+  );
 }
 
 /**
@@ -158,25 +173,13 @@ export interface DialProps {
  * spec 8.12 says (DialFace): a flat cap with a pointer, the value and the name under it.
  */
 export function Dial({ label, value, min, max, step = 0, display, onChange, id, name, dim }: DialProps) {
-  const drag = useVerticalDrag(value, min, max, onChange, step);
-  const keys = useSliderKeys(value, min, max, onChange, step);
+  const part = useDial(onChange);
   const f = fraction(value, min, max);
   const text = display ?? String(Math.round(f * 100));
   return (
-    <div
-      class={dim ? "dial dim" : "dial"}
-      role="slider"
-      aria-label={label}
-      aria-description={dim ? "Not heard now" : undefined}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={value}
-      aria-valuetext={text}
-      data-dial={id ?? label.toLowerCase()}
-      {...drag}
-      {...keys}
-    >
+    <div {...part} class={dim ? "dial dim" : "dial"} data-dial={id ?? label.toLowerCase()}>
       <DialFace f={f} text={text} label={name ?? label} />
+      <DialRange {...{ label, value, min, max, step, text, onChange }} about={dim ? "Not heard now" : undefined} />
     </div>
   );
 }
@@ -206,8 +209,10 @@ export function DialFace({ f, text, label }: { f: number; text: string; label: C
         {/* T3 (spec 9.5): where a punch pad or the filter LFO moves this dial now; shown by the motion loop only. */}
         <i class="ghost" aria-hidden="true" />
       </div>
-      <div class="val">{text}</div>
-      <label>{label}</label>
+      <div class="val" aria-hidden="true">
+        {text}
+      </div>
+      <label aria-hidden="true">{label}</label>
     </>
   );
 }
@@ -237,27 +242,17 @@ const PAD_FINGERS = [0, 1, 2, 3, 4];
  * counts). New are the keys and a name and a value for a screen reader: each axis is a native range that no eye sees.
  */
 export function XYPad({ x, y, onChange, xLabel, yLabel, readout, id }: XYPadProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
   const held = useRef<number | null>(null);
-  const change = useRef(onChange);
-  change.current = onChange;
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const heard = (e: Event): void => {
-      const { phase, finger, at, by } = (e as CustomEvent<{ phase: string; finger: number; at: { x: number; y: number }; by: string }>).detail;
-      const key = by === "key";
-      if (phase === "up") {
-        if (held.current === finger && !key) held.current = null;
-        return;
-      }
-      if (key && held.current !== null) return; // the finger has the pad
-      if (phase === "down" && !key) held.current = finger;
-      if (key || held.current === finger) change.current(at.x, at.y);
-    };
-    el.addEventListener("partchange", heard);
-    return () => el.removeEventListener("partchange", heard);
-  }, []);
+  const ref = usePart<{ phase: string; finger: number; at: { x: number; y: number }; by: string }>(({ phase, finger, at, by }) => {
+    const key = by === "key";
+    if (phase === "up") {
+      if (held.current === finger && !key) held.current = null;
+      return;
+    }
+    if (key && held.current !== null) return; // the finger has the pad
+    if (phase === "down" && !key) held.current = finger;
+    if (key || held.current === finger) onChange(at.x, at.y);
+  });
   // L1b: the grid is 13 px (about 26 at 2x, as the v6 reference).
   const pitch = 13;
   const axis = (a: "x" | "y", label: string, value: number, set: (v: number) => void) => (
@@ -372,39 +367,14 @@ export function SendBar({ label, value, onChange, id }: SendBarProps) {
  * The value sits at the top, the name at the bottom.
  */
 export function Fader({ label, name, value, meter, color, onChange, id }: { label: string; name?: ComponentChildren; value: number; meter: string; color: string; onChange: (v: number) => void; id: string }) {
-  const drag = useRef<{ pointer: number; y0: number; v0: number } | null>(null);
-  const keys = useSliderKeys(value, 0, 1, onChange, 0.01);
-  const lift = (e: PE): void => {
-    if (drag.current?.pointer === e.pointerId) drag.current = null; // as the send
-  };
+  const part = useDial(onChange, "surface");
   return (
     <div class="fader">
       <b class="fval">{Math.round(value * 100)}</b>
-      <div
-        class="ftrack"
-        role="slider"
-        aria-label={label}
-        aria-orientation="vertical"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(value * 100)}
-        data-fader={id}
-        onPointerDown={(e: PE) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { pointer: e.pointerId, y0: e.clientY, v0: value };
-        }}
-        onPointerMove={(e: PE) => {
-          const d = drag.current;
-          if (!d || d.pointer !== e.pointerId) return;
-          const v = faderDrag(d.v0, d.y0, e.clientY, e.currentTarget.getBoundingClientRect().height);
-          if (v !== value) onChange(v);
-        }}
-        onPointerUp={lift}
-        onPointerCancel={lift}
-        {...keys}
-      >
+      <div {...part} class="ftrack" data-fader={id}>
         <div class="ffill" style={{ height: `${value * 100}%`, background: color }} />
         <div class="fmeter" data-meter={meter} />
+        <DialRange {...{ label, value, onChange }} min={0} max={1} step={0.01} text={String(Math.round(value * 100))} />
       </div>
       <span class="fname">{name ?? label}</span>
     </div>

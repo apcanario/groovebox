@@ -961,6 +961,37 @@
     focus: [data-tab=bass]
 - wait 0.1 s
 
+## dial: the dials in the rows of the drum grid on the desk turn no step
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on [data-dial="drums:kickLevel"] at 0.5,0.5
+- to 0.5,0.2
+- finger 1 up
+    chosen: (none new) (1 gone)
+    focus: [data-more=preset]
+- finger 1 down on [data-dial="drums:kickDecay"] at 0.5,0.5
+- to 0.5,0.2
+    2.100 engine setParam(drums, kickDecay, 0.6669)
+    dials: Length=67
+    xy: kick=67 40
+- finger 1 up
+    focus: [data-dial=drums:kickDecay]
+- finger 1 down on [data-dial="drums:clapLevel"] at 0.5,0.5
+- to 0.5,0.2
+- finger 1 up
+    focus: [data-dial=drums:clapLevel]
+
 ## fader: a touch alone changes nothing, a drag moves it from where it was
 - tap [data-appmode=advanced]
     1.000 stored groovebox.mode advanced
@@ -2423,11 +2454,10 @@
     dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
     focus: [data-tab=mix]
 - focus [data-dial]
-    focus: [data-dial=sweep]
+    focus: [data-dial=sweep] (ring)
 - key ArrowUp
     1.800 engine setMix(sweep, 0.02)
     dials: Filter=HP 2
-    focus: [data-dial=sweep] (ring)
 - key ArrowUp
     1.850 engine setMix(sweep, 0.04)
     dials: Filter=HP 4
@@ -2569,6 +2599,27 @@
     dials: Bright=78
     xy: bass=61 50
 
+## keys: Delete on a dial and on the tempo does nothing
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- focus [data-dial="drums:macro:punch"]
+    focus: [data-dial=drums:macro:punch] (ring)
+- key Delete
+- key Backspace
+- focus #bpm
+    focus: #bpm (ring)
+- key Delete
+- key ArrowUp
+    2.300 engine bpm = 126
+    bpm: 126
+    dials: Tempo, drag up or down=126
+
 ## keys: a dial that rounds what it is given
 - tap [data-appmode=advanced]
     1.000 stored groovebox.mode advanced
@@ -2583,11 +2634,10 @@
     dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
     focus: [data-tab=mix]
 - focus [data-dial="morphSpeed"]
-    focus: [data-dial=morphSpeed]
+    focus: [data-dial=morphSpeed] (ring)
 - key ArrowDown
     1.800 engine setMorph({speed:0.49})
     dials: Speed=49
-    focus: [data-dial=morphSpeed] (ring)
 - key ArrowDown
     1.850 engine setMorph({speed:0.48})
     dials: Speed=48
@@ -2624,9 +2674,8 @@
     xy: layer1=80 20
     focus: [data-tab=layer1]
 - focus [data-dial="layer1:gen:repeats"]
-    focus: [data-dial=layer1:gen:repeats]
-- key ArrowDown
     focus: [data-dial=layer1:gen:repeats] (ring)
+- key ArrowDown
 - key ArrowUp
     2.950 engine setGen(1, layer1, {repeats:0.01})
     dials: Repeats=1

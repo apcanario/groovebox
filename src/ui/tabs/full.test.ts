@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHORD_SHAPES, FIT_SLACK, MIX_SHAPES, fitKey, instShapes, layerShapes, overflowing, type Shape } from "./full.ts";
-import { DRUM_EXTRAS, KIT_KNOBS, KNOB_PAGES, MAX_CHORDS, METER_MS, VOICE_KNOBS, drumKnob, faderDrag, meterScale } from "../logic.ts";
+import { DRUM_EXTRAS, KIT_KNOBS, KNOB_PAGES, MAX_CHORDS, METER_MS, VOICE_KNOBS, drumKnob, meterScale } from "../logic.ts";
 import { DRUM_VOICES, LAYER_MODES, defaultSong, type Song } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
 import mixSrc from "./MixTab.tsx?raw";
@@ -19,17 +19,6 @@ describe("a whole panel takes pages when it overflows (T2, spec 9.1)", () => {
 });
 
 describe("the Mix panel's faders on the desk (T2, spec 9.2)", () => {
-  it("move by the drag from where they were, never to the touch point (T2 review M3)", () => {
-    // A touch that does not move changes nothing, wherever it lands.
-    expect(faderDrag(0.3, 250, 250, 300)).toBe(0.3);
-    expect(faderDrag(0.3, 110, 110, 300)).toBe(0.3);
-    // Up is louder: half the track is half the range.
-    expect(faderDrag(0.3, 250, 100, 300)).toBe(0.8);
-    expect(faderDrag(0.3, 250, 280, 300)).toBe(0.2);
-    expect(faderDrag(0.9, 250, 0, 300)).toBe(1);
-    expect(faderDrag(0.1, 250, 900, 300)).toBe(0);
-    expect(faderDrag(0.4, 250, 0, 0)).toBe(0.4);
-  });
   it("show their meters from the one motion loop, about 15 times a second, empty when held still (T2 review S2)", () => {
     expect(METER_MS).toBeGreaterThanOrEqual(50);
     expect(meterScale(-30, false)).toBe(0.5);

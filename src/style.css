@@ -939,13 +939,22 @@ dialog.shade.bare {
 /* GRV-2: what the finger is on, over the whole pad, and the two ranges that the keys and a screen reader have (no eye sees
    them; the pad shows a ring while a key has one of them). */
 .xy > .surface {
-  position: absolute;
-  inset: 0;
   z-index: 2;
-  touch-action: none;
   pointer-events: auto;
 }
-.xy > .axis {
+/* GRV-2c: a dial, a fader and the tempo have the same: the surface, and in it one range. */
+.surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.surface > .axis {
+  pointer-events: none;
+}
+[data-part="dial"][data-focus] {
+  outline: auto 1px -webkit-focus-ring-color;
+}
+.axis {
   position: absolute;
   inset: 0;
   width: 100%;
