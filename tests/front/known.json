@@ -36,7 +36,7 @@
   "cases": [
     {
       "name": "any finger: a step, a page, the mode, a sheet and its shade by the second finger|dial: the dials in the rows of the drum grid on the desk turn no step|throw: a tap after a quick stroke on a drum step of the desk|steps: two fingers paint two rows, one on and one off, while it plays|steps: the grid of the desk|keys: the drum steps|sheet: the drum sound of the desk",
-      "lines": "\"Root(On|Key)\"|(?<=^    xy: )drums=100 0 \\| |^    xy: (\\(none new\\)|drums=100 0) .*$",
+      "lines": "\"Root(On|Key)\"|(?<=^    xy: )drums=100 0 \\| |^    xy: (\\(none new\\)|drums=100 0) \\(\\d+ gone\\)$",
       "why": "GRV-5, items 024 and 018: the word of the Root switch, and the pads on the screen: the filter pad of the drums is in the drum sound sheet"
     },
     {
