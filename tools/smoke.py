@@ -355,13 +355,13 @@ def walk_shell(page, failures: list) -> None:
 
 def turn(page, selector: str) -> float:
     """Drag a dial up (or down when it sits high) and return how far its value moved."""
-    before = float(page.get_attribute(selector, "aria-valuenow"))
-    lo = float(page.get_attribute(selector, "aria-valuemin"))
-    hi = float(page.get_attribute(selector, "aria-valuemax"))
-    up = before < (lo + hi) / 2
+    # Item 154: the limits stand on the dial's range (with no step it counts from 0 to 100), the app's own value on the dial.
+    value = "(s) => Number(document.querySelector(s).dataset.value)"
+    before = page.evaluate(value, selector)
+    up = page.evaluate("(s) => { const r = document.querySelector(s + ' input'); return r.valueAsNumber < (Number(r.min) + Number(r.max)) / 2; }", selector)
     drag(page, selector, 0, -70 if up else 70)
     time.sleep(0.03)
-    return abs(float(page.get_attribute(selector, "aria-valuenow")) - before)
+    return abs(page.evaluate(value, selector) - before)
 
 
 def dials_on_screen(page, where: str, failures: list) -> list:
@@ -1310,7 +1310,7 @@ def advanced_read(page, sec: int, inst: str, t: dict) -> tuple:
             page.click(sel)
 
     def dial(dial_id: str) -> str:
-        return page.get_attribute(f'[data-dial="{dial_id}"]', "aria-valuetext")
+        return page.get_attribute(f'[data-dial="{dial_id}"] input', "aria-valuetext")
 
     kind, key = t["kind"], t.get("key")
     if kind == "swing":

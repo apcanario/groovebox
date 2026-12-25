@@ -961,6 +961,188 @@
     focus: [data-tab=bass]
 - wait 0.1 s
 
+## dial: a finger at the very edge of the tempo, of a dial and of a pad stays on it, and the button beside it hears nothing
+- finger 1 down on #bpm at 0.012,0.5
+- to 0.012,-0.3
+    1.000 engine bpm = 137
+    bpm: 137
+    dials: Tempo, drag up or down=137
+- finger 1 up
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on [data-dial="drums:macro:punch"] at 0.5,0.985
+- to 0.5,0.7
+    1.700 engine setMacro(1, drums, punch, 0.514)
+    dials: Punch=51
+    xy: kick=60 51
+- finger 1 up
+- tap [data-xy=kick] at 0.5,0.995
+    2.000 engine setParams(drums, {kickDecay:0.5,kickPunch:0.005})
+    2.000 engine releaseMacros(drums, kickPunch)
+    dials: Punch=0
+    xy: kick=50 0
+    focus: input.axis
+- tap [data-xy=kick] at 0.004,0.5
+    2.400 engine setParams(drums, {kickDecay:0.004,kickPunch:0.5})
+    2.400 engine releaseMacros(drums, kickPunch)
+    dials: Punch=50
+    xy: kick=0 50
+- tap [data-tab=bass]
+    tab: bass
+    switches: [data-toggle=bass] true "On" | button.tog.fxbtn.off false "Chorus" | button.tog.fxbtn.off false "Fuzz"
+    chosen: Long notes
+    dials: Bright=15 | Weight=100 | Punch=53 | Level=70
+    xy: bass=20 25
+    focus: [data-tab=bass]
+- tap [data-xy=bass] at 0.5,0.008
+    3.200 engine setParams(bass, {cutoff:0.5,resonance:0.992})
+    3.200 engine releaseMacros(bass, cutoff)
+    dials: Bright=62
+    xy: bass=50 99
+    focus: input.axis
+- tap [data-xy=bass] at 0.5,0.992
+    3.600 engine setParams(bass, {cutoff:0.5,resonance:0.008})
+    3.600 engine releaseMacros(bass, cutoff)
+    xy: bass=50 1
+
+## dial: another finger changes the value of a dial that is held; a move to the side leaves it, a move up goes on from the finger
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on [data-dial="drums:macro:punch"] at 0.4,0.5
+- to 0.4,0.3
+    1.400 engine setMacro(1, drums, punch, 0.48)
+    dials: Punch=48
+    xy: kick=60 48
+- tap [data-xy=kick] at 0.5,0.5 with finger 2
+    1.400 engine setParams(drums, {kickDecay:0.5,kickPunch:0.5})
+    1.400 engine releaseMacros(drums, kickPunch)
+    dials: Punch=50
+    xy: kick=50 50
+- finger 1 to [data-dial="drums:macro:punch"] at 0.45,0.3
+- finger 1 to [data-dial="drums:macro:punch"] at 0.45,0.2
+    1.700 engine setMacro(1, drums, punch, 0.52)
+    dials: Punch=52
+    xy: kick=50 52
+- finger 1 up
+
+## keys: Shift, Ctrl and Alt with a dial, a fader and the tempo
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=mix]
+    tab: mix
+    switches: #lofi false "Lo-fi" | button.tog.fxbtn.on true "Sound" | button.tog.fxbtn.on true "Leads" | button.tog.fxbtn.on true "Voicing" | button.tog.fxbtn.on true "Drop-outs" | button.tog.fxbtn.off false "Sections" (5 gone)
+    chosen: Balanced | Moving | 8 | Hold | 4 (4 gone)
+    dials: Filter=Open | Pump=75 | Saturate=5 | Tail s=6.0 | Air=35 | Drums=90 | Bass=70 | Synth=60 | Layer 1=35 | Layer 2=70 | Width=100 | Speed=50 | Depth=70 (1 gone)
+    focus: [data-tab=mix]
+- focus [data-dial="sweep"]
+    focus: [data-dial=sweep]
+- key Shift+ArrowUp
+    1.800 engine setMix(sweep, 0.02)
+    dials: Filter=HP 2
+    focus: [data-dial=sweep] (ring)
+- key Control+ArrowUp
+- key Alt+ArrowUp
+- key Control+Home
+- key Alt+End
+- key ArrowUp
+    1.800 engine setMix(sweep, 0.04)
+    dials: Filter=HP 4
+- focus [data-fader="level:drums"]
+    focus: [data-fader=level:drums] (ring)
+- key Shift+ArrowUp
+    1.800 engine setParam(drums, level, 0.91)
+    dials: Drums=91
+- key Control+ArrowUp
+- key Alt+ArrowUp
+- key Control+Home
+- key Alt+End
+- key ArrowUp
+    1.800 engine setParam(drums, level, 0.92)
+    dials: Drums=92
+- focus #bpm
+    focus: #bpm (ring)
+- key Shift+ArrowUp
+    1.800 engine bpm = 126
+    bpm: 126
+    dials: Tempo, drag up or down=126
+- key Control+ArrowUp
+- key Alt+ArrowUp
+- key Control+Home
+- key Alt+End
+- key ArrowUp
+    1.800 engine bpm = 127
+    bpm: 127
+    dials: Tempo, drag up or down=127
+
+## dial: no ring after a finger, also when the focus comes back
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- tap [data-dial="drums:macro:punch"]
+    focus: [data-dial=drums:macro:punch]
+- the page is told
+- key ArrowUp
+    1.900 engine setMacro(1, drums, punch, 0.41)
+    dials: Punch=41
+    xy: kick=60 41
+    focus: [data-dial=drums:macro:punch] (ring)
+- tap [data-dial="drums:macro:punch"]
+- document.activeElement.blur()
+    focus: nothing
+- tap [data-dial="drums:macro:punch"]
+    focus: [data-dial=drums:macro:punch] (ring)
+
+## dial: the dials in the rows of the drum grid on the desk turn no step
+- tap [data-appmode=advanced]
+    1.000 stored groovebox.mode advanced
+    screen: tablet landscape atplay adv
+    mode: advanced
+    chosen: Advanced
+    focus: [data-appmode=advanced]
+- tap [data-tab=drums]
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.rootsw.on true "RootOn" | button.tog.fxbtn.off false "Off" | button.tog.fxbtn.off false "Off" (5 gone)
+    chosen: Signature (4 gone)
+    dials: Kick=100 | Length=60 | Clap=100 | C decay=50 | Hat=100 | H decay=50 | Open=100 | O decay=50 | Perc=100 | P decay=50 | Shaker=100 | S decay=50 | Tune=Root | K drive=40 | P pitch=50 | Click=5 | Swing=0 | Bits=5 | Rate=6.9k | Mix=80 | Mix=45 | Time=1/4 | Feedback=45 | Delay=0 | Reverb=10 (1 gone)
+    xy: drums=100 0 | kick=60 40
+    focus: [data-tab=drums]
+- finger 1 down on [data-dial="drums:kickLevel"] at 0.5,0.5
+- to 0.5,0.2
+- finger 1 up
+    focus: [data-dial=drums:kickLevel]
+- finger 1 down on [data-dial="drums:kickDecay"] at 0.5,0.5
+- to 0.5,0.2
+    2.100 engine setParam(drums, kickDecay, 0.6669)
+    dials: Length=67
+    xy: kick=67 40
+- finger 1 up
+    focus: [data-dial=drums:kickDecay]
+- finger 1 down on [data-dial="drums:clapLevel"] at 0.5,0.5
+- to 0.5,0.2
+- finger 1 up
+    focus: [data-dial=drums:clapLevel]
+
 ## fader: a touch alone changes nothing, a drag moves it from where it was
 - tap [data-appmode=advanced]
     1.000 stored groovebox.mode advanced
@@ -2568,6 +2750,28 @@
     2.300 engine releaseMacros(bass, cutoff)
     dials: Bright=78
     xy: bass=61 50
+
+## keys: Delete on a dial and on the tempo does nothing
+- tap [data-tab=drums]
+    screen: phone
+    tab: drums
+    switches: [data-toggle=drums] true "On" | button.tog.fxbtn.off false "Crush" | button.tog.fxbtn.off false "Echo" (2 gone)
+    chosen: Signature (0 gone)
+    dials: Punch=40 | Hats=100 | Swing=0 | Level=90 (0 gone)
+    xy: kick=60 40
+    focus: [data-tab=drums]
+- focus [data-dial="drums:macro:punch"]
+    focus: [data-dial=drums:macro:punch]
+- key Delete
+    focus: [data-dial=drums:macro:punch] (ring)
+- key Backspace
+- focus #bpm
+    focus: #bpm (ring)
+- key Delete
+- key ArrowUp
+    2.300 engine bpm = 126
+    bpm: 126
+    dials: Tempo, drag up or down=126
 
 ## keys: a dial that rounds what it is given
 - tap [data-appmode=advanced]

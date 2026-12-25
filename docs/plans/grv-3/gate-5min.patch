@@ -1,0 +1,501 @@
+diff --git a/.agent/gate.toml b/.agent/gate.toml
+index 50975c5..f39ab4c 100644
+--- a/.agent/gate.toml
++++ b/.agent/gate.toml
+@@ -50,10 +50,10 @@ build = "npx vite build"
+ command = "sh -c 'python3 tools/smoke_group.py dist \"$GROOVEBOX_SMOKE_PART\"'"
+ parts_env = "GROOVEBOX_SMOKE_PART"
+ # The first four are the row steps. tools/test_smoke_parts.py: each part of tools/smoke.py is in exactly one step.
+-# front is the front end proof (tests/front/), item 150: no part of the smoke, a step of its own beside them.
+-parts = ["pages", "play", "sound", "low", "levels", "lab", "front",
++# front is the front end proof (tests/front/), item 150: no part of the smoke, two steps of their own beside them.
++parts = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "levels", "lab", "front-looks", "front-hands",
+   "clicks", "kick-sweep", "drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6", "morph-long", "cost"]
+-default = ["play"]
++default = ["play-1", "play-2"]
+ default_for = ["src/**"]
+ timeout_minutes = 45
+ 
+@@ -70,57 +70,57 @@ timeout_minutes = 45
+ "src/music/melodyAudit.ts" = []
+ "src/music/melodyMeasure.ts" = []
+ # what everything is built from
+-"package.json" = ["pages", "play", "sound", "low", "front"]
+-"package-lock.json" = ["pages", "play", "sound", "low", "front"]
+-"vite.config.ts" = ["pages", "play", "sound", "low", "front"]
+-"tsconfig.json" = ["pages", "play", "sound", "low", "front"]
+-"index.html" = ["pages", "play", "sound", "low", "front"]
++"package.json" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
++"package-lock.json" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
++"vite.config.ts" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
++"tsconfig.json" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
++"index.html" = ["pages-1", "pages-2", "play-1", "play-2", "sound", "low", "front-looks", "front-hands"]
+ # screens: each file by name, because a file that two lines match runs the steps of both. The front end proof looks at all of them
+-"src/ui/**" = ["front"]
+-"src/lib/**" = ["front"]
+-"tests/front/**" = ["front"]
+-"src/ui/awake.ts" = ["play"]
+-"src/engines/file-out.js" = ["play", "front"]
+-"src/ui/tap.ts" = ["play"]
+-"src/ui/App.tsx" = ["pages"]
+-"src/ui/background.ts" = ["pages"]
+-"src/ui/components.tsx" = ["pages"]
+-"src/ui/desk.ts" = ["pages"]
++"src/ui/**" = ["front-looks", "front-hands"]
++"src/lib/**" = ["front-looks", "front-hands"]
++"tests/front/**" = ["front-looks", "front-hands"]
++"src/ui/awake.ts" = ["play-1", "play-2"]
++"src/engines/file-out.js" = ["play-1", "play-2", "front-looks", "front-hands"]
++"src/ui/tap.ts" = ["play-1", "play-2"]
++"src/ui/App.tsx" = ["pages-1", "pages-2"]
++"src/ui/background.ts" = ["pages-1", "pages-2"]
++"src/ui/components.tsx" = ["pages-1", "pages-2"]
++"src/ui/desk.ts" = ["pages-1", "pages-2"]
+ "src/ui/drop.tsx" = ["sound"]
+-"src/ui/fit.ts" = ["pages"]
+-"src/ui/harmony.tsx" = ["play"]
+-"src/ui/harmonyPad.ts" = ["play"]
+-"src/ui/icon-paths.ts" = ["pages"]
+-"src/ui/icons.tsx" = ["pages"]
+-"src/ui/keepAwake.ts" = ["pages"]
+-"src/ui/lanes.tsx" = ["pages"]
+-"src/ui/logic.ts" = ["pages"]
+-"src/ui/mode.ts" = ["pages"]
+-"src/ui/morph.tsx" = ["play"]
+-"src/ui/motion.ts" = ["pages"]
+-"src/ui/picker.ts" = ["play"]
++"src/ui/fit.ts" = ["pages-1", "pages-2"]
++"src/ui/harmony.tsx" = ["play-1", "play-2"]
++"src/ui/harmonyPad.ts" = ["play-1", "play-2"]
++"src/ui/icon-paths.ts" = ["pages-1", "pages-2"]
++"src/ui/icons.tsx" = ["pages-1", "pages-2"]
++"src/ui/keepAwake.ts" = ["pages-1", "pages-2"]
++"src/ui/lanes.tsx" = ["pages-1", "pages-2"]
++"src/ui/logic.ts" = ["pages-1", "pages-2"]
++"src/ui/mode.ts" = ["pages-1", "pages-2"]
++"src/ui/morph.tsx" = ["play-1", "play-2"]
++"src/ui/motion.ts" = ["pages-1", "pages-2"]
++"src/ui/picker.ts" = ["play-1", "play-2"]
+ "src/ui/punch.tsx" = ["sound"]
+-"src/ui/sheets.tsx" = ["play"]
+-"src/ui/size.ts" = ["pages"]
+-"src/ui/tabs/ChordsTab.tsx" = ["pages"]
+-"src/ui/tabs/DeskPads.tsx" = ["pages"]
+-"src/ui/tabs/InstrumentTab.tsx" = ["pages"]
+-"src/ui/tabs/LayerTab.tsx" = ["pages"]
+-"src/ui/tabs/MixTab.tsx" = ["pages"]
+-"src/ui/tabs/PlayTab.tsx" = ["pages"]
+-"src/ui/tabs/SimpleChords.tsx" = ["pages"]
+-"src/ui/tabs/SimpleTab.tsx" = ["pages"]
+-"src/ui/tabs/full.ts" = ["pages"]
++"src/ui/sheets.tsx" = ["play-1", "play-2"]
++"src/ui/size.ts" = ["pages-1", "pages-2"]
++"src/ui/tabs/ChordsTab.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/DeskPads.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/InstrumentTab.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/LayerTab.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/MixTab.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/PlayTab.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/SimpleChords.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/SimpleTab.tsx" = ["pages-1", "pages-2"]
++"src/ui/tabs/full.ts" = ["pages-1", "pages-2"]
+ "src/ui/tabs/fx.tsx" = ["sound"]
+ "src/ui/tabs/kick.tsx" = ["low"]
+-"src/ui/tabs/lead.tsx" = ["pages"]
+-"src/ui/takeOut.ts" = ["pages"]
+-"src/ui/theme.tsx" = ["pages"]
+-"src/ui/vibes.tsx" = ["play"]
+-"src/style.css" = ["pages", "front"]
+-"src/tokens.css" = ["pages", "front"]
+-"src/assets/**" = ["pages", "front"]
+-"src/main.tsx" = ["play", "front"]
++"src/ui/tabs/lead.tsx" = ["pages-1", "pages-2"]
++"src/ui/takeOut.ts" = ["pages-1", "pages-2"]
++"src/ui/theme.tsx" = ["pages-1", "pages-2"]
++"src/ui/vibes.tsx" = ["play-1", "play-2"]
++"src/style.css" = ["pages-1", "pages-2", "front-looks", "front-hands"]
++"src/tokens.css" = ["pages-1", "pages-2", "front-looks", "front-hands"]
++"src/assets/**" = ["pages-1", "pages-2", "front-looks", "front-hands"]
++"src/main.tsx" = ["play-1", "play-2", "front-looks", "front-hands"]
+ # sound
+ "src/engine/audio.ts" = ["sound"]
+ "src/engine/fx.ts" = ["sound"]
+@@ -137,38 +137,41 @@ timeout_minutes = 45
+ "src/engine/kick.ts" = ["low"]
+ "src/music/kick.ts" = ["low"]
+ # leads: every vibe plays them (play); their level is `levels` (quarantined, see below), version 4 is `lab` (at night)
+-"src/music/lead.ts" = ["play", "levels"]
+-"src/music/leadDrift.ts" = ["play", "levels"]
+-"src/music/leadHook.ts" = ["play", "levels"]
+-"src/music/leadKit.ts" = ["play", "levels"]
+-"src/music/leadMotif.ts" = ["play"]
+-"src/music/leadMotifLock.ts" = ["play"]
+-"src/music/leadPhrase.ts" = ["play", "levels"]
+-"src/music/leadPlanned.ts" = ["play", "levels"]
+-"src/music/leadRoll.ts" = ["play", "levels"]
+-"src/music/leadStyles.ts" = ["play", "levels"]
++"src/music/lead.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadDrift.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadHook.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadKit.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadMotif.ts" = ["play-1", "play-2"]
++"src/music/leadMotifLock.ts" = ["play-1", "play-2"]
++"src/music/leadPhrase.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadPlanned.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadRoll.ts" = ["play-1", "play-2", "levels"]
++"src/music/leadStyles.ts" = ["play-1", "play-2", "levels"]
+ # the smoke's own code: the step that plays it
+-"tools/smoke.py" = ["play"]
+-"tools/smoke_group.py" = ["play"]
+-"tools/mp3check.py" = ["play"]
+-"tools/morphcheck.py" = ["play"]
+-"tools/shots.py" = ["pages"]
++"tools/smoke.py" = ["play-1", "play-2"]
++"tools/smoke_group.py" = ["play-1", "play-2"]
++"tools/mp3check.py" = ["play-1", "play-2"]
++"tools/morphcheck.py" = ["play-1", "play-2"]
++"tools/shots.py" = ["pages-1", "pages-2"]
+ "tools/dropcheck.py" = ["sound"]
+ "tools/basscheck.py" = ["low"]
+ "tools/kickcheck.py" = ["low"]
+-"requirements.txt" = ["play"]
++"requirements.txt" = ["play-1", "play-2"]
+ 
+ # The check `gate` runs the steps on several machines at the same time (toolkit gate/README.md, "More than one machine").
+ # Seconds on GitHub, read on 23 Dec 2026 from a run of every test. The job `gate` prints the new ones: "measured, for [split.seconds]".
+ # No unit.shards: `check` is ten programs one after the other, and `pages` takes longer than it.
+ [split.seconds]
+-unit = 140
+-pages = 312
+-play = 259
+-sound = 161
+-low = 79
++unit = 165
++pages-1 = 178
++pages-2 = 179
++play-1 = 136
++play-2 = 178
++sound = 164
++low = 80
+ lab = 57
+-front = 100
++front-looks = 109
++front-hands = 173
+ 
+ [quarantine]
+ # a part or test file goes here only with a dated line and two failing runs (toolkit/workflows/quarantine.md).
+diff --git a/src/ui/lookStates.test.ts b/src/ui/lookStates.test.ts
+new file mode 100644
+index 0000000..cbb68b5
+--- /dev/null
++++ b/src/ui/lookStates.test.ts
+@@ -0,0 +1,26 @@
++/** The states of the look (spec 8.12, L2), in a file of its own: it and lookStyle.test.ts each play the app for a minute or two, side by side. */
++import { expect, it, describe } from "vitest";
++import { execFileSync } from "node:child_process";
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++describe("every state with motion moving, with the Still switch and with reduce-motion (L2 Done-when; review S4)", () => {
++  // tools/lookstates.py walks the 17 states of L2 slice c three times on a fresh build of this tree (about 2 minutes),
++  // as tools/dropcheck.py's motion-off check runs in the smoke: the use tests on each, each state's sign (editing
++  // included: a section edited with its yellow outline, review E3), and nothing moving with motion off.
++  it("every state reads by fill, bar and hatch, and nothing moves with motion off", { timeout: 420_000 }, () => {
++    const out = mkdtempSync(join(tmpdir(), "lookstates-"));
++    execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
++    let text: string;
++    try {
++      text = execFileSync("python3", ["tools/lookstates.py", out], { encoding: "utf8" });
++    } catch (e) {
++      text = String((e as { stdout?: string }).stdout ?? "");
++    }
++    rmSync(out, { recursive: true, force: true });
++    const res = JSON.parse(text.slice(text.indexOf("{"))) as Record<string, string[]>;
++    for (const k of ["pressable", "chosen", "areas", "signs", "still"]) expect(res[k], k).toEqual([]);
++    expect(res.seen).toHaveLength(51);
++  });
++});
+diff --git a/src/ui/lookStyle.test.ts b/src/ui/lookStyle.test.ts
+index 2c3e46d..23bb07a 100644
+--- a/src/ui/lookStyle.test.ts
++++ b/src/ui/lookStyle.test.ts
+@@ -239,26 +239,6 @@ describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple
+   it.todo("areas end inside a tab body: two blocks of the Layer tabs 12 px or more apart (case 12, C70)");
+ });
+ 
+-describe("every state with motion moving, with the Still switch and with reduce-motion (L2 Done-when; review S4)", () => {
+-  // tools/lookstates.py walks the 17 states of L2 slice c three times on a fresh build of this tree (about 2 minutes),
+-  // as tools/dropcheck.py's motion-off check runs in the smoke: the use tests on each, each state's sign (editing
+-  // included: a section edited with its yellow outline, review E3), and nothing moving with motion off.
+-  it("every state reads by fill, bar and hatch, and nothing moves with motion off", { timeout: 420_000 }, () => {
+-    const out = mkdtempSync(join(tmpdir(), "lookstates-"));
+-    execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { stdio: "pipe" });
+-    let text: string;
+-    try {
+-      text = execFileSync("python3", ["tools/lookstates.py", out], { encoding: "utf8" });
+-    } catch (e) {
+-      text = String((e as { stdout?: string }).stdout ?? "");
+-    }
+-    rmSync(out, { recursive: true, force: true });
+-    const res = JSON.parse(text.slice(text.indexOf("{"))) as Record<string, string[]>;
+-    for (const k of ["pressable", "chosen", "areas", "signs", "still"]) expect(res[k], k).toEqual([]);
+-    expect(res.seen).toHaveLength(51);
+-  });
+-});
+-
+ describe("the shared parts (L1 slice b)", () => {
+   /** Every rule of the stylesheet: [selector, body]. */
+   const rules = (): [string, string][] => [...noComments().matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
+diff --git a/tests/front/front.mjs b/tests/front/front.mjs
+index bdadf6a..a180876 100644
+--- a/tests/front/front.mjs
++++ b/tests/front/front.mjs
+@@ -17,7 +17,7 @@ import { behaviour } from './cases.mjs';
+ import { PLANTS } from './plants.mjs';
+ 
+ const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? undefined : args.splice(i, 2)[1]; };
+-const only = opt('--only')?.split(','), screens = opt('--screens')?.split(','), shots = opt('--shots'), dist = opt('--dist'), [command = 'check', from] = args;
++const only = opt('--only')?.split(','), screens = opt('--screens')?.split(','), shots = opt('--shots'), dist = opt('--dist'), half = opt('--half'), [command = 'check', from] = args;
+ const LOOKS = join(HERE, 'record/looks.json.gz'), WORDS = join(HERE, 'record/behaviour.txt'), WORKERS = Math.max(2, availableParallelism());
+ const known = JSON.parse(readFileSync(join(HERE, 'known.json'), 'utf8')); // cases: [{ name, why }], the cases whose block is meant to be another one than that of the record's commit; { names: { old: selector }, looks: [{ states, where, what, why }] }, each a whole regular expression
+ // a rule with `only` (a regular expression) lets a text differ only inside what it matches: the rest must be equal
+@@ -109,8 +109,8 @@ const unmeant = text => text.split(/\n(?=## )/).map(c => { const r = rule(c); re
+ const pick = (text, names) => (names ? text.split(/\n(?=## )/).filter(c => names.some(n => c.startsWith(`## ${n}`))).join('\n') : text);
+ 
+ // ---- the commands ----
+-const jobs = JOBS.filter(j => wanted(j.name) && (!screens || screens.includes(j.screen))), t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000);
+-const cases = text => text.split(/^## /m).length - 1, said = async (url, skip) => behaviour(b, url, WORKERS, known.names, only, skip);
++if (half && (command !== 'check' || !['looks', 'hands'].includes(half))) throw new Error('--half looks or --half hands, of the check'); const jobs = JOBS.filter(j => half !== 'hands' && wanted(j.name) && (!screens || screens.includes(j.screen))), t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000);
++const cases = text => text.split(/^## /m).length - 1, said = async (url, skip) => half === 'looks' ? '' : behaviour(b, url, WORKERS, known.names, only, skip);
+ const site = async (what, plant) => serve(dist && !plant && what === undefined ? dist : await build(what, plant));
+ const b = await browser();
+ let bad = 0;
+@@ -167,7 +167,7 @@ try {
+     if (p.length) { const o2 = o ?? await site(`git:${app}`), old = await looks(o2.url, p, b, false, shots && join(shots, 'record'), {}); if (!o) o2.close();
+       const far = j => old[j.id].px.reduce((m, v, i) => Math.max(m, Math.abs(v - got[j.id].px[i])), 0), q = p.filter(j => old[j.id].picture !== got[j.id].picture && (old[j.id].px.length !== got[j.id].px.length || far(j) > NEAR) && !RULES.some(r => r(j.id, '-', 'picture'))); if (q.length) fail(`${q.length} pictures: ${q.slice(0, 12).map(j => j.id).join(', ')}`); }
+     // On another Chromium the measure is the app of the record's commit, which does not have the changes that are meant (known.json, cases): those blocks are left out there, and not played on it: a new case can stop on the old app
+-    const w = same ? pick(readFileSync(WORDS, 'utf8'), only) : unmeant(await said(o.url, name => { const r = rule(`## ${name}`); return !!r && !r.lines; })), now0 = await said(s.url), now = same ? now0 : unmeant(now0); s.close(); o?.close();
++    const w = same ? (half === 'looks' ? '' : pick(readFileSync(WORDS, 'utf8'), only)) : unmeant(await said(o.url, name => { const r = rule(`## ${name}`); return !!r && !r.lines; })), now0 = await said(s.url), now = same ? now0 : unmeant(now0); s.close(); o?.close();
+     if (w.trim() !== now.trim()) fail(`behaviour\n${lines(w, now).join('\n')}`);
+     if (!jobs.length && !cases(now)) fail('nothing was compared: no state and no case has this name');
+     console.log(`${bad ? 'DIFFERENT' : 'EQUAL'}: ${jobs.length} states (${t} s), ${drawn.length} pictures${p.length ? `, ${p.length} of them drawn again from ${app.slice(0, 7)}` : same ? ' as in the record' : ''}, ${cases(now)} cases of behaviour; ${secs()} s; Chromium ${b.version()}`);
+diff --git a/tools/shots.py b/tools/shots.py
+index b7b7927..cbdc355 100644
+--- a/tools/shots.py
++++ b/tools/shots.py
+@@ -1885,7 +1885,7 @@ def beside(page, failures: list, where: str, pad_for) -> None:
+         failures.append(f"{where}: the pads left the screen while the panel was used")
+ 
+ 
+-def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | None = None) -> int:
++def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | None = None, half: int | None = None) -> int:
+     """T1: the tablet sizes (1280 x 800, 1024 x 768 and 880 x 620 landscape, the desk; 800 x 1280, 768 x 1024 and 600 x 960
+     portrait, the dock), in both modes, with every panel of the rail (each layer in each mode) and every page, a pad (or,
+     on Simple portrait, an instrument's lane) waiting for the next bar and a section queued. Each screen gets the frame walk's
+@@ -1897,6 +1897,8 @@ def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | No
+     The smoke's parts desk and dock run it without screenshots, each on the sizes of one layout (`layout_only`), after
+     walk_frame at 412 x 915, which gives the phone's panels to compare with. Leaves the phone at 390 x 844 in Simple, on the Play tab."""
+     tablets = [t for t in TABLET_SIZES if layout_only in (None, t[1])]
++    if half:      # the smoke: the first size (whole panels) in one part, the other two in another
++        tablets = tablets[:1] if half == 1 else tablets[1:]
+     w = Walk(page, failures, out_dir)
+     sec = page.evaluate(f"{E}.position().section")
+     modes = {lid: page.evaluate(f"{E}.getSong().sections[{sec}].{lid}.mode") for lid in ["layer1", "layer2"]}
+diff --git a/tools/smoke.py b/tools/smoke.py
+index 57b71a1..5e155f8 100644
+--- a/tools/smoke.py
++++ b/tools/smoke.py
+@@ -2291,7 +2291,7 @@ def load_vibe_and_check(page, failures: list, v: dict, how: str) -> bool:
+     return True
+ 
+ 
+-def walk_p3(page, failures: list) -> None:
++def walk_p3(page, failures: list, half: int) -> None:
+     """P3: every vibe loads from the picker mid-jam, lands on the bar line as a new song, and plays every instrument
+     audibly in its groove section; the arrows step to the next vibe from the next bar. F7: Signature loads from the bag
+     and every one of its sections sounds (walk_signature_bag)."""
+@@ -2308,7 +2308,8 @@ def walk_p3(page, failures: list) -> None:
+     vibes = page.evaluate("window.__vibes")
+     timed = 0
+     fx_rates = 0
+-    for v in vibes:
++    mine = vibes[:13] if half == 1 else vibes[13:]
++    for v in mine:
+         page.click("#new-jam")
+         wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
+         page.evaluate(CUTOFF_TRACE, "synth")
+@@ -2354,8 +2355,10 @@ def walk_p3(page, failures: list) -> None:
+         failures.append(f"the synth cutoff was checked across only {timed} vibe landings, expected at least 3")
+     print(f"vibe landings: synth cutoff old before the bar line, new after it, on {timed} landings; synced effect rates at the vibe's tempo checked: {fx_rates}")
+     after = page.evaluate("window.__keeper.list().then(l => l.length)")
+-    if after != before + len(vibes):
+-        failures.append(f"each vibe should be a new song kept in Songs: {before} songs before, {after} after {len(vibes)} vibes")
++    if after != before + len(mine):
++        failures.append(f"each vibe should be a new song kept in Songs: {before} songs before, {after} after {len(mine)} vibes")
++    if half == 1:
++        return
+     # The arrows: the next vibe from the next bar line; the middle opens the picker.
+     wait_for(page, f"{E}.position().step >= 2 && {E}.position().step <= 8", 6.0)
+     page.click("#vibe-next")
+@@ -4466,28 +4469,36 @@ def part_text(browser, page, failures: list, shot) -> None:
+     walk_text_room(page, failures)
+ 
+ 
+-def tablet_half(page, failures: list, layout: str) -> None:
++def tablet_half(page, failures: list, layout: str, half: int) -> None:
+     """T1: the tablet sizes of one layout (the desk in landscape, the dock in portrait) in both modes, every panel and page,
+     each with the frame checks and its layout's own, and a pad and a panel's dial used without changing screen. T2 compares
+     a whole panel with the phone's pages, so the frame walk at 412 x 915 comes first, in this browser."""
+     start_groove(page, failures)
+     n = walk_frame(page, failures, None, SIZES[1:])
+     print(f"frame walk: {n} screens at {SIZES[1][0]} x {SIZES[1][1]}, both modes")
+-    n = walk_tablet(page, failures, None, layout)
+-    print(f"tablet walk: {n} screens, {layout}, both modes")
++    n = walk_tablet(page, failures, None, layout, half)
++    print(f"tablet walk: {n} screens, {layout}, half {half}, both modes")
+     # F5 slice c (spec 10.4): every harmony pad the walks opened has its wide lanes at least 48 px.
+     failures += harmony_failures(HARMONY_SIZES)
+     still_playing(page, failures, "tablet")
+ 
+ 
+ def part_desk(browser, page, failures: list, shot) -> None:
+-    tablet_half(page, failures, "landscape")
++    tablet_half(page, failures, "landscape", 1)
+     # F6 slice c (spec 10.6): at the Y700 viewport every performing control 10 mm and inside its thumb's reach.
+     walk_perform_mm(page, failures)
+ 
+ 
++def part_desk_2(browser, page, failures: list, shot) -> None:
++    tablet_half(page, failures, "landscape", 2)
++
++
+ def part_dock(browser, page, failures: list, shot) -> None:
+-    tablet_half(page, failures, "portrait")
++    tablet_half(page, failures, "portrait", 1)
++
++
++def part_dock_2(browser, page, failures: list, shot) -> None:
++    tablet_half(page, failures, "portrait", 2)
+ 
+ 
+ def part_hands(browser, page, failures: list, shot) -> None:
+@@ -4525,7 +4536,11 @@ def part_lab(browser, page, failures: list, shot) -> None:
+ 
+ def part_vibes(browser, page, failures: list, shot) -> None:
+     # P3's vibes (25 since F7) from the picker and P4's Simple Chords.
+-    walk_p3(page, failures)
++    walk_p3(page, failures, 1)
++
++
++def part_vibes_2(browser, page, failures: list, shot) -> None:
++    walk_p3(page, failures, 2)
+     walk_p4(page, failures)
+     # S2 review S3: one drawn take, the switch off, through the real engine.
+     walk_drawn_take(page, failures)
+@@ -4782,11 +4797,14 @@ PARTS = [
+     ("screens", part_screens, None),
+     ("text", part_text, None),
+     ("desk", part_desk, None),
++    ("desk-2", part_desk_2, None),
+     ("dock", part_dock, None),
++    ("dock-2", part_dock_2, None),
+     ("hands", part_hands, None),
+     ("harmony", part_harmony, None),
+     ("lab", part_lab, None),
+     ("vibes", part_vibes, setup_vibes),
++    ("vibes-2", part_vibes_2, setup_vibes),
+     ("additions", part_additions, None),
+     ("effects", part_effects, None),
+     ("clicks", part_clicks, None),
+diff --git a/tools/smoke_group.py b/tools/smoke_group.py
+index 38fd9b0..876b85d 100644
+--- a/tools/smoke_group.py
++++ b/tools/smoke_group.py
+@@ -18,16 +18,18 @@ import time
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ GROUPS = {
+     # screens and controls: every tab, panel and page, each control turned
+-    "pages": [["controls", "layers", "text"], ["desk"], ["dock", "screens"]],
++    "pages-1": [["desk", "screens"], ["dock"], ["controls"]],
++    "pages-2": [["desk-2"], ["dock-2"], ["layers", "text"]],
+     # playing: switching, songs, every vibe, Morph, the harmony pad
+-    "play": [["vibes"], ["core", "songs", "harmony"], ["morph"]],
++    "play-1": [["vibes"], ["core", "songs"], ["harmony"]],
++    "play-2": [["vibes-2"], ["morph"]],
+     # sound chains: effects, additions, the Drop, and the punch pads that sit on them
+     "sound": [["effects"], ["additions", "hands"], ["drop"]],
+     # the low end, alone on the machine
+     "low": [["kick", "bass"]],
+ }
+ # steps that are no part of tools/smoke.py: a program of its own, on the build
+-PROGRAMS = {"front": ["node", "tests/front/front.mjs", "--dist"]}  # the front end proof (tests/front/README.md)
++PROGRAMS = {f"front-{h}": ["node", "tests/front/front.mjs", "--half", h, "--dist"] for h in ("looks", "hands")}  # the front end proof (tests/front/README.md)
+ PORT = 4180
+ 
+ 
+diff --git a/tools/test_smoke_parts.py b/tools/test_smoke_parts.py
+index f9b4c39..28b9581 100644
+--- a/tools/test_smoke_parts.py
++++ b/tools/test_smoke_parts.py
+@@ -62,7 +62,7 @@ class PartFingerprints(unittest.TestCase):
+                 fh.write(text)
+ 
+     def test_parts_named(self):
+-        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "text", "desk", "dock", "hands", "harmony", "lab", "vibes",
++        self.assertEqual(self.names, ["core", "levels", "controls", "layers", "songs", "screens", "text", "desk", "desk-2", "dock", "dock-2", "hands", "harmony", "lab", "vibes", "vibes-2",
+                                       "additions", "effects", "clicks", "drop"] + DROPS + ["kick", "kick-sweep", "bass", "morph", "morph-long", "cost"])
+ 
+     def test_every_check_in_a_part(self):
+@@ -85,7 +85,7 @@ class PartFingerprints(unittest.TestCase):
+     def test_ui_only_change_leaves_drop_and_morph_green(self):
+         gone = self.changed(os.path.join("src", "ui", "tabs", "ChordsTab.tsx"))
+         self.assertIn("core", gone)
+-        self.assertIn("vibes", gone)
++        self.assertIn("vibes-2", gone)
+         for n in DROPS + ["morph", "additions", "cost"]:
+             self.assertNotIn(n, gone)
+ 
+@@ -253,9 +253,10 @@ class GateSteps(unittest.TestCase):
+         self.assertEqual(set(self.group.GROUPS) - set(self.cfg["smoke"]["parts"]), set())
+ 
+     def test_one_file_starts_one_row_step(self):
+-        rows = set(self.group.GROUPS) | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
++        whole = lambda p: p[:-2] if p[-2:] in ("-1", "-2") else p  # noqa: E731  the halves of one step start together
++        rows = {whole(g) for g in self.group.GROUPS} | {"lab"}      # lab: one minute, and only a change of src/lab/ starts it
+         for f in self.files:
+-            got = [p for p in self.steps(f) if p != "front"]      # the front end proof stands beside the one step
++            got = {whole(p) for p in self.steps(f) if p not in self.group.PROGRAMS}      # the front end proof stands beside the one step
+             self.assertLessEqual(len(got), 1, f"{f} starts {got}")
+             self.assertLessEqual(set(got), rows, f"{f} starts {got}, a part of the night")
+ 
+diff --git a/vite.config.ts b/vite.config.ts
+index c717591..f741c71 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,7 +1,17 @@
+ import { defineConfig } from "vite";
+ import { configDefaults } from "vitest/config";
++import { BaseSequencer, type TestSpecification } from "vitest/node";
+ import { viteSingleFile } from "vite-plugin-singlefile";
+ 
++/** The longest files first: a fresh machine does not know their times, and one that starts last leaves the others idle. */
++const LONG = /look(States|Style)\.test|w2Links\.test/;
++class LongFirst extends BaseSequencer {
++  async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
++    const all = await super.sort(files);
++    return [...all.filter((f) => LONG.test(f.moduleId)), ...all.filter((f) => !LONG.test(f.moduleId))];
++  }
++}
++
+ // "single" mode inlines everything into one HTML file (used for quick previews).
+ export default defineConfig(({ mode }) => ({
+   base: "./",
+@@ -14,6 +24,6 @@ export default defineConfig(({ mode }) => ({
+   // one passed vitest's own 5 s (red by chance, 23 Dec 2026).
+   // docs/ is left out (GRV-1): docs/plans/grv-1/engines/ holds an engine in the toolkit's form, and its interface test runs with
+   // node's own runner under the toolkit's engines/check.mjs, not with vitest.
+-  test: { testTimeout: 30_000, css: { include: [/style\.css/, /tokens\.css/] }, exclude: [...configDefaults.exclude, "docs/**", "dist/**", ".gate/**"] },
++  test: { sequence: { sequencer: LongFirst }, testTimeout: 30_000, css: { include: [/style\.css/, /tokens\.css/] }, exclude: [...configDefaults.exclude, "docs/**", "dist/**", ".gate/**"] },
+   build: { target: "es2022", chunkSizeWarningLimit: 1200 },
+ }));

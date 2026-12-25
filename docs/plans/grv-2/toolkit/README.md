@@ -1,5 +1,7 @@
 # Options of the dial for the toolkit, from GRV-2 (24 Dec 2026)
 
+**Done.** The options are in the toolkit since 25 Dec 2026 (18bdd58), and grv takes the dial from there (item 154). This folder is history.
+
 A patch for `apcanario/toolkit`, made on ea899ad. With it the dial, the tempo and the fader of grv can go to the library and a finger feels no difference. Without it it does (`docs/plans/grv-1/map.md`, part 4), so grv keeps its own code for these three today.
 
 | File | What |

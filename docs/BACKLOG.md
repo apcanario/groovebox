@@ -121,14 +121,6 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
-### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · waits for toolkit: docs/plans/grv-2/toolkit/dial-plain.patch of this repo is on its main)
-
-As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
-
-GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
-
-The record is of main 692565b, after item 157, and known.json is empty (24 Dec 2026). The throw of a stroke is stopped for the whole shell (`noThrows` in src/ui/tap.ts), so the library's dial needs nothing for it.
-
 ## Ready
 
 ### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)
@@ -380,6 +372,7 @@ Section: Later
 - **core, lab's fallback box, a cause to try** (F5, 2 Dec 2026): the selection is made in a `useEffect` (`src/lab/LabPage.tsx` 160 to 165), after paint, and the check reads it as soon as the box is in the DOM; `useLayoutEffect` would select it in the same commit. Failed once more in F5 (8e9eb64), passed on the rerun.
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 - **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
+- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`).
 
 Section: Later
 
@@ -392,6 +385,22 @@ The same light text is in two more places, also from before L4: `.rootsw.on` (th
 ### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
 
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
+
+### 158-the-check-gate-in-under-5-minutes · The check gate in under 5 minutes (S · needs Pedro)
+
+The plan, the patch, the seconds and the proof: docs/plans/grv-3/gate-5min.md. It changes .agent/gate.toml, a guarded file.
+
+#### For Pedro
+Device: phone
+App: Claude
+Button: Open the chat of the restructure run.
+Paste: Notes: yes to the check in under 5 minutes (item 158).
+You see: The answer that the settings change goes in as a pull request.
+Minutes: 1
+
+### 159-the-bar-counter-passes-its-edge-with-larger-text · The bar counter passes its edge with larger text (S)
+
+Found on 25 Dec 2026, on main too, with the same numbers. At 1.3 times larger text the counter in the transport bar (.pill.bar in src/style.css) passes the edge of its field from bar 10 on: by up to 9.3 px at 360 and 412 px wide, 7.3 at 390, 2.4 at 375. At normal text and at 1.15 it fits. The smoke part text sees it only when it reads the header at such a bar, so it is red by chance: once in three runs that day ("24.2bar", 375x812). The repair changes what a person sees with larger text: a picture goes to Pedro first.
 
 ## Done
 
@@ -425,6 +434,16 @@ The nightly gate of 24 Dec 2026 (run 51569272371, 762b969) was red in drop-4 alo
 | Held at full and let go on the end bar line, 22 wind-downs in two browsers | found 17 of 22 | found 18 of 20 neighbours |
 
 A held wind-down is also found each time by the lines about the level, the spread and the voices. A third browser with the good sound played the same bars as the second one and is not counted. So a red night by chance is rarer and not gone. It costs about 20 s for each vibe, at night.
+
+### 154-grv-2c-dial-tempo-and-fader-on-the-library-s-dia · GRV-2c. Dial, tempo and fader on the library's dial (M · closed 2026-12-25)
+
+As it is, the library's dial changes three things under a finger (3 px of dead way, a fine drag at 72 px to the side, two taps set the standard value) and its touch area is smaller. The map says where grv's touch is better: part 7.
+
+GRV-2 (24 Dec 2026) wrote the options as a patch with tests (`data-plain`, `data-last`, `data-way="surface"`) and tried them on a copy of grv: each call of the engine in the cases of dial, fader, tempo, two and five fingers is equal. What the app must still do: docs/plans/grv-2/toolkit/README.md.
+
+The record is of main 692565b, after item 157, and known.json is empty (24 Dec 2026). The throw of a stroke is stopped for the whole shell (`noThrows` in src/ui/tap.ts), so the library's dial needs nothing for it.
+
+Done on 25 Dec 2026 with toolkit 18bdd58. The five cases that done_when names are equal; what is meant to differ stands in tests/front/known.json.
 
 ### 153-grv-2b-the-drum-steps-on-the-step-grid-the-xy-pa · GRV-2b. The drum steps on the step grid, the XY pad on the touch pad (M · closed 2026-12-24)
 

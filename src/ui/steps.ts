@@ -75,6 +75,7 @@ export function useStepGrid(engine: Engine, section: number, shown: string, at: 
       if (!stroke.edited && ![...strokes.values()].some((o) => o.section === stroke.section && o.wrote.length)) g.revertDrums(stroke.section);
     }, { signal: off.signal });
     el.addEventListener("partchange", (e) => {
+      if (e.target !== el) return; // a dial at the end of a row
       const { on, row, step, by } = (e as CustomEvent<{ on: boolean; row: number; step: number; by: string }>).detail;
       const { engine: g, section: s, at: place } = now.current;
       const stroke = by === "hand" || by === "draw" ? strokes.get(finger) : undefined;

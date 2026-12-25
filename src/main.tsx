@@ -5,6 +5,7 @@ import "./lib/choice.js";
 import "./lib/sheet.js";
 import "./lib/instruments/step-grid.js";
 import "./lib/instruments/touch-pad.js";
+import "./lib/instruments/dial.js";
 import { mount } from "./lib/core.js";
 import { BASS_PRESETS, DRUM_PRESETS, EFFECT_DEFS, Engine, MACROS, SYNTH_PRESETS, type LatencyHint } from "./engine/index.ts";
 import { STYLES, STYLE_IDS, TOP_IDS, vibeBpmRange, vibeSong, vibeStart } from "./music/styles.ts";
@@ -64,7 +65,7 @@ async function boot(): Promise<void> {
   // T1 (spec 9.1): the layout follows the screen's size live; `?size=` or `__size.force` holds one for smoke and shots.
   const sizes = startSizeWatch();
   // GRV-1: the behaviour library (src/lib/, a copy with a lock) hears the sheets: one set of listeners on the document.
-  // GRV-2: the radios, the XY pads and the drum steps too. And a tap by any finger is a click (spec 9.6).
+  // GRV-2: the radios, the XY pads, the drum steps, the dials, the faders and the tempo too. And a tap by any finger is a click (spec 9.6).
   mount(document);
   tapsByAnyFinger(document);
   render(<App engine={engine} hint={hint} keeper={keeper} sizes={sizes} />, document.querySelector<HTMLDivElement>("#app")!);
