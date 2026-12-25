@@ -2,7 +2,7 @@
 id: 020-d3-drones-groove-beat
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: spec 10.3's table says Slow pulse for Drone's Groove
 claim:
+closed: 2026-12-25
 ---
 
 # D3. Drone's Groove beat

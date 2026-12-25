@@ -175,17 +175,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
 
-### 020-d3-drones-groove-beat · D3. Drone's Groove beat (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
-- The every-instrument rule guards all 24 vibes' Grooves.
-- None is one table cell; the rule covers every vibe.
-- Override if: the pulse spoils Drone's stillness to your ear.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
 ### 021-d5-dub-technos-lead-rest · D5. Dub techno's lead rest (S · blocked by 011-l4-look-6-becomes-the-app)
 
 **D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
@@ -1129,6 +1118,17 @@ Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is sp
 - A layout that does not fit is worse than a narrower one.
 - The Y700 is not in that range.
 - Override if: you want the pad grid on a split-screen tablet.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 020-d3-drones-groove-beat · D3. Drone's Groove beat (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
+- The every-instrument rule guards all 24 vibes' Grooves.
+- None is one table cell; the rule covers every vibe.
+- Override if: the pulse spoils Drone's stillness to your ear.
 
 Section: Decisions for Pedro
 
