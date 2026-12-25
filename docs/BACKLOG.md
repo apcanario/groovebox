@@ -156,10 +156,6 @@ The line is 2.5. K2 holds the older failures, about one run in three. Smoke part
 
 `scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
 
-### 006-the-drops-first-bar-is-louder-right-after-the · The drop's first bar is louder right after the Drop walk (S)
-
-Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at full, Punch 1, Click 1) read `a bar of the drop is +2.96 dB from the section`, then `+2.83 dB`, the first bar only, when it ran straight after `walk_drop` in one browser. After the five drops of drop group 1, where it has always run, it passed in the night of 22 Dec 2026. So something that the walk leaves behind changes the next song's drop: a setting that a new song does not reset, or the check's own order. Not looked into.
-
 ### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S)
 
 `release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
@@ -394,6 +390,7 @@ Section: Later
 - **core, the record timer** (F5, 2 Dec 2026, `docs/reviews/F5.md` "Second fixer"): "record timer shows '0:02' after 3.7 s" failed once, in `core` alone at 8e9eb64 (the second of three F5-era core runs); passed in the other two and in the F5 close's full smoke. F5 touched neither the recorder nor `recordInfo`, and the check runs before every harmony walk. Not reproduced, not diagnosed. A second failure is a finding.
 - **core, lab's fallback box, a cause to try** (F5, 2 Dec 2026): the selection is made in a `useEffect` (`src/lab/LabPage.tsx` 160 to 165), after paint, and the check reads it as soon as the box is in the DOM; `useLayoutEffect` would select it in the same commit. Failed once more in F5 (8e9eb64), passed on the rerun.
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
+- **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
 
 Section: Later
 
@@ -1174,6 +1171,12 @@ Button: Run the command, after the P12 pull request is merged.
 Paste: sh guard/ruleset.sh --apply groovebox
 You see: The script says that the ruleset is set.
 Minutes: 5
+
+### 006-the-drops-first-bar-is-louder-right-after-the · The drop's first bar is louder right after the Drop walk (S · closed 2026-12-24)
+
+Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at full, Punch 1, Click 1) read `a bar of the drop is +2.96 dB from the section`, then `+2.83 dB`, the first bar only, when it ran straight after `walk_drop` in one browser. After the five drops of drop group 1, where it has always run, it passed in the night of 22 Dec 2026. So something that the walk leaves behind changes the next song's drop: a setting that a new song does not reset, or the check's own order. Not looked into.
+
+Done: docs/reviews/006-first-bar.md. The check read the bar of the impact, because its settings went to the old song. The app is right.
 
 ### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S · closed 2026-12-22)
 

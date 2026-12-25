@@ -35,7 +35,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from basscheck import App, bar_s, play, wait_for  # noqa: E402
-from dropcheck import LOUD_DB, PEAK_DBFS, judge, one_drop, peak_db  # noqa: E402
+from dropcheck import LOUD_DB, PEAK_DBFS, judge, song_landed, one_drop, peak_db  # noqa: E402
 
 E = "window.__groovebox"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -335,7 +335,7 @@ def check_peak(page) -> list:
     v = next(x for x in page.evaluate("window.__vibes") if x["id"] == "deepHouse")
     page.evaluate(f"(v) => {E}.loadAtBar(window.__vibeSong(v.id), v.start)", v)
     play(page)
-    if not wait_for(page, f"{E}.getSong().style === 'deepHouse'", 10.0):
+    if not song_landed(page, "deepHouse"):
         return ["peak: Deep house did not load"]
     page.evaluate(f"{E}.setMix('pump', 0.95)")
     page.evaluate(f"{E}.setParams('drums', {{kickPunch: 1, kickClick: 1, kickRoot: 1}})")

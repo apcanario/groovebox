@@ -4608,7 +4608,7 @@ def part_drop_1(browser, page, failures: list, shot) -> None:
     drop_vibes(page, failures, 1)
     # F2 (spec 10.5, tools/kickcheck.py): in Deep house (this group's), the master under the limit through a drop with
     # Pump at full and the loudest kick (Punch 1, Click 1, Root on). It stays after the group's drops, where it always
-    # stood: right after walk_drop it read the drop's first bar 2.8 to 3.0 dB up, twice (P12, on the board).
+    # stood: right after walk_drop it once read the drop's first bar 3 dB up; the cause was in the check (docs/reviews/006-first-bar.md).
     failures += check_peak(page)
 
 
