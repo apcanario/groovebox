@@ -95,6 +95,24 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
+### 166-high-notes-crackle · High notes crackle (M · needs Pedro)
+
+Pedro, 25 Dec 2026, with headphones: "High notes crackle" (item 012, the listen list). Repair the cause, not the volume.
+
+**Measured on 25 Dec 2026 (GRV-7), in headless Chrome, not on a phone.** All 25 vibes in the Groove section, and most of them in one or two more, each pitched instrument read at its own channel for sound over 14 kHz, where no note has a tone. Ruled out there: the limiter (its gain moves by 1 dB or less; not read on Drone), clicks at the start or the end of a note, the FM wave, the reverb and the delay. Acid house's lead has bright edges at an accent: that is the saw with its filter open. The steady hiss of many vibes is the air layer.
+
+**One cause found and repaired: Crush on a pitched instrument.** It is on in one vibe only, on Lo-fi's keys, and in any song where a hand turns it on. Holding samples adds tones that grow with the pitch: 24 dB under note 48, 10 under note 81, 5 under note 91. Now only the low part of the sound is held (`src/engine/crush.ts`): 17 to 18 dB under notes 72 and 76, 21 dB or more from note 81 up, and within 0.5 dB of before up to note 67. That is at Lo-fi's setting of the knobs. In the app, on Lo-fi's chords of five notes, the false tones from 2.4 to 10 kHz are 5 to 6 dB lower. For the ear: `docs/plans/grv-7/lofi-keys-before.mp3` and `lofi-keys-after.mp3`, 10 s each, the keys alone.
+
+**Open: is this what Pedro hears?** If he hears it in another vibe, this is not it. Then the next suspect is the phone: sound that comes too late for the buffer crackles too, and that cannot be measured here.
+
+#### For Pedro
+Device: phone, with headphones
+App: Chrome
+Button: Play docs/plans/grv-7/lofi-keys-before.mp3, then lofi-keys-after.mp3. Then open the app and play the vibe in which you heard the crackle.
+Paste: Notes: crackle. The vibe: <name>. The instrument: <synth, layer 1 or layer 2>. Does it stop with the other instruments off: <yes/no>. Before and after: <same or better> (send it in a chat on apcanario/groovebox)
+You see: The Play page with that vibe.
+Minutes: 5
+
 ## Ready
 
 ### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)
@@ -151,10 +169,6 @@ Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 ### 163-the-error-line-is-coral-on-the-body-and-color-sc · The error line is coral on the body, and color-scheme says dark (S)
 
 From item 144, where they stood beside the light words on a colour. `.err` ("recording failed", 13 px coral on the body) is 1.84 to 1. `color-scheme: dark` on `:root` is older than the light look; `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
-
-### 166-high-notes-crackle · High notes crackle (M)
-
-Pedro, 25 Dec 2026, with headphones: "High notes crackle" (item 012, the listen list). Repair the cause, not the volume.
 
 ## Inbox
 
@@ -267,6 +281,7 @@ Section: Later
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 - **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
 - **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`). **Cause found and repaired, 25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** Chrome moves a gain only while sound runs through it, so the clap's value stands between two claps, and the check's second went by the wall clock while the audio clock ran slower. The gain must land within 0.1 s of the voice's next hit now, by the audio clock. On a full machine the old check was red in 36 of 44 reads, the new one in 0 of 45; a gain made 0.9 s late is found in 16 of 17, before in 12. The readings of `songs` and `morph` stay open. **Punch's zero crossings too, the same day:** the check counted a ripple under -270 dB before the wave of a late kick as crossings. It starts at the wave now, and a second line holds the speed of the sweep: 0 false reds of 12, a weakened Punch found 24 times of 24. **Left open:** with six other browsers that played, part `clicks` saw only 5 of 8 planted stepped Gate switches; alone, 8 of 8. The likely cause, not shown: `fx_switch_at` waits by the wall clock for a switch that is timed by the audio clock.
+- **Two more under load** (GRV-7, 25 Dec 2026): with `check` and the smoke part `effects` at the same time, `effects` read Echo as still connected after its switch went off (drums, bass), and `lookStyle.test.ts` got no output from its browser ("Unexpected end of JSON input"). Alone, each passed the next time. Not diagnosed.
 
 Section: Later
 

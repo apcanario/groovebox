@@ -14,6 +14,7 @@
  * sequencer's steps on the audio clock. Ring's Follow is told each note the instrument plays. Every mapping from a
  * knob to a value lives in src/music/effects.ts. No filter here opens past 10 kHz (C1).
  */
+import { CRUSH_WORKLET } from "./crush.ts";
 import * as Tone from "tone";
 import {
   FORMANT_GAINS,
@@ -94,38 +95,7 @@ function fade(p: AudioParam, value: number, at?: number): void {
 // ---- The worklet: Crush and Shifter --------------------------------------------------------------
 
 const FX_WORKLET = `
-class GbCrush extends AudioWorkletProcessor {
-  static get parameterDescriptors() {
-    return [
-      { name: "bits", defaultValue: 8, minValue: 1, maxValue: 16, automationRate: "k-rate" },
-      { name: "rate", defaultValue: 8000, minValue: 100, maxValue: 96000, automationRate: "k-rate" },
-    ];
-  }
-  constructor() {
-    super(); this.ph = 1; this.held = [0, 0]; this.done = false;
-    // P9 review E1: the effect is freed: stop processing, so the processor can be collected.
-    this.port.onmessage = () => { this.done = true; };
-  }
-  process(inputs, outputs, p) {
-    if (this.done) return false;
-    const inp = inputs[0], out = outputs[0];
-    if (!inp || !inp.length) return true;
-    const q = Math.pow(2, p.bits[0] - 1), step = p.rate[0] / sampleRate;
-    for (let i = 0; i < out[0].length; i++) {
-      this.ph += step;
-      const take = this.ph >= 1;
-      if (take) this.ph -= Math.floor(this.ph);
-      for (let c = 0; c < out.length; c++) {
-        const src = inp[c] || inp[0];
-        if (take) this.held[c] = Math.round(src[i] * q) / q;
-        out[c][i] = this.held[c];
-      }
-    }
-    return true;
-  }
-}
-registerProcessor("gb-crush", GbCrush);
-
+${CRUSH_WORKLET}
 // Frequency shift: a Hilbert pair of allpass chains (O. Niemitalo's coefficients) and a quadrature carrier.
 const HA = [0.6923878, 0.9360654322959, 0.988229522686, 0.9987488452737].map((a) => a * a);
 const HB = [0.4021921162426, 0.856171088242, 0.9722909545651, 0.9952884791278].map((a) => a * a);
@@ -595,12 +565,13 @@ abstract class WorkletBlend extends Blend {
 }
 
 class Crush extends WorkletBlend {
-  constructor(clock: FxClock, k: FxKnobs) {
+  /** `pitched`: the Synth or a layer, whose high notes keep out of the hold (crush.ts, item 166). */
+  constructor(clock: FxClock, k: FxKnobs, private readonly pitched = false) {
     super("crush", clock, k, "gb-crush");
     this.set(k);
   }
   protected params(): Record<string, number> {
-    return { bits: crushBits(this.k[0]), rate: crushRate(this.k[1]) };
+    return { bits: crushBits(this.k[0]), rate: crushRate(this.k[1]), split: this.pitched ? 1 : 0 };
   }
   set(k: FxKnobs, at?: number): void {
     const was = crushBits(this.k[0]);
@@ -950,7 +921,7 @@ class Echo extends Effect {
   }
 }
 
-const MAKERS: Record<EffectId, new (clock: FxClock, k: FxKnobs) => Effect> = {
+const MAKERS: Record<EffectId, new (clock: FxClock, k: FxKnobs, pitched?: boolean) => Effect> = {
   chorus: Chorus,
   phaser: Phaser,
   flanger: Flanger,
@@ -990,6 +961,7 @@ export class FxSlotNode {
     private readonly clock: FxClock,
     effect: EffectId,
     knobs: FxKnobs,
+    private readonly pitched = false,
   ) {
     const ctx = raw();
     this.input = ctx.createGain();
@@ -1005,7 +977,7 @@ export class FxSlotNode {
   }
 
   private build(effect: EffectId, knobs: FxKnobs): Live {
-    const fx = new MAKERS[effect](this.clock, knobs);
+    const fx = new MAKERS[effect](this.clock, knobs, this.pitched);
     fxCounts.built++;
     const wet = raw().createGain();
     wet.gain.value = 0;
@@ -1161,8 +1133,8 @@ export class FxSlotNode {
 /** An instrument's two slots, in series. */
 export class FxRackNode {
   readonly slots: [FxSlotNode, FxSlotNode];
-  constructor(clock: FxClock, effects: [EffectId, EffectId], knobs: [FxKnobs, FxKnobs]) {
-    this.slots = [new FxSlotNode(clock, effects[0], knobs[0]), new FxSlotNode(clock, effects[1], knobs[1])];
+  constructor(clock: FxClock, effects: [EffectId, EffectId], knobs: [FxKnobs, FxKnobs], pitched = false) {
+    this.slots = [new FxSlotNode(clock, effects[0], knobs[0], pitched), new FxSlotNode(clock, effects[1], knobs[1], pitched)];
     this.slots[0].output.connect(this.slots[1].input);
   }
   get input(): GainNode {
