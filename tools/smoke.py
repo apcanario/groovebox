@@ -34,7 +34,7 @@ T3 slice c: many fingers through real touch points (shots.walk_fingers): two dia
 each ending with its own value; the pads' pulse and the Filter dial's ghost with motion on, neither with it off. The cost
 part measures the worst main-thread stall and the audio load at the desk with motion on and off (walk_motion_cost).
 F2 (spec 10.5): the kick part. The kick quadrant at 360 x 640, 412 x 915, 800 x 1280 and 1280 x 800 in both modes, 48 px
-a side, its words fitting, DROP and Morph unmoved (shots.walk_kick_pad); then tools/kickcheck.py on the kick's own
+a side, its words fitting, DROP and Morph unmoved (shots.walk_kick_pad), and the Drums panel of five desks (shots.walk_drum_desks); then tools/kickcheck.py on the kick's own
 samples: its body within 30 cents of the root in A, G, F# and C with Root on; Punch's ends changing the first 30 ms and
 Length's the tail; each axis (Punch, Length, Click, Tune, Root) swept through the UI while the kick plays with no step,
 no retrigger and acting at once; the ten other vibes' kick level and length within tolerance of the fixture recorded
@@ -67,7 +67,7 @@ from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
-from shots import walk_kick_pad  # noqa: E402
+from shots import walk_drum_desks, walk_kick_pad  # noqa: E402
 from shots import HARMONY_SIZES, harmony_failures, walk_perform_mm  # noqa: E402
 from shots import E, Fingers, _settle, _wait  # noqa: E402
 from dropcheck import drop_group  # noqa: E402
@@ -442,14 +442,15 @@ def wait_for_value(page, expr: str, want: float, seconds: float = 1.0) -> float:
     return v
 
 
-# Item 042: when each drum voice was last told to hit, by the audio clock. `false` takes the watch off.
+# Item 042: when each drum voice's hits start, by the audio clock: a late one starts 50 ms from now (LATE_LEAD in
+# src/engine/attacks.ts). `false` takes the watch off.
 DRUM_HITS = """(on) => {
   const d = window.__groovebox.graph.instruments.drums;
   delete d.trigger;
   window.__drumHits = {};
   if (!on) return;
   const trigger = d.trigger;
-  d.trigger = function (voice, time, ...rest) { (window.__drumHits[voice] ??= []).push(time); return trigger.call(this, voice, time, ...rest); };
+  d.trigger = function (voice, time, ...rest) { (window.__drumHits[voice] ??= []).push(Math.max(time, window.__groovebox.fxClock().now + 0.05)); return trigger.call(this, voice, time, ...rest); };
 }"""
 
 
@@ -457,25 +458,27 @@ DRUM_HITS = """(on) => {
 GAIN_LANDS_S = 0.1
 
 
-def wait_for_gain(page, voice: str, want: float) -> float:
+def wait_for_gain(page, voice: str, want: float, failures: list) -> float:
     """The native value of a drum voice's gain after its dial moved: it must be there within GAIN_LANDS_S of the voice's
     next hit, by the audio clock (item 042); returns the last reading. Chrome moves a gain only while sound runs through
     it: between two claps (983 ms at 122 bpm) the native value stands, or stops half way in its ramp when a clap ends, and
     goes on with the next clap. Nobody hears it, as the voice is silent then. A second by the wall, counted from the dial,
     was too short for that on a full machine, where the audio clock runs slower. A gain that comes later than the hit is
-    red, also when it comes in the same second. Each voice of the preset hits in every bar; with no hit in a bar the value
-    is judged as it stands."""
+    red, also when it comes in the same second. Each voice of the preset hits in every bar; no hit in a bar is a
+    failure of its own."""
     bar = 4 * 60 / page.evaluate(f"{SONG}.bpm")
     at = page.evaluate("window.__groovebox.fxClock().now")
     read = f"""() => {{
       const now = window.__groovebox.fxClock().now, hit = (window.__drumHits.{voice} ?? []).find((t) => t > {at});
-      return [window.__groovebox.drumGain('{voice}'), now > Math.min(hit ?? Infinity, {at + bar}) + {GAIN_LANDS_S}];
+      return [window.__groovebox.drumGain('{voice}'), now > Math.min(hit ?? Infinity, {at + bar}) + {GAIN_LANDS_S}, hit !== undefined];
     }}"""
     end = time.time() + 15.0  # the audio clock stands: judged as it is
-    v, late = page.evaluate(read)
+    v, late, hit = page.evaluate(read)
     while abs(v - want) > 1e-3 and not late and time.time() < end:
         time.sleep(0.03)
-        v, late = page.evaluate(read)
+        v, late, hit = page.evaluate(read)
+    if abs(v - want) > 1e-3 and not hit:
+        failures.append(f"no hit of the {voice} in a bar: its gain is not measured")
     return v
 
 
@@ -498,10 +501,10 @@ def walk_drum_levels(page, saved: dict, failures: list) -> None:
         # 1. Every voice at its setting, then this one to 0: its gain reaches 0, the others' stay.
         for o in DRUM_VOICES:
             want = TRIMS[o] * saved[o + "Level"]
-            if abs(wait_for_gain(page, o, want) - want) > 1e-3:
+            if abs(wait_for_gain(page, o, want, failures) - want) > 1e-3:
                 failures.append(f"{o}Level back to {saved[o + 'Level']} left its gain at {page.evaluate(gain % o):.3f}")
         page.evaluate(set_level, [v, 0])
-        g = wait_for_gain(page, v, 0.0)
+        g = wait_for_gain(page, v, 0.0, failures)
         if abs(g) > 1e-3:
             failures.append(f"{v}Level 0 left its gain at {g:.3f}")
         for o in others:
@@ -512,7 +515,7 @@ def walk_drum_levels(page, saved: dict, failures: list) -> None:
         for o in others:
             page.evaluate(set_level, [o, 0])
         page.evaluate(set_level, [v, saved[v + "Level"]])
-        g = wait_for_gain(page, v, TRIMS[v] * saved[v + "Level"])
+        g = wait_for_gain(page, v, TRIMS[v] * saved[v + "Level"], failures)
         if abs(g - TRIMS[v] * saved[v + "Level"]) > 1e-3:
             failures.append(f"{v}Level back to {saved[v + 'Level']} left its gain at {g:.3f}")
         alone = read_peak(page, 3.0, settle=1.0)
@@ -3117,15 +3120,19 @@ FOLLOW_TURN = """async (a) => {
 }"""
 
 
-def follow_turn(page, knobs: list, dry: dict) -> dict:
+def follow_turn(page, knobs: list, dry: dict, failures: list) -> dict:
     """Ring's Follow turned up (item 003): per instrument, the largest jump over peak of any slice of the turn, each as a
     multiple of what the notes of that slice make by themselves, and no others. The carrier is a sine at the note, so that
     is 2 pi f / rate (the sine of the probe alone, `dry`, where that is more). At the turn the carrier goes to the last note
     told by then (Ring.set in src/engine/fx.ts), then to each note told since. A note counts from 30 ms before its time to
     60 ms after the next one's: the glide between them, and how exactly the page reads the audio clock."""
     r = page.evaluate(FOLLOW_TURN, {"ids": LAYERS, "k": knobs})
+    if r["slices"][-1][1] < r["turn"] + 0.6:
+        failures.append("P9: ring Follow turned low to high: the audio clock did not go on for 0.6 s, so the turn is not measured")
     out = {}
     for n, i in enumerate(LAYERS):
+        if not any(jumps[n][1] > 1e-3 for _start, _end, jumps in r["slices"]):
+            failures.append(f"P9: ring Follow turned low to high: no sound on {i}, so the turn is not measured")
         line = [(r["turn"], hz) for id_, hz, _t in r["notes"][: r["told"]] if id_ == i][-1:]
         line += [(max(t, r["turn"]), hz) for id_, hz, t in r["notes"][r["told"]:] if id_ == i]
         ends = [t for t, _hz in line[1:]] + [math.inf]
@@ -3215,13 +3222,14 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
             clicked: set = set()
             seen: dict = {}
             follow = fx == "ring" and k == 2
+            than = "its own notes'" if follow else "the steady sound's"
             for _turn in range(KNOB_TURNS):
                 page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": lo})
                 time.sleep(0.4)
-                # The largest read, not the median (settings that move by themselves).
                 if follow:
-                    ratios = follow_turn(page, hi, dry)
+                    ratios = follow_turn(page, hi, dry, failures)
                 else:
+                    # The largest read, not the median (settings that move by themselves).
                     before = steady_many(page, LAYERS, 0.5, "max")
                     read_many(page, LAYERS)
                     page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": hi})
@@ -3240,7 +3248,7 @@ def fx_click_checks(page, failures: list, effects: list) -> None:
                 if i in clicked:
                     n = sum(1 for x in seen[i] if x > CLICK_FACTOR)
                     failures.append(f"P9: {fx} {label_of(k)} turned low to high: a click on {i} in {n} of {KNOB_TURNS} turns "
-                                    f"({', '.join(f'{x:.1f}' for x in seen[i])} times the steady sound's)")
+                                    f"({', '.join(f'{x:.1f}' for x in seen[i])} times {than})")
         page.evaluate("(a) => { for (const i of a.ids) window.__groovebox.setFx(i, 0, { knobs: a.k }); }", {"ids": LAYERS, "k": knobs})
         # The slot's effect changed while it is on: a crossfade from the one before (slot 2).
         if prev:
@@ -4755,6 +4763,7 @@ def part_kick(browser, page, failures: list, shot) -> None:
     # F2 (spec 10.5): the kick quadrant on every size and mode (tools/shots.py), then the kick's own sound
     # (tools/kickcheck.py): Root's tuning in three keys and C, Punch's and Length's ends.
     walk_kick_pad(page, failures)
+    walk_drum_desks(page, failures)
     failures += check_tune(page)
     failures += check_axes(page)
 

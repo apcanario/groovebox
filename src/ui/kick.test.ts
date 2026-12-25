@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultPatch } from "../engine/song.ts";
 import { KICK_DEFAULTS } from "../music/kick.ts";
-import { KIT_KNOBS, KNOB_PAGES, KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobText } from "./logic.ts";
+import { KIT_KNOBS, KNOB_PAGES, KICK_CLICK_KNOB, kickPad, kickPadMove, kickRootOn, knobText, rootWord } from "./logic.ts";
 import kickSrc from "./tabs/kick.tsx?raw";
 import instSrc from "./tabs/InstrumentTab.tsx?raw";
 import simpleSrc from "./tabs/SimpleTab.tsx?raw";
@@ -82,6 +82,12 @@ describe("the Root switch and Click (spec 10.5)", () => {
     expect(kickRootOn({ ...defaultPatch("drums"), kickRoot: 1 })).toBe(true);
     expect(kickRootOn({ ...defaultPatch("drums"), kickRoot: 0 })).toBe(false);
   });
+  it("the switch says what sets the pitch: Key when on, Tune when off (D13, item 024)", () => {
+    expect(rootWord(true)).toBe("Key");
+    expect(rootWord(false)).toBe("Tune");
+    const src: string = kickSrc;
+    expect(src).toMatch(/<b>Root<\/b>\s*<span>\{rootWord\(on\)\}<\/span>/);
+  });
   it("Click shows 0..100", () => {
     expect(knobText(KICK_CLICK_KNOB, 0.35)).toBe("35");
   });
@@ -110,11 +116,14 @@ describe("the drum pages (F2)", () => {
     const simple: string = simpleSrc;
     expect(simple).toMatch(/inst === "drums" \? <KickPad ctx=\{ctx\} \/> : <SimpleXY/);
     const src: string = instSrc;
-    // Desk (F2 review S4): at the foot of the column the drums' filter pad beside the quadrant, nothing in a sheet.
-    expect(src).toMatch(/<div class="xypair">\s*<FilterXY ctx=\{ctx\} inst="drums" narrow \/>\s*<KickPad ctx=\{ctx\} \/>\s*<\/div>\s*<\/div>\s*<\/section>/);
+    // Desk (D1, item 018): the quadrant alone at the foot of the column, the drums' filter pad in the Sound sheet.
+    expect(src).toMatch(/<\/div>\s*(\{\/\*[^}]*\*\/\}\s*)?<KickPad ctx=\{ctx\} \/>\s*<\/div>\s*<\/section>/);
+    const whole = src.slice(src.indexOf("function WholeDrums"), src.indexOf("function PagedInstrument"));
+    expect(whole).toContain("<SoundButton");
+    expect(whole).not.toContain("FilterXY");
     const sheet = src.slice(src.indexOf("function SoundButton"), src.indexOf("function WholeDrums"));
     expect(sheet).toContain("<Sheet");
-    expect(sheet).not.toContain("FilterXY");
+    expect(sheet).toContain('<FilterXY ctx={ctx} inst="drums" />');
     // Phone and tablet pages: the filter pad and sends where they were (under every page, or the Filter page); where
     // they are under every page, the Kick page puts the quadrant in the filter pad's place, lowest (review M7).
     expect(src).toMatch(/const kickLow = roomy && page === "kick";/);

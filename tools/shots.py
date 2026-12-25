@@ -170,9 +170,9 @@ SIMPLE_TEXT = r"""() => {
 # T2 review S3: the controls a tab body shows, one key each: the first data attribute that names the control
 # (name=value), else its id. A fader and a Levels dial are the same control (fader=level:x is dial=level:x); a picker
 # paged behind More counts once by its name; the phone's sequencer view (its voice, its view and its eight-step cells)
-# is a view of the sixteen-step grid the whole Drums shows, the drum sound picker sits behind its Sound button (the
-# drums' filter pad no longer does: F2 review S4 put it beside the kick quadrant at the foot of the column), and the
-# phone's slot chips (which slot its FX page shows) are the whole panel's two slots.
+# is a view of the sixteen-step grid the whole Drums shows, the drum sound picker sits behind its Sound button, with
+# the drums' filter pad (D1, item 018; the tablet walk opens that sheet and reads what is in it), and the phone's slot chips
+# (which slot its FX page shows) are the whole panel's two slots.
 CONTROL_KEYS = r"""() => {
   const body = document.querySelector('.shell .inst .body') || document.querySelector('.shell > .body');
   if (!body) return [];
@@ -1049,6 +1049,28 @@ DROP_MORPH = r"""() => {
 }"""
 
 KICK_SIZES = [(360, 640), (412, 915), (800, 1280), (1280, 800)]
+# D1 (item 018): on the desk's whole Drums panel the quadrant has the column's foot and is this long on its short side.
+DESK_QUADRANT_PX = 120
+# Item 025: beside the name of a send of the desk's Drums column stands its value, 6 px or more away at "100" too.
+SEND_WORDS = r"""async () => {
+  const g = window.__groovebox, was = g.getSong().patches.drums, bad = [];
+  const frames = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); };
+  g.setParams('drums', { delay: 1, reverb: 1 });
+  await frames();
+  const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const sends = [...document.querySelectorAll('.drumwhole .sends .send')];
+  if (sends.length !== 2) bad.push(`${sends.length} sends in the Drums column, not 2`);
+  for (const s of sends) {
+    const n = box(s.querySelector('span')), v = box(s.querySelector('b')), e = s.getBoundingClientRect();
+    const what = `the ${s.querySelector('span').textContent} send`;
+    if (s.querySelector('b').textContent !== '100') bad.push(`${what} reads "${s.querySelector('b').textContent}" at its end, not "100"`);
+    if (v.left - n.right < 6) bad.push(`${what}: ${(v.left - n.right).toFixed(1)} px between its name and "100", not 6`);
+    if (n.left < e.left || v.right > e.right) bad.push(`${what}: its words pass its edge`);
+  }
+  g.setParams('drums', { delay: was.delay, reverb: was.reverb });
+  await frames();
+  return bad;
+}"""
 
 
 def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
@@ -1088,6 +1110,10 @@ def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
             n += 1
             if "w" in got:
                 print(f"kick quadrant {where}: {got['w']:.0f} x {got['h']:.0f} px")
+                if size == (1280, 800) and mode == "advanced":  # item 025: each send's name and value, at the widest value
+                    failures.extend(f"{where}: {b}" for b in page.evaluate(SEND_WORDS))
+                if size == (1280, 800) and mode == "advanced" and min(got["w"], got["h"]) < DESK_QUADRANT_PX - 0.5:
+                    failures.append(f"{where}: the desk's kick quadrant is {got['w']:.0f} x {got['h']:.0f} px, not {DESK_QUADRANT_PX} px on its short side")
                 box = page.locator('[data-xy="kick"]').first.bounding_box()
                 # L3 slice c (K1): the drag starts inside the pad's rounded hit area, its corner radius plus 2 px in
                 # (2 px in the old look's small radius; the 8 px radius left the old 2 px point on the block behind the
@@ -1227,6 +1253,60 @@ TABLET_SIZES = [((1280, 800), "landscape"), ((1024, 768), "landscape"), ((800, 1
 # T1 review E2 and S1: the table's edge (a 7-inch tablet, the dock at its least height) and a narrow wide tablet (the desk
 # with DROP over the transport bar), walked the same way.
 TABLET_SIZES += [((600, 960), "portrait"), ((880, 620), "landscape")]
+# GRV-5 review E1, E2: desks between the two of the row. Drums is whole or in pages there by what fits; both must work.
+DRUM_DESKS = [(1000, 1000), (1112, 834), (1200, 800), (1280, 800), (1366, 1024)]
+# What a finger finds on the desk's Drums panel: whole, the Sound button is free in all its places, the quadrant stands
+# under all else of the column and over nothing; in pages, the Kick and the Filter page are there.
+DRUM_COLUMN = r"""() => {
+  const bad = [], col = document.querySelector('.drumwhole .dright');
+  if (!col) return document.querySelector('[data-page="drums:kick"]') && document.querySelector('[data-page="drums:filter"], [data-xy="drums"]') ? [] : ['no whole Drums panel, and no Kick or Filter page'];
+  const s = col.querySelector('#drums-sound'), r = s.getBoundingClientRect();
+  let miss = 0;
+  for (let i = 1; i < 10; i++) for (let j = 1; j < 6; j++) if (!s.contains(document.elementFromPoint(r.left + (r.width * i) / 10, r.top + (r.height * j) / 6))) miss++;
+  if (miss) bad.push(`${miss} of 45 places of the Sound button are under another control`);
+  const pad = col.querySelector('[data-xy="kick"]').getBoundingClientRect();
+  for (const e of col.children) {
+    const b = e.getBoundingClientRect();
+    if (!e.matches('[data-xy="kick"]') && b.bottom > pad.top + 0.5) bad.push(`"${e.textContent.slice(0, 20)}" stands ${(b.bottom - pad.top).toFixed(1)} px into or under the kick quadrant`);
+  }
+  if (Math.min(pad.width, pad.height) < 119.5) bad.push(`the kick quadrant is ${pad.width.toFixed(0)} x ${pad.height.toFixed(0)} px`);
+  return bad;
+}"""
+
+
+def walk_drum_desks(page, failures: list) -> int:
+    """DRUM_DESKS in Advanced: DRUM_COLUMN, and where the panel is whole the Sound sheet with the filter pad over Close.
+    Leaves the phone at 390 x 844 in Simple on the Play tab."""
+    for w, h in DRUM_DESKS:
+        page.set_viewport_size({"width": w, "height": h})
+        _wait(page, "document.documentElement.dataset.size === 'landscape'", 2.0)
+        page.click('[data-appmode="advanced"]')
+        page.click('.rail [data-tab="drums"]')
+        _settle(page)
+        failures.extend(f"{w}x{h} advanced drums: {b}" for b in page.evaluate(DRUM_COLUMN))
+        whole = page.locator(".drumwhole").count()
+        print(f"desk drums {w}x{h}: {'whole' if whole else 'pages'}")
+        if not whole:
+            continue
+        box = page.locator("#drums-sound").bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        _settle(page)
+        pad, close = page.locator('.sheet [data-xy="drums"]'), page.locator("#sound-close")
+        if not pad.count() or not close.count():
+            failures.append(f"{w}x{h} advanced drums: the Sound button does not open the sheet with the filter pad")
+            continue
+        a, b = pad.bounding_box(), close.bounding_box()
+        if a["y"] + a["height"] > b["y"] + 0.5 or min(a["width"], a["height"]) < 120:
+            failures.append(f"{w}x{h} the Sound sheet: the filter pad is {a['width']:.0f} x {a['height']:.0f} px and ends at {a['y'] + a['height']:.0f}, Close begins at {b['y']:.0f}")
+        close.click()
+        page.wait_for_selector("dialog[open]", state="detached", timeout=5000)
+    page.click('[data-appmode="simple"]')
+    page.set_viewport_size({"width": 390, "height": 844})
+    _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0)
+    page.click('[data-tab="play"]')
+    return len(DRUM_DESKS)
+
+
 PANELS = ["harmony", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 TABLET_SCREENS = {
     o: [f"{m}-{o}-{t}" for m in ("simple", "advanced") for t in ("chords", "drums", "mix")]
@@ -1934,6 +2014,12 @@ def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | No
                     for b in page.evaluate(WHOLE, t):
                         failures.append(f"{size[0]}x{size[1]} {label}: {b}")
                     whole_keys.setdefault(f"{t}:{m}" if m else t, set()).update(page.evaluate(CONTROL_KEYS))
+                    if t == "drums":  # D1 (item 018): the filter pad is in the Sound sheet; it counts only where it is found
+                        page.click("#drums-sound")
+                        page.wait_for_selector("[role=dialog], dialog[open]", timeout=5000)
+                        whole_keys["drums"].update(page.evaluate(CONTROL_KEYS))
+                        page.click("#sound-close")
+                        page.wait_for_selector("dialog[open]", state="detached", timeout=5000)
 
             for t in PANELS:
                 page.click(f'.rail [data-tab="{t}"]')

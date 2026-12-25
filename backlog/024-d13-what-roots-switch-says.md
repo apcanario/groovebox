@@ -2,7 +2,7 @@
 id: 024-d13-what-roots-switch-says
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: the Root switch reads Key when on and Tune when off (tested), and npm run check passes
 claim:
+closed: 2026-12-25
 ---
 
 # D13. What Root's switch says

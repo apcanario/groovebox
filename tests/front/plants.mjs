@@ -60,6 +60,7 @@ export const PLANTS = [
   { name: 'a step turns two times, by the touch and by the click after it', files: edit('src/lib/instruments/step-grid.js', 'e.timeStamp - last > CLICK', 'true'), feel: ['steps: a tap turns'] },
   { name: 'a tap alone after a tap by a second finger is lost', files: edit('src/ui/tap.ts', 'if (el) acted.delete(el);', ''), feel: ['any finger: a tap with a second'] },
   { name: 'a lift that began before the sheet closes it', files: parts('e.target === e.currentTarget && pressed.current', 'e.target === e.currentTarget'), feel: ['sheet: a take ends while a finger'] },
+  { name: 'the filter pad of the drums turns its two values round', files: edit('src/ui/tabs/InstrumentTab.tsx', '{ cutoff: x, resonance: y }', '{ cutoff: y, resonance: x }'), feel: ['sheet: the filter pad of the drums'] },
   { name: 'the saved file has another name', files: edit('src/engines/file-out.js', 'a.download = file.name;', "a.download = 'take.mp3';"), feel: ['take: Save MP3'] },
   { name: 'the share has no title', files: app('{ title: take.name }', '{ title: "" }'), feel: ['take: Save MP3'] },
   { name: 'the address of a saved file is kept for 6 s', files: edit('src/engines/file-out.js', 'setTimeout(() => urls.revokeObjectURL(url), keep);', "setTimeout(() => { urls.revokeObjectURL(url); console.error('gone'); }, keep / 10);"), feel: ['take: Save MP3'] },

@@ -19,7 +19,7 @@ import { noThrows } from "./tap.ts";
 import { showLanes, startMotion } from "./motion.ts";
 import { deskColumns } from "./desk.ts";
 import { PunchPads } from "./punch.tsx";
-import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, stripWord, tapPlay, WIDEST_BAR } from "./logic.ts";
+import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabel, sectionLetter, sizeLabel, stripState, stripWord, tapPlay, widestBar } from "./logic.ts";
 import { SectionSheet, SongsSheet } from "./sheets.tsx";
 import { VibeControl, VibePicker } from "./vibes.tsx";
 import { loadMode, saveMode } from "./mode.ts";
@@ -580,7 +580,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         {bpmRange}
       </div>
       <div class="pill bar" aria-label="Bar and beat" data-nofit>
-        <b id="bar" data-widest={WIDEST_BAR}>{barLabel(pos.playing, pos.bar, pos.step)}</b>
+        <b id="bar" data-widest={widestBar(pos.playing, pos.bar)}>{barLabel(pos.playing, pos.bar, pos.step)}</b>
         <span>bar</span>
       </div>
       <div class="beats" id="beats" data-nofit aria-label={`Beat ${lights.lastIndexOf(true) + 1} of 4`}>

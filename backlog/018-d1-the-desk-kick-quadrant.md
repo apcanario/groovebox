@@ -2,7 +2,7 @@
 id: 018-d1-the-desk-kick-quadrant
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: spec 9.2 says it, the filter pad is in the Sound sheet, the desk quadrant is 120 px or more, and smoke part `kick` passes
 claim:
+closed: 2026-12-25
 ---
 
 # D1. The desk kick quadrant

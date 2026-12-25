@@ -2,7 +2,7 @@
 id: 023-d9-the-kicks-length-range
 type: code
 size: S
-state: ready
+state: done
 blocked_by: [011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: spec 10.5 says 0.07 to 0.57 s for Length
 claim:
+closed: 2026-12-25
 ---
 
 # D9. The kick's Length range

@@ -2,7 +2,7 @@
 id: 160-the-bar-counter-with-larger-text-from-bar-1000-o
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: at 1.3 times larger text the bar counter stays inside its field at bar 1000 too, and tools/textroom.py reads it there
 claim:
+closed: 2026-12-25
 ---
 
 # The bar counter with larger text from bar 1000 on

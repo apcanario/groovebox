@@ -45,7 +45,7 @@ describe("size class (spec 9.1)", () => {
     expect(sizeClass(599, 1000)).toBe("phone");
     expect(sizeClass(600, 1000)).toBe("portrait");
     expect(sizeClass(600, 960)).toBe("portrait");
-    expect(sizeClass(799, 600)).toBe("portrait");
+    expect(sizeClass(799, 600)).toBe("phone");
     expect(sizeClass(800, 600)).toBe("landscape");
     expect(sizeClass(960, 600)).toBe("landscape");
   });
@@ -56,7 +56,16 @@ describe("size class (spec 9.1)", () => {
     expect(sizeClass(800, 800)).toBe("landscape");
     expect(sizeClass(820, 940)).toBe("landscape");
     expect(sizeClass(884, 1104)).toBe("portrait");
-    expect(sizeClass(700, 940)).toBe("portrait");
+  });
+
+  it("gives the phone layout to a small tablet that neither fits (D7, item 022)", () => {
+    expect(sizeClass(700, 700)).toBe("phone");
+    expect(sizeClass(600, 600)).toBe("phone");
+    expect(sizeClass(700, 940)).toBe("phone");
+    expect(sizeClass(799, 959)).toBe("phone");
+    // One px more on the side that counts, and the tablet layouts are back.
+    expect(sizeClass(799, 960)).toBe("portrait");
+    expect(sizeClass(800, 799)).toBe("landscape");
   });
 
   it("keeps a phone turned sideways a phone", () => {

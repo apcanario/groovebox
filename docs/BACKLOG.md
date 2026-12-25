@@ -133,11 +133,7 @@ Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). F
 
 The line is 2.5. K2 holds the older failures, about one run in three. Smoke part `clicks`.
 
-**25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 190 readings on a full machine, before 8, and more of the same planted clicks found (218 of 270, before 211). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
-
-### 005-android-the-version-name-holds-the-run-number · Android: the version name holds the run number (S)
-
-`scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
+**25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 235 readings on a full machine, before 10, and more of the same planted clicks found (319 of 400, before 313). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
 
 ### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S)
 
@@ -167,92 +163,6 @@ Runs only when the starter's `Notes:` line carries the lab's Copy results text w
 
 Section: Bundle 13: retouch
 
-### 018-d1-the-desk-kick-quadrant · D1. The desk kick quadrant (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
-- The quadrant is the main way to shape the kick.
-- The filter pad is set once; FX slots are played live.
-- Phone and portrait already keep it off the main pad.
-- Override if: you sweep the drum filter on the desk while playing.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 019-d2-ambients-8-bar-lead-loop · D2. Ambient's 8-bar lead loop (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D2. Ambient's 8-bar lead loop** (decision; C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: drop F4's 64-bar line for Ambient; one loop kept.**
-- Ambient plays no lead in any section; heard only through Layer 1.
-- One loop rule for every vibe keeps Lock simple.
-- M7 does not keep version 3's chain: Ambient's version 4 onsets differ from version 3's on 8 of 8 seeds (C54c); N1 builds the chain.
-- Override if: you hear Ambient's lead repeat every 8 bars and mind it.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 020-d3-drones-groove-beat · D3. Drone's Groove beat (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
-- The every-instrument rule guards all 24 vibes' Grooves.
-- None is one table cell; the rule covers every vibe.
-- Override if: the pulse spoils Drone's stillness to your ear.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 021-d5-dub-technos-lead-rest · D5. Dub techno's lead rest (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
-- Every knob audible is a rule for every lead.
-- Dub techno plays no lead in any section anyway.
-- Override if: Dub techno's line sounds busy in the lab.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 022-d7-small-tablets-get-the-portrait-dock · D7. Small tablets get the portrait dock (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D7. Small tablets get the portrait dock** (decision; C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
-- The phone layout fits from 360 px wide.
-- A layout that does not fit is worse than a narrower one.
-- The Y700 is not in that range.
-- Override if: you want the pad grid on a split-screen tablet.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 023-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
-- The ten other vibes need the old curve unchanged.
-- The range covers the spec's at both ends.
-- Override if: Length's ends sound too clicky or too boomy.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 024-d13-what-roots-switch-says · D13. What Root's switch says (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D13. What Root's switch says** (decision; C38, `docs/reviews/F2.md` M6, K1 review E2). The Advanced kick's Root switch reads Root over On or Off; with Root on, Tune turns and does nothing. **Pick: the sub-label names what sets the pitch: "Key" on, "Tune" off.**
-- On or Off does not say that Tune is dead (F2 M6).
-- The screen reader label already says it this way.
-- Override if: you read On and Off faster.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
-### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant)
-
-**C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
-
-Section: Carried
-
 ### 026-d10-the-apks-internet-permission · D10. The APK's INTERNET permission (S · blocked by 013-h4-install-the-apk-and-play-it)
 
 **D10. The APK's INTERNET permission** (decision; C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
@@ -264,11 +174,9 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S)
+### 161-the-phone-layout-on-a-screen-600-to-633-px-tall · The phone layout on a screen 600 to 633 px tall (S)
 
-Found on 25 Dec 2026 with item 159. The counter is fitted for its widest text up to bar 999. A fourth digit, after about 33 minutes at 122 bpm, passes the field's edge by up to 5.8 px at 1.3 times larger text (360 to 412 px wide), 1.9 px at 430, up to 5 px at 1.15, and by 1.8 px at normal text on a phone 320 px wide. A fit for four digits from bar 1 makes the number smaller for everybody with larger text, so it was not done.
-
-Before item 159 a later fit pass could still make the fourth digit fit, by chance; since then none does, as the counter is fitted once for all bars.
+Found on 25 Dec 2026 with item 022. The phone layout fits from 634 px of height: at 600 px Advanced's Steps page is 34 px taller than its place, Simple's Drums, Bass and Synth 27 px, the layers 3 px, the Kick page 2 px. It was so before for a phone of that height; since item 022 a small tablet of 600 to 799 px wide gets this layout too, where the dock it had before fitted less.
 
 ## Inbox
 
@@ -380,7 +288,7 @@ Section: Later
 - **core, lab's fallback box, a cause to try** (F5, 2 Dec 2026): the selection is made in a `useEffect` (`src/lab/LabPage.tsx` 160 to 165), after paint, and the check reads it as soon as the box is in the DOM; `useLayoutEffect` would select it in the same commit. Failed once more in F5 (8e9eb64), passed on the rerun.
 - **core, the level floor while a panel is used** (W2, 1 Dec 2026): "advanced portrait: the level dropped under the floor while the panel was used" (`tools/shots.py` about 1499), in a walk that plays versions 1 to 3, not `#lab`. Failed 2 of the 5 W2-era runs of `core`, at two sizes (slice a's on `ed8e286` passed): slice b's on `2d0ad43` at 800 x 1280, [-61.3] against -58.3 dB; the close's first full smoke on `792f603` at 600 x 960, [-59.07, -62.71] against -57.8 dB; passed on the part rerun alone (17 min) and in the third full smoke (16.4 min). Passed on the W1 close at `34a6928`. No cause is diagnosed: W2 changed only version 4, which this walk does not play, but that is not shown. A second close that fails it needs a paired comparison: the check alone, the same number of runs, on the commit before that row and on the row's HEAD, before the row closes. W4 slice c's first `core` failed it too (800 x 1280 Advanced portrait, -58.6 dB against -57.3): the third failure; the W4 reviewer's `core` alone passed at -50.1 dB, and the W4 close's `core` passed.
 - **The probe, two readings of item 006** (24 Dec 2026, `docs/reviews/006-first-bar.md`): Drum and bass, the two bars after the wind-down read about -0.8 dB each time and -1.02 once (limit 1.0); IDM, the wait for the first drop ran out once in 34, and the drop was there.
-- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`). **Cause found and repaired, 25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** Chrome moves a gain only while sound runs through it, so the clap's value stands between two claps, and the check's second went by the wall clock while the audio clock ran slower. The gain must land within 0.1 s of the voice's next hit now, by the audio clock. On a full machine the old check was red in 36 of 44 reads, the new one in 0 of 23; a gain made 0.9 s late is found in 10 of 11, before in 7. The readings of `songs` and `morph` stay open.
+- **Three timing readings under load** (item 154, 25 Dec 2026): with the steps `pages` and `play` at the same time on one machine of four cores, `songs` ("record timer shows '0:01' after 3.8 s", the second time that this check is seen), `controls` ("clapLevel back to 0.68 left its gain at 0.000") and `morph` ("the hand check read the dial at journey bar 12, not 17") failed once each. Alone, two parts at a time, all three passed. Not diagnosed: each reads the page after a fixed time. `controls` failed the same check a second time that day ("left its gain at 0.369"), with the step `pages` alone on the machine, and passed in the two runs after it. So it is a finding, not a chance any more. It reads the engine, not a dial: the gain gets 1 s to come back (`wait_for_value` in `tools/smoke.py`). **Cause found and repaired, 25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** Chrome moves a gain only while sound runs through it, so the clap's value stands between two claps, and the check's second went by the wall clock while the audio clock ran slower. The gain must land within 0.1 s of the voice's next hit now, by the audio clock. On a full machine the old check was red in 36 of 44 reads, the new one in 0 of 45; a gain made 0.9 s late is found in 16 of 17, before in 12. The readings of `songs` and `morph` stay open. **Punch's zero crossings too, the same day:** the check counted a ripple under -270 dB before the wave of a late kick as crossings. It starts at the wave now, and a second line holds the speed of the sweep: 0 false reds of 12, a weakened Punch found 24 times of 24. **Left open:** with six other browsers that played, part `clicks` saw only 5 of 8 planted stepped Gate switches; alone, 8 of 8. The likely cause, not shown: `fx_switch_at` waits by the wall clock for a switch that is timed by the audio clock.
 
 Section: Later
 
@@ -422,6 +330,12 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
 
 ## Done
+
+### 160-the-bar-counter-with-larger-text-from-bar-1000-o · The bar counter with larger text from bar 1000 on (S · closed 2026-12-25)
+
+Found on 25 Dec 2026 with item 159. The counter is fitted for its widest text up to bar 999. A fourth digit, after about 33 minutes at 122 bpm, passes the field's edge by up to 5.8 px at 1.3 times larger text (360 to 412 px wide), 1.9 px at 430, up to 5 px at 1.15, and by 1.8 px at normal text on a phone 320 px wide. A fit for four digits from bar 1 makes the number smaller for everybody with larger text, so it was not done.
+
+Before item 159 a later fit pass could still make the fourth digit fit, by chance; since then none does, as the counter is fitted once for all bars.
 
 ### 159-the-bar-counter-passes-its-edge-with-larger-text · The bar counter passes its edge with larger text (S · closed 2026-12-25)
 
@@ -1150,6 +1064,92 @@ Section: Carried
 
 Section: Carried
 
+### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant · closed 2026-12-25)
+
+**C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
+
+Section: Carried
+
+### 024-d13-what-roots-switch-says · D13. What Root's switch says (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D13. What Root's switch says** (decision; C38, `docs/reviews/F2.md` M6, K1 review E2). The Advanced kick's Root switch reads Root over On or Off; with Root on, Tune turns and does nothing. **Pick: the sub-label names what sets the pitch: "Key" on, "Tune" off.**
+- On or Off does not say that Tune is dead (F2 M6).
+- The screen reader label already says it this way.
+- Override if: you read On and Off faster.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 023-d9-the-kicks-length-range · D9. The kick's Length range (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D9. The kick's Length range** (decision; C38, `docs/reviews/F2.md` M1). Length runs the tail 0.07 to 0.57 s before a beat's cap, not spec 10.5's 0.15 to 0.5. **Pick: keep 0.07 to 0.57 s and edit spec 10.5.**
+- The ten other vibes need the old curve unchanged.
+- The range covers the spec's at both ends.
+- Override if: Length's ends sound too clicky or too boomy.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 022-d7-small-tablets-get-the-portrait-dock · D7. Small tablets get the portrait dock (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D7. Small tablets get the portrait dock** (decision; C31, `docs/reviews/T1.md`). A tablet under 800 px wide and under 960 px tall (700 x 700, say) gets the portrait dock, which does not fit there. **Pick: such a screen gets the phone layout (a spec 9.1 edit).**
+- The phone layout fits from 360 px wide.
+- A layout that does not fit is worse than a narrower one.
+- The Y700 is not in that range.
+- Override if: you want the pad grid on a split-screen tablet.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 021-d5-dub-technos-lead-rest · D5. Dub techno's lead rest (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D5. Dub techno's lead rest** (decision; C41, C40). The lead rests about half its phrase (0.49 to 0.55), not nearly all of it as the spec says; sparser breaks the every-knob-audible rule. **Pick: keep about half and edit the spec's words.**
+- Every knob audible is a rule for every lead.
+- Dub techno plays no lead in any section anyway.
+- Override if: Dub techno's line sounds busy in the lab.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 020-d3-drones-groove-beat · D3. Drone's Groove beat (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D3. Drone's Groove beat** (decision; C41, C38). Drone's Groove plays Slow pulse, spec 10.3's table says None; `styles.test.ts` requires every vibe's Groove to sound every instrument. **Pick: keep Slow pulse and edit the table.**
+- The every-instrument rule guards all 24 vibes' Grooves.
+- None is one table cell; the rule covers every vibe.
+- Override if: the pulse spoils Drone's stillness to your ear.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 019-d2-ambients-8-bar-lead-loop · D2. Ambient's 8-bar lead loop (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D2. Ambient's 8-bar lead loop** (decision; C41, `docs/reviews/F4.md`). Ambient's lead rhythm repeats every 8 bars; only 7, 11 and 13-beat cells as parallel loops stay apart past 64 bars, which breaks "a phrase loops unchanged" for Ambient. **Pick: drop F4's 64-bar line for Ambient; one loop kept.**
+- Ambient plays no lead in any section; heard only through Layer 1.
+- One loop rule for every vibe keeps Lock simple.
+- M7 does not keep version 3's chain: Ambient's version 4 onsets differ from version 3's on 8 of 8 seeds (C54c); N1 builds the chain.
+- Override if: you hear Ambient's lead repeat every 8 bars and mind it.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 018-d1-the-desk-kick-quadrant · D1. The desk kick quadrant (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
+- The quadrant is the main way to shape the kick.
+- The filter pad is set once; FX slots are played live.
+- Phone and portrait already keep it off the main pad.
+- Override if: you sweep the drum filter on the desk while playing.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
 ### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not · closed 2026-12-22)
 
 Runs only when `Notes:` says "look approved" (H14); any other notes in the line are worked first. Before the first commit, tag the commit `look-3-last`. Three slices: (a) the default flips and the old look goes: `src/look6.css` becomes the stylesheet (its rules no longer scoped), `src/style.css`'s look rules, the look-3 branches of the components, the switch, `#look` and `look.test.ts` are removed, `look6.test.ts` becomes the look's test; `theme-color`, the Capacitor `backgroundColor` and the splash follow `--body`. (b) the record: spec 8.12 takes the text of 8.13 (8.12 as it stood goes to `docs/archive/` word for word, 8.13 is removed), README's "The look" and Status, `docs/design/look/` noted as `v6` being the reference. (c) the pictures: `tools/make_store.py` retakes the store screenshots and the feature graphic's screen; the six shots of `portfolio/shots/` retaken; `portfolio/case.toml` gains the look as a change of course, written to `apcanario/portfolio`'s `docs/CONTRACT.md` and `docs/TONE.md` from the dated lines of `portfolio/notes.md`, and checked with its `tools/check.py`. The launcher icon is not changed (V6's choice, for his veto).
@@ -1210,6 +1210,10 @@ Minutes: 5
 Found in step P12, twice on the same build: `check_peak` (Deep house, Pump at full, Punch 1, Click 1) read `a bar of the drop is +2.96 dB from the section`, then `+2.83 dB`, the first bar only, when it ran straight after `walk_drop` in one browser. After the five drops of drop group 1, where it has always run, it passed in the night of 22 Dec 2026. So something that the walk leaves behind changes the next song's drop: a setting that a new song does not reset, or the check's own order. Not looked into.
 
 Done: docs/reviews/006-first-bar.md. The check read the bar of the impact, because its settings went to the old song. The app is right.
+
+### 005-android-the-version-name-holds-the-run-number · Android: the version name holds the run number (S · closed 2026-12-25)
+
+`scripts/release/release.py open` refuses it: `android/app/build.gradle` makes `versionName` from `GITHUB_RUN_NUMBER` (`0.0.1+27`), so the store would show that number. The repair is one line: `versionName webVersion`. It was not made in step P12, because it changes what ships. `versionCode` still rises with each build.
 
 ### 004-c72-bundle-23-player-pass-held-off-main · C72. Bundle 23 player pass, held off main (S · closed 2026-12-22)
 

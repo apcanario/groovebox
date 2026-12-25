@@ -141,9 +141,6 @@
 .tablet.portrait .pads.dock {
   --group: 10px;
 }
-.drumwhole .xy {
-  --hd: 30px; /** L3 slice b (P1, E2): the desk's two Drums XY pads are 74 px wide. 8.12's 38 px dot was over half the kick quadrant's short side (bundle 10 S1: at most half), so here it keeps the old look's 30 px; and the readout starts 30 px down, clear of the top name on its backing (12 to 29 px), as the old look keeps it clear (case X1 in docs/reviews/L3.md). */
-}
 @media (orientation: landscape) and (max-width: 1199.98px), (orientation: portrait) and (max-height: 1199.98px) {
   .shell.tablet {
     --pad: 12px;

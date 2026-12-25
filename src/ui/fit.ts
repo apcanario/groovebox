@@ -144,6 +144,12 @@ export function fitAll(root: ParentNode = document): void {
   for (const c of root.querySelectorAll<HTMLElement>(FIT_CONTROLS)) fit(c);
 }
 
+/** Fit the control that holds this readout at once. */
+function fitNow(readout: Node): void {
+  const c = readout instanceof Element ? readout.closest<HTMLElement>(FIT_CONTROLS) : null;
+  if (c) fit(c);
+}
+
 let queued = 0;
 /** Fit on the next frame (several renders in one frame share one pass). */
 export function fitSoon(): void {
@@ -156,7 +162,8 @@ export function fitSoon(): void {
 
 /**
  * Readouts that change while playing (bar counter, beat lights, record clock) and are sized in CSS to
- * fit: changes inside them do not start a fit pass, so the step clock costs no layout.
+ * fit: changes inside them do not start a fit pass, so the step clock costs no layout. Only a new `data-widest` does:
+ * the bar counter gets one more digit at bar 1000 (item 160).
  */
 export const NO_FIT = "[data-nofit]";
 
@@ -170,9 +177,11 @@ function worthFitting(records: MutationRecord[]): boolean {
 /** Fit now and after every change to the page (any component's render) and every resize. */
 export function startFit(root: HTMLElement): () => void {
   const mo = new MutationObserver((records) => {
+    // Before the frame is drawn, so the counter's fourth digit is never seen past its edge.
+    for (const r of records) if (r.attributeName === "data-widest") fitNow(r.target);
     if (worthFitting(records)) fitSoon();
   });
-  mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "data-widest"] });
   window.addEventListener("resize", fitSoon);
   fitSoon();
   return () => {

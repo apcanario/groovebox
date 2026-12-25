@@ -524,11 +524,11 @@ Settled on 23 Nov 2026. On a tablet the app should feel like a synth and pad con
 
 | Layout | When | Orientation |
 |---|---|---|
-| Phone | under 600 px wide | portrait only |
+| Phone | under 600 px wide, or where neither tablet layout fits | portrait only |
 | Tablet portrait | 600 px wide or more, taller than wide, 960 px tall or more | free |
 | Tablet landscape | 800 px wide or more, where tablet portrait does not fit (wider than tall, square, or under 960 px tall) | free |
 
-- A tablet that fits neither (under 800 px wide and under 960 px tall) gets tablet portrait.
+- A small tablet that fits neither (under 800 px wide and under 960 px tall, 700 x 700 say) gets the phone layout.
 
 - **Rotating mid-jam** changes the layout with no gap in the audio and nothing lost.
 - **Extra space shows more at once.** It is not used to make the phone layout bigger.
@@ -542,9 +542,9 @@ Two halves, both always on screen.
 
 - **Left: the pads.** The punch pads on top (from 1280 px wide, the Legion Y700's viewport, a column of six at the left edge instead, from the bottom up beside the grid, the strip and DROP, so the left thumb reaches them: 10.6); under them the instruments-by-sections grid as large pads, each row labelled with the instrument and what it is playing, the pads of the playing section showing their notes; then the section strip as the grid's column labels; then the DROP button and the transport bar side by side (under 960 px wide, where they do not fit side by side, DROP with Morph sits directly over the transport bar; so it does in Advanced from 1000 to 1199 px wide, where the instrument half takes 53 % so that more panels fit whole, and in Advanced from 1280 px wide, beside the punch pads' column; from 1280 px wide Morph stands first in DROP's row, at the left, so the left thumb reaches it and Play: 10.6).
 - **Right: one instrument.** A rail of seven buttons (Chords, Drums, Bass, Synth, Layer 1, Layer 2, Mix) and the chosen one's panel under it.
-- **Advanced panels show everything at once, with no pages:**
+- **Advanced panels show everything at once, with no pages** (the drums' sound picker and filter pad excepted, in one sheet):
   - Layers: mode and lead style, the phrase row, the Notes and Feel groups of six knobs side by side, the XY pad and the Sound group.
-  - Drums: every voice by 16 steps as one grid, with the voice controls beside it.
+  - Drums: every voice by 16 steps as one grid, with the voice controls beside it. The kick quadrant has the foot of the column, 120 px or more on each side; the drums' filter pad is in the Sound sheet. Where the grid and the column do not fit side by side (under about 1280 px wide) Drums has pages.
   - Bass and Synth: all patch knobs, the rhythm picker and the XY pad.
   - Every instrument panel also shows its two effect slots with their knobs.
   - Mix: a fader and meter per instrument, the master controls and the lo-fi master.
@@ -642,15 +642,15 @@ The lead styles, their names and their twelve knobs (8.5) stay. What changes is 
 | Deep techno | Hook. A one-bar cell of 2 to 4 notes on root, flat third, fifth, flat seventh; one note changes every 8 bars. | Thump, long dark kick, sparse hats |
 | Melodic techno | Phrase, 8 bars, minor, climbing to one peak | Thump or Techno, offbeat hat |
 | Minimal techno | Hook. Two or three notes, mostly rest. | Minimal, short dry kick |
-| Dub techno | Drift, nearly absent: the echoing chord is the melody | Dub, soft round kick |
+| Dub techno | Drift. The lead rests about half its phrase; the echoing chord is the melody | Dub, soft round kick |
 | Deep house | Hook. Two-bar call and response, short notes, minor pentatonic, at least 40% rest. | Thump or House shuffle, round kick |
 | Progressive | Phrase, 8 bars, slow rise | Progressive |
 | Drum and bass | Phrase, half-time long notes, one leap of a sixth or an octave per 8 bars | DnB two-step |
 | 2-step | Hook. Short syncopated, bright (major or dorian). | 2-step |
 | Breakbeat | Hook. Pentatonic riff, call and response. | Breakbeat |
 | Lo-fi | Phrase. Lazy, behind the beat, pentatonic. | Boom bap, soft kick |
-| Ambient | Drift. Two or three cells of unequal length (7, 11, 13 beats) that never line up. | None, or Thump very soft |
-| Drone | Drift. One or two held tones moving a step every several bars. | None |
+| Ambient | Drift. Two or three cells of unequal length (7, 11, 13 beats), end to end; inside the phrase none after the first starts on a bar line. The phrase is 8 bars and loops unchanged. | None, or Thump very soft |
+| Drone | Drift. One or two held tones moving a step every several bars. | Slow pulse |
 | Downtempo | Phrase, 4 bars, long gaps | Downtempo |
 | Synthwave | Hook, 4 bars, eighth notes, heavy repetition | Synthwave |
 
@@ -685,7 +685,7 @@ Replaces Later row L10. A theremin for the whole piece: the patterns keep their 
 
 ### 10.5 The kick, and Thump
 
-- **A kick with four parts,** replacing the membrane voice: a click of a few milliseconds; a pitch sweep from 150 to 200 Hz down to the body; a sine body at 45 to 60 Hz; a tail of 0.15 to 0.5 s. Then the drive as built. Tune follows the song's root by default in the top vibes (a Root switch; off gives the Pitch dial as built).
+- **A kick with four parts,** replacing the membrane voice: a click of a few milliseconds; a pitch sweep from 150 to 200 Hz down to the body; a sine body at 45 to 60 Hz; a tail of 0.07 to 0.57 s (Length), shorter at a fast tempo or where the next kick comes sooner. Then the drive as built. Tune follows the song's root by default in the top vibes (a Root switch; off gives the Pitch dial as built).
 - **The other ten vibes must sound as before:** the new voice's defaults reproduce the old kick's level and length within what the smoke already measures.
 - **Kick quadrant** on the Drums panel in both modes: up is Punch (sweep depth and click together), right is Length (tail). Advanced adds Click, Tune and the Root switch to the kick's voice controls. Pump stays where it is.
 - **Thump** is a new beat: the kick on every beat and nothing else. It sits beside Four floor. Other voices can be added in the sequencer as with any beat.
