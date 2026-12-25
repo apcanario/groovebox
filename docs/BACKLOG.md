@@ -131,17 +131,6 @@ The record is of main 692565b, after item 157, and known.json is empty (24 Dec 2
 
 ## Ready
 
-### 002-c4-layer1-generative-is-7-9-db-over-the-median · C4: layer1 generative is 7.9 dB over the median (S)
-
-Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
-
-```
-- C4: layer1 generative at -26.2 dB, +7.9 dB from the median of the layer modes
-C4, solo levels (dB): layer1 generative -26.2, layer1 arp -35.5, layer1 pad -34.3, layer2 generative -29.2, layer2 arp -34.1, layer2 pad -35.2; median -34.1
-```
-
-The line is 6 dB. C65 (f, g) and C72 hold the older readings (+5.5 to +7.5 dB). A change of the lead's level is Pedro's call. Smoke part `core`.
-
 ### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)
 
 Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
@@ -1185,6 +1174,19 @@ Done: docs/reviews/006-first-bar.md. The check read the bar of the impact, becau
 Section: Carried
 
 Since 22 Dec 2026 `main` takes a pull request, not a push: merge `main` into the branch, open one. Part `core` was cut into smaller parts the same day; the flaky check C4 is still in `core`, now under 3 minutes.
+
+### 002-c4-layer1-generative-is-7-9-db-over-the-median · C4: layer1 generative is 7.9 dB over the median (S · closed 2026-12-25)
+
+Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
+
+```
+- C4: layer1 generative at -26.2 dB, +7.9 dB from the median of the layer modes
+C4, solo levels (dB): layer1 generative -26.2, layer1 arp -35.5, layer1 pad -34.3, layer2 generative -29.2, layer2 arp -34.1, layer2 pad -35.2; median -34.1
+```
+
+The line is 6 dB. C65 (f, g) and C72 hold the older readings (+5.5 to +7.5 dB). A change of the lead's level is Pedro's call. Smoke part `core`.
+
+Done: docs/reviews/002-c4-levels.md. The reading jumps, and the lead stands 1 dB under the line on purpose. The check takes nine windows now; the line is unchanged.
 
 ### 001-lab-the-fallback-box-is-not-the-stored-string · Lab: the fallback box is not the stored string (S · closed 2026-12-23)
 
