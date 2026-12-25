@@ -26,11 +26,14 @@ export function overflowing(el: { scrollHeight: number; clientHeight: number; sc
 const CONTROLS = "button, a, input, [role=slider], [role=switch], [role=group]";
 
 /**
- * Why a whole panel drawn in this box does not fit, or null: taller or wider than its box, or a control under 48 px
- * on either side. Measured, not set by a CSS floor (T2 review E1).
+ * Why a whole panel drawn in this box does not fit, or null: taller or wider than its box, its drum grid wider than its
+ * place, or a control under 48 px on either side. Measured, not set by a CSS floor (T2 review E1).
  */
 export function cramped(section: HTMLElement, body: HTMLElement): string | null {
   if (overflowing(section)) return `needs ${section.scrollWidth}x${section.scrollHeight + FIT_SLACK}, has ${section.clientWidth}x${section.clientHeight + FIT_SLACK}`;
+  // The Drums grid beside its column: too narrow, its dials would lie over the column's controls (GRV-5 review E2).
+  const grid = section.querySelector<HTMLElement>(".dleft");
+  if (grid && overflowing(grid)) return `the grid needs ${grid.scrollWidth}x${grid.scrollHeight}, has ${grid.clientWidth}x${grid.clientHeight}`;
   if (body.scrollWidth > body.clientWidth + 1) return `needs ${body.scrollWidth} px across, has ${body.clientWidth}`;
   for (const el of section.querySelectorAll<HTMLElement>(CONTROLS)) {
     const r = el.getBoundingClientRect();

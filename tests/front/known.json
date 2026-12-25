@@ -16,9 +16,15 @@
     },
     {
       "states": "desk (advanced drums|sheet drum sound)",
-      "where": "#app/0/1/1/1/0/1/[1-6](/.*)?|#drums-(sound|revert)(/.*)?|#sound-close(/.*)?|#xy-dots-drums(/.*)?",
+      "where": "#app/0/1/1/1/0/1/6(/.*)?|#app/0/1/1/1/0/1/2/1/0/3(/.*)?|#sound-close(/.*)?|#xy-dots-drums(/.*)?",
       "what": ".*",
-      "why": "GRV-5, items 018 and 025 (Pedro's D1): the kick quadrant has the foot of the Drums column, the filter pad is in the drum sound sheet, the dial rows of the column are 2 px lower and the lane has 7 px less under it; Reverb has a gap to its value. The name and the switch over the lane, the grid and all beside the column are compared"
+      "why": "GRV-5, item 018 (Pedro's D1): the kick quadrant alone stands where the two pads stood, and the filter pad is in the drum sound sheet, over Close"
+    },
+    {
+      "states": "desk (advanced drums|sheet drum sound)",
+      "where": "#app/0/1/1/1/0/1/[1-5](/.*)?|#drums-(sound|revert)(/.*)?",
+      "what": "box|(min-|max-)?(width|height|inline-size|block-size)|margin-(bottom|right|block-end|inline-end)|padding-(bottom|block-end)|grid-auto-rows|grid-template-rows|grid-template-columns|perspective-origin|transform-origin|top|bottom|inset-block-(start|end)|text",
+      "why": "GRV-5, items 018, 024 and 025: the column over the quadrant stands higher, its dial rows are 2 px lower, the lane has 7 px less under it, Reverb has a gap to its value, and Root reads Key. Places and sizes only: a colour or a font is compared"
     },
     {
       "states": "p390 advanced drums kick|desk (advanced drums|sheet drum sound)",
@@ -30,7 +36,7 @@
   "cases": [
     {
       "name": "any finger: a step, a page, the mode, a sheet and its shade by the second finger|dial: the dials in the rows of the drum grid on the desk turn no step|throw: a tap after a quick stroke on a drum step of the desk|steps: two fingers paint two rows, one on and one off, while it plays|steps: the grid of the desk|keys: the drum steps|sheet: the drum sound of the desk",
-      "lines": "\"Root(On|Key)\"|^    xy: .*$",
+      "lines": "\"Root(On|Key)\"|(?<=^    xy: )drums=100 0 \\| |^    xy: (\\(none new\\)|drums=100 0) .*$",
       "why": "GRV-5, items 024 and 018: the word of the Root switch, and the pads on the screen: the filter pad of the drums is in the drum sound sheet"
     },
     {

@@ -544,7 +544,7 @@ Two halves, both always on screen.
 - **Right: one instrument.** A rail of seven buttons (Chords, Drums, Bass, Synth, Layer 1, Layer 2, Mix) and the chosen one's panel under it.
 - **Advanced panels show everything at once, with no pages** (the drums' sound picker and filter pad excepted, in one sheet):
   - Layers: mode and lead style, the phrase row, the Notes and Feel groups of six knobs side by side, the XY pad and the Sound group.
-  - Drums: every voice by 16 steps as one grid, with the voice controls beside it. The kick quadrant has the foot of the column, 120 px or more on each side; the drums' filter pad is in the Sound sheet.
+  - Drums: every voice by 16 steps as one grid, with the voice controls beside it. The kick quadrant has the foot of the column, 120 px or more on each side; the drums' filter pad is in the Sound sheet. Where the grid and the column do not fit side by side (under about 1280 px wide) Drums has pages.
   - Bass and Synth: all patch knobs, the rhythm picker and the XY pad.
   - Every instrument panel also shows its two effect slots with their knobs.
   - Mix: a fader and meter per instrument, the master controls and the lo-fi master.

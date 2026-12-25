@@ -1253,6 +1253,60 @@ TABLET_SIZES = [((1280, 800), "landscape"), ((1024, 768), "landscape"), ((800, 1
 # T1 review E2 and S1: the table's edge (a 7-inch tablet, the dock at its least height) and a narrow wide tablet (the desk
 # with DROP over the transport bar), walked the same way.
 TABLET_SIZES += [((600, 960), "portrait"), ((880, 620), "landscape")]
+# GRV-5 review E1, E2: desks between the two of the row. Drums is whole or in pages there by what fits; both must work.
+DRUM_DESKS = [(1000, 1000), (1112, 834), (1200, 800), (1280, 800), (1366, 1024)]
+# What a finger finds on the desk's Drums panel: whole, the Sound button is free in all its places, the quadrant stands
+# under all else of the column and over nothing; in pages, the Kick and the Filter page are there.
+DRUM_COLUMN = r"""() => {
+  const bad = [], col = document.querySelector('.drumwhole .dright');
+  if (!col) return document.querySelector('[data-page="drums:kick"]') && document.querySelector('[data-page="drums:filter"], [data-xy="drums"]') ? [] : ['no whole Drums panel, and no Kick or Filter page'];
+  const s = col.querySelector('#drums-sound'), r = s.getBoundingClientRect();
+  let miss = 0;
+  for (let i = 1; i < 10; i++) for (let j = 1; j < 6; j++) if (!s.contains(document.elementFromPoint(r.left + (r.width * i) / 10, r.top + (r.height * j) / 6))) miss++;
+  if (miss) bad.push(`${miss} of 45 places of the Sound button are under another control`);
+  const pad = col.querySelector('[data-xy="kick"]').getBoundingClientRect();
+  for (const e of col.children) {
+    const b = e.getBoundingClientRect();
+    if (!e.matches('[data-xy="kick"]') && b.bottom > pad.top + 0.5) bad.push(`"${e.textContent.slice(0, 20)}" stands ${(b.bottom - pad.top).toFixed(1)} px into or under the kick quadrant`);
+  }
+  if (Math.min(pad.width, pad.height) < 119.5) bad.push(`the kick quadrant is ${pad.width.toFixed(0)} x ${pad.height.toFixed(0)} px`);
+  return bad;
+}"""
+
+
+def walk_drum_desks(page, failures: list) -> int:
+    """DRUM_DESKS in Advanced: DRUM_COLUMN, and where the panel is whole the Sound sheet with the filter pad over Close.
+    Leaves the phone at 390 x 844 in Simple on the Play tab."""
+    for w, h in DRUM_DESKS:
+        page.set_viewport_size({"width": w, "height": h})
+        _wait(page, "document.documentElement.dataset.size === 'landscape'", 2.0)
+        page.click('[data-appmode="advanced"]')
+        page.click('.rail [data-tab="drums"]')
+        _settle(page)
+        failures.extend(f"{w}x{h} advanced drums: {b}" for b in page.evaluate(DRUM_COLUMN))
+        whole = page.locator(".drumwhole").count()
+        print(f"desk drums {w}x{h}: {'whole' if whole else 'pages'}")
+        if not whole:
+            continue
+        box = page.locator("#drums-sound").bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        _settle(page)
+        pad, close = page.locator('.sheet [data-xy="drums"]'), page.locator("#sound-close")
+        if not pad.count() or not close.count():
+            failures.append(f"{w}x{h} advanced drums: the Sound button does not open the sheet with the filter pad")
+            continue
+        a, b = pad.bounding_box(), close.bounding_box()
+        if a["y"] + a["height"] > b["y"] + 0.5 or min(a["width"], a["height"]) < 120:
+            failures.append(f"{w}x{h} the Sound sheet: the filter pad is {a['width']:.0f} x {a['height']:.0f} px and ends at {a['y'] + a['height']:.0f}, Close begins at {b['y']:.0f}")
+        close.click()
+        page.wait_for_selector("dialog[open]", state="detached", timeout=5000)
+    page.click('[data-appmode="simple"]')
+    page.set_viewport_size({"width": 390, "height": 844})
+    _wait(page, "document.documentElement.dataset.size === 'phone'", 2.0)
+    page.click('[data-tab="play"]')
+    return len(DRUM_DESKS)
+
+
 PANELS = ["harmony", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
 TABLET_SCREENS = {
     o: [f"{m}-{o}-{t}" for m in ("simple", "advanced") for t in ("chords", "drums", "mix")]

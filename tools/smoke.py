@@ -34,7 +34,7 @@ T3 slice c: many fingers through real touch points (shots.walk_fingers): two dia
 each ending with its own value; the pads' pulse and the Filter dial's ghost with motion on, neither with it off. The cost
 part measures the worst main-thread stall and the audio load at the desk with motion on and off (walk_motion_cost).
 F2 (spec 10.5): the kick part. The kick quadrant at 360 x 640, 412 x 915, 800 x 1280 and 1280 x 800 in both modes, 48 px
-a side, its words fitting, DROP and Morph unmoved (shots.walk_kick_pad); then tools/kickcheck.py on the kick's own
+a side, its words fitting, DROP and Morph unmoved (shots.walk_kick_pad), and the Drums panel of five desks (shots.walk_drum_desks); then tools/kickcheck.py on the kick's own
 samples: its body within 30 cents of the root in A, G, F# and C with Root on; Punch's ends changing the first 30 ms and
 Length's the tail; each axis (Punch, Length, Click, Tune, Root) swept through the UI while the kick plays with no step,
 no retrigger and acting at once; the ten other vibes' kick level and length within tolerance of the fixture recorded
@@ -67,7 +67,7 @@ from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
-from shots import walk_kick_pad  # noqa: E402
+from shots import walk_drum_desks, walk_kick_pad  # noqa: E402
 from shots import HARMONY_SIZES, harmony_failures, walk_perform_mm  # noqa: E402
 from shots import E, Fingers, _settle, _wait  # noqa: E402
 from dropcheck import drop_group  # noqa: E402
@@ -4763,6 +4763,7 @@ def part_kick(browser, page, failures: list, shot) -> None:
     # F2 (spec 10.5): the kick quadrant on every size and mode (tools/shots.py), then the kick's own sound
     # (tools/kickcheck.py): Root's tuning in three keys and C, Punch's and Length's ends.
     walk_kick_pad(page, failures)
+    walk_drum_desks(page, failures)
     failures += check_tune(page)
     failures += check_axes(page)
 

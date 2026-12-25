@@ -2777,12 +2777,9 @@ dialog.shade.bare {
   color: var(--body);
 }
 /* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px).
-   Each dial row of the column is 58 px, its foot 2 px and not 4, so the knob keeps its size (D1). */
+   Each dial row of the column is 58 px, with 2 px less under its name (below), so the knob keeps its size (D1). */
 .drumwhole .dright > .dials {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.drumwhole .dright .dial {
-  padding-bottom: var(--space-2);
 }
 /* F2 review M6: a dial nothing hears now (Tune with Root on): it still turns. */
 .dial.dim .knob {
@@ -4927,6 +4924,10 @@ button,
   margin: 0;
   font-size: var(--type-11);
   line-height: 1.31;
+}
+/* D1: the 2 px that each dial row of the desk's Drums column gives to the kick quadrant come from under its name. */
+.drumwhole .dright .dial {
+  padding-bottom: var(--space-2);
 }
 /* The desk's Drums column is 150 px: each send is 74 px, too narrow for the slider's label, recess and value in one
  * line. The label and the value on one line, the recess under them; the row is still the 48 px control (case D3). */
