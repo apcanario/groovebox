@@ -163,18 +163,6 @@ Runs only when the starter's `Notes:` line carries the lab's Copy results text w
 
 Section: Bundle 13: retouch
 
-### 018-d1-the-desk-kick-quadrant · D1. The desk kick quadrant (S · blocked by 011-l4-look-6-becomes-the-app)
-
-**D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
-- The quadrant is the main way to shape the kick.
-- The filter pad is set once; FX slots are played live.
-- Phone and portrait already keep it off the main pad.
-- Override if: you sweep the drum filter on the desk while playing.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
-
 ### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant)
 
 **C47. Desk Reverb send label and value touch** (29 Nov 2026, bundle 11b player pass M5; for G7 with D1). Also named in U1 slice b (bundle 15), which settles it in the new look if G7 has not. At 1280 x 800 Advanced, landscape desk, the Drums column's Reverb send bar reads "Reverb15", "Reverb10" (`shots/1280x800-advanced-landscape-drums.png` and the kick screen; `src/ui/tabs/InstrumentTab.tsx` 505). Same on the build before K1. D1 rebuilds that column, so G7 fixes both together. **Reopened by R2 (7 Dec 2026):** U1 closed it in the signature look, and the revert brought it back.
@@ -1141,6 +1129,18 @@ Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is sp
 - One loop rule for every vibe keeps Lock simple.
 - M7 does not keep version 3's chain: Ambient's version 4 onsets differ from version 3's on 8 of 8 seeds (C54c); N1 builds the chain.
 - Override if: you hear Ambient's lead repeat every 8 bars and mind it.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026. Bundle 24 (L4) runs first: no retouch is spent on a look that is about to change.
+
+### 018-d1-the-desk-kick-quadrant · D1. The desk kick quadrant (S · blocked by 011-l4-look-6-becomes-the-app · closed 2026-12-25)
+
+**D1. The desk kick quadrant** (decision; C39, `docs/reviews/bundle-10.md` S1). At 1280 x 800 Advanced the quadrant is 74 x 106 px beside the drum filter pad, its 30 px handle over its labels; 120 px needs the filter pad or the FX slots off the desk. **Pick: the drum filter pad goes back into the Sound sheet; the quadrant takes the column's foot (a spec 9.2 edit; undoes F2 S4).**
+- The quadrant is the main way to shape the kick.
+- The filter pad is set once; FX slots are played live.
+- Phone and portrait already keep it off the main pad.
+- Override if: you sweep the drum filter on the desk while playing.
 
 Section: Decisions for Pedro
 

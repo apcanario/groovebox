@@ -24,7 +24,7 @@ import {
 import type { Ctx } from "../App.tsx";
 import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, XYPad } from "../components.tsx";
 import { SoundPicker } from "./SimpleTab.tsx";
-import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, simpleXYReadout, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
+import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
 import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
 import { Lane } from "../lanes.tsx";
 import { stepProps, useStepGrid } from "../steps.ts";
@@ -65,25 +65,19 @@ function Knobs({ ctx, inst, knobs, children, cls }: { ctx: Ctx; inst: Instrument
   );
 }
 
-/**
- * The filter XY pad alone (T2: on the desk the sends sit with the effects). `narrow`: half of the whole Drums column
- * (F2 review S4, about 71 px across), too narrow for "Resonance" and a hertz readout: Simple's words for the same two
- * values, Tone and Edge, and the readout as 0..100, as the Simple pads read.
- */
-export function FilterXY({ ctx, inst, narrow }: { ctx: Ctx; inst: InstrumentId; narrow?: boolean }) {
+/** The filter XY pad alone (T2: on the desk the sends sit with the effects). */
+export function FilterXY({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
   const { engine } = ctx;
   const patch = ctx.song.patches[inst];
   const hz = engine.cutoffHz(inst, patch.cutoff);
-  const readout = narrow
-    ? simpleXYReadout(patch.cutoff, patch.resonance)
-    : `${hz === null ? `${Math.round(patch.cutoff * 100)}%` : hzLabel(hz)} · ${Math.round(patch.resonance * 100)}%`;
+  const readout = `${hz === null ? `${Math.round(patch.cutoff * 100)}%` : hzLabel(hz)} · ${Math.round(patch.resonance * 100)}%`;
   return (
     <XYPad
       id={inst}
       x={patch.cutoff}
       y={patch.resonance}
-      xLabel={narrow ? "Tone" : "Cutoff"}
-      yLabel={narrow ? "Edge" : "Resonance"}
+      xLabel="Cutoff"
+      yLabel="Resonance"
       readout={readout}
       onChange={(x, y) => engine.setParams(inst, { cutoff: x, resonance: y })}
     />
@@ -399,7 +393,10 @@ function VoiceDial({ ctx, k, name }: { ctx: Ctx; k: KnobSpec; name: string }) {
   );
 }
 
-/** The drum sound picker in a sheet, opened from one button (T2: the whole Drums panel has no row to spare for it). */
+/**
+ * The drum sound picker and the drums' filter pad in a sheet, opened from one button (T2: the whole Drums panel has no
+ * row to spare for the picker; D1, item 018: the filter is set once, and its place at the column's foot is the quadrant's).
+ */
 function SoundButton({ ctx }: { ctx: Ctx }) {
   const [open, setOpen] = useState(false);
   const ids = ctx.engine.patchIds("drums");
@@ -414,6 +411,7 @@ function SoundButton({ ctx }: { ctx: Ctx }) {
         <Sheet onClose={() => setOpen(false)}>
           <h2>Drum sound</h2>
           <SoundPicker ctx={ctx} inst="drums" />
+          <FilterXY ctx={ctx} inst="drums" />
           <button class="btn wide" id="sound-close" onClick={() => setOpen(false)}>
             Close
           </button>
@@ -427,8 +425,8 @@ function SoundButton({ ctx }: { ctx: Ctx }) {
  * T2 (spec 9.2): Drums whole, on the desk. Every voice's 16 steps as one grid, each voice two rows of eight (a half
  * bar each: 16 cells of 48 px do not fit across the panel), with the voice's level and decay beside its two rows; the
  * beat over the grid; the name and switch, the Drums lane (spec 8.12, T2 review M1), the sound, Reset, the kick's Tune and drive, the perc's pitch,
- * Click, Swing and Root, both effect slots, the sends, and at the foot (in thumb reach) the drums' filter pad beside the
- * kick quadrant (F2; F2 review S4: spec 9.2, everything at once on the desk, nothing behind a sheet).
+ * Click, Swing and Root, both effect slots, the sends, and at the foot (in thumb reach) the kick quadrant over the whole
+ * column (F2; D1, item 018). The drums' filter pad is in the Sound sheet (spec 9.2).
  */
 function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
   const { engine, song, edit } = ctx;
@@ -508,11 +506,8 @@ function WholeDrums({ ctx, f }: { ctx: Ctx; f: Full }) {
           <SendBar label="Delay" value={patch.delay} onChange={(x) => engine.setParam("drums", "delay", x)} />
           <SendBar label="Reverb" value={patch.reverb} onChange={(x) => engine.setParam("drums", "reverb", x)} />
         </div>
-        {/* F2 (spec 10.5): the kick quadrant, lowest in thumb reach, with the drums' filter pad beside it (review S4). */}
-        <div class="xypair">
-          <FilterXY ctx={ctx} inst="drums" narrow />
-          <KickPad ctx={ctx} />
-        </div>
+        {/* F2 (spec 10.5): the kick quadrant, lowest in thumb reach; the column's foot is its own (D1, item 018). */}
+        <KickPad ctx={ctx} />
       </div>
     </section>
   );

@@ -542,9 +542,9 @@ Two halves, both always on screen.
 
 - **Left: the pads.** The punch pads on top (from 1280 px wide, the Legion Y700's viewport, a column of six at the left edge instead, from the bottom up beside the grid, the strip and DROP, so the left thumb reaches them: 10.6); under them the instruments-by-sections grid as large pads, each row labelled with the instrument and what it is playing, the pads of the playing section showing their notes; then the section strip as the grid's column labels; then the DROP button and the transport bar side by side (under 960 px wide, where they do not fit side by side, DROP with Morph sits directly over the transport bar; so it does in Advanced from 1000 to 1199 px wide, where the instrument half takes 53 % so that more panels fit whole, and in Advanced from 1280 px wide, beside the punch pads' column; from 1280 px wide Morph stands first in DROP's row, at the left, so the left thumb reaches it and Play: 10.6).
 - **Right: one instrument.** A rail of seven buttons (Chords, Drums, Bass, Synth, Layer 1, Layer 2, Mix) and the chosen one's panel under it.
-- **Advanced panels show everything at once, with no pages:**
+- **Advanced panels show everything at once, with no pages** (the drums' sound picker and filter pad excepted, in one sheet):
   - Layers: mode and lead style, the phrase row, the Notes and Feel groups of six knobs side by side, the XY pad and the Sound group.
-  - Drums: every voice by 16 steps as one grid, with the voice controls beside it.
+  - Drums: every voice by 16 steps as one grid, with the voice controls beside it. The kick quadrant has the foot of the column, 120 px or more on each side; the drums' filter pad is in the Sound sheet.
   - Bass and Synth: all patch knobs, the rhythm picker and the XY pad.
   - Every instrument panel also shows its two effect slots with their knobs.
   - Mix: a fader and meter per instrument, the master controls and the lo-fi master.

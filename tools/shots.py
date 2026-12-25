@@ -170,9 +170,9 @@ SIMPLE_TEXT = r"""() => {
 # T2 review S3: the controls a tab body shows, one key each: the first data attribute that names the control
 # (name=value), else its id. A fader and a Levels dial are the same control (fader=level:x is dial=level:x); a picker
 # paged behind More counts once by its name; the phone's sequencer view (its voice, its view and its eight-step cells)
-# is a view of the sixteen-step grid the whole Drums shows, the drum sound picker sits behind its Sound button (the
-# drums' filter pad no longer does: F2 review S4 put it beside the kick quadrant at the foot of the column), and the
-# phone's slot chips (which slot its FX page shows) are the whole panel's two slots.
+# is a view of the sixteen-step grid the whole Drums shows, the drum sound picker sits behind its Sound button, with
+# the drums' filter pad (D1, item 018; the tablet walk opens that sheet and reads what is in it), and the phone's slot chips
+# (which slot its FX page shows) are the whole panel's two slots.
 CONTROL_KEYS = r"""() => {
   const body = document.querySelector('.shell .inst .body') || document.querySelector('.shell > .body');
   if (!body) return [];
@@ -1049,6 +1049,8 @@ DROP_MORPH = r"""() => {
 }"""
 
 KICK_SIZES = [(360, 640), (412, 915), (800, 1280), (1280, 800)]
+# D1 (item 018): on the desk's whole Drums panel the quadrant has the column's foot and is this long on its short side.
+DESK_QUADRANT_PX = 120
 
 
 def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
@@ -1088,6 +1090,8 @@ def walk_kick_pad(page, failures: list, out_dir: str | None = None) -> int:
             n += 1
             if "w" in got:
                 print(f"kick quadrant {where}: {got['w']:.0f} x {got['h']:.0f} px")
+                if size == (1280, 800) and mode == "advanced" and min(got["w"], got["h"]) < DESK_QUADRANT_PX - 0.5:
+                    failures.append(f"{where}: the desk's kick quadrant is {got['w']:.0f} x {got['h']:.0f} px, not {DESK_QUADRANT_PX} px on its short side")
                 box = page.locator('[data-xy="kick"]').first.bounding_box()
                 # L3 slice c (K1): the drag starts inside the pad's rounded hit area, its corner radius plus 2 px in
                 # (2 px in the old look's small radius; the 8 px radius left the old 2 px point on the block behind the
@@ -1934,6 +1938,12 @@ def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | No
                     for b in page.evaluate(WHOLE, t):
                         failures.append(f"{size[0]}x{size[1]} {label}: {b}")
                     whole_keys.setdefault(f"{t}:{m}" if m else t, set()).update(page.evaluate(CONTROL_KEYS))
+                    if t == "drums":  # D1 (item 018): the filter pad is in the Sound sheet; it counts only where it is found
+                        page.click("#drums-sound")
+                        page.wait_for_selector("[role=dialog], dialog[open]", timeout=5000)
+                        whole_keys["drums"].update(page.evaluate(CONTROL_KEYS))
+                        page.click("#sound-close")
+                        page.wait_for_selector("dialog[open]", state="detached", timeout=5000)
 
             for t in PANELS:
                 page.click(f'.rail [data-tab="{t}"]')

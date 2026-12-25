@@ -116,11 +116,14 @@ describe("the drum pages (F2)", () => {
     const simple: string = simpleSrc;
     expect(simple).toMatch(/inst === "drums" \? <KickPad ctx=\{ctx\} \/> : <SimpleXY/);
     const src: string = instSrc;
-    // Desk (F2 review S4): at the foot of the column the drums' filter pad beside the quadrant, nothing in a sheet.
-    expect(src).toMatch(/<div class="xypair">\s*<FilterXY ctx=\{ctx\} inst="drums" narrow \/>\s*<KickPad ctx=\{ctx\} \/>\s*<\/div>\s*<\/div>\s*<\/section>/);
+    // Desk (D1, item 018): the quadrant alone at the foot of the column, the drums' filter pad in the Sound sheet.
+    expect(src).toMatch(/<\/div>\s*(\{\/\*[^}]*\*\/\}\s*)?<KickPad ctx=\{ctx\} \/>\s*<\/div>\s*<\/section>/);
+    const whole = src.slice(src.indexOf("function WholeDrums"), src.indexOf("function PagedInstrument"));
+    expect(whole).toContain("<SoundButton");
+    expect(whole).not.toContain("FilterXY");
     const sheet = src.slice(src.indexOf("function SoundButton"), src.indexOf("function WholeDrums"));
     expect(sheet).toContain("<Sheet");
-    expect(sheet).not.toContain("FilterXY");
+    expect(sheet).toContain('<FilterXY ctx={ctx} inst="drums" />');
     // Phone and tablet pages: the filter pad and sends where they were (under every page, or the Filter page); where
     // they are under every page, the Kick page puts the quadrant in the filter pad's place, lowest (review M7).
     expect(src).toMatch(/const kickLow = roomy && page === "kick";/);

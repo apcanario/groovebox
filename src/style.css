@@ -2595,21 +2595,21 @@ dialog.shade.bare {
 .drumwhole .dright > .dials {
   flex: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 60px;
+  grid-auto-rows: 58px;
 }
 /* Each slot: its on/off and its effect over its three knobs. */
 .drumwhole .fxboth .dials.fxdials {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: var(--hit) 60px;
-  grid-auto-rows: 60px;
+  grid-template-rows: var(--hit) 58px;
+  grid-auto-rows: 58px;
 }
-/* T2 review M1: the Drums lane under the name, over the controls (spec 8.12); 14 px tall, so the XY pad keeps its 96 px
-   and 8 px to spare. */
+/* T2 review M1: the Drums lane under the name, over the controls (spec 8.12); 14 px tall, and as near to the controls as
+   to the name (D1: the kick quadrant needs the px). */
 .drumwhole .dright > .lane {
   flex: none;
   height: 14px;
   margin-top: calc(var(--gap) - var(--group));
-  margin-bottom: calc(var(--group) - var(--gap));
+  margin-bottom: var(--space-1);
 }
 .drumwhole .fxboth .dials.fxdials > .btn.fxpick {
   grid-column: span 2;
@@ -2619,18 +2619,19 @@ dialog.shade.bare {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
-.drumwhole .xy {
+/* D1 (item 018): the kick quadrant alone at the column's foot, 150 px wide and at least 120 px tall. The panel is whole
+   only where it fits with FIT_SLACK (8 px) to spare, so 112 px here is 120 px on the screen. */
+.drumwhole .dright > .xy {
   flex: 1 1 0;
-  min-height: 96px;
+  min-height: 112px;
+}
+/* The drums' filter pad in the Sound sheet. */
+.drumwhole .sheet .xy {
+  flex: 0 1 200px;
 }
 .drumwhole .dright .headrow {
   gap: var(--space-6);
 }
-
-/*
- * T2 slice c: the whole Drums column's XY pad is 150 px wide, too narrow for "Resonance" and its readout side by side:
- * the readout drops under the name, still on its backing in the top corner.
- */
 
 /* T2 review E2, S1: a whole panel drawn only to be measured (src/ui/tabs/full.ts) has FIT_SLACK (8 px) less height, so
    a panel is whole only where it fits with that to spare. */
@@ -2775,22 +2776,13 @@ dialog.shade.bare {
 .rootsw.on span {
   color: var(--body);
 }
-/* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px). */
+/* The whole Drums column: Tune, K drive and P pitch over Click, Swing and Root, three to a row (48 px each at 150 px).
+   Each dial row of the column is 58 px, its foot 2 px and not 4, so the knob keeps its size (D1). */
 .drumwhole .dright > .dials {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-/* F2 review S4: at the foot of the whole Drums column, the drums' filter pad beside the kick quadrant, each half the
-   150 px column (71 px across) and the pads' 96 px or more tall. */
-.drumwhole .xypair {
-  flex: 1 1 0;
-  min-height: 96px;
-  display: flex;
-  gap: var(--gap);
-}
-.drumwhole .xypair .xy {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
+.drumwhole .dright .dial {
+  padding-bottom: var(--space-2);
 }
 /* F2 review M6: a dial nothing hears now (Tune with Root on): it still turns. */
 .dial.dim .knob {
@@ -4992,12 +4984,6 @@ button,
 .drumwhole .drow .dial .val {
   line-height: 1.4;
   height: auto;
-}
-/* The desk's Drums column draws two XY pads 74 px wide: the readout goes under the top name, as the old look puts it there
- * (T2 slice c), so it does not sit on the bottom name. */
-.drumwhole .xy .rv {
-  top: 30px;
-  bottom: auto;
 }
 /* Morph in the desk's deck is 88 px wide: "morph" at 700 (on) did not fit beside its icon at the phone's padding. The
  * padding and the gap come down and the word is 14 px, so it fits; its order (icon, word over on or off) is the
