@@ -38,6 +38,25 @@ class Pictures(unittest.TestCase):
             low = 1080 if kind == "tenInchScreenshots" else 320
             self.assertTrue(low <= min(size) and max(size) <= 3840 and max(size) <= 2 * min(size), kind)
 
+    def test_the_frame_of_the_family(self):
+        self.assertEqual((store.FRAME_W, store.MARGIN, store.CAPTION_PX, store.CAPTION_Y, store.DOT, store.SCREEN_Y, store.CORNER),
+                         (1080, 80, 76, 160, (625.2, 240, 34), 320, 24))
+        ground, green, white = (0x1C, 0x1D, 0x1F), (0x7B, 0xD3, 0x89), (255, 255, 255)
+        for rel in store.CAPTIONS:
+            with Image.open(os.path.join(store.IMAGES, rel)) as im:
+                k, (w, h) = im.width / 1080, im.size
+
+                def at(x, y):
+                    return im.getpixel((round(x * k), round(y * k)))
+                bottom = h / k - 80
+                for xy in ((10, 10), (625, 200), (625, 280), (540, 312), (72, 900), (1008, 900), (540, bottom + 8), (82, 322), (998, bottom - 3)):
+                    self.assertEqual(at(*xy), ground, (rel, xy))
+                self.assertEqual(at(625.2, 240), green, rel)
+                for xy in ((88, 900), (992, 900), (540, 326), (540, bottom - 6)):
+                    self.assertNotEqual(at(*xy), ground, (rel, xy))
+                caption = im.crop((0, 0, w, round(190 * k)))
+                self.assertIn(white, {c for _n, c in caption.getcolors(1 << 24)}, rel)
+
     def test_the_app_is_taken_in_the_size_of_its_place(self):
         for kind, ((w, h), (vw, vh), scale) in store.KINDS.items():
             k = w / store.FRAME_W

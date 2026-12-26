@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -63,7 +64,7 @@ def feature_html() -> str:
 def frame_html(caption: str, shot: bytes, size: tuple) -> str:
     w, h = size
     k = w / FRAME_W
-    font, img = (base64.b64encode(b).decode() for b in (open(FONT, "rb").read(), shot))
+    font, img = (base64.b64encode(b).decode() for b in (Path(FONT).read_bytes(), shot))
     x, y, r = (v * k for v in DOT)
     return (f'<style>@font-face{{font-family:D;src:url(data:font/woff2;base64,{font}) format("woff2");font-weight:100 1000}}'
             f'body{{margin:0;background:{GROUND}}}svg{{position:absolute;left:0;top:0}}img{{position:absolute;left:{MARGIN * k}px;'
@@ -160,7 +161,7 @@ def phone(s: Studio) -> None:
 
 def tablet(s: Studio, kind: str) -> None:
     s.open(kind, "melodicTechno")
-    s.tab("chords")
+    s.tab("drums")
     s.shot("01-layers.png")
     s.tab("layer1")
     s.shot("02-controls.png")
@@ -169,7 +170,7 @@ def tablet(s: Studio, kind: str) -> None:
 
 def lock_text() -> str:
     files = sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for g in LOCKED for p in glob.glob(os.path.join(ROOT, g), recursive=True))
-    return "".join(f"{hashlib.sha256(open(os.path.join(ROOT, f), 'rb').read()).hexdigest()}  {f}\n" for f in files)
+    return "".join(f"{hashlib.sha256(Path(ROOT, f).read_bytes()).hexdigest()}  {f}\n" for f in files)
 
 
 def main(dist: str) -> None:
@@ -178,6 +179,8 @@ def main(dist: str) -> None:
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(1)
+        if srv.poll() is not None:
+            raise SystemExit(f"store: port {PORT} is in use")
         with sync_playwright() as p:
             # as the smoke does; a cloud session keeps its Chromium in /opt/pw-browsers
             exe = next((c for c in ("/usr/bin/google-chrome", "/opt/pw-browsers/chromium") if os.path.exists(c)), None)
