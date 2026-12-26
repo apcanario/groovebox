@@ -3570,6 +3570,54 @@ def walk_fx_load(browser, page, failures: list) -> None:
         failures.append(f"P9: building effects raised the stopped audio load from {before:.1f}% to {after:.1f}% (E1)")
 
 
+def walk_second_context(browser, failures: list) -> None:
+    """SU-17: an app that drops its engine and starts another one gets a second audio context in the same page (this app
+    loads its page again instead). In a page of its own: Crush on Drums and Shifter on Synth, in the first engine and then in
+    the second, each with a running worklet and audible, with no error."""
+    E = "window.__groovebox"
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(BAG_SEED)
+    page.goto(f"http://localhost:{PORT}/index.html")
+    wait_for(page, f"!!{E}", 5.0)
+    heard = []
+    for turn in ("first", "second"):
+        if turn == "second":
+            # The first engine comes to rest first: every slot off and cut, Echo's repeats too. A fade that ends after the
+            # change of context is another fault (item 170), not the one this check is for.
+            all_fx_off(page)
+            page.evaluate(f"{E}.stop()")
+            if not wait_for(page, f"!Object.values({E}.fxState().slots).flat().some((x) => x.wired)", 12.0):
+                failures.append("SU-17: the first engine's effects are still connected 12 s after they went off")
+            page.evaluate(f"() => {{ {E} = new {E}.constructor(); }}")
+        page.evaluate(f"async (s) => {{ const e = {E}; await e.init(); e.loadSong(s); e.play(); e.switchSection(1); }}", FIRST_SONG[0])
+        if not wait_for(page, f"{E}.position().section === 1", 4.0):
+            failures.append(f"SU-17: the {turn} engine did not reach the groove")
+        all_fx_off(page)
+        # Both instruments sound at the input of their slots before an effect is judged (a fresh engine may take a moment).
+        end = time.time() + 10.0
+        while min(fx_diff(page, i)[1] for i in ("drums", "synth")) < 1e-3 and time.time() < end:
+            pass
+        for inst, fx in (("drums", "crush"), ("synth", "shifter")):
+            err = page.evaluate(f"""([i, effect]) => {{ try {{ {E}.setFx(i, 0, {{ effect, on: true }}); return ''; }}
+              catch (e) {{ return e.name + ': ' + e.message; }} }}""", [inst, fx])
+            if err:
+                failures.append(f"SU-17: {fx} in the {turn} audio context of a page throws: {err}")
+                continue
+            time.sleep(0.3)
+            r, ref = fx_diff(page, inst)
+            heard.append(f"{fx} {r:.3f}")
+            if ref < 1e-3 or r < FX_AUDIBLE:
+                failures.append(f"SU-17: {fx} on {inst} in the {turn} audio context is not audible (difference {r:.3f} of an input of {ref:.5f}, wanted {FX_AUDIBLE})")
+        alive = page.evaluate(f"{E}.fxState().worklets")
+        if alive != 2:
+            failures.append(f"SU-17: {alive} worklets alive in the {turn} audio context, wanted 2")
+    failures.extend(f"SU-17: page error: {e}" for e in errors)
+    page.close()
+    print(f"SU-17: two audio contexts, one after the other, in one page: {', '.join(heard)} of the input; page errors {len(errors)}")
+
+
 def walk_cost(browser, page, failures: list) -> None:
     """P7: the cost with everything on, on a fresh default song in its groove."""
     page.evaluate("(s) => window.__groovebox.loadSong(s)", FIRST_SONG[0])
@@ -4716,6 +4764,8 @@ def part_additions(browser, page, failures: list, shot) -> None:
 def part_effects(browser, page, failures: list, shot) -> None:
     # P9's effects: audible, tempo-synced, the cap, the Simple and Advanced FX pages.
     walk_p9(page, failures)
+    # SU-17: Crush and Shifter in the second audio context of a page (a page of its own).
+    walk_second_context(browser, failures)
 
 
 def part_clicks(browser, page, failures: list, shot) -> None:

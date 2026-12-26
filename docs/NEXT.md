@@ -1,3 +1,12 @@
+SU-17 (item 169, Crush and Shifter in the second audio context of a page): DONE
+Ran in: C-cloud, one worker session
+Did: `src/engine/fx.ts` remembers the effects' worklet by context; `src/engine/fxContext.test.ts`; `walk_second_context` in smoke part `effects`. The pull request is that of `sprint/SU-17-grv`.
+Evidence: docs/CHANGELOG.md, 26 Dec 2026.
+Not verified: the full smoke; a real phone; the suite with this repair (its sync takes it after the merge).
+For Pedro: nothing new of this row. Item 170 is new: an effect that still fades when the context changes. This app never does that.
+Next: item 168, as below.
+Where: C-cloud | Model: the one in the item | Other place: the suite, which takes the repair by its sync
+
 GR-3, GR-4, GR-5 (items 163, 164, 165: the error line, the page tabs, the vibe pickers): DONE
 Ran in: C-cloud, one worker session
 Did: `.err`, the five page tabs and `.vibegrid.three` in `src/style.css`; two overrides in `design/tokens.json`; `borrowPlan` in `src/ui/picker.ts`; `tools/textroom.py` reads 384 x 740 and what stands over another part in a sheet. The pull request is that of `sprint/GR-3`.
