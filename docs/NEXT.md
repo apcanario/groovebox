@@ -1,3 +1,12 @@
+KS-NAME (item 173, the installed name is KS GRV): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `strings.xml`, `capacitor.config.ts`, `title.txt` of the Play listing, two name tags in `index.html`; five tests in `tools/test_release_check.py`. The pull request is that of `sprint/KS-NAME`.
+Evidence: docs/CHANGELOG.md, 26 Dec 2026.
+Not verified: the full smoke; the name under the icon on a real phone.
+For Pedro: nothing new of this row.
+Next: item 172, then item 168, as below.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
+
 PL-11 (item 007, the Play listing in fastlane/): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: texts and pictures in `fastlane/metadata/android/en-US/`, unchanged; `store/README.md` points there; new paths in `media.toml`, `media.lock`, `store/tmpl/feature.html`, `tools/make_icon.py`; two tests. The pull request is that of `sprint/PL-11`.
