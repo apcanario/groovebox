@@ -3,6 +3,7 @@
  * a switch per thing it may move, Speed and Depth). On, its icon turns slowly (a quarter turn a bar). A tap acts from
  * the next bar line; Morph never moves a control a hand moved in the last 16 bars.
  */
+import type { ComponentChildren } from "preact";
 import { MORPH_THINGS, type Engine, type MorphThing } from "../engine/index.ts";
 import type { Ctx } from "./App.tsx";
 import { Dial } from "./components.tsx";
@@ -48,7 +49,8 @@ export function MorphSpeed({ engine, label = "Speed" }: { engine: Engine; label?
 }
 
 /** The Morph page (Advanced): a switch per thing it may move, the speed and the depth. */
-export function MorphPage({ engine }: { engine: Engine }) {
+/** `beside`: what the whole Mix puts in the third, empty cell of the dial row (PL-8). */
+export function MorphPage({ engine, beside }: { engine: Engine; beside?: ComponentChildren }) {
   const p = engine.morphPlan();
   return (
     <div class="morphpage">
@@ -71,6 +73,7 @@ export function MorphPage({ engine }: { engine: Engine }) {
       <div class="dials n2">
         <MorphSpeed engine={engine} />
         <Dial id="morphDepth" label="Depth" value={p.depth} min={0} max={1} onChange={(v) => engine.setMorph({ depth: Math.round(v * 100) / 100 })} />
+        {beside}
       </div>
       <p class="note" id="morph-help">{morphHelp(p.moves.sections, p.recipe.sections)}</p>
     </div>

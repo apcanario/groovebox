@@ -59,12 +59,11 @@ Best on headphones.
 
 The answers for each form, with the proof from the code, are in `forms.md`: data safety, content rating, target age, ads, app access, category.
 
-**Privacy policy URL:** https://apcanario.github.io/groovebox/privacy.html (`public/privacy.html`).
+**Privacy policy URL:** https://apcanario.github.io/groovebox/privacy.html (`public/privacy.html`). In the app: tab Mix, page Audio, *Privacy policy* (Advanced on a tablet: tab Mix, beside Morph's dials).
 
 ## What is missing
 
 - **A signed bundle.** Play takes an Android App Bundle (`.aab`) with an upload key, not the debug APK of `apk.yml`. `release.yml` makes it as soon as the four secrets are there. The package name stays `com.apcanario.groovebox`: another one would be a different app on the phone, and the saved songs would be lost.
-- **A way to the privacy page inside the app.** Google asks for it from every app. A line in the settings that opens the page is enough. Not built: this kit changes nothing in the app.
 
 ## Pedro's steps
 

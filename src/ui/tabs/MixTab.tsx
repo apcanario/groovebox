@@ -14,6 +14,21 @@ import { Icon } from "../icons.tsx";
 import { MorphPage, MorphSpeed } from "../morph.tsx";
 import { PunchPads } from "../punch.tsx";
 
+/** The published page (public/privacy.html), the address that Google Play has too (store/README.md). */
+export const PRIVACY_URL = "https://apcanario.github.io/groovebox/privacy.html";
+
+/**
+ * PL-8: the way to the privacy page that Google Play asks for. A new tab, so the page that plays stays. The address is
+ * whole: in the APK the app is https://localhost, and Capacitor gives any other host to the phone's browser.
+ */
+export function PrivacyLink() {
+  return (
+    <a class="btn plink" id="privacy" href={PRIVACY_URL} target="_blank" rel="noopener">
+      Privacy policy
+    </a>
+  );
+}
+
 /** The app's own motion switch (spec 8.12): off, nothing moves and every state reads by fill and hatching. */
 function MotionSwitch({ brief = false }: { brief?: boolean }) {
   const [wanted, setWanted] = useState(motionWanted);
@@ -49,7 +64,11 @@ function MotionSwitch({ brief = false }: { brief?: boolean }) {
       ) : (
         <>
           {system && <p class="note" id="motion-system">The phone's setting is on.</p>}
-          <p class="note">Still stops every movement on screen. The phone's reduce-motion setting does the same.</p>
+          {/* Beside the note, not under it: a low phone that plays has no 48 px left here (PL-8). */}
+          <div class="linkrow">
+            <p class="note">Still stops every movement on screen. The phone's reduce-motion setting does the same.</p>
+            <PrivacyLink />
+          </div>
         </>
       )}
     </>
@@ -240,7 +259,8 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
           </div>
           <div class="grp" data-grp="morph">
             <GroupLabel thing="Morph" />
-            <MorphPage engine={engine} />
+            {/* In the row of the dials it costs no height: under Morph, eleven sizes of tablet fell to pages. */}
+            <MorphPage engine={engine} beside={<PrivacyLink />} />
           </div>
         </div>
       </div>
