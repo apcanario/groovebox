@@ -308,6 +308,10 @@ Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a sha
 
 ## Done
 
+### 171-the-way-to-the-privacy-page-inside-the-app-pl-8 · The way to the privacy page inside the app (PL-8) (S · closed 2026-12-26)
+
+Google Play asks for it from every app (store/README.md, What is missing). It stands on the Mix tab, page Audio, beside the note of Motion; in the whole Mix of a tablet beside Morph's dials.
+
 ### 169-crush-and-shifter-in-the-second-audio-context-of · Crush and Shifter in the second audio context of a page (S · closed 2026-12-26)
 
 From the suite (SU-17), which takes this engine and makes a second one after a change of Audio.

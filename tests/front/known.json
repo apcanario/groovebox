@@ -44,6 +44,31 @@
       "where": "-",
       "what": "picture",
       "why": "GRV-7, item 144: the same, seen. docs/reviews/GRV-7-ink/"
+    },
+    {
+      "states": "(p390 (simple|advanced) mix audio|desk simple mix audio|desk advanced mix)",
+      "where": "\\((words|names)\\)",
+      "what": "text",
+      "only": " \\| privacy policy\\b|\\n *- link \"Privacy policy\":\\n *- /url: https://apcanario\\.github\\.io/groovebox/privacy\\.html",
+      "why": "PL-8: the link to the privacy page stands beside the last note of the Audio page, and in the whole Mix of the desk beside Morph's dials. `only`: the rest of the words and names is compared"
+    },
+    {
+      "states": "(p390 (simple|advanced) mix audio|desk simple mix audio|desk advanced mix)",
+      "where": "#privacy",
+      "what": ".*",
+      "why": "PL-8: the link to the privacy page stands beside the last note of the Audio page, and in the whole Mix of the desk beside Morph's dials"
+    },
+    {
+      "states": "(p390 (simple|advanced)|desk simple) mix audio",
+      "where": "#app/0/1/(1/1/)?0/6(/0)?",
+      "what": ".*",
+      "why": "PL-8: the link to the privacy page stands beside the last note of the Audio page, and in the whole Mix of the desk beside Morph's dials. The note is in a row with the link now"
+    },
+    {
+      "states": "(p390 (simple|advanced) mix audio|desk simple mix audio|desk advanced mix)",
+      "where": "-",
+      "what": "picture",
+      "why": "PL-8: the link to the privacy page stands beside the last note of the Audio page, and in the whole Mix of the desk beside Morph's dials"
     }
   ],
   "cases": [

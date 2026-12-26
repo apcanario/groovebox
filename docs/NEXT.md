@@ -1,3 +1,12 @@
+PL-8 (item 171, the way to the privacy page inside the app): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `PrivacyLink` in `src/ui/tabs/MixTab.tsx`, on the Audio page and in the whole Mix; `src/ui/tabs/privacy.test.ts`; `walk_privacy` in smoke part `screens`; four rules in `tests/front/known.json`. The pull request is that of `sprint/PL-8`.
+Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/PL-8-privacy/audio-page-phone.jpg.
+Not verified: the full smoke; the link in a real APK (read in Capacitor's code only). There the jam stops when the browser opens, as the spec says of the background.
+For Pedro: nothing new of this row.
+Next: item 168, as below.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
+
 SU-17 (item 169, Crush and Shifter in the second audio context of a page): DONE
 Ran in: C-cloud, one worker session
 Did: `src/engine/fx.ts` remembers the effects' worklet by context; `src/engine/fxContext.test.ts`; `walk_second_context` in smoke part `effects`. The pull request is that of `sprint/SU-17-grv`.
