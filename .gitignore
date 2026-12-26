@@ -5,7 +5,6 @@ dist-single
 __pycache__
 shots/
 !portfolio/shots/
-!store/shots/
 .smoke-ledger.json
 .smoke-ledger.json.tmp
 .watchdog
