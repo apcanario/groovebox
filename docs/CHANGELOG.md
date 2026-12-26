@@ -21,6 +21,7 @@ C12, C31 to C34 and C36 to C46, cited below, were closed by K1; their full text 
 - The Root switch of the kick says what sets the pitch: Key when it is on, Tune when it is off.
 - A small tablet, or a small window, gets the phone layout.
 - The app has a new look: a warm grey body, light keys for all that you can press, graphite windows for all that shows something, and orange for DROP. The old look and its switch are gone.
+- Project template updated to v0.27.0-799-g29442dac.
 
 | Date | Row | Models | What changed | Checks | Choices |
 |---|---|---|---|---|---|
