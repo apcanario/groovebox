@@ -152,6 +152,8 @@ Found with item 169, in headless Chrome. This app never does it: it loads its pa
 
 Left over from item 007 (PL-11, whose worker could not change `.agent/`). `npm run check` reads the Play listing in `tools/test_release_check.py`, but the gate calls `fastlane/**` docs, so a pull request that changes only the listing runs nothing. The repair is one line in `.agent/gate.toml` under `[unit.map]`, tried on a copy: `"fastlane/**" = ["tools/test_release_check.py"]`. It takes the place of the part `release` that item 007 named: `check` runs the same listing check, and a part of its own would build the app first.
 
+A second line, in `.github/workflows/apk.yml` and `.github/workflows/pages.yml`: `- 'fastlane/**'` under `paths-ignore`. The words of the listing were in a `.md` file, which the lists name; as `.txt` files they start a deploy and an APK build when a merge changes only them.
+
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
