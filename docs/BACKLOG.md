@@ -310,6 +310,10 @@ Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a sha
 
 ## Done
 
+### 173-the-installed-name-is-ks-grv-ks-name · The installed name is KS GRV (KS-NAME) (S · closed 2026-12-26)
+
+Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite.
+
 ### 171-the-way-to-the-privacy-page-inside-the-app-pl-8 · The way to the privacy page inside the app (PL-8) (S · closed 2026-12-26)
 
 Google Play asks for it from every app (store/README.md, What is missing). It stands on the Mix tab, page Audio, beside the Moving and Still switch; in the whole Mix of a tablet beside Morph's dials.
