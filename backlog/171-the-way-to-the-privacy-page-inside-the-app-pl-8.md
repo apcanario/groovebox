@@ -15,4 +15,4 @@ closed: 2026-12-26
 
 # The way to the privacy page inside the app (PL-8)
 
-Google Play asks for it from every app (store/README.md, What is missing). It stands on the Mix tab, page Audio, beside the note of Motion; in the whole Mix of a tablet beside Morph's dials.
+Google Play asks for it from every app (store/README.md, What is missing). It stands on the Mix tab, page Audio, beside the Moving and Still switch; in the whole Mix of a tablet beside Morph's dials.

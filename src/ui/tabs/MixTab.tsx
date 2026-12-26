@@ -43,32 +43,34 @@ function MotionSwitch({ brief = false }: { brief?: boolean }) {
     return () => mq.removeEventListener("change", fn);
   }, []);
   const on = wanted && !system;
-  const control = (
-    <>
-      <GroupLabel thing="Motion" />
-      <div class="seg two">
-        {([true, false] as const).map((v) => (
-          <button key={String(v)} class={on === v ? "on" : ""} data-motion={v ? "on" : "off"} aria-pressed={on === v} onClick={() => setMotionOn(v)}>
-            {v ? "Moving" : "Still"}
-          </button>
-        ))}
-      </div>
-    </>
+  const seg = (
+    <div class="seg two">
+      {([true, false] as const).map((v) => (
+        <button key={String(v)} class={on === v ? "on" : ""} data-motion={v ? "on" : "off"} aria-pressed={on === v} onClick={() => setMotionOn(v)}>
+          {v ? "Moving" : "Still"}
+        </button>
+      ))}
+    </div>
   );
   return (
     <>
-      {control}
+      <GroupLabel thing="Motion" />
+      {/* PL-8: in the row of the switch the link costs no height, also with larger text: a low phone that plays has none left. */}
+      {brief ? (
+        seg
+      ) : (
+        <div class="linkrow">
+          {seg}
+          <PrivacyLink />
+        </div>
+      )}
       {/* T2 review S1: the whole Mix has one line here, whatever the phone's setting, so its height never changes. */}
       {brief ? (
         <p class="note" id={system ? "motion-system" : undefined}>{system ? "The phone's setting is on." : "Still stops every movement on screen."}</p>
       ) : (
         <>
           {system && <p class="note" id="motion-system">The phone's setting is on.</p>}
-          {/* Beside the note, not under it: a low phone that plays has no 48 px left here (PL-8). */}
-          <div class="linkrow">
-            <p class="note">Still stops every movement on screen. The phone's reduce-motion setting does the same.</p>
-            <PrivacyLink />
-          </div>
+          <p class="note">Still stops every movement on screen. The phone's reduce-motion setting does the same.</p>
         </>
       )}
     </>

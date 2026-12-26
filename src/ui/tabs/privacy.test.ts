@@ -22,7 +22,8 @@ describe("the link to the privacy page (PL-8)", () => {
   });
 
   it("stands in the Mix in pages and in the whole Mix, one time each", () => {
-    expect(mixSrc.match(/<PrivacyLink \/>/g)).toHaveLength(2);
+    const code = mixSrc.replace(/\{?\/\*[\s\S]*?\*\/\}?/g, "");
+    expect(code.match(/<PrivacyLink \/>/g)).toHaveLength(2);
   });
 
   // Capacitor's Bridge.launchIntent gives an address to the phone's browser when its host is not the app's own

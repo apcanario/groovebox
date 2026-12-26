@@ -62,7 +62,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
 from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SIZES, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
-from textroom import walk_text_room  # noqa: E402
+from textroom import SCALE as TEXT_SCALE, walk_text_room  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -4611,7 +4611,8 @@ PRIVACY_READ = """() => {
   const a = all[0], r = a.getBoundingClientRect(), s = a.closest('.mixtab'), b = s.getBoundingClientRect();
   const over = [...document.querySelectorAll('button, .dial, .fader, .note, .meter, .pill')].filter((e) => { const o = e.getBoundingClientRect();
     return o.width && Math.min(o.right, r.right) - Math.max(o.left, r.left) > 0.5 && Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > 0.5; });
-  return { n: 1, w: r.width, h: r.height, whole: s.classList.contains('whole'), notes: document.querySelectorAll('.mixtab .note').length,
+  const c = getComputedStyle(a);
+  return { n: 1, seen: c.opacity === '1' && c.visibility === 'visible' && c.color !== c.backgroundColor, w: r.width, h: r.height, whole: s.classList.contains('whole'), notes: document.querySelectorAll('.mixtab .note').length,
     inside: r.left >= b.left - 0.5 && r.right <= b.right + 0.5 && r.bottom <= b.bottom + 0.5 && s.scrollHeight <= s.clientHeight + 1,
     over: over.map((e) => e.id || e.className) };
 }"""
@@ -4620,7 +4621,9 @@ PRIVACY_READ = """() => {
 def walk_privacy(page, failures: list) -> None:
     """PL-8: the one link to the privacy page, on Mix, Audio (in the whole Mix of a tablet beside Morph's dials): in its
     place and over nothing on low phones too, also with the two more notes of a jam that plays and a phone that wants less
-    motion. A tap and Enter open the published address in a new tab, and the jam plays on. The network is not used."""
+    motion, and with larger text (x1.15). A tap and Enter open the published address in a new tab, and the jam plays on. The
+    network is not used. Headless Chrome leaves the first page visible under the new tab: that a browser which hides it plays
+    on is background.test.ts's ("does nothing in a browser")."""
     asked: list = []
 
     def answer(route) -> None:
@@ -4648,8 +4651,13 @@ def walk_privacy(page, failures: list) -> None:
         if got["n"] != 1:
             failures.append(f"{where}: {got['n']} links on screen, not one")
             continue
-        if min(got["w"], got["h"]) < 48 or not got["inside"] or got["over"]:
-            failures.append(f"{where}: under 48 px, past its panel or over another part: {got}")
+        if not got["seen"] or min(got["w"], got["h"]) < 48 or not got["inside"] or got["over"]:
+            failures.append(f"{where}: not to be seen, under 48 px, past its panel or over another part: {got}")
+        page.evaluate(TEXT_SCALE, 1.15)
+        big = page.evaluate(PRIVACY_READ)
+        page.evaluate(TEXT_SCALE, 1)
+        if big["n"] != 1 or min(big["w"], big["h"]) < 48 or not big["inside"] or big["over"]:
+            failures.append(f"{where}, larger text: {big}")
         if not whole and got["notes"] != 4:
             failures.append(f"{where}: {got['notes']} notes on the page, not the four of its fullest state")
     for how in ("tap", "Enter"):

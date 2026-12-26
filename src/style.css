@@ -413,10 +413,10 @@ button:disabled {
 }
 .linkrow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-8);
 }
-.linkrow .note {
+.linkrow .seg {
   flex: 1 1 0;
 }
 /* Item 163: the error line is ink. Coral on the body is 1.84 to 1. */
@@ -438,7 +438,7 @@ button:disabled {
 .btn.wide {
   width: 100%;
 }
-/* PL-8: the link to the privacy page, a key too (8.12: what can be pressed is a key), in the size of the note beside it. */
+/* PL-8: the link to the privacy page, a key too (8.12: what can be pressed is a key), in the size of a note. */
 .btn.plink {
   flex: none;
   display: inline-flex;
