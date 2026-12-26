@@ -57,3 +57,16 @@ export function pickerPlan(height: number, top: number, other: number, wide = 0)
     place: Math.max(groupHeight(top, PICK_COLS, wide), groupHeight(other)),
   };
 }
+
+/** Between the borrowing picker's rows where they are tightest (style.css, `.vibes` under 648 px). */
+const BORROW_GAP = 1;
+
+/**
+ * The borrowing picker's grid of `n` vibes and "This jam's vibe" (F7): two columns; three where the rows of two are taller
+ * than the screen at 48 px a tile (item 165), and there "This jam's vibe" takes two cells.
+ */
+export function borrowPlan(height: number, n: number): { cols: 2 | 3; rows: number } {
+  const two = Math.ceil((n + 1) / 2);
+  if (two * PICK_ROW + (two - 1) * BORROW_GAP <= height) return { cols: 2, rows: two };
+  return { cols: 3, rows: Math.ceil((n + 2) / 3) };
+}

@@ -2,14 +2,15 @@
 id: 165-under-640-px-of-height-the-two-vibe-pickers-are
 type: code
 size: S
-state: inbox
+state: done
 blocked_by: []
 touches:
 needs_pedro:
-place:
+place: C-cloud
 model:
 done_when: at 700 x 600 and at 360 x 600 no tile of the vibe picker and of the borrow picker stands over another part or past the foot of the screen; tools/textroom.py reads it and is red on the build before
 claim:
+closed: 2026-12-26
 ---
 
 # Under 640 px of height the two vibe pickers are taller than their place

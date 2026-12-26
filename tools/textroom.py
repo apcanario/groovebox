@@ -4,6 +4,8 @@
 For every control on screen, the box of its words and icons (text ranges and svg boxes) against the control's own box:
 - side: a word or an icon nearer than EDGE (6 px; HEADER 8 px in the phone's header) to the left or right edge;
 - cut: text past the edge, or clipped by it, or a page taller than its place, so that it stands over what is below;
+- over: in a sheet or a picker, a control that stands over another one or over a line of words, or past the screen's edge
+  (item 165);
 - touch: the words of two controls nearer than 4 px to each other, or over each other;
 - uneven: content that is centred, but has 4 px more at one side than at the other, or 6 px at the top or the bottom;
 - header: the two words of the Simple and Advanced switch in two sizes, or under 12 px.
@@ -23,7 +25,8 @@ import subprocess
 import sys
 import time
 
-PHONES = [(700, 600), (360, 600), (360, 740), (390, 844), (412, 915)]  # the first two: the phone layout on a short screen (item 161)
+# The first two: the phone layout on a short screen (item 161). 384 x 740: five page tabs (item 164).
+PHONES = [(700, 600), (360, 600), (360, 740), (384, 740), (390, 844), (412, 915)]
 TABLETS = [(1280, 800), (600, 960)]
 SCALES = (1.0, 1.15)
 TABS = ["play", "chords", "drums", "bass", "synth", "layer1", "layer2", "mix"]
@@ -60,6 +63,14 @@ MEASURE = r"""({ scale, cutOnly }) => {
   const cells = [];
   if (scale === 1 && innerWidth >= 360) for (const e of root.querySelectorAll('.body, .body section, .page, .sheet')) {
     if (shown(e) && e.scrollHeight > e.clientHeight + 1) out.push(['cut', '.' + [...e.classList].join('.'), `its content is ${e.scrollHeight - e.clientHeight} px taller than it`]);
+  }
+  if (dlg) {
+    const parts = [...dlg.querySelectorAll('button, .vline, .vphead')].filter(shown).map((e) => [e, e.getBoundingClientRect()]);
+    for (const [e, a] of parts) if (e.tagName === 'BUTTON' && !e.closest('.songlist')) {
+      if (a.top < -0.5 || a.bottom > innerHeight + 0.5) out.push(['over', name(e), `past the screen (${a.top.toFixed(0)} to ${a.bottom.toFixed(0)} of ${innerHeight} px)`]);
+      const under = parts.find(([o, b]) => o !== e && !o.contains(e) && !e.contains(o) && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5);
+      if (under) out.push(['over', name(e), `over ${name(under[0])}`]);
+    }
   }
   for (const c of root.querySelectorAll('button, .pill, .dial, .send, .meter, .hstrip')) {
     if (!shown(c) || (innerWidth < 360 && !c.closest('.hdr'))) continue;  // under 360 px only the header is held to it

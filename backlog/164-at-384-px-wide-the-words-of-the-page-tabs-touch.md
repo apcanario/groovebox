@@ -2,14 +2,15 @@
 id: 164-at-384-px-wide-the-words-of-the-page-tabs-touch
 type: code
 size: S
-state: inbox
+state: done
 blocked_by: []
 touches:
 needs_pedro:
-place:
+place: C-cloud
 model:
 done_when: tools/textroom.py reads 384 x 740 with no fault
 claim:
+closed: 2026-12-26
 ---
 
 # At 384 px wide the words of the page tabs touch the edge of their tab

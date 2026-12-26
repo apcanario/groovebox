@@ -4,7 +4,7 @@ import { STYLES, TOP_FOURTEEN, TOP_IDS, STYLE_IDS, vibeBpmRange, vibeStart } fro
 import type { Song } from "../engine/song.ts";
 import type { Ctx } from "./App.tsx";
 import { loadDrawn } from "./vibes.tsx";
-import { bothHeight, groupHeight, pickerPlan, PICK_GAP, PICK_GROUP, PICK_ROW, swapHeight } from "./picker.ts";
+import { borrowPlan, bothHeight, groupHeight, pickerPlan, PICK_GAP, PICK_GROUP, PICK_ROW, swapHeight } from "./picker.ts";
 
 // F7: the top group is Signature on a full-width row of its own (WIDE), then the fourteen in two columns.
 const TOP = TOP_IDS.length;
@@ -78,6 +78,42 @@ describe("vibe picker plan (F1, spec 10.1)", () => {
     expect(css).toMatch(/--group: 10px;/);
     expect(css).toMatch(/--gap: 2px;/);
     expect(PICK_GROUP).toBe(10);
+  });
+
+  it("item 165: under the height that the tiles need at the look's gaps, the picker keeps the gaps that the plan counts", () => {
+    const at = css.match(/@media \(max-height: ([\d.]+)px\) \{\s*\.sheet\.vpick \{\s*--gap: 2px;[^}]*--group: 10px;/);
+    expect(at).not.toBeNull();
+    // The look: 6 px between tiles, 12 px between parts. The sheet's 1 px top border is in PICK_PAD.
+    const rows = groupHeight(TOP, 2, WIDE) + groupHeight(OTHER);
+    const look = bothHeight(TOP, OTHER, WIDE) + (rows - 13 * PICK_ROW) / PICK_GAP * (6 - PICK_GAP) + 3 * (12 - PICK_GROUP);
+    expect(Number(at![1])).toBeGreaterThan(look - 1);
+  });
+
+  it("item 165: the borrowing picker fits every screen from 600 px of height at 48 px a tile, and keeps two columns from 636", () => {
+    const n = STYLE_IDS.length;
+    for (let h = 600; h <= 900; h++) {
+      const { cols, rows } = borrowPlan(h, n);
+      expect(cols, `${h} px`).toBe(h < 636 ? 3 : 2);
+      expect(rows * PICK_ROW + rows - 1, `${h} px`).toBeLessThanOrEqual(h);
+      expect(rows * cols, `${h} px`).toBeGreaterThanOrEqual(n + (cols === 3 ? 2 : 1));
+    }
+  });
+});
+
+describe("the error line (item 163)", () => {
+  it("is 4.5 to 1 or more on the body", () => {
+    const token = (name: string): number[] => {
+      const hex = css.match(new RegExp(`--${name}: #([0-9a-f]{6});`))![1];
+      return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    };
+    const light = (name: string): number => {
+      const [r, g, b] = token(name).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const rules = [...rulesCss.matchAll(/(?:^|\n)\s*\.err \{[^}]*?\bcolor: var\(--([\w-]+)\)/g)];
+    expect(rules).toHaveLength(1);
+    const [a, b] = [light(rules[0][1]), light("body")];
+    expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
