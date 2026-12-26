@@ -1,9 +1,9 @@
-ICON (item 174, the new app icon): DONE
-Ran in: C-cloud, one worker session; one fresh reader
-Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/test_make_icon.py`; the feature graphic drawn again. The pull request is that of `sprint/ICON`.
-Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/ICON/before-after.png.
-Not verified: the full smoke; the icon on a real phone.
-For Pedro: the feature graphic of the Play listing shows "grv" twice now, in the icon and as the name: docs/reviews/ICON/feature-graphic-before-after.png.
+ICON, STORE (items 174 and 175, the new app icon and the pictures of the Play listing): DONE
+Ran in: C-cloud, one worker session; one fresh reader for each part
+Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/store.py` makes the feature graphic and nine screenshots; `npm run store` runs both. Tests: `tools/test_make_icon.py`, `tools/test_store.py`. The pull request is that of `sprint/ICON`.
+Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/ICON/before-after.png and store-pictures.png.
+Not verified: the full smoke; the icon on a real phone; an upload to Play.
+For Pedro: the captions and pictures in docs/reviews/ICON/store-pictures.png. No picture shows the desk of a tablet on its side now. `portfolio/shots/` is not touched: picker.jpg is older than the dark words on the chosen vibe.
 Next: item 172, then item 168, as below.
 Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
 

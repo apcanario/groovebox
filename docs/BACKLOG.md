@@ -310,6 +310,10 @@ Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a sha
 
 ## Done
 
+### 175-the-pictures-of-the-play-listing-in-the-new-look · The pictures of the Play listing in the new look (STORE) (S · closed 2026-12-26)
+
+Pedro, 26 Dec 2026: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors".
+
 ### 174-the-new-app-icon-icon · The new app icon (ICON) (S · closed 2026-12-26)
 
 Pedro, 26 Dec 2026: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." and "Maximize the space of the circles so that they have the same spacing on the left and right." The drawing is fixed: tools/icon.svg.

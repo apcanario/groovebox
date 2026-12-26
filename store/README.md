@@ -1,6 +1,6 @@
 # grv on Google Play
 
-The store listing, texts and pictures, is in `fastlane/metadata/android/en-US/`, ready to paste or upload. This folder keeps the rest: the policy answers, what is missing, the steps, and the templates of the graphics. The graphics are drawn by the shared media kit from `media.toml` and `tmpl/` (`npm run media:cards`), the icon by `npm run icon`. Play, Vibes, Knobs and Desk show `portfolio/shots/`; Chords, Punch and Dock show `store/shots/`; all are of the app as of 22 Dec 2026 (L4). Compared with the app of 26 Dec 2026: the same look; only the words on the chosen vibe are darker now.
+The store listing, texts and pictures, is in `fastlane/metadata/android/en-US/`, ready to paste or upload. This folder keeps the rest: the policy answers, what is missing and the steps. `npm run store` makes every picture again from the app as it is (`tools/store.py`; the icon by `tools/make_icon.py`), all of 26 Dec 2026 now.
 
 ## Graphics
 
@@ -8,12 +8,14 @@ In `fastlane/metadata/android/en-US/images/`:
 
 | Play Console field | File | Spec |
 |---|---|---|
-| App icon | `icon.png` | 512 x 512 PNG, no alpha; Play rounds the corners |
+| App icon | `icon.png` | 512 x 512 PNG, 32 bit, nothing see-through; Play rounds the corners |
 | Feature graphic | `featureGraphic.png` | 1024 x 500 PNG, no alpha |
-| Phone screenshots | `phoneScreenshots/01-play.png` to `phoneScreenshots/05-punch.png` | 5 of 1080 x 1920 (9:16) |
-| 7-inch and 10-inch tablet screenshots | `01-desk.png` (1920 x 1080) and `02-dock.png` (1080 x 1920), the same two in `sevenInchScreenshots/` and `tenInchScreenshots/` | 16:9 and 9:16, sides 1080 or more |
+| Phone screenshots | `phoneScreenshots/01-drop.png` to `phoneScreenshots/05-punch.png` | 5 of 1080 x 1920 (9:16) |
+| 7-inch and 10-inch tablet screenshots | `01-layers.png` and `02-controls.png` in `sevenInchScreenshots/` (1350 x 2400) and in `tenInchScreenshots/` (1620 x 2880) | 9:16, sides 1080 or more |
 
-The launcher icon in the APK is the same drawing (`tools/icon.svg`, chosen by Pedro on 26 Dec 2026): adaptive foreground, monochrome for themed icons, legacy square and round, every density, under `android/app/src/main/res/mipmap-*`. `npm run icon` makes them all from that one file; the feature graphic shows the icon, so draw it again after a change.
+The launcher icon in the APK is the same drawing (`tools/icon.svg`, chosen by Pedro on 26 Dec 2026): adaptive foreground, monochrome for themed icons, legacy square and round, every density, under `android/app/src/main/res/mipmap-*`. `npm run icon` makes them all from that one file; the feature graphic has the same letters, so run `npm run store` after a change.
+
+The captions of the screenshots stand word for word in `full_description.txt`; `tools/test_store.py` holds them to it, and the pictures to the limits of Google.
 
 ## Store listing
 

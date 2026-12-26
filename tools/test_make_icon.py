@@ -110,7 +110,7 @@ class Files(unittest.TestCase):
 
     def test_the_play_listing_has_this_icon(self):
         with Image.open(os.path.join(ROOT, mi.STORE_ICON)) as im:
-            self.assertEqual((im.size, im.mode), ((512, 512), "RGB"))
+            self.assertEqual((im.size, im.mode), ((512, 512), "RGBA"))
             self.assertTrue(im.tobytes() == mi.store_icon(512).tobytes(), "run npm run icon")
 
 

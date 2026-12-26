@@ -12,9 +12,9 @@ Writes into android/app/src/main/res/:
   mipmap-{...}/ic_launcher_round.png                       48 dp legacy icon: the round form in a circle
   mipmap-anydpi-v26/ic_launcher.xml, ic_launcher_round.xml  the adaptive icon: background colour + foreground
   values/ic_launcher_background.xml                         the background colour
-`store_icon(size)` gives the full-bleed square Play Store icon; a run with no argument writes it too, to
-fastlane/metadata/android/en-US/images/icon.png. The feature graphic shows that file: draw it again after a change
-(`npm run media:cards`, media.toml).
+`store_icon(size)` gives the full-bleed square Play Store icon, 32 bit; a run with no argument writes it too, to
+fastlane/metadata/android/en-US/images/icon.png. The feature graphic has the same letters: after a change
+`npm run store` makes everything again (tools/store.py).
 Run: python3 tools/make_icon.py [res_dir]   (needs Pillow and numpy)
 """
 import os
@@ -187,8 +187,8 @@ def legacy_round(size: int):
 
 
 def store_icon(size: int = 512):
-    """The Play Store icon: the square form (Play rounds the corners), no alpha."""
-    return full(size)
+    """The Play Store icon: the square form (Play rounds the corners), 32 bit as Play asks, nothing see-through."""
+    return full(size).convert("RGBA")
 
 
 def pictures() -> dict:
