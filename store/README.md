@@ -1,6 +1,6 @@
 # grv on Google Play
 
-Everything the Play Console asks for in the store listing, ready to paste or upload. The graphics are drawn by the shared media kit from `media.toml` and `tmpl/` (`npm run media:cards`), the icon by `npm run icon`. Play, Vibes, Knobs and Desk show `portfolio/shots/`; Chords, Punch and Dock show `store/shots/`; all are of the app as of 22 Dec 2026 (L4).
+Everything the Play Console asks for in the store listing, ready to paste or upload. The graphics are drawn by the shared media kit from `media.toml` and `tmpl/` (`npm run media:cards`), the icon by `npm run icon`. Play, Vibes, Knobs and Desk show `portfolio/shots/`; Chords, Punch and Dock show `store/shots/`; all are of the app as of 22 Dec 2026 (L4). Compared with the app of 26 Dec 2026: the same look; only the words on the chosen vibe are darker now.
 
 ## Graphics
 
@@ -53,16 +53,25 @@ Best on headphones.
 
 **Category:** Music & Audio. **Tags:** music creation, synthesizer, drum machine.
 
-**Contact email:** [YOUR SUPPORT EMAIL]
+**Contact email:** pedro.canario.92@gmail.com (public, the address of the other apps)
 
 ## Policy answers
 
-- **Data safety:** no data collected, no data shared. The app has no accounts, analytics or ads, and makes no network requests (songs and takes stay on the device; a take is shared only when the user taps Share). Its one permission is `INTERNET`, from the Capacitor shell; nothing uses it.
-- **Privacy policy URL:** Play asks for one. [YOUR PRIVACY POLICY URL] (a one-paragraph page saying the above is enough).
-- **Content rating:** questionnaire answers are all "no" (no violence, user content, purchases, location or sharing with others beyond the system share sheet); expected rating Everyone / PEGI 3.
-- **Ads:** no. **In-app purchases:** no.
+The answers for each form, with the proof from the code, are in `forms.md`: data safety, content rating, target age, ads, app access, category.
 
-## What the listing still needs from outside this folder
+**Privacy policy URL:** https://apcanario.github.io/groovebox/privacy.html (`public/privacy.html`).
 
-- A release build: Play takes a signed Android App Bundle (`.aab`) with an upload key, not the debug APK the `apk.yml` workflow builds. The package name stays `com.apcanario.groovebox`: it is fixed once published and changing it would make the next APK a different app on the phone, losing saved songs.
-- The two bracketed fields above.
+## What is missing
+
+- **A signed bundle.** Play takes an Android App Bundle (`.aab`) with an upload key, not the debug APK of `apk.yml`. `release.yml` makes it as soon as the four secrets are there. The package name stays `com.apcanario.groovebox`: another one would be a different app on the phone, and the saved songs would be lost.
+- **A way to the privacy page inside the app.** Google asks for it from every app. A line in the settings that opens the page is enough. Not built: this kit changes nothing in the app.
+
+## Pedro's steps
+
+1. **Secrets.** https://github.com/apcanario/groovebox/settings/secrets/actions: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, the upload key that the other apps have. `release.yml` reads these four names.
+2. **Release.** A session opens the release pull request with `release.py`; his merge builds the signed bundle. It is `release-aab` at the bottom of the last run of `release`: https://github.com/apcanario/groovebox/actions
+3. **Create the app.** https://play.google.com/console, *Create app*: the name, **App**, **Free**, accept the declarations. The package name `com.apcanario.groovebox` can never change after the first upload.
+4. **Listing.** *Grow users > Store presence > Store listings*: the text and the pictures. *Store settings*: category, tags, contact e-mail.
+5. **Forms.** *Monitor and improve > Policy and programs > App content*: copy `forms.md`.
+6. **Closed test.** *Test and release > Testing > Closed testing > Create new release > Upload* the bundle, and accept Play App Signing. At least 12 testers, in for 14 days without a break (https://support.google.com/googleplay/android-developer/answer/14151465).
+7. **Production.** *Dashboard > Apply for production*.
