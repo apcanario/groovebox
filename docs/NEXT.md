@@ -1,6 +1,6 @@
 ICON, STORE (items 174 and 175, the new app icon and the pictures of the Play listing): DONE
 Ran in: C-cloud, one worker session; one fresh reader for each part
-Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/store.py` makes the feature graphic and nine screenshots; `npm run store` runs both. Tests: `tools/test_make_icon.py`, `tools/test_store.py`. The pull request is that of `sprint/ICON`.
+Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/store.py` makes the feature graphic and nine screenshots; `npm run store` runs both. Tests: `tools/test_make_icon.py`, `tools/test_store.py`. The installed name is ks grv, in small letters (Pedro), which replaces the KS GRV of KS-NAME below. The pull request is that of `sprint/ICON`.
 Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/ICON/before-after.png and store-pictures.png.
 Not verified: the full smoke; the icon on a real phone; an upload to Play.
 For Pedro: the captions and pictures in docs/reviews/ICON/store-pictures.png. No picture shows the desk of a tablet on its side now. `portfolio/shots/` is not touched: picker.jpg is older than the dark words on the chosen vibe.

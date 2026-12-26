@@ -192,7 +192,7 @@ class PlayListing(unittest.TestCase):
 class InstalledName(unittest.TestCase):
     """KS-NAME: the name under the icon after installing. The identity of the app and the name inside the page stay."""
 
-    NAME = "KS GRV"
+    NAME = "ks grv"  # the one constant: every place of the name is held to it
     ANDROID = "{http://schemas.android.com/apk/res/android}"
 
     def read(self, *rel: str) -> str:
