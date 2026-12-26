@@ -156,24 +156,27 @@ class GbShift extends AudioWorkletProcessor {
 registerProcessor("gb-shift", GbShift);
 `;
 
-let workletReady: Promise<void> | null = null;
-let workletLoaded = false;
+const workletReady = new WeakMap<BaseAudioContext, Promise<void>>();
+const workletLoaded = new WeakSet<BaseAudioContext>();
 
 /** Load the effects' worklet module once per context (Graph.build awaits it). */
 export function loadFxWorklet(): Promise<void> {
-  if (!workletReady) {
-    const ctx = raw() as unknown as { audioWorklet?: { addModule(url: string): Promise<void> } };
+  const ctx = raw();
+  let ready = workletReady.get(ctx);
+  if (!ready) {
+    const { audioWorklet } = ctx as unknown as { audioWorklet?: { addModule(url: string): Promise<void> } };
     const url = URL.createObjectURL(new Blob([FX_WORKLET], { type: "text/javascript" }));
-    workletReady = (ctx.audioWorklet?.addModule(url) ?? Promise.reject(new Error("no AudioWorklet")))
+    ready = (audioWorklet?.addModule(url) ?? Promise.reject(new Error("no AudioWorklet")))
       .then(() => {
-        workletLoaded = true;
+        workletLoaded.add(ctx);
       })
       .catch(() => {
         // Without the worklet Crush and Shifter pass the sound through unchanged.
       })
       .finally(() => URL.revokeObjectURL(url));
+    workletReady.set(ctx, ready);
   }
-  return workletReady;
+  return ready;
 }
 
 /** Worklet nodes made here (Tone's context wraps the native one, so `instanceof AudioWorkletNode` does not hold). */
@@ -183,7 +186,7 @@ const worklets = new WeakSet<AudioNode>();
 export const fxWorklets = { alive: 0 };
 
 function worklet(name: string, params: Record<string, number>): AudioNode {
-  if (!workletLoaded) return raw().createGain();
+  if (!workletLoaded.has(raw())) return raw().createGain();
   const n = Tone.getContext().createAudioWorkletNode(name, { parameterData: params, outputChannelCount: [2] });
   worklets.add(n);
   fxWorklets.alive++;

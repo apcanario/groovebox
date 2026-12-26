@@ -148,6 +148,10 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
+### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
+
+Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
+
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
@@ -303,6 +307,10 @@ From item 163. `color-scheme: dark` on `:root` is older than the light look. `li
 Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a shallow checkout. On GitHub the Chromium is not that of the record, so the proof builds the app of the record's commit, f197846, with `git archive`, and that commit is not there: `fatal: not a tree object`. `gate.yml` has `fetch-depth: 0` and passes. The repair is that line in the checkout of the nightly run, whose source is the toolkit.
 
 ## Done
+
+### 169-crush-and-shifter-in-the-second-audio-context-of · Crush and Shifter in the second audio context of a page (S · closed 2026-12-26)
+
+From the suite (SU-17), which takes this engine and makes a second one after a change of Audio.
 
 ### 166-high-notes-crackle · High notes crackle (M · closed 2026-12-25)
 
