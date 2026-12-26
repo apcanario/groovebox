@@ -5303,9 +5303,10 @@ html:not(.running) .cell.live.pending::after {
   min-height: 0;
 }
 
-/* Five page tabs, which only a phone under about 830 px of height shows, stack the icon over the word, as six do on every
- * phone, so "Rhythm" and "Drone · B" fit (item 164: beside the icon, "Drone · B" passed its tab from 384 to 412 px). */
-@media (max-width: 499.98px) {
+/* Five page tabs stack the icon over the word, as six do on every phone, on a phone under the floor and on a low one
+ * (item 164): there "Drone · B" and "Rhythm" are among the five, and beside the icon they passed or touched their tab. On a
+ * taller phone the words of the five are shorter, and stand beside their icon. */
+@media (max-width: 383.98px), (max-width: 499.98px) and (max-height: 839.98px) {
   .shell:not(.tablet) .pager.five button {
     flex-direction: column;
     gap: var(--space-1);
