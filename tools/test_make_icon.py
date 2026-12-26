@@ -98,6 +98,13 @@ class Files(unittest.TestCase):
         for rel in written:
             with open(os.path.join(res, rel)) as new, open(os.path.join(RES, rel)) as old:
                 self.assertEqual(old.read(), new.read(), rel)
+        for name in ("ic_launcher", "ic_launcher_round"):
+            with open(os.path.join(RES, "mipmap-anydpi-v26", f"{name}.xml")) as fh:
+                xml = fh.read()
+            for layer in ("background android:drawable=\"@color/ic_launcher_background",
+                          "foreground android:drawable=\"@mipmap/ic_launcher_foreground",
+                          "monochrome android:drawable=\"@mipmap/ic_launcher_monochrome"):
+                self.assertIn(layer, xml, name)
         with open(os.path.join(RES, "values", "ic_launcher_background.xml")) as fh:
             self.assertIn("#1C1D1F", fh.read())
 

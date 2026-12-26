@@ -3,7 +3,7 @@ Ran in: C-cloud, one worker session; one fresh reader
 Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/test_make_icon.py`; the feature graphic drawn again. The pull request is that of `sprint/ICON`.
 Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/ICON/before-after.png.
 Not verified: the full smoke; the icon on a real phone.
-For Pedro: nothing new of this row.
+For Pedro: the feature graphic of the Play listing shows "grv" twice now, in the icon and as the name: docs/reviews/ICON/feature-graphic-before-after.png.
 Next: item 172, then item 168, as below.
 Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
 
