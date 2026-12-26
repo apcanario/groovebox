@@ -83,6 +83,15 @@ class Write(unittest.TestCase):
         self.assertEqual((im.size, im.mode), ((512, 512), "RGB"))
         self.assertEqual(im.getpixel((2, 2)), (10, 10, 12))
 
+    def test_the_play_listing_has_this_icon(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with Image.open(os.path.join(root, mi.STORE_ICON)) as im:
+            self.assertEqual((im.mode, im.tobytes()), ("RGB", mi.store_icon(512).tobytes()))
+
 
 if __name__ == "__main__":
     unittest.main()

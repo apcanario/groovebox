@@ -109,10 +109,6 @@ The line is 2.5. K2 holds the older failures, about one run in three. Smoke part
 
 **25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 235 readings on a full machine, before 10, and more of the same planted clicks found (319 of 400, before 313). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
 
-### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S)
-
-`release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
-
 ### 016-g7-retouch · G7. Retouch (M · blocked by 012-h8-the-listen-list, 011-l4-look-6-becomes-the-app)
 
 Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
@@ -151,6 +147,10 @@ Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 ### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
 
 Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
+
+### 172-a-change-of-fastlane-alone-starts-the-listing-ch · A change of fastlane/ alone starts the listing check (S)
+
+Left over from item 007 (PL-11, whose worker could not change `.agent/`). `npm run check` reads the Play listing in `tools/test_release_check.py`, but the gate calls `fastlane/**` docs, so a pull request that changes only the listing runs nothing. The repair is one line in `.agent/gate.toml` under `[unit.map]`, tried on a copy: `"fastlane/**" = ["tools/test_release_check.py"]`. It takes the place of the part `release` that item 007 named: `check` runs the same listing check, and a part of its own would build the app first.
 
 ## Inbox
 
@@ -1271,6 +1271,12 @@ Button: Run the command, after the P12 pull request is merged.
 Paste: sh guard/ruleset.sh --apply groovebox
 You see: The script says that the ruleset is set.
 Minutes: 5
+
+### 007-the-play-listing-moves-to-fastlane · The Play listing moves to fastlane/ (S · closed 2026-12-26)
+
+`release.py` and its gate part read the store text and pictures only in `fastlane/metadata/android/en-US/` (toolkit `release/README.md`). They stand in `store/README.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png` and `store/phone/`. `media.toml`, `media.lock` and `tools/make_icon.py` write to `store/`, so their paths move too. The words do not change. Not done in step P12: the store text was not part of it.
+
+Done by PL-11, 26 Dec 2026, without the gate: `.agent/gate.toml` stays as it was, and its line is item 172.
 
 ### 006-the-drops-first-bar-is-louder-right-after-the · The drop's first bar is louder right after the Drop walk (S · closed 2026-12-24)
 

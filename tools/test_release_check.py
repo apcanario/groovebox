@@ -2,6 +2,7 @@
 """Unit tests for tools/release_check.py (G6), and the real repo passing it. Run: python3 tools/test_release_check.py"""
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -161,6 +162,29 @@ class ReleaseCheck(unittest.TestCase):
         self.assertIn("debug build type is not signed", self.found())
         edit(self.root, FILES[4], 'file("debug.keystore")', 'file(System.getenv("KS"))')
         self.assertIn("does not use debug.keystore", self.found())
+
+
+class PlayListing(unittest.TestCase):
+    """PL-11: the listing in fastlane/, by the check of scripts/release/release.py, which also passes when there is none."""
+
+    BASE = os.path.join("fastlane", "metadata", "android", "en-US")
+
+    def listing(self, root: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "release", "release.py"), "listing"],
+                              cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def test_the_repo_is_inside_the_limits_of_play(self):
+        got = self.listing(ROOT)
+        self.assertEqual(got.returncode, 0, got.stdout)
+        for name in ("title.txt", "short_description.txt", "full_description.txt"):
+            with open(os.path.join(ROOT, self.BASE, name), encoding="utf-8") as fh:
+                self.assertTrue(fh.read().strip(), name)
+        for name, count in (("icon.png", 0), ("featureGraphic.png", 0), ("phoneScreenshots", 5),
+                            ("sevenInchScreenshots", 2), ("tenInchScreenshots", 2)):
+            path = os.path.join(ROOT, self.BASE, "images", name)
+            self.assertTrue(os.path.exists(path), name)
+            if count:
+                self.assertEqual(len(os.listdir(path)), count, name)
 
 
 if __name__ == "__main__":
