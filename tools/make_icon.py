@@ -13,7 +13,8 @@ Writes into android/app/src/main/res/:
   mipmap-{...}/ic_launcher.png, ic_launcher_round.png      48 dp legacy icons (API 24-25)
   mipmap-anydpi-v26/ic_launcher.xml, ic_launcher_round.xml  the adaptive icon: background colour + foreground
   values/ic_launcher_background.xml                         the background colour
-`store_icon(size)` gives the full-bleed square Play Store icon; a run with no argument writes store/icon-512.png too.
+`store_icon(size)` gives the full-bleed square Play Store icon; a run with no argument writes it too, to
+fastlane/metadata/android/en-US/images/icon.png.
 Run: python3 tools/make_icon.py [res_dir]   (needs Pillow)
 """
 import os
@@ -25,6 +26,7 @@ CORAL, TEAL, BLUE, PURPLE, YELLOW = "#ff6b6b", "#2a9d8f", "#457b9d", "#9b5de5", 
 AHEAD = 0.28  # opacity of what the playhead has not reached
 MONO_AHEAD = 0.4
 
+STORE_ICON = "fastlane/metadata/android/en-US/images/icon.png"
 DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
 ADAPTIVE_DP = 108  # full adaptive layer
 SAFE_DP = 66  # the circle every launcher mask keeps
@@ -162,5 +164,5 @@ if __name__ == "__main__":
     for rel in write(res):
         print("icon:", rel)
     if len(sys.argv) == 1:
-        store_icon(512).save(os.path.join(here, "..", "store", "icon-512.png"), optimize=True)
-        print("icon: store/icon-512.png")
+        store_icon(512).save(os.path.join(here, "..", STORE_ICON), optimize=True)
+        print("icon:", STORE_ICON)

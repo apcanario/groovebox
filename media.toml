@@ -1,20 +1,20 @@
-# The Google Play graphics (store/) through the shared media kit: apcanario/toolkit media/, at commit
+# The Google Play graphics (fastlane/metadata/android/en-US/images/) through the shared media kit: apcanario/toolkit media/, at commit
 # 3bd8b4d. With a clone of it at $TOOLKIT and `pip install playwright==1.66.1`:
 #   npm run media:cards
 #   python3 $TOOLKIT/media/hashes.py write --config media.toml     (or `check`)
-# The icons, store/icon-512.png too, are drawn by tools/make_icon.py (`npm run icon`).
+# The icons, fastlane/metadata/android/en-US/images/icon.png too, are drawn by tools/make_icon.py (`npm run icon`).
 
 [out]                   # `out` below is relative to `cards`; all three are set so the lock sweeps nothing else
-shots = "store/phone"
-store = "store/phone"
-cards = "store/phone"
+shots = "fastlane/metadata/android/en-US/images/phoneScreenshots"
+store = "fastlane/metadata/android/en-US/images/phoneScreenshots"
+cards = "fastlane/metadata/android/en-US/images/phoneScreenshots"
 
 [lock]
-include = ["store/*.png", "store/tablet/*.png", "android/app/src/main/res/mipmap-*/*.png"]
+include = ["fastlane/metadata/android/en-US/images/*.png", "fastlane/metadata/android/en-US/images/sevenInchScreenshots/*.png", "fastlane/metadata/android/en-US/images/tenInchScreenshots/*.png", "android/app/src/main/res/mipmap-*/*.png"]
 
 [cards.feature]
 template = "store/tmpl/feature.html"
-out = "../feature-graphic-1024x500.png"
+out = "../featureGraphic.png"
 
 [cards.01-play]
 template = "store/tmpl/phone.html"
@@ -53,14 +53,29 @@ vars = { shot = "store/shots/punch.jpg", caption = "Cut, sweep, stutter. Live.",
 
 [cards.01-desk]
 template = "store/tmpl/desk.html"
-out = "../tablet/01-desk.png"
+out = "../tenInchScreenshots/01-desk.png"
 width = 1920
 height = 1080
 vars = { shot = "portfolio/shots/desk.jpg", caption = "On a tablet, it is a desk.", accent = "#ff6b6b" }
 
 [cards.02-dock]
 template = "store/tmpl/dock.html"
-out = "../tablet/02-dock.png"
+out = "../tenInchScreenshots/02-dock.png"
+width = 1080
+height = 1920
+vars = { shot = "store/shots/dock.jpg", caption = "Every layer within reach.", accent = "#2a9d8f" }
+
+# Play has two fields for a tablet, 7 and 10 inch: the same two pictures.
+[cards.01-desk-7]
+template = "store/tmpl/desk.html"
+out = "../sevenInchScreenshots/01-desk.png"
+width = 1920
+height = 1080
+vars = { shot = "portfolio/shots/desk.jpg", caption = "On a tablet, it is a desk.", accent = "#ff6b6b" }
+
+[cards.02-dock-7]
+template = "store/tmpl/dock.html"
+out = "../sevenInchScreenshots/02-dock.png"
 width = 1080
 height = 1920
 vars = { shot = "store/shots/dock.jpg", caption = "Every layer within reach.", accent = "#2a9d8f" }

@@ -1,3 +1,12 @@
+PL-11 (item 007, the Play listing in fastlane/): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: texts and pictures in `fastlane/metadata/android/en-US/`, unchanged; `store/README.md` points there; new paths in `media.toml`, `media.lock`, `store/tmpl/feature.html`, `tools/make_icon.py`; two tests. The pull request is that of `sprint/PL-11`.
+Evidence: docs/CHANGELOG.md, 26 Dec 2026.
+Not verified: the media kit itself on the new paths; an upload to Play.
+For Pedro: nothing new of this row. Item 172 is new: the one line of the gate for `fastlane/**`.
+Next: item 172, then item 168, as below.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
+
 PL-8 (item 171, the way to the privacy page inside the app): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: `PrivacyLink` in `src/ui/tabs/MixTab.tsx`, on the Audio page and in the whole Mix; `src/ui/tabs/privacy.test.ts`; `walk_privacy` in smoke part `screens`; rules in `tests/front/known.json`. The pull request is that of `sprint/PL-8`.
