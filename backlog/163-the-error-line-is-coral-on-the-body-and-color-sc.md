@@ -2,14 +2,15 @@
 id: 163-the-error-line-is-coral-on-the-body-and-color-sc
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
 place: C-cloud
 model:
-done_when: the words of .err are 4.5 to 1 or more on the body, measured; color-scheme is settled after a try on a phone that forces dark pages
+done_when: the words of .err are 4.5 to 1 or more on the body, measured (color-scheme is item 167)
 claim:
+closed: 2026-12-26
 ---
 
 # The error line is coral on the body, and color-scheme says dark

@@ -12,7 +12,7 @@ import { drawLaunch, fixedSong, localBagStorage, tapSeed, vibeTake } from "../st
 import type { Ctx } from "./App.tsx";
 import { Sheet } from "./components.tsx";
 import { Icon } from "./icons.tsx";
-import { pickerPlan } from "./picker.ts";
+import { borrowPlan, pickerPlan } from "./picker.ts";
 
 /** Each family's colour (spec 8.2: tiles coloured by family; as in docs/design/phase2/groovebox-6). */
 export const FAMILY_COLOR: Record<StyleFamily, string> = {
@@ -193,12 +193,12 @@ export function VibePicker({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
 /**
  * The vibe picker borrowing chords (P4): the same tiles on one screen; a tap chooses whose cards Simple Chords shows.
  * F7 (spec 8.6): with 25 vibes, "This jam's vibe" is the grid's first cell, beside Signature, so 13 rows of 48 px
- * still fit 360 x 640 (13 x 48 + 12 x 1 = 636 px). C9 (P8, spec 8.6): it has no title row and no Close; "This jam's vibe"
- * is the way back, and so are Escape and, on a screen that is wider than it, a tap beside it.
+ * still fit 360 x 640 (13 x 48 + 12 x 1 = 636 px); on a lower screen the grid has three columns (item 165). C9 (P8, spec
+ * 8.6): it has no title row and no Close; "This jam's vibe" is the way back, and so are Escape and, on a screen that is wider than it, a tap beside it.
  */
 export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () => void; borrow: Borrow }) {
   const tiles = vibeTiles();
-  const rows = Math.ceil((tiles.length + 1) / 2);
+  const { cols, rows } = borrowPlan(useViewHeight(), tiles.length);
   const own = ctx.song.style;
   const pick = (id: string | undefined): void => {
     borrow.onPick(id);
@@ -206,7 +206,7 @@ export function BorrowPicker({ ctx, onClose, borrow }: { ctx: Ctx; onClose: () =
   };
   return (
     <Sheet cls="vibes" label="Borrow a vibe's chords" bare onClose={onClose}>
-      <div class="vibegrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(48px, 64px))` }}>
+      <div class={`vibegrid${cols === 3 ? " three" : ""}`} style={{ gridTemplateRows: `repeat(${rows}, minmax(48px, 64px))` }}>
         <button class="btn vcont" id="borrow-own" aria-label={`This jam's vibe: ${vibeName(own) ?? "every vibe"}`} onClick={() => pick(undefined)}>
           <span>This jam's vibe</span>
           <small>{vibeName(own) ?? "Every vibe"}</small>

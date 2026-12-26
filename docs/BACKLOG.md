@@ -148,10 +148,6 @@ Section: Decisions for Pedro
 
 Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
-### 163-the-error-line-is-coral-on-the-body-and-color-sc · The error line is coral on the body, and color-scheme says dark (S)
-
-From item 144, where they stood beside the light words on a colour. `.err` ("recording failed", 13 px coral on the body) is 1.84 to 1. `color-scheme: dark` on `:root` is older than the light look; `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
-
 ## Inbox
 
 ### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
@@ -298,13 +294,13 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
 
-### 164-at-384-px-wide-the-words-of-the-page-tabs-touch · At 384 px wide the words of the page tabs touch the edge of their tab (S)
+### 167-color-scheme-says-dark-and-the-look-is-light · color-scheme says dark, and the look is light (S)
 
-Found on 25 Dec 2026 with item 161, in the build before it and at any height: at 384 px wide the words of the page tabs stand 1 px or less from the edge of their tab, not 2 px: `Rhythm` 1.1 px, `Drone · B` 0.2 px past it. The rule that stacks the icon over the word ends at 383.98 px, and textroom.py reads 360, 390 and 412 px. A page opened at 412 x 600 shows the same (`Drone · B` 0.4 px past it), before and after item 161; at 412 x 915 there is no fault.
+From item 163. `color-scheme: dark` on `:root` is older than the light look. `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
 
-### 165-under-640-px-of-height-the-two-vibe-pickers-are · Under 640 px of height the two vibe pickers are taller than their place (S)
+### 168-the-nightly-front-end-proof-has-no-history-to-bu · The nightly front end proof has no history to build the old app from (S)
 
-Found by the reader of item 161 on 25 Dec 2026; the same in the build before it. At 700 x 600 the bottom row of the vibe picker (508 to 556 px) stands 16 px under the line with the More switch (from 540 px). In the borrow picker the last row ends at 636 px, below a screen of 600 or 620 px; not checked: if it scrolls. `tools/textroom.py` does not see either.
+Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a shallow checkout. On GitHub the Chromium is not that of the record, so the proof builds the app of the record's commit, f197846, with `git archive`, and that commit is not there: `fatal: not a tree object`. `gate.yml` has `fetch-depth: 0` and passes. The repair is that line in the checkout of the nightly run, whose source is the toolkit.
 
 ## Done
 
@@ -327,6 +323,18 @@ You see: The Play page with that vibe.
 Minutes: 5
 
 **Closed, 25 Dec 2026.** Pedro heard the two files: "Grv is better now", and of the crackle: "For now it's gone" (both passed on by the conductor of the run). No more causes were looked for. If it comes back: the vibe and the instrument first, then the phone's buffer.
+
+### 165-under-640-px-of-height-the-two-vibe-pickers-are · Under 640 px of height the two vibe pickers are taller than their place (S · closed 2026-12-26)
+
+Found by the reader of item 161 on 25 Dec 2026; the same in the build before it. At 700 x 600 the bottom row of the vibe picker (508 to 556 px) stands 16 px under the line with the More switch (from 540 px). In the borrow picker the last row ends at 636 px, below a screen of 600 or 620 px; not checked: if it scrolls. `tools/textroom.py` does not see either.
+
+### 164-at-384-px-wide-the-words-of-the-page-tabs-touch · At 384 px wide the words of the page tabs touch the edge of their tab (S · closed 2026-12-26)
+
+Found on 25 Dec 2026 with item 161, in the build before it and at any height: at 384 px wide the words of the page tabs stand 1 px or less from the edge of their tab, not 2 px: `Rhythm` 1.1 px, `Drone · B` 0.2 px past it. The rule that stacks the icon over the word ends at 383.98 px, and textroom.py reads 360, 390 and 412 px. A page opened at 412 x 600 shows the same (`Drone · B` 0.4 px past it), before and after item 161; at 412 x 915 there is no fault.
+
+### 163-the-error-line-is-coral-on-the-body-and-color-sc · The error line is coral on the body, and color-scheme says dark (S · closed 2026-12-26)
+
+From item 144, where they stood beside the light words on a colour. `.err` ("recording failed", 13 px coral on the body) is 1.84 to 1. `color-scheme: dark` on `:root` is older than the light look; `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
 
 ### 162-the-page-hangs-when-the-tempo-is-set-again-to-wh · The page hangs when the tempo is set again to what it is (S · closed 2026-12-25)
 
