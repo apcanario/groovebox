@@ -13,7 +13,7 @@ In `fastlane/metadata/android/en-US/images/`:
 | Phone screenshots | `phoneScreenshots/01-play.png` to `phoneScreenshots/05-punch.png` | 5 of 1080 x 1920 (9:16) |
 | 7-inch and 10-inch tablet screenshots | `01-desk.png` (1920 x 1080) and `02-dock.png` (1080 x 1920), the same two in `sevenInchScreenshots/` and `tenInchScreenshots/` | 16:9 and 9:16, sides 1080 or more |
 
-The launcher icon in the APK is the same art (take 2c, "Roll", from the icon canvas, 7 Dec 2026): adaptive foreground, monochrome for themed icons, legacy square and round, every density, under `android/app/src/main/res/mipmap-*`.
+The launcher icon in the APK is the same drawing (`tools/icon.svg`, chosen by Pedro on 26 Dec 2026): adaptive foreground, monochrome for themed icons, legacy square and round, every density, under `android/app/src/main/res/mipmap-*`. `npm run icon` makes them all from that one file; the feature graphic shows the icon, so draw it again after a change.
 
 ## Store listing
 

@@ -1,3 +1,12 @@
+ICON (item 174, the new app icon): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/test_make_icon.py`; the feature graphic drawn again. The pull request is that of `sprint/ICON`.
+Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/ICON/before-after.png.
+Not verified: the full smoke; the icon on a real phone.
+For Pedro: nothing new of this row.
+Next: item 172, then item 168, as below.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
+
 KS-NAME (item 173, the installed name is KS GRV): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: `strings.xml`, `capacitor.config.ts`, `title.txt` of the Play listing, two name tags in `index.html`; five tests in `tools/test_release_check.py`. The pull request is that of `sprint/KS-NAME`.

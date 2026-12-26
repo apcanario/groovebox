@@ -310,6 +310,10 @@ Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a sha
 
 ## Done
 
+### 174-the-new-app-icon-icon · The new app icon (ICON) (S · closed 2026-12-26)
+
+Pedro, 26 Dec 2026: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." and "Maximize the space of the circles so that they have the same spacing on the left and right." The drawing is fixed: tools/icon.svg.
+
 ### 173-the-installed-name-is-ks-grv-ks-name · The installed name is KS GRV (KS-NAME) (S · closed 2026-12-26)
 
 Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite.
