@@ -1,6 +1,6 @@
 GR-3, GR-4, GR-5 (items 163, 164, 165: the error line, the page tabs, the vibe pickers): DONE
 Ran in: C-cloud, one worker session
-Did: `.err`, the five page tabs and `.vibegrid.three` in `src/style.css`; one override in `design/tokens.json`; `borrowPlan` in `src/ui/picker.ts`; `tools/textroom.py` reads 384 x 740 and what stands over another part in a sheet. The pull request is that of `sprint/GR-3`.
+Did: `.err`, the five page tabs and `.vibegrid.three` in `src/style.css`; two overrides in `design/tokens.json`; `borrowPlan` in `src/ui/picker.ts`; `tools/textroom.py` reads 384 x 740 and what stands over another part in a sheet. The pull request is that of `sprint/GR-3`.
 Evidence: docs/CHANGELOG.md, 26 Dec 2026; docs/reviews/GR-3-low-screens/.
 Not verified: the full smoke; a real phone.
 For Pedro: nothing new of this row. Items 167 (color-scheme, needs a try on a phone) and 168 (the red nightly run) are new.

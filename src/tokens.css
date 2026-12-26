@@ -177,8 +177,14 @@
   }
 }
 @media (max-height: 826.98px) {
-  .sheet.vpick, .vibes {
-    --gap: 2px; /** The two vibe pickers under 827 px of height, on any width (item 165): the 25 tiles need 827 px at 6 and 12 px, and the plan of picker.ts counts 2 and 10 px. They keep the old look's spacing there, as on the desk. */
+  .sheet.vpick {
+    --gap: 2px; /** The vibe picker under 827 px of height, on any width (item 165): the 25 tiles need 827 px at 6 and 12 px, and the plan of picker.ts counts 2 and 10 px. It keeps the old look's spacing there, as on the desk. */
+    --group: 10px;
+  }
+}
+@media (max-height: 743.98px) {
+  .vibes {
+    --gap: 2px; /** The borrowing picker under 744 px of height (item 165): its 13 rows with 6 px gaps, the note and the padding need 744 px. It keeps the old look's 2 px there. */
     --group: 10px;
   }
 }

@@ -80,8 +80,8 @@ describe("vibe picker plan (F1, spec 10.1)", () => {
     expect(PICK_GROUP).toBe(10);
   });
 
-  it("item 165: under the height that the tiles need at the look's gaps, both pickers keep the gaps that the plan counts", () => {
-    const at = css.match(/@media \(max-height: ([\d.]+)px\) \{\s*\.sheet\.vpick, \.vibes \{\s*--gap: 2px;[^}]*--group: 10px;/);
+  it("item 165: under the height that the tiles need at the look's gaps, the picker keeps the gaps that the plan counts", () => {
+    const at = css.match(/@media \(max-height: ([\d.]+)px\) \{\s*\.sheet\.vpick \{\s*--gap: 2px;[^}]*--group: 10px;/);
     expect(at).not.toBeNull();
     // The look: 6 px between tiles, 12 px between parts. The sheet's 1 px top border is in PICK_PAD.
     const rows = groupHeight(TOP, 2, WIDE) + groupHeight(OTHER);
