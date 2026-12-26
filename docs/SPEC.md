@@ -87,7 +87,7 @@ Every generative pattern comes from a stored seed, so a saved jam reloads note f
 
 - **Per instrument:** oscillator choice, amp envelope, filter with resonance, filter envelope, drive, delay send, reverb send. The XY pad on each instrument tab is filter cutoff (x) and resonance (y).
 - **Shared sends:** one delay and one reverb for the whole app. Never one per instrument.
-- **Mix tab:** one-knob filter sweep (left of centre low-pass, right of centre high-pass), sidechain pump amount (bass, synth and layers duck on each kick), saturation, limiter. Level per instrument.
+- **Mix tab:** one-knob filter sweep (left of centre low-pass, right of centre high-pass), sidechain pump amount (bass, synth and layers duck on each kick), saturation, limiter. Level per instrument. The Audio page has the one link to the privacy policy (PL-8, Google Play asks for it).
 - **Phone CPU is the budget.** Cap polyphony. Prefer fewer, better voices.
 
 ## 5. Screens

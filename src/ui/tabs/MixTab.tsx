@@ -14,6 +14,21 @@ import { Icon } from "../icons.tsx";
 import { MorphPage, MorphSpeed } from "../morph.tsx";
 import { PunchPads } from "../punch.tsx";
 
+/** The published page (public/privacy.html), the address that Google Play has too (store/README.md). */
+export const PRIVACY_URL = "https://apcanario.github.io/groovebox/privacy.html";
+
+/**
+ * PL-8: the way to the privacy page that Google Play asks for. A new tab, so the page that plays stays. The address is
+ * whole: in the APK the app is https://localhost, and Capacitor gives any other host to the phone's browser.
+ */
+export function PrivacyLink() {
+  return (
+    <a class="btn plink" id="privacy" href={PRIVACY_URL} target="_blank" rel="noopener">
+      Privacy policy
+    </a>
+  );
+}
+
 /** The app's own motion switch (spec 8.12): off, nothing moves and every state reads by fill and hatching. */
 function MotionSwitch({ brief = false }: { brief?: boolean }) {
   const [wanted, setWanted] = useState(motionWanted);
@@ -28,21 +43,27 @@ function MotionSwitch({ brief = false }: { brief?: boolean }) {
     return () => mq.removeEventListener("change", fn);
   }, []);
   const on = wanted && !system;
-  const control = (
-    <>
-      <GroupLabel thing="Motion" />
-      <div class="seg two">
-        {([true, false] as const).map((v) => (
-          <button key={String(v)} class={on === v ? "on" : ""} data-motion={v ? "on" : "off"} aria-pressed={on === v} onClick={() => setMotionOn(v)}>
-            {v ? "Moving" : "Still"}
-          </button>
-        ))}
-      </div>
-    </>
+  const seg = (
+    <div class="seg two">
+      {([true, false] as const).map((v) => (
+        <button key={String(v)} class={on === v ? "on" : ""} data-motion={v ? "on" : "off"} aria-pressed={on === v} onClick={() => setMotionOn(v)}>
+          {v ? "Moving" : "Still"}
+        </button>
+      ))}
+    </div>
   );
   return (
     <>
-      {control}
+      <GroupLabel thing="Motion" />
+      {/* PL-8: in the row of the switch the link costs no height, also with larger text: a low phone that plays has none left. */}
+      {brief ? (
+        seg
+      ) : (
+        <div class="linkrow">
+          {seg}
+          <PrivacyLink />
+        </div>
+      )}
       {/* T2 review S1: the whole Mix has one line here, whatever the phone's setting, so its height never changes. */}
       {brief ? (
         <p class="note" id={system ? "motion-system" : undefined}>{system ? "The phone's setting is on." : "Still stops every movement on screen."}</p>
@@ -240,7 +261,8 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
           </div>
           <div class="grp" data-grp="morph">
             <GroupLabel thing="Morph" />
-            <MorphPage engine={engine} />
+            {/* In the row of the dials it costs no height: under Morph, eleven sizes of tablet fell to pages. */}
+            <MorphPage engine={engine} beside={<PrivacyLink />} />
           </div>
         </div>
       </div>

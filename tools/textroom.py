@@ -72,7 +72,7 @@ MEASURE = r"""({ scale, cutOnly }) => {
       if (under) out.push(['over', name(e), `over ${name(under[0])}`]);
     }
   }
-  for (const c of root.querySelectorAll('button, .pill, .dial, .send, .meter, .hstrip')) {
+  for (const c of root.querySelectorAll('button, .plink, .pill, .dial, .send, .meter, .hstrip')) {
     if (!shown(c) || (innerWidth < 360 && !c.closest('.hdr'))) continue;  // under 360 px only the header is held to it
     const b = c.getBoundingClientRect(), words = [], marks = [];
     const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);

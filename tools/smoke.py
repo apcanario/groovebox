@@ -62,7 +62,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mp3check import mp3_info  # noqa: E402
 from shots import BAG_SEED, FIXED_SONG, LAB_FIT, LAB_SMALL, SIZES, SMALL, sample_play, simple_words, walk_fingers, walk_frame, walk_harmony_fingers, walk_picker, walk_play_button, walk_punch, walk_tablet  # noqa: E402
-from textroom import walk_text_room  # noqa: E402
+from textroom import SCALE as TEXT_SCALE, walk_text_room  # noqa: E402
 from dropcheck import CLICK_FACTOR, drop_vibes, walk_drop  # noqa: E402
 from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
@@ -4604,6 +4604,79 @@ def walk_old_choice(browser, failures: list) -> None:
     print("a look chosen before L4 (stored, or in the link): the app opens in its one look and plays, 6 ways")
 
 
+PRIVACY_URL = "https://apcanario.github.io/groovebox/privacy.html"
+PRIVACY_READ = """() => {
+  const all = [...document.querySelectorAll('a')].filter((a) => a.textContent.trim() === 'Privacy policy' && a.getClientRects().length);
+  if (all.length !== 1) return { n: all.length };
+  const a = all[0], r = a.getBoundingClientRect(), s = a.closest('.mixtab'), b = s.getBoundingClientRect();
+  const over = [...document.querySelectorAll('button, .dial, .fader, .note, .meter, .pill')].filter((e) => { const o = e.getBoundingClientRect();
+    return o.width && Math.min(o.right, r.right) - Math.max(o.left, r.left) > 0.5 && Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > 0.5; });
+  const c = getComputedStyle(a);
+  return { n: 1, seen: c.opacity === '1' && c.visibility === 'visible' && c.color !== c.backgroundColor, w: r.width, h: r.height, whole: s.classList.contains('whole'), notes: document.querySelectorAll('.mixtab .note').length,
+    inside: r.left >= b.left - 0.5 && r.right <= b.right + 0.5 && r.bottom <= b.bottom + 0.5 && s.scrollHeight <= s.clientHeight + 1,
+    over: over.map((e) => e.id || e.className) };
+}"""
+
+
+def walk_privacy(page, failures: list) -> None:
+    """PL-8: the one link to the privacy page, on Mix, Audio (in the whole Mix of a tablet beside Morph's dials): in its
+    place and over nothing on low phones too, also with the two more notes of a jam that plays and a phone that wants less
+    motion, and with larger text (x1.15). A tap and Enter open the published address in a new tab, and the jam plays on. The
+    network is not used. Headless Chrome leaves the first page visible under the new tab: that a browser which hides it plays
+    on is background.test.ts's ("does nothing in a browser")."""
+    asked: list = []
+
+    def answer(route) -> None:
+        asked.append(route.request.url)
+        route.fulfill(status=200, content_type="text/html", body="<title>privacy</title>")
+
+    page.context.route("https://apcanario.github.io/**", answer)
+    page.emulate_media(reduced_motion="reduce")
+    if not page.evaluate("window.__groovebox.playing"):
+        page.click("#play")
+    ways = (("simple", (360, 600)), ("simple", (384, 740)), ("simple", (700, 600)), ("simple", (412, 915)), ("advanced", (360, 600)),
+            ("simple", (1280, 800)), ("advanced", (800, 1280)), ("advanced", (1024, 768)), ("advanced", (1280, 800)))
+    for mode, (w, h) in ways:
+        where = f"privacy link, {mode} {w}x{h}"
+        page.set_viewport_size({"width": w, "height": h})
+        page.click(f'[data-appmode="{mode}"]')
+        page.click('[data-tab="mix"]')
+        time.sleep(0.3)
+        whole = page.locator(".mixtab.whole").count() > 0
+        if whole != (mode == "advanced" and w >= 800):
+            failures.append(f"{where}: the Mix panel is {'whole' if whole else 'in pages'}")
+        if not whole:
+            page.click('[data-page="mix:audio"]')
+        got = page.evaluate(PRIVACY_READ)
+        if got["n"] != 1:
+            failures.append(f"{where}: {got['n']} links on screen, not one")
+            continue
+        if not got["seen"] or min(got["w"], got["h"]) < 48 or not got["inside"] or got["over"]:
+            failures.append(f"{where}: not to be seen, under 48 px, past its panel or over another part: {got}")
+        page.evaluate(TEXT_SCALE, 1.15)
+        big = page.evaluate(PRIVACY_READ)
+        page.evaluate(TEXT_SCALE, 1)
+        if big["n"] != 1 or min(big["w"], big["h"]) < 48 or not big["inside"] or big["over"]:
+            failures.append(f"{where}, larger text: {big}")
+        if not whole and got["notes"] != 4:
+            failures.append(f"{where}: {got['notes']} notes on the page, not the four of its fullest state")
+    for how in ("tap", "Enter"):
+        before = len(asked)
+        page.focus("#privacy")
+        with page.expect_popup(timeout=5000) as opened:
+            page.click("#privacy") if how == "tap" else page.keyboard.press("Enter")
+        opened.value.wait_for_load_state()
+        if opened.value.url != PRIVACY_URL or asked[before:] != [PRIVACY_URL]:
+            failures.append(f"privacy link, {how}: opened {opened.value.url}, asked for {asked[before:]}")
+        opened.value.close()
+        bar = page.evaluate("window.__groovebox.position().bar")
+        if not wait_for(page, f"window.__groovebox.playing && window.__groovebox.position().bar > {bar}", 6.0):
+            failures.append(f"privacy link, {how}: the jam did not play on")
+    page.context.unroute("https://apcanario.github.io/**", answer)
+    page.emulate_media(reduced_motion="no-preference")
+    print(f"privacy link: in its place {len(ways)} ways; a tap and Enter open {PRIVACY_URL} and the jam plays on")
+
+
 def part_screens(browser, page, failures: list, shot) -> None:
     walk_old_choice(browser, failures)
     start_groove(page, failures)
@@ -4616,6 +4689,7 @@ def part_screens(browser, page, failures: list, shot) -> None:
     narrow_pass(page, failures)
     still_playing(page, failures, "frame")
     walk_rotate(page, failures)
+    walk_privacy(page, failures)
     # F5 slice c (spec 10.4): every harmony pad the frame walk opened has its wide lanes at least 48 px.
     failures += harmony_failures(HARMONY_SIZES)
 
