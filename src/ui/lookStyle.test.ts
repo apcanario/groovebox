@@ -243,6 +243,13 @@ describe("the shared parts (L1 slice b)", () => {
       .map(([, b]) => b)
       .join("\n");
 
+  it("item 176: the readout of the XY pad stands top right on the Advanced Layer tabs, bottom right on every other pad", () => {
+    const tab = ruleFor(".layertab.adv .xy .rv");
+    expect(tab).toMatch(/(^|[\s;])top:\s*10px;/);
+    expect(tab).toMatch(/bottom:\s*auto;/);
+    expect(ruleFor(".xy .rv")).toMatch(/bottom:\s*10px;/);
+  });
+
   it("a lane's notes keep the instrument's hue under the playhead: the lighter tint mixes the same token, never --wtx alone", () => {
     // The note is its instrument's colour, in or out of the playhead; an off lane keeps it at 45%.
     expect(ruleFor(".lane .n")).toMatch(/background:\s*var\(--c\);/);

@@ -4062,6 +4062,11 @@ button,
   font-size: var(--type-14);
   color: var(--wtx);
 }
+/* Item 176: on the Advanced Layer tabs the value is at the top right, clear of the dot's first place. */
+.layertab.adv .xy .rv {
+  top: 10px;
+  bottom: auto;
+}
 
 /* ---- sliders (note 11): on the body; the label at the left, a --track recess, a graphite fill up to a light key
  * thumb with a hairline, the value at the right. The whole row stays the 48 px control. ---- */

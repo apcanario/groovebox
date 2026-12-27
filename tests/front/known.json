@@ -69,6 +69,18 @@
       "where": "#app/0/1/(1/1/)?0/5(/[01](/[01])?)?",
       "what": ".*",
       "why": "PL-8: the Moving and Still switch is in a row with the link now, so its places are one level deeper. Its words and names are compared"
+    },
+    {
+      "states": "(p390|desk) advanced layer[12]( (feel|sound|mod|fx))?",
+      "where": "#app/0/1/0/[56]/6|#app/0/1/1/1/0/[23]/1/2/6",
+      "what": "box|top|bottom|inset-block-(start|end)",
+      "why": "GR-21, item 176: the readout of the XY pad stands at the top right on the Advanced Layer tabs, clear of the dot. Its place only: size, colour and words are compared"
+    },
+    {
+      "states": "(p390|desk) advanced layer[12]( (feel|sound|mod|fx))?",
+      "where": "-",
+      "what": "picture",
+      "why": "GR-21, item 176: the same, seen. docs/reviews/GR-21/"
     }
   ],
   "cases": [
