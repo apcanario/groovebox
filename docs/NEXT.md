@@ -1,3 +1,12 @@
+GR-20 (item 177, the release `latest` can become a draft): PROPOSAL, it waits for Pedro's yes
+Ran in: C-cloud, one worker session; one fresh reader
+Did: the step "Publish release latest" of `.github/workflows/apk.yml` (guarded) keeps the release, moves its tag, replaces the file and checks the download; class `PublishLatest` in `tools/test_release_check.py`. The draft pull request is that of `sprint/GR-20`; its check `guard` is red without its label.
+Evidence: docs/CHANGELOG.md, 27 Dec 2026; docs/reviews/GR-20-latest-draft.md.
+Not verified: a real run of `apk.yml`; the full smoke (no change of the app). The cause is the best reading of the logs, not proved.
+For Pedro: item 177, one question: may the new lines be merged?
+Next: after Pedro's yes, the merge, then a look at the first run of `apk.yml`. Item 172 also changes `apk.yml`: after this one.
+Where: C-cloud | Model: the one in the item | Other place: esc, rdr and ram have the same steps
+
 GR-12 (items 029, 030, 032 to 036, leftovers of the panels): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: `record` in `src/engine/sequencer.ts` (a glide ends the old note in the lane); one selector in `src/style.css` (no second "drone" on the Drone page of a phone); tests in `lanes.test.ts`, `f6desk.test.ts` and `tools/shots.py`. The pull request is that of `sprint/GR-12`.

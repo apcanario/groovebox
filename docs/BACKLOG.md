@@ -111,6 +111,18 @@ Paste: Notes: readout top right <yes or no>, keep sharps <yes or no> (send it in
 You see: An orange dot with the numbers over it.
 Minutes: 2
 
+### 177-the-release-latest-becomes-a-draft-gr-20 · The release `latest` can become a draft, and the download gives 404 (GR-20) (S · needs Pedro)
+
+On 26 December 2026 at 23:19 UTC the release `latest` was a draft after a green run; a run by hand at 23:29 made it good. The step deletes the release with its tag and makes both again. The proposal keeps the release, moves the tag, replaces the file and checks the download at the end. It stands in the draft pull request of `sprint/GR-20`; the file is guarded. What is proved and what is not: `docs/reviews/GR-20-latest-draft.md`. The same steps stand in esc, rdr and ram; their repair is not of this repo.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: Open https://github.com/apcanario/groovebox/pulls, tap the pull request that begins with GR-20, and read the old and the new lines.
+Paste: Notes: new lines of apk.yml <yes or no> (send it in a chat on apcanario/groovebox)
+You see: The old lines and the new lines, one under the other.
+Minutes: 5
+
 ## Ready
 
 ### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)

@@ -10,7 +10,7 @@ Fails (exit 1, one line per problem) if:
 - android/app/src/main/AndroidManifest.xml asks for a foreground service, a wake lock or background audio
   (spec section 2), or declares a <service>;
 - apk.yml uses android-actions/setup-android (run 46046532163: it fails on the runner's SDK; the preinstalled one is used);
-- apk.yml cancels a run in progress (it could stop between deleting and recreating the release, G6 review M1);
+- apk.yml cancels a run in progress (it could stop while the file of the release is replaced, G6 review M1);
 - any *.keystore or *.jks other than android/app/debug.keystore is in the repo, that file is missing, or
   android/app/build.gradle has a release signing config or does not sign debug with that file (G6 review E2: one
   fixed, public-by-design debug key so updates install over; never a release key).
@@ -111,7 +111,7 @@ def apk_problems(path: str) -> list:
         p.append("apk.yml: no release named latest")
     conc = doc.get("concurrency")
     if isinstance(conc, dict) and conc.get("cancel-in-progress") is True:
-        p.append("apk.yml: cancel-in-progress is true (a cancelled run can leave no release latest)")
+        p.append("apk.yml: cancel-in-progress is true (a cancelled run can leave the release latest without its file)")
     if "groovebox-debug.apk" not in runs and not soft:
         p.append("apk.yml: the APK is never named groovebox-debug.apk")
     return p
