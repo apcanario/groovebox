@@ -10,19 +10,21 @@
 - **Rest:** the layer after Ring, less (layer before x carrier). It shows whether Ring adds anything else.
 - **Old:** what the check of the smoke before 25 Dec would read from the same carrier.
 
-## Red, then not
-Ring, all wet. 70, 122 and 174 bpm; a note each 1, 2 and 4 sixteenths; Follow at 0, 0.5 and 1, turned 0 to 1 and back, and 0 to 0.5 and back. 45 recordings in a run, two runs on Layer 1, 5 to 167 notes each, 220 to 1568 Hz.
+## What was measured
+Ring, all wet. 70, 122 and 174 bpm; a note each 1, 2 and 4 sixteenths; Follow at 0, 0.5 and 1, turned 0 to 1 and back, and 0 to 0.5 and back. 45 recordings in a run, 220 to 1568 Hz. Six runs on Layer 1: two with first forms of the script, two by the fresh reader, two with the script as it stands. The table is the last two.
 
 | | Step (line 2.5) | Splash (line -40 dB) | Old check (line 2.5) |
 |---|---|---|---|
-| Today's `main`, all recordings | 1.00 in each | -72.9 dB at the worst | **3.77** and **4.23** at the worst |
-| The carrier cut on purpose, 132 times | 13 to 21 | -8 dB, 132 of 132 found | not used |
+| Today's `main`, 90 recordings | 1.00 in each | -73.4 dB at the worst | red in 2: **3.77** and **4.00**, both in the first run |
+| The carrier cut on purpose, 132 times | 13 to 32 at the worst cut of a recording | about -8 dB at the worst cut; 131 of 132 found | not used |
 
-- **The red is the old check, on a clean carrier.** It took a turn that has a high note and judged it against half seconds that have low ones only. The two reds are both at 70 bpm, where few notes fall in the half seconds.
-- **Rest is -148 dB or less:** what the numbers of a recording can hold. After Ring there is the layer times the carrier, and nothing else.
+- **There is no red of a true click on `main`, because there is no click.** The only red is that of the old check, on a clean carrier. It judged a turn that has a high note against half seconds that have low ones only. The reds move from run to run: the earlier four runs, which counted the turns down too, had them at 70 and at 174 bpm.
+- **Cuts that are not found:** 2 of 396 in the six runs. The script allows one in ten. A cut can fall where the wave hardly jumps; that this was the cause was not looked at.
+- The worst splash that was read in the earlier runs is -72.9 dB.
+- **Rest is -146 dB or less:** what the numbers of a recording can hold. After Ring there is the layer times the carrier, and nothing else.
 - With Follow at 0 the carrier holds still: the splash is -126 dB. With Follow it is -73 dB. That is the glide of the pitch to a new note (time constant 4 ms), not a cut.
 
-The same run on the other instruments that tell Ring a note, once each, 45 recordings and 66 cuts (every cut found):
+The same run on the other instruments that tell Ring a note, once each, 45 recordings and 66 cuts for each (every cut found):
 
 | | Step | Splash, worst | Rest, worst | Old check, worst |
 |---|---|---|---|---|
@@ -41,6 +43,6 @@ Drums tell Ring no note, so Follow does nothing there.
 No file under `src/` differs from `main`, and the build gives the same files, byte for byte (`diff -r` of the two `dist` folders).
 
 ## Not proved
-- Item 003 asks for part `clicks` three nights in a row on GitHub. With the repaired check it has one: 26 Dec (run 51934957716). It also passed once here, beside this work. Item 003 stays open for two more nights.
+- Item 003 asks for part `clicks` three nights in a row on GitHub. With the repaired check it has one: 26 Dec (run 51934957716, green in `clicks`, red in the front end proof: item 168). It also passed once here, beside this work. Item 003 stays open for two more nights.
 - The first red, of 22 Dec, has no recording. `Ring` in `src/engine/fx.ts` has not changed since that commit, f605349.
 - A phone, and an ear. No note of Pedro names this click; the nightly check did.

@@ -3,9 +3,10 @@
 
     npx vite build && python3 tools/ringcheck.py dist [layer1] [--keep DIR]
 
-It plays the first song at three tempos, side by side, Layer 1 an arp, and records an instrument on both sides of its first effect slot, with Ring on. Into
+It plays the first song at three tempos, side by side, Layer 1 an arp, and records an instrument on both sides of its
+first effect slot, with Ring on. Into
 the slot go two channels: left, the instrument's own sound; right, a constant of 1. Ring multiplies both by one carrier,
-so on the right the carrier itself comes out, with nothing round it. Three figures for each recording:
+so on the right the carrier itself comes out, with nothing round it. Four figures for each recording:
 
   step    the largest step between two samples of the carrier, over that of a sine at the highest note it had then (own
           notes, 60 ms round them). A click is over CLICK_FACTOR, the 2.5 of tools/smoke.py.
@@ -13,11 +14,11 @@ so on the right the carrier itself comes out, with nothing round it. Three figur
           wave goes over all frequencies. A click is over SPLASH_DB.
   rest    the instrument's sound after Ring less (sound before x carrier), its peak in dB of the sound before: what Ring
           adds that is not the carrier. A fault is over REST_DB.
-  old     what the check of the smoke read before 25 Dec 2026 would say of the same carrier: the turn's largest step, over
+  old     what the check of the smoke read before 25 Dec 2026 would say of the same carrier: the largest step of a turn up, over
           that of the half seconds before and after. It is over 2.5 where the turn has a high note and they do not.
 
 The last recordings cut the carrier on purpose (its oscillator stopped and started again), so the measure is seen to find a
-click. Exit 1: a click in a good recording, or more than one cut in ten not found.
+click. Exit 1: a click in a good recording, a rest over its line, a recording that is not measured, or more than one cut in ten not found.
 """
 import base64
 import contextlib
@@ -135,7 +136,9 @@ def figures(x, y, c, rate, r, lo) -> dict:
         return float(np.abs(np.diff(s)).max() / np.abs(s).max()) if len(s) > 100 else 0.0
 
     old = 0.0
-    for t, _k in r["turns"]:
+    for t, k in r["turns"]:
+        if k == lo:
+            continue  # that check read a knob turned up only
         i = int((t - r["t0"]) * rate)
         ref = max(ratio(j, q) for j in (i - 2 * q, i - q, i + int(0.6 * rate), i + int(0.6 * rate) + q))
         old = max(old, ratio(i, int(0.6 * rate)) / max(ref, 2 * math.pi * 110 / rate))
@@ -159,6 +162,7 @@ def play(bpm: int, inst: str, keep: str | None) -> tuple:
     from playwright.sync_api import sync_playwright
 
     import smoke
+    from smoke import BAG_SEED
 
     lines, failures, seen, found = [], [], 0, 0
     with sync_playwright() as p:
@@ -167,7 +171,7 @@ def play(bpm: int, inst: str, keep: str | None) -> tuple:
                                     **({"executable_path": chrome} if os.path.exists(chrome) else {}))
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
-        page.add_init_script(smoke.BAG_SEED)
+        page.add_init_script(BAG_SEED)
         page.goto(f"http://localhost:{smoke.PORT}/index.html")
         smoke.wait_for(page, "!!window.__groovebox", 5.0)
         with contextlib.redirect_stdout(None):

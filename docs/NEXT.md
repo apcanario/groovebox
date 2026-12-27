@@ -1,3 +1,12 @@
+GR-7 (item 003, Ring's Follow on layer 1): DONE_WITH_CONCERNS
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `tools/ringcheck.py`, a recording of Ring's carrier; no click in it, so no change of the sound. The pull request is that of `sprint/GR-7`.
+Evidence: docs/CHANGELOG.md, 27 Dec 2026; docs/reviews/GR-7-ring-follow.md.
+Not verified: the full smoke; a phone. Concern: item 003 stays open, because part `clicks` needs two more green nights on GitHub (it has one with the repaired check, 26 Dec).
+For Pedro: nothing new of this row.
+Next: look at part `clicks` of the nights of 27 and 28 Dec; green in both closes item 003. Then item 172 and item 168, as below.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
+
 ICON, STORE (items 174 and 175, the new app icon and the pictures of the Play listing): DONE
 Ran in: C-cloud, one worker session; one fresh reader for each part
 Did: `tools/icon.svg`, the one drawing; `tools/make_icon.py` makes every icon file from it; `tools/store.py` makes the feature graphic and nine screenshots; `npm run store` runs both. Tests: `tools/test_make_icon.py`, `tools/test_store.py`. The installed name is ks grv, in small letters (Pedro), which replaces the KS GRV of KS-NAME below. The pull request is that of `sprint/ICON`.
