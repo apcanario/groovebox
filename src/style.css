@@ -4023,8 +4023,8 @@ button,
  * transport, the tab bar, the Play lanes and DROP, fixed against the v6 reference images. */
 
 /* ---- XY pad (notes 9, 10): a dot grid clearly seen (13 px pitch, about 26 at 2x), 1 px grey hairline crosshairs, an
- * orange dot of 38 px; the axis names regular --wmut at the left corners, the value at the bottom right, no backing.
- * The pad takes the room the dial block leaves (the layout rules below). ---- */
+ * orange dot of 38 px; the axis names regular --wmut at the left corners, the value at the bottom right
+ * (top right on the Advanced Layer tabs, item 176), no backing. The pad takes the room the dial block leaves (the layout rules below). ---- */
 /* The grid itself is the pad's own pattern (components.tsx XYPad: 13 px pitch). */
 .xy .dots {
   fill: var(--dotc);
@@ -4061,6 +4061,11 @@ button,
   right: 12px;
   font-size: var(--type-14);
   color: var(--wtx);
+}
+/* Item 176: on the Advanced Layer tabs the value is at the top right, clear of the dot's first place. */
+.layertab.adv .xy .rv {
+  top: 10px;
+  bottom: auto;
 }
 
 /* ---- sliders (note 11): on the body; the label at the left, a --track recess, a graphite fill up to a light key

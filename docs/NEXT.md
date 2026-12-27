@@ -1,3 +1,12 @@
+GR-21 (items 168, 172, 176: store checks and two small choices): DONE_WITH_CONCERNS
+Ran in: C-cloud, one worker session; one fresh reader
+Did: three guarded lines for `fastlane/**` (`.agent/gate.toml`, `apk.yml`, `pages.yml`; authorization reported by Conductor 16); the readout of the XY pad at the top right on the Advanced Layer tabs. The pull request is that of `sprint/GR-21`; its check `guard` is red without its label, which the conductor decides.
+Evidence: docs/CHANGELOG.md, 27 Dec 2026; docs/reviews/GR-21/; the last lines of items 168, 172, 176 and 177.
+Not verified: the full smoke; a real phone; a merge of the store text alone. Concern: item 177 stays open, because this session could not see Pedro's yes in the vault. The rest of its `done_when` is seen.
+For Pedro: nothing new of this row. The ruling of item 176 is easy to turn back; the item says how.
+Next: a session that reads the vault looks for `grv 177: yes` and closes item 177. Then item 003, part `clicks` of the nights.
+Where: C-cloud | Model: the one in the item | Other place: the vault, for item 177
+
 GR-17 (item 168, the nightly parts get the history): DONE_WITH_CONCERNS
 Ran in: C-cloud, one worker session; one fresh reader
 Did: `fetch-depth: 0` in the first checkout of the job `parts` of `.github/workflows/full-nightly.yml` (guarded; Pedro's yes, 27 Dec). The pull request is that of `sprint/GR-17`; its check `guard` is red until the conductor session sets the label `guard-change`, after the last push.

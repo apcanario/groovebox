@@ -96,33 +96,6 @@ Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3
 You see: [new tag] look-3-last
 Minutes: 2
 
-### 176-two-questions-about-the-panels-from-gr-12 · Two questions about the panels (from GR-12) (S · needs Pedro)
-
-From items 032 and 036, GR-12.
-
-1. **The numbers of the XY pad lie over the dot.** On a phone at 390 x 844, Advanced, Layer 1, the readout ("4.0 kHz · 20%") covers the lower half of the dot at the pad's first position. Proposed answer: the readout goes to the top right corner, where the dot is seldom. It is a choice of look, so it is not built.
-2. **Chord names use sharps only,** also in flat keys: "A#m", not "Bbm". Proposed answer: keep it. The key picker says the same names, so there is one system.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://apcanario.github.io/groovebox/, tap advanced, then layer 1, and look at the dark pad.
-Paste: Notes: readout top right <yes or no>, keep sharps <yes or no> (send it in a chat on apcanario/groovebox)
-You see: An orange dot with the numbers over it.
-Minutes: 2
-
-### 177-the-release-latest-becomes-a-draft-gr-20 · The release `latest` can become a draft, and the download gives 404 (GR-20) (S · needs Pedro)
-
-On 26 December 2026 at 23:19 UTC the release `latest` was a draft after a green run; a run by hand at 23:29 made it good. The step deletes the release with its tag and makes both again. The proposal keeps the release, moves the tag, replaces the file and checks the download at the end. It stands in the draft pull request of `sprint/GR-20`; the file is guarded. What is proved and what is not: `docs/reviews/GR-20-latest-draft.md`. The same steps stand in esc, rdr and ram; their repair is not of this repo.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://github.com/apcanario/groovebox/pulls, tap the pull request that begins with GR-20, and read the old and the new lines.
-Paste: Notes: new lines of apk.yml <yes or no> (send it in a chat on apcanario/groovebox)
-You see: The old lines and the new lines, one under the other.
-Minutes: 5
-
 ## Ready
 
 ### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)
@@ -178,11 +151,26 @@ Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
 
 Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
 
-### 172-a-change-of-fastlane-alone-starts-the-listing-ch · A change of fastlane/ alone starts the listing check (S)
+### 177-the-release-latest-becomes-a-draft-gr-20 · The release `latest` can become a draft, and the download gives 404 (GR-20) (S)
 
-Left over from item 007 (PL-11, whose worker could not change `.agent/`). `npm run check` reads the Play listing in `tools/test_release_check.py`, but the gate calls `fastlane/**` docs, so a pull request that changes only the listing runs nothing. The repair is one line in `.agent/gate.toml` under `[unit.map]`, tried on a copy: `"fastlane/**" = ["tools/test_release_check.py"]`. It takes the place of the part `release` that item 007 named: `check` runs the same listing check, and a part of its own would build the app first.
+On 26 December 2026 at 23:19 UTC the release `latest` was a draft after a green run; a run by hand at 23:29 made it good. The step deletes the release with its tag and makes both again. The proposal keeps the release, moves the tag, replaces the file and checks the download at the end. It stands in the draft pull request of `sprint/GR-20`; the file is guarded. What is proved and what is not: `docs/reviews/GR-20-latest-draft.md`. The same steps stand in esc, rdr and ram; their repair is not of this repo.
 
-A second line, in `.github/workflows/apk.yml` and `.github/workflows/pages.yml`: `- 'fastlane/**'` under `paths-ignore`. The words of the listing were in a `.md` file, which the lists name; as `.txt` files they start a deploy and an APK build when a merge changes only them.
+#### For Pedro (as asked by GR-20; the pull request is merged)
+Device: phone
+App: Chrome
+Button: Open https://github.com/apcanario/groovebox/pulls, tap the pull request that begins with GR-20, and read the old and the new lines.
+Paste: Notes: new lines of apk.yml <yes or no> (send it in a chat on apcanario/groovebox)
+You see: The old lines and the new lines, one under the other.
+Minutes: 5
+
+**27 Dec 2026 (GR-21), read only.** Seen:
+
+- Pull request 45 is merged, 09:17:55 UTC, commit b795ce2, with the label `guard-change`.
+- The first run of `apk.yml` after it, 52086972769, is green at 09:19:22 UTC on that commit. Its own checks at the end passed: the download answered and the release was no draft.
+- The release is the same one, not made again: it was published at 07:36:47 UTC, before the merge, and two runs since then (the second is 52088073962) kept that time.
+- After the second run: no draft, the tag `latest` on 59da993, the commit of that run, and the download answers 200 (4,400,545 bytes).
+
+Not proved here: Pedro's yes. Conductor 16 reports it (vault, `grv 177: yes`, 27 December, 09:17 UTC); GR-21 could not read the vault, and nothing on the pull request says it. Also not seen: the tag in the minutes between the two runs. **What is left:** a session that reads the vault finds that line and closes this item.
 
 ## Inbox
 
@@ -288,13 +276,27 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 From item 163. `color-scheme: dark` on `:root` is older than the light look. `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
 
-### 168-the-nightly-front-end-proof-has-no-history-to-bu · The nightly front end proof has no history to build the old app from (S)
-
-Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a shallow checkout. On GitHub the Chromium is not that of the record, so the proof builds the app of the record's commit, f197846, with `git archive`, and that commit is not there: `fatal: not a tree object`. `gate.yml` has `fetch-depth: 0` and passes. The repair is that line in the checkout of the nightly run, whose source is the toolkit.
-
-**27 Dec 2026 (GR-17):** the line is in: `fetch-depth: 0` in the first checkout of the job `parts` of `full-nightly.yml` (Pedro's yes, 27 December). The cause is proved: in a fresh clone of depth 1 the `git archive` of the record's commit stops with `not a tree object`, and in a clone with the whole history it works. The same line in the toolkit's copy is the work of another session. Until the toolkit has it, a new copy of the file must keep the line: the head comment of the file and `[on_purpose]` in `.agent/profile.toml` do not name it. **What is left:** the first nightly run after the merge plays `front-looks` and `front-hands` to their end. Green in both closes this item. If one is red, read its log first: another cause than this one is a new item.
-
 ## Done
+
+### 176-two-questions-about-the-panels-from-gr-12 · Two questions about the panels (from GR-12) (S · closed 2026-12-27)
+
+From items 032 and 036, GR-12.
+
+1. **The numbers of the XY pad lie over the dot.** On a phone at 390 x 844, Advanced, Layer 1, the readout ("4.0 kHz · 20%") covers the lower half of the dot at the pad's first position. Proposed answer: the readout goes to the top right corner, where the dot is seldom. It is a choice of look, so it is not built.
+2. **Chord names use sharps only,** also in flat keys: "A#m", not "Bbm". Proposed answer: keep it. The key picker says the same names, so there is one system.
+
+#### For Pedro (as asked by GR-12; closed by the ruling below)
+Device: phone
+App: Chrome
+Button: Open https://apcanario.github.io/groovebox/, tap advanced, then layer 1, and look at the dark pad.
+Paste: Notes: readout top right <yes or no>, keep sharps <yes or no> (send it in a chat on apcanario/groovebox)
+You see: An orange dot with the numbers over it.
+Minutes: 2
+
+**Ruling, GR-21, 27 Dec 2026.** Both proposals stand, under the authorization reported by Conductor 16. No answer from Pedro himself is known for either.
+
+1. The readout is at the top right of the pad on the Advanced Layer tabs. Layer 2 is the same component, so it goes with layer 1; every other pad keeps its readout at the bottom right. To turn it back: delete the rule `.layertab.adv .xy .rv` in `src/style.css`, its test in `src/ui/lookStyle.test.ts`, its check in `XY_CLEAR` of `tools/shots.py`, its two rules in `tests/front/known.json` and its words in `docs/SPEC.md` 8.12. Pictures: `docs/reviews/GR-21/`.
+2. Chord names keep sharps only. Nothing was built.
 
 ### 175-the-pictures-of-the-play-listing-in-the-new-look · The pictures of the Play listing in the new look (STORE) (S · closed 2026-12-26)
 
@@ -310,6 +312,14 @@ With it, Pedro: "And it's all lowercase. It's always been lowercase." The instal
 
 Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite.
 
+### 172-a-change-of-fastlane-alone-starts-the-listing-ch · A change of fastlane/ alone starts the listing check (S · closed 2026-12-27)
+
+Left over from item 007 (PL-11, whose worker could not change `.agent/`). `npm run check` reads the Play listing in `tools/test_release_check.py`, but the gate calls `fastlane/**` docs, so a pull request that changes only the listing runs nothing. The repair is one line in `.agent/gate.toml` under `[unit.map]`, tried on a copy: `"fastlane/**" = ["tools/test_release_check.py"]`. It takes the place of the part `release` that item 007 named: `check` runs the same listing check, and a part of its own would build the app first.
+
+A second line, in `.github/workflows/apk.yml` and `.github/workflows/pages.yml`: `- 'fastlane/**'` under `paths-ignore`. The words of the listing were in a `.md` file, which the lists name; as `.txt` files they start a deploy and an APK build when a merge changes only them.
+
+**Closed by GR-21, 27 Dec 2026.** The three lines are in, exactly as written here (guarded; authorization reported by Conductor 16). `gate.py plan` for a commit that changes only `full_description.txt`: before, `"kind": "nothing"`, no step; after, `npm run check` and no smoke part. No store text changed. That a merge of the store text alone starts no page and no app shows only at the first such merge.
+
 ### 171-the-way-to-the-privacy-page-inside-the-app-pl-8 · The way to the privacy page inside the app (PL-8) (S · closed 2026-12-26)
 
 Google Play asks for it from every app (store/README.md, What is missing). It stands on the Mix tab, page Audio, beside the Moving and Still switch; in the whole Mix of a tablet beside Morph's dials.
@@ -317,6 +327,14 @@ Google Play asks for it from every app (store/README.md, What is missing). It st
 ### 169-crush-and-shifter-in-the-second-audio-context-of · Crush and Shifter in the second audio context of a page (S · closed 2026-12-26)
 
 From the suite (SU-17), which takes this engine and makes a second one after a change of Audio.
+
+### 168-the-nightly-front-end-proof-has-no-history-to-bu · The nightly front end proof has no history to build the old app from (S · closed 2026-12-27)
+
+Red on 25 and 26 December 2026 (run 51934957716). `full-nightly.yml` makes a shallow checkout. On GitHub the Chromium is not that of the record, so the proof builds the app of the record's commit, f197846, with `git archive`, and that commit is not there: `fatal: not a tree object`. `gate.yml` has `fetch-depth: 0` and passes. The repair is that line in the checkout of the nightly run, whose source is the toolkit.
+
+**27 Dec 2026 (GR-17):** the line is in: `fetch-depth: 0` in the first checkout of the job `parts` of `full-nightly.yml` (Pedro's yes, 27 December). The cause is proved: in a fresh clone of depth 1 the `git archive` of the record's commit stops with `not a tree object`, and in a clone with the whole history it works. The same line in the toolkit's copy is the work of another session. Until the toolkit has it, a new copy of the file must keep the line: the head comment of the file and `[on_purpose]` in `.agent/profile.toml` do not name it. **What is left:** the first nightly run after the merge plays `front-looks` and `front-hands` to their end. Green in both closes this item. If one is red, read its log first: another cause than this one is a new item.
+
+**Closed by GR-21, 27 Dec 2026.** Run 52088097972 (started by hand, on 59da993, 09:27 to 09:39 UTC) is green in every job. The logs: `front-looks` EQUAL, 100 states and 100 pictures, 12 of them drawn again from f197846; `front-hands` EQUAL, 113 cases of behaviour. So the old app was built from the history. What GR-17 says of the toolkit's copy stays true: a new copy of the file must keep the line.
 
 ### 166-high-notes-crackle · High notes crackle (M · closed 2026-12-25)
 

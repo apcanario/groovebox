@@ -147,6 +147,10 @@ XY_CLEAR = r"""() => {
       if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)
         bad.push(`the XY pad's "${l.textContent.trim()}" sits under its readout "${rv.textContent.trim()}"`);
     }
+    // Item 176: on an Advanced Layer tab the readout is in the top right corner, clear of the dot's first place.
+    const q = xy.getBoundingClientRect();
+    if (xy.closest('.layertab.adv') && (a.top - q.top > 16 || q.right - a.right > 16))
+      bad.push(`the XY pad's readout "${rv.textContent.trim()}" is not in the top right corner`);
   }
   return bad;
 }"""

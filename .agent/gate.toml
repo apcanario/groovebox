@@ -37,6 +37,7 @@ full = "sh -c 'npm run check' check"
 # step G4: check compares the built token block with this file, so a change of it alone must run it
 "design/tokens.json" = ["design/tokens.json"]
 "docs/SPEC.md" = ["docs/SPEC.md"]
+"fastlane/**" = ["tools/test_release_check.py"]
 "backlog/*-c60-*.md" = ["src/music/w1Harness.test.ts"]
 ".agent/gate.toml" = ["tools/test_smoke_parts.py"]
 "docs/reviews/melody-table.md" = ["docs/reviews/melody-table.md"]
