@@ -111,7 +111,7 @@ def apk_problems(path: str) -> list:
         p.append("apk.yml: no release named latest")
     conc = doc.get("concurrency")
     if isinstance(conc, dict) and conc.get("cancel-in-progress") is True:
-        p.append("apk.yml: cancel-in-progress is true (a cancelled run can leave no release latest)")
+        p.append("apk.yml: cancel-in-progress is true (a cancelled run can leave the release latest without its file)")
     if "groovebox-debug.apk" not in runs and not soft:
         p.append("apk.yml: the APK is never named groovebox-debug.apk")
     return p

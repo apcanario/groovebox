@@ -7,7 +7,7 @@ blocked_by: []
 touches:
 needs_pedro: May the new lines of the step "Publish release latest" in apk.yml be merged?
 place: phone
-model:
+model: sonnet
 done_when: Pedro said yes and the pull request is merged; the first run of apk.yml after it is green, with the same release, its tag on the new commit, and a download that answers 200
 claim:
 ---

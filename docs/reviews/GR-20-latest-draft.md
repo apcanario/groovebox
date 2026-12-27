@@ -39,8 +39,8 @@ The two checks at the end were also run by hand against the real release, readin
 
 ## What only a real run can prove
 
-- That `GITHUB_TOKEN` may move the tag with `contents: write`, also after a commit that changed a workflow file.
+- That `GITHUB_TOKEN` may move the tag with `contents: write`, also after a commit that changed a workflow file. The merge of this proposal is such a commit, so its first run is the test. If GitHub refuses, the step stops before it touches the release: the old download stays, the run is red, and later runs can be refused too until the tag is moved by hand.
 - That GitHub keeps the release published when its tag moves, and takes a file with the name of one deleted a moment before.
 - That the draft does not come back. It is rare, so one green run is not proof.
 
-Two limits stay. Between the delete of the old file and the end of the upload the download is gone for the time of the upload, as before. A run that fails there leaves the release without its file: it is red, and the next run repairs it.
+Two limits stay. Between the delete of the old file and the end of the upload the download is gone for the time of the upload, as before. A run that fails there leaves the release without its file, its tag already on the new commit and its notes still on the old one: it is red, and the next run repairs it.
