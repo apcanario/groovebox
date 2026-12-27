@@ -276,6 +276,10 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 From item 163. `color-scheme: dark` on `:root` is older than the light look. `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
 
+### 180-the-harmony-pad-says-a-number-not-its-note-to-a · The harmony pad says a number, not its note, to a screen reader (S)
+
+Found by the fresh reader of DT-5: the lanes are a slider with no `aria-valuetext`, so a screen reader says "0.3" and not the note. It is so on every screen, and the front end proof holds the phone's words to those of `main`, so it is a row of its own.
+
 ## Done
 
 ### 179-the-desktop-layout-dt-5 · The desktop layout (DT-5) (M · closed 2026-12-27)

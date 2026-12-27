@@ -5471,6 +5471,12 @@ html:not(.running) .cell.live.pending::after {
     }
   }
 
+  /* From 1200 px a panel of Advanced can be whole, in two columns: it has the larger share there too. */
+  @media (min-width: 1200px) and (max-width: 1279.98px) {
+    .shell.tablet.landscape.adv .inst {
+      flex-basis: 67%;
+    }
+  }
   /* The four beat lights take what the bar leaves them. */
   @media (max-width: 1439.98px) {
     .shell.tablet.landscape .deck .top > .beats {

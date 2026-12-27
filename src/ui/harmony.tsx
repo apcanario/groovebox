@@ -103,6 +103,7 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
   // DT-5: with the keyboard, the arrows put a finger on the pad and move it. It stays down, as a finger that holds, until
   // Escape, or until the focus leaves the pad.
   const key = (e: KeyboardEvent): void => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own: Alt with an arrow goes back
     if (pointer.current !== null && pointer.current !== KEY_FINGER) return;
     if (e.key === "Escape" && pointer.current === KEY_FINGER) {
       e.preventDefault();

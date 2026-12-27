@@ -518,7 +518,7 @@ def walk_tablet(browser, port: int, res: dict) -> None:
     """L3 slice a (spec 8.12 on 9.2 and 9.3): the three use tests on the desk and the dock, both modes, with every panel
     of the rail shown, playing in section B (Groove)."""
     for (w, h), where in TABLET_USE:
-        pg = browser.new_page(viewport={"width": w, "height": h})
+        pg = browser.new_page(viewport={"width": w, "height": h}, has_touch=True)  # a tablet in the hands, not the desktop (DT-5)
         pg.add_init_script(BAG_SEED)
         pg.goto(f"http://localhost:{port}/index.html")
         pg.wait_for_function("!!window.__groovebox", timeout=10000)

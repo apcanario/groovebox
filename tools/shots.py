@@ -2138,10 +2138,10 @@ def touch_page(browser):
 
 
 # DT-5: the desktop, a wide screen with a mouse.
-DESKTOP_SIZES = [(1024, 768), (1440, 900), (1920, 1080)]
+DESKTOP_SIZES = [(1024, 768), (1279, 800), (1440, 900), (1920, 1080)]
 DESKTOP_MIN_TEXT = 14
 # The Advanced panels that show whole there, with no page chips.
-DESKTOP_WHOLE = {(1024, 768): ["chords", "mix"], (1440, 900): PANELS[1:], (1920, 1080): PANELS[1:]}
+DESKTOP_WHOLE = {(1024, 768): ["chords", "mix"], (1279, 800): PANELS[1:], (1440, 900): PANELS[1:], (1920, 1080): PANELS[1:]}
 
 # Every text on the screen that is under the least size.
 SMALL_TEXT = r"""(least) => {
@@ -2185,7 +2185,7 @@ def desktop_fill(m: dict) -> list[str]:
 
 
 def walk_desktop(browser, base: str, failures: list, out_dir: str | None = None) -> int:
-    """DT-5: the desktop at 1024, 1440 and 1920 px wide, in a page with a mouse and no touch. Every panel, page, layer mode
+    """DT-5: the desktop at 1024, 1440 and 1920 px wide, and at the last width under the 1280 px rules, in a page with a mouse and no touch. Every panel, page, layer mode
     and sheet, in both modes: the frame walk's checks, no text under 14 px, the panels of DESKTOP_WHOLE whole, and nothing left empty
     (desktop_fill). Then what a finger holds or drags, with the mouse and with the keys (desktop_hands)."""
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
@@ -2313,6 +2313,27 @@ def desktop_hands(page, failures: list) -> None:
     for sel, at in ((".inst .dial", "data-value"), (".inst .xy", "data-value")):
         a, b = drag(sel, 30, -40, lambda s=sel, k=at: page.get_attribute(s, k))
         say(a != b, f"the mouse does not drag {sel}")
+    # The tempo, a send and a fader are dragged, and the drum steps painted.
+    a, b = drag("#bpm", 0, -40, lambda: page.evaluate(f"{E}.bpm"))
+    say(a != b, "the mouse does not drag the tempo")
+    page.click('[data-appmode="advanced"]')
+    a, b = drag(".inst .send", 25, 0, lambda: page.inner_text(".inst .send b"))
+    say(a != b, "the mouse does not drag a send")
+    steps = "() => [...document.querySelectorAll('.drow .cell')].slice(1, 4).map((c) => c.classList.contains('on')).join()"
+    x, y = spot(".drow .cell:nth-child(2)")
+    x2, _ = spot(".drow .cell:nth-child(4)")
+    a = page.evaluate(steps)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x2, y, steps=6)
+    page.mouse.up()
+    _settle(page)
+    b = page.evaluate(steps)
+    say(a == "false,false,false" and b == "true,true,true", f"the mouse does not paint the drum steps: {a} to {b}")
+    page.click('.rail [data-tab="mix"]')
+    a, b = drag(".fader .ftrack", 0, 30, lambda: page.inner_text(".fader .fval"))
+    say(a != b, "the mouse does not drag a fader")
+    page.click('[data-appmode="simple"]')
     page.click('.rail [data-tab="harmony"]')
     pos = f"{E}.harmonyState().pos"
     a, b = drag(".hlanes", 40, -60, lambda: page.evaluate(pos))
@@ -2347,6 +2368,8 @@ def desktop_hands(page, failures: list) -> None:
     page.keyboard.press("ArrowRight")
     high = page.evaluate(pos)
     say(bool(low and high) and high["height"] > low["height"] and high["expression"] > low["expression"], f"the arrows do not move the harmony pad: {low} to {high}")
+    page.keyboard.press("Control+ArrowUp")
+    say(page.evaluate(pos) == high, "Control with an arrow moves the harmony pad")
     page.keyboard.press("Escape")
     say(page.evaluate(pos) is None, "Escape does not lift the harmony pad")
     page.keyboard.press("ArrowUp")

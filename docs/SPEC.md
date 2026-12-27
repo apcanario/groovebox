@@ -597,7 +597,7 @@ A wide screen with a mouse (900 px wide or more, a fine pointer and hover; DT-5,
 
 - No text is under 14 px, also where the text-fit rule draws a word smaller.
 - No control is held back to a thumb's reach (10.6): the harmony pad fills its half, the section columns share the width with the row labels, and the punch column runs from the top of the pads to their foot.
-- In Advanced from 1280 px wide the instrument has the larger half (58 %, and 64 % under 1440 px). Under 1280 px both modes give it 53 %, and DROP with Morph stands over the transport bar.
+- In Advanced from 1280 px wide the instrument has the larger half (58 %, and 64 % under 1440 px). Under 1280 px it has 53 % in both modes (67 % in Advanced from 1200 px), and DROP with Morph stands over the transport bar.
 - In a whole panel the dials share the height down to the foot of the panel.
 - What a finger holds or drags, the mouse does too. With a keyboard: Space or Enter holds a punch pad while the key is down and switches a follow chip and Latch; the arrows put a finger on the harmony pad and move it lane by lane, and Escape, or leaving the pad, lifts it.
 
