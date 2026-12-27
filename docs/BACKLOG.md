@@ -109,6 +109,8 @@ The line is 2.5. K2 holds the older failures, about one run in three. Smoke part
 
 **25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 235 readings on a full machine, before 10, and more of the same planted clicks found (319 of 400, before 313). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
 
+**27 Dec 2026 (GR-7, `docs/reviews/GR-7-ring-follow.md`):** recorded sample by sample (`tools/ringcheck.py`), at three tempos, three rates of the arp and five uses of Follow, on four instruments: no click. The old check is red on the same clean carrier (3.77 and 4.23, line 2.5). No sound was changed. **What is left:** two more green nights of part `clicks`. With the repaired check it has one, 26 Dec 2026 (run 51934957716). If a night is red, run `tools/ringcheck.py` first.
+
 ### 016-g7-retouch · G7. Retouch (M · blocked by 012-h8-the-listen-list, 011-l4-look-6-becomes-the-app)
 
 Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
