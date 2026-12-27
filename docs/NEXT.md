@@ -1,8 +1,8 @@
 PV-6 (item 178, the promise on the privacy page): DONE
 Ran in: C-cloud, one worker session; one fresh reader
-Did: the promise and its sentence under Changes in `public/privacy.html`, in Pedro's approved words. The pull request is that of `run/PV-6`.
+Did: the promise, its sentence under Changes and the part Copyright in `public/privacy.html`, in Pedro's approved words; the tag `tdm-reservation` in both published pages. The pull request is that of `run/PV-6`.
 Evidence: docs/CHANGELOG.md, 27 Dec 2026; the finding of the check of the code is in the pull request.
-Not verified: the full smoke (no change of the app); the published page, which the merge deploys.
+Not verified: the full smoke, but the smoke parts that the gate names for `index.html` run on GitHub; the published page, which the merge deploys.
 For Pedro: nothing new of this row.
 Next: item 177, then item 003, as below.
 Where: C-cloud | Model: the one in the item | Other place: the vault, for item 177
