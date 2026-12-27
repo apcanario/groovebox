@@ -278,6 +278,12 @@ From item 163. `color-scheme: dark` on `:root` is older than the light look. `li
 
 ## Done
 
+### 178-the-promise-of-pedro-on-the-privacy-page-pv-6 · The promise of Pedro on the privacy page (PV-6) (S · closed 2026-12-27)
+
+Pedro, 27 December 2026: "the app developer will never gather user data nor use the app to train AI and LLMS. This is for everything i publish". The words stand in `public/privacy.html`, under What I collect and under Changes.
+
+Added on the same day, by his order as the conductor session reported it: the part Copyright on the page, and the tag `tdm-reservation` in the head of both published pages. The shared code under MIT keeps its licence.
+
 ### 176-two-questions-about-the-panels-from-gr-12 · Two questions about the panels (from GR-12) (S · closed 2026-12-27)
 
 From items 032 and 036, GR-12.
