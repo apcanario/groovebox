@@ -44,6 +44,7 @@ Minutes: 15
 - **Pads and space:** the long reverb tail, the Drone mode, Swoop glide, the air layer, the lo-fi master (C14).
 - **Vibes:** does each sound like its name (C19); the fourteen top vibes are reworked in bundle 11, so judge the other ten now.
 - **The Drop:** does each vibe's drop land, is the balance of the extra layers right, do Ambient and Drone hold steady through it (C20); does the wind-down feel like a calm-down (C25). A bass that drops out after switching vibes is C24.
+- **Harmony pad:** do the pad's moves, its glides and Colour's moods sound musical, and does it play well under a thumb (C61 d and f, C65 e). Are the leads of Deep house, Minimal techno and Deep techno, mostly under 500 Hz, heard (C65 b); does Signature's lead stay silent too long after a slide (C65 c).
 - **Morph:** Ambient and Drone for ten minutes with Morph on, the instrument dropouts, the Voicing dial, Morph's speed (C22). Ambient's first chord measures 2 dB under the next three and Drone steps down 1.2 dB at its chord change (C30): audible or not.
 - **Screen:** is the drum lane readable at 32 px (C7); does the UI feel heavy while playing, and if so switch Motion to Still and say so (C6); does Play show the right state after a first tap (C28); the Filter pad's ghost pointer and the LFO ghost only approximate the sound (C33); how the app feels to open: a top vibe on a cold start, the dice beside the arrows, the picker as a sheet with the top vibes first (C37, F1).
 - **Recording:** record, stop, save or share, play the MP3 back and listen for dropouts or clicks at its start and end; reload and check the song and mix return (C5).
@@ -1094,7 +1095,7 @@ Section: Carried
 
 **After L4 (22 Dec 2026).** Every line above that says "for Pedro at H14" is accepted as built. Open: an overlap check in `tools/shots.py` for the phone Play rows. In this text look 6 is now the app's look, `src/look6.css` is `src/style.css`, `look6use.py` is `lookuse.py`, `look6states.py` is `lookstates.py` and spec 8.13 is 8.12.
 
-**Closed by GR-12, 27 Dec 2026.** Gone: the overlap check is in `tools/shots.py` (`PLAY_OVERLAP`); the grid has its heading row (S2); "layer 2" ends 8 px before its edge (M5); at 360 x 640 the use test gives pressable 0 (M2). Repaired: "drone" stood twice, as page tab and as the label under it (M1); the check in `tools/shots.py` was red before. Left: M4, the icons of the four modes under 400 px wide; the words are whole without them, and fewer parts is better. A question for Pedro: the readout over the dot of the XY pad, item 176. Every "for Pedro at H14" is accepted; the picture in the archive is history.
+**Closed by GR-12, 27 Dec 2026.** Gone: the overlap check is in `tools/shots.py` (`PLAY_OVERLAP`); the grid has its heading row (S2); "layer 2" ends 8 px before its edge (M5); at 360 x 640 the use test gives pressable 0 (M2). Repaired: "drone" stood twice, as page tab and as the label under it (M1); the check in `tools/shots.py` was red before. Left: M4, the icons of the four modes under 400 px wide; the words are whole without them, and fewer parts is better. A question for Pedro: the readout over the dot of the XY pad, item 176. The first list (states that the spec does not describe, the wordmark, the Songs icon, Morph's LED, "section", "4 bars", page chips as keys, the case of "Open", 10 px between Play's block and DROP) is closed too: it is how the app looks, and Pedro approved the look as built (H14, 22 Dec 2026). Every "for Pedro at H14" is accepted; the picture in the archive is history.
 
 ### 035-c70-areas-end-inside-a-layer-tab-body-look-6 · C70. Areas end inside a Layer tab body, look 6 (S · closed 2026-12-27)
 
@@ -1104,7 +1105,7 @@ Section: Carried
 
 **After L4 (22 Dec 2026).** Pedro approved the look as built (H14), so the 6 px between blocks inside a tab body is accepted. The overflows at 360 x 640 are gone: a phone under 384 px wide keeps the old look's spacing (`design/tokens.json`). Open: the four smaller tablets in the use test (`tools/lookuse.py --tablet`), and the `it.todo` of `src/ui/lookStyle.test.ts`. In this text look 6 is now the app's look, `src/look6.css` is `src/style.css`, `look6use.py` is `lookuse.py` and spec 8.13 is 8.12.
 
-**Closed by GR-12, 27 Dec 2026.** The 6 px are accepted (H14), so the `it.todo` is gone. The use test ran on 1024 x 768, 880 x 620, 768 x 1024 and 600 x 960, both modes, each panel: pressable 0, chosen 0, held 0. Its rule for gaps does not hold there: these sizes keep the closer spacing on purpose (W2, accepted at H14).
+**Closed by GR-12, 27 Dec 2026.** The 6 px are accepted (H14), so the `it.todo` is gone. The use test (`tools/lookuse.py --tablet`) ran once, by hand, with `TABLET_USE` changed to 1024 x 768, 880 x 620, 768 x 1024 and 600 x 960: both modes, each panel: pressable 0, chosen 0, held 0. Its rule for gaps does not hold there: these sizes keep the closer spacing on purpose (W2, accepted at H14).
 
 ### 034-c69-advanced-instrument-pages-at-390-x-844 · C69. Advanced instrument pages at 390 x 844, unchecked on the (S · closed 2026-12-27)
 
@@ -1120,7 +1121,7 @@ Section: Carried
 
 Section: Carried
 
-**Closed by GR-12, 27 Dec 2026.** All of it is sound, which that row does not touch. (a) Items 059, 060 and 061. (b), (c), (e) and (f) are for the ear: H8, item 012, and M9, item 017. (d) Items 029 and 032, closed in the same row. (g) K2, item 042.
+**Closed by GR-12, 27 Dec 2026.** All of it is sound, which that row does not touch. (a) Items 059, 060 and 061. (b), (c) and (e) are for the ear, now a line in the listen list, item 012. (d) Items 029 and 032, closed in the same row, and C47, item 025, done. (f) Item 061. (g) Closed by item 002, `docs/reviews/002-c4-levels.md`.
 
 ### 032-c64-what-the-bundle-12-player-pass-left · C64. What the bundle 12 player pass left (S · closed 2026-12-27)
 
@@ -1128,7 +1129,7 @@ Section: Carried
 
 Section: Carried
 
-**Closed by GR-12, 27 Dec 2026.** (a) Gone: the empty Colour stops are not drawn. (b) Left: the place of the lanes on the desk comes from the reach of the thumb; H5, item 015, gives the real numbers. (c) A question for Pedro: item 176.
+**Closed by GR-12, 27 Dec 2026.** (a) Gone: the empty Colour stops are hidden, their place stays. (b) Left: the place of the lanes on the desk comes from the reach of the thumb; H5, item 015, gives the real numbers. (c) A question for Pedro: item 176.
 
 ### 030-c62-what-f6-left · C62. What F6 left (S · closed 2026-12-27)
 
@@ -1144,7 +1145,7 @@ Section: Carried
 
 Section: Carried
 
-**Closed by GR-12, 27 Dec 2026.** (a) Left: 360 x 640 is under the phone floor (D6); at 390 x 844 the shortest wide lane is 61 px. (b) Gone: a stop with no mood is not drawn. (c) Repaired: a glide ends the old note in the lane; the test in `src/engine/lanes.test.ts` was red before. (d) and (f) are for the ear: H8, item 012. (e) Gone: closed by the bundle 12 player pass, and looked at again. (g) K2, item 042.
+**Closed by GR-12, 27 Dec 2026.** (a) Left: 360 x 640 is under the phone floor (D6); at 390 x 844 the shortest wide lane is 61 px. (b) Gone: a stop with no mood is hidden, its place stays. (c) Repaired: a glide ends the old note in the lane; the test in `src/engine/lanes.test.ts` was red before. (d) and (f) are for the ear, now a line in the listen list, item 012. (e) Gone: closed by the bundle 12 player pass, and looked at again. (g) K2, item 042.
 
 ### 025-c47-desk-reverb-send-label-and-value-touch · C47. Desk Reverb send label and value touch (S · blocked by 018-d1-the-desk-kick-quadrant · closed 2026-12-25)
 

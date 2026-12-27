@@ -19,4 +19,4 @@ closed: 2026-12-27
 
 Section: Carried
 
-**Closed by GR-12, 27 Dec 2026.** (a) Left: 360 x 640 is under the phone floor (D6); at 390 x 844 the shortest wide lane is 61 px. (b) Gone: a stop with no mood is not drawn. (c) Repaired: a glide ends the old note in the lane; the test in `src/engine/lanes.test.ts` was red before. (d) and (f) are for the ear: H8, item 012. (e) Gone: closed by the bundle 12 player pass, and looked at again. (g) K2, item 042.
+**Closed by GR-12, 27 Dec 2026.** (a) Left: 360 x 640 is under the phone floor (D6); at 390 x 844 the shortest wide lane is 61 px. (b) Gone: a stop with no mood is hidden, its place stays. (c) Repaired: a glide ends the old note in the lane; the test in `src/engine/lanes.test.ts` was red before. (d) and (f) are for the ear, now a line in the listen list, item 012. (e) Gone: closed by the bundle 12 player pass, and looked at again. (g) K2, item 042.

@@ -19,4 +19,4 @@ closed: 2026-12-27
 
 Section: Carried
 
-**Closed by GR-12, 27 Dec 2026.** All of it is sound, which that row does not touch. (a) Items 059, 060 and 061. (b), (c), (e) and (f) are for the ear: H8, item 012, and M9, item 017. (d) Items 029 and 032, closed in the same row. (g) K2, item 042.
+**Closed by GR-12, 27 Dec 2026.** All of it is sound, which that row does not touch. (a) Items 059, 060 and 061. (b), (c) and (e) are for the ear, now a line in the listen list, item 012. (d) Items 029 and 032, closed in the same row, and C47, item 025, done. (f) Item 061. (g) Closed by item 002, `docs/reviews/002-c4-levels.md`.

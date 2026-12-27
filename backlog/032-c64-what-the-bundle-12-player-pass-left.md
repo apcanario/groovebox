@@ -19,4 +19,4 @@ closed: 2026-12-27
 
 Section: Carried
 
-**Closed by GR-12, 27 Dec 2026.** (a) Gone: the empty Colour stops are not drawn. (b) Left: the place of the lanes on the desk comes from the reach of the thumb; H5, item 015, gives the real numbers. (c) A question for Pedro: item 176.
+**Closed by GR-12, 27 Dec 2026.** (a) Gone: the empty Colour stops are hidden, their place stays. (b) Left: the place of the lanes on the desk comes from the reach of the thumb; H5, item 015, gives the real numbers. (c) A question for Pedro: item 176.
