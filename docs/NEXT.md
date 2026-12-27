@@ -1,3 +1,12 @@
+GR-17 (item 168, the nightly parts get the history): DONE_WITH_CONCERNS
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `fetch-depth: 0` in the first checkout of the job `parts` of `.github/workflows/full-nightly.yml` (guarded; Pedro's yes, 27 Dec). The pull request is that of `sprint/GR-17`; its check `guard` is red until the conductor session sets the label `guard-change`, after the last push.
+Evidence: docs/CHANGELOG.md, 27 Dec 2026; the last lines of item 168.
+Not verified: a nightly run with the line. Concern: item 168 stays open until a night plays `front-looks` and `front-hands` to their end.
+For Pedro: nothing new of this row.
+Next: look at the first nightly run after the merge; green in both parts closes item 168. Then item 172.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for the same line in its copy
+
 GR-20 (item 177, the release `latest` can become a draft): PROPOSAL, it waits for Pedro's yes
 Ran in: C-cloud, one worker session; one fresh reader
 Did: the step "Publish release latest" of `.github/workflows/apk.yml` (guarded) keeps the release, moves its tag, replaces the file and checks the download; class `PublishLatest` in `tools/test_release_check.py`. The draft pull request is that of `sprint/GR-20`; its check `guard` is red without its label.
