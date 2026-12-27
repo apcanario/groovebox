@@ -99,8 +99,11 @@ function voicingText(v: number | undefined): string {
   return s > 0 ? `+${s}` : String(s);
 }
 
-/** Pad and Drone (P7): attack, release, brightness, motion and Swoop, and (P11) Voicing; a drone also picks root alone or root and fifth. */
-function Pad({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
+/**
+ * Pad and Drone (P7): attack, release, brightness, motion and Swoop, and (P11) Voicing; a drone also picks root alone or root and fifth.
+ * `named` (GR-12, C71 M1): the whole panel names the drone's group; on a page the tab above says the word already.
+ */
+function Pad({ ctx, id, named = false }: { ctx: Ctx; id: LayerInstrument; named?: boolean }) {
   const { engine, song, edit } = ctx;
   const layer = song.sections[edit][id];
   const pad = layer.pad;
@@ -109,7 +112,7 @@ function Pad({ ctx, id }: { ctx: Ctx; id: LayerInstrument }) {
     <>
       {layer.mode === "drone" && (
         <>
-          <GroupLabel thing="Drone" />
+          {named && <GroupLabel thing="Drone" />}
           <Chips
             name="dronefifth"
             options={["root", "fifth"] as const}
@@ -324,7 +327,7 @@ function WholeLayer({ ctx, id, f }: { ctx: Ctx; id: LayerInstrument; f: Full }) 
           {(layer.mode === "pad" || layer.mode === "drone") && (
             <div class="grp" data-grp="pattern">
               {layer.mode === "pad" && <GroupLabel thing="Pad" />}
-              <Pad ctx={ctx} id={id} />
+              <Pad ctx={ctx} id={id} named />
             </div>
           )}
           {!lead && sends}

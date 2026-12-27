@@ -1,3 +1,12 @@
+GR-12 (items 029, 030, 032 to 036, leftovers of the panels): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `record` in `src/engine/sequencer.ts` (a glide ends the old note in the lane); `Pad` in `src/ui/tabs/LayerTab.tsx` (no second "drone" on the Drone page); tests in `lanes.test.ts`, `f6desk.test.ts` and `tools/shots.py`. The pull request is that of `sprint/GR-12`.
+Evidence: docs/CHANGELOG.md, 27 Dec 2026; docs/reviews/GR-12/; the last lines of each of the seven items.
+Not verified: the full smoke; a real phone or tablet.
+For Pedro: item 176, two questions: the numbers over the dot of the XY pad, and sharps in chord names.
+Next: item 172, then item 168, as below; item 176 when Pedro has answered.
+Where: C-cloud | Model: the one in the item | Other place: the toolkit, for item 168
+
 GR-7 (item 003, Ring's Follow on layer 1): DONE_WITH_CONCERNS
 Ran in: C-cloud, one worker session; one fresh reader
 Did: `tools/ringcheck.py`, a recording of Ring's carrier; no click in it, so no change of the sound. The pull request is that of `sprint/GR-7`.

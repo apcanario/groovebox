@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { Sequencer, STEPS_PER_BAR, type LaneNote, type LaneNotes, type StepResult } from "./sequencer.ts";
+import { STYLES, vibeSong } from "../music/styles.ts";
 import { defaultSong, INSTRUMENTS, type InstrumentId, type Song } from "./song.ts";
 
 /** The notes a bar's step results hold, in the lanes' terms. */
@@ -184,5 +185,32 @@ describe("lanes (P1b)", () => {
       if (i % 5 === 0) a.lanes(Math.floor(i / 16));
       expect(a.next().events).toEqual(b.next().events);
     }
+  });
+});
+
+describe("a bent note (GR-12, C61 c): the harmony pad glides a sounding note, so the lane ends the old note there", () => {
+  it("in every vibe: no note is drawn on under the note it was bent to", () => {
+    let bent = 0;
+    for (const id of Object.keys(STYLES)) {
+      const song = vibeSong(id)!;
+      const seq = new Sequencer(song);
+      seq.switchSection(1);
+      seq.start();
+      for (let bar = 0; bar < 4; bar++) {
+        for (let step = 0; step < STEPS_PER_BAR; step++) {
+          if (step % 3 === 1) seq.setHarmony({ height: ((bar * 16 + step) % 7) / 7, expression: 0.5 });
+          const r = seq.next();
+          const notes = seq.lanes(bar).notes;
+          for (const e of r.events) {
+            if (!("glide" in e) || e.glide === undefined) continue;
+            bent++;
+            const at = step + e.shift;
+            const under = notes[e.inst].filter((n) => n.step + n.shift < at - 1e-9 && n.step + n.shift + n.len > at + 1e-9);
+            expect(under, `${id} bar ${bar} step ${step} ${e.inst}`).toEqual([]);
+          }
+        }
+      }
+    }
+    expect(bent).toBeGreaterThan(100);
   });
 });

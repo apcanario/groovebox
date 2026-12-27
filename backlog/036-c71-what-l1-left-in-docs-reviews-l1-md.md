@@ -1,15 +1,16 @@
 ---
 id: 036-c71-what-l1-left-in-docs-reviews-l1-md
 type: code
-size:
-state: inbox
+size: S
+state: done
 blocked_by: []
 touches:
 needs_pedro:
-place:
+place: C-cloud
 model:
-done_when:
+done_when: each point is repaired, gone with its proof, or left with its reason (GR-12)
 claim:
+closed: 2026-12-27
 ---
 
 # C71. What L1 left in docs/reviews/L1.md
@@ -19,3 +20,5 @@ claim:
 Section: Carried
 
 **After L4 (22 Dec 2026).** Every line above that says "for Pedro at H14" is accepted as built. Open: an overlap check in `tools/shots.py` for the phone Play rows. In this text look 6 is now the app's look, `src/look6.css` is `src/style.css`, `look6use.py` is `lookuse.py`, `look6states.py` is `lookstates.py` and spec 8.13 is 8.12.
+
+**Closed by GR-12, 27 Dec 2026.** Gone: the overlap check is in `tools/shots.py` (`PLAY_OVERLAP`); the grid has its heading row (S2); "layer 2" ends 8 px before its edge (M5); at 360 x 640 the use test gives pressable 0 (M2). Repaired: "drone" stood twice, as page tab and as the label under it (M1); the check in `tools/shots.py` was red before. Left: M4, the icons of the four modes under 400 px wide; the words are whole without them, and fewer parts is better. A question for Pedro: the readout over the dot of the XY pad, item 176. Every "for Pedro at H14" is accepted; the picture in the archive is history.
