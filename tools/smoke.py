@@ -68,7 +68,7 @@ from morphcheck import walk_morph, walk_morph_ten  # noqa: E402
 from basscheck import walk_bass_run  # noqa: E402
 from kickcheck import check_axes, check_others, check_peak, check_sweep, check_tune  # noqa: E402
 from shots import walk_drum_desks, walk_kick_pad  # noqa: E402
-from shots import HARMONY_SIZES, harmony_failures, walk_perform_mm  # noqa: E402
+from shots import HARMONY_SIZES, harmony_failures, touch_page, walk_desktop, walk_perform_mm  # noqa: E402
 from shots import E, Fingers, _settle, _wait  # noqa: E402
 from dropcheck import drop_group  # noqa: E402
 
@@ -4722,6 +4722,8 @@ def part_desk(browser, page, failures: list, shot) -> None:
 
 def part_desk_2(browser, page, failures: list, shot) -> None:
     tablet_half(page, failures, "landscape", 2)
+    # DT-5: a wide screen with a mouse, in a page of its own.
+    walk_desktop(browser, page.url.split("#")[0], failures)
 
 
 def part_dock(browser, page, failures: list, shot) -> None:
@@ -5078,7 +5080,7 @@ def run_part(root: str, name: str, shot) -> int:
             browser = p.chromium.launch(
                 args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], **kwargs
             )
-            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page = touch_page(browser)  # DT-5: a phone and a tablet are touched; the desktop has a walk of its own
             # The error and where it was thrown (the first frames of its stack), also printed where it happens in the walk.
             def page_error(e) -> None:
                 msg = f"{e} [{' | '.join(x.strip() for x in (getattr(e, 'stack', '') or '').splitlines()[1:9])}]"

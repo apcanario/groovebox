@@ -5,7 +5,8 @@ import style from "../style.css?raw";
 
 /** The names that hold one value everywhere (step G4). The others (--gap, --pad, --r ...) stay as var() in the rules. */
 const FIXED = /^(?:(?:space|type|weight|stroke)-[\w-]+|shade)$/;
-const values = new Map([...tokens.matchAll(/--([\w-]+):\s*([^;]+);/g)].filter((m) => FIXED.test(m[1])).map((m) => [m[1], m[2]]));
+// The first value of a name is that of :root; a later one is the desktop's (DT-5), so the list is read from its end.
+const values = new Map([...tokens.matchAll(/--([\w-]+):\s*([^;]+);/g)].filter((m) => FIXED.test(m[1])).map((m): [string, string] => [m[1], m[2]]).reverse());
 
 /** A rule's text with the fixed values put in. */
 export const withValues = (css: string): string => css.replace(/var\(--([\w-]+)\)/g, (m, name) => values.get(name) ?? m);

@@ -21,6 +21,14 @@ export const PORTRAIT_MIN_H_PX = 960;
 /** Spec 9.1: from this width the tablet landscape layout (the desk) when the dock does not fit. */
 export const LANDSCAPE_MIN_PX = 800;
 
+/**
+ * DT-5: the desktop, a wide screen with a mouse. It has the tablet's layouts and the same words in the same order; only the
+ * sizes differ (src/style.css, "The desktop", which has the same query): no text under DESKTOP_MIN_TEXT_PX, and no control
+ * held back to a thumb's reach (10.6). A tablet in the hands has no fine pointer and keeps every size of 9.1 and 10.6.
+ */
+export const DESKTOP_QUERY = "(min-width: 900px) and (hover: hover) and (pointer: fine)";
+export const DESKTOP_MIN_TEXT_PX = 14;
+
 /** The layout for a screen of `w` x `h` CSS px. */
 export function sizeClass(w: number, h: number): SizeClass {
   if (!(w > 0 && h > 0)) return "phone";

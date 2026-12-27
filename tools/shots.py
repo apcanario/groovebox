@@ -2131,6 +2131,237 @@ def walk_tablet(page, failures: list, out_dir: str | None, layout_only: str | No
     return w.count
 
 
+def touch_page(browser):
+    """The page of the walks: a phone or a tablet in the hands, so with touch and no fine pointer. The rules of the desktop
+    (DESKTOP_QUERY of src/ui/size.ts) do not apply there."""
+    return browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True).new_page()
+
+
+# DT-5: the desktop, a wide screen with a mouse.
+DESKTOP_SIZES = [(1024, 768), (1440, 900), (1920, 1080)]
+DESKTOP_MIN_TEXT = 14
+# The Advanced panels that show whole there, with no page chips.
+DESKTOP_WHOLE = {(1024, 768): ["chords", "mix"], (1440, 900): PANELS[1:], (1920, 1080): PANELS[1:]}
+
+# Every text on the screen that is under the least size.
+SMALL_TEXT = r"""(least) => {
+  const out = new Set();
+  const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (all.nextNode()) {
+    const t = all.currentNode, e = t.parentElement;
+    if (!t.data.trim() || e.closest('script, style') || !e.checkVisibility({ visibilityProperty: true })) continue;
+    const r = document.createRange();
+    r.selectNodeContents(t);
+    const b = r.getBoundingClientRect(), px = parseFloat(getComputedStyle(e).fontSize);
+    if (b.width >= 2 && b.height >= 2 && px < least - 0.01) out.add(`${JSON.stringify(t.data.trim().slice(0, 30))} at ${px} px`);
+  }
+  return [...out];
+}"""
+
+# What was empty: the harmony pad's height and width in its half, the section columns against the row labels, the punch pads
+# against the pads' half, and the margins of the two halves.
+DESKTOP_FILL = r"""() => {
+  const box = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
+  const cells = [...document.querySelectorAll('.deskgrid .cell[data-cell$=":drums"]')].map((c) => c.getBoundingClientRect());
+  return { vw: innerWidth, vh: innerHeight, inst: box('.inst'), body: box('.inst .body'), lanes: box('.hlanes'), rail: box('.rail'), row: box('.rowhead.deskrow'),
+    cell: cells[0]?.width ?? 0, first: cells[0]?.left ?? 0, cellsEnd: cells.at(-1)?.right ?? 0, punch: box('.punchslot'), grid: box('.deskgrid'), deck: box('.deck .top') };
+}"""
+
+
+def desktop_fill(m: dict) -> list[str]:
+    """What is still empty or uneven on the desktop, from DESKTOP_FILL with Harmony open."""
+    out = []
+    lanes, rail = m["lanes"], m["rail"]
+    if lanes["h"] < 0.75 * m["body"]["h"] or lanes["w"] < 0.75 * rail["w"]:
+        out.append(f"the harmony lanes are {lanes['w']:.0f} x {lanes['h']:.0f} px in a half of {rail['w']:.0f} x {m['body']['h']:.0f}")
+    if m["vw"] >= 1440 and m["cell"] < 0.6 * m["row"]["w"]:
+        out.append(f"a section column is {m['cell']:.0f} px beside row labels of {m['row']['w']:.0f}")
+    if m["vw"] >= 1280 and (abs(m["punch"]["t"] - m["grid"]["t"]) > 1 or abs(m["punch"]["b"] - m["deck"]["b"]) > 1):
+        out.append(f"the punch pads run from {m['punch']['t']:.0f} to {m['punch']['b']:.0f} px, the pads beside them from {m['grid']['t']:.0f} to {m['deck']['b']:.0f}")
+    left, right = m["punch"]["l"], m["vw"] - rail["r"]
+    if abs(left - right) > 1:
+        out.append(f"{left:.0f} px at the left edge and {right:.0f} at the right")
+    return out
+
+
+def walk_desktop(browser, base: str, failures: list, out_dir: str | None = None) -> int:
+    """DT-5: the desktop at 1024, 1440 and 1920 px wide, in a page with a mouse and no touch. Every panel, page, layer mode
+    and sheet, in both modes: the frame walk's checks, no text under 14 px, the panels of DESKTOP_WHOLE whole, and nothing left empty
+    (desktop_fill). Then what a finger holds or drags, with the mouse and with the keys (desktop_hands)."""
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(BAG_SEED)
+    n = 0
+    try:
+        page.goto(base)
+        close_picker(page)
+        page.evaluate("window.__keeper.create()")
+        _wait(page, "window.__keeper.list().then(l => l.length >= 1 && l.some(s => s.name === 'Song 1'))", 3.0)
+        page.click('[data-strip="1"]')
+        for size in DESKTOP_SIZES:
+            page.set_viewport_size({"width": size[0], "height": size[1]})
+            w = Walk(page, failures, out_dir)
+
+            def look(label: str, size=size, w=w) -> None:
+                if label.startswith("sheet"):  # a sheet lies over the panel: its own checks, no page of a picker turned under it
+                    _settle(page)
+                    for b in page.evaluate(CHECK) + page.evaluate(SMALL):
+                        failures.append(f"{size[0]}x{size[1]} desktop-{label}: {b}")
+                    if out_dir:
+                        page.screenshot(path=os.path.join(out_dir, f"{size[0]}x{size[1]}-desktop-{label}.png"))
+                    w.count += 1
+                else:
+                    w.screen(size, f"desktop-{label}")
+                for b in page.evaluate(SMALL_TEXT, DESKTOP_MIN_TEXT):
+                    failures.append(f"{size[0]}x{size[1]} desktop-{label}: text under {DESKTOP_MIN_TEXT} px: {b}")
+
+            def pages(label: str) -> None:
+                keys = page.eval_on_selector_all(".inst .body [data-page]", "els => els.map(e => e.dataset.page)")
+                for k in keys or [None]:
+                    if k:
+                        page.click(f'[data-page="{k}"]')
+                    look(f"{label}-{k.split(':')[1]}" if k else label)
+                if keys:
+                    page.click(f'[data-page="{keys[0]}"]')
+
+            for mode in ("simple", "advanced"):
+                page.click(f'[data-appmode="{mode}"]')
+                for t in PANELS:
+                    page.click(f'.rail [data-tab="{t}"]')
+                    _settle(page)
+                    if t == "harmony":
+                        failures += [f"{size[0]}x{size[1]} desktop-{mode}: {b}" for b in desktop_fill(page.evaluate(DESKTOP_FILL))]
+                    if mode == "advanced" and t in DESKTOP_WHOLE[size] and page.evaluate(SHAPE) != "whole":
+                        failures.append(f"{size[0]}x{size[1]} desktop-advanced-{t}: the panel is not whole")
+                    if t in ("layer1", "layer2"):
+                        was = page.get_attribute("[data-mode].on", "data-mode")
+                        for m in LAYER_MODES:
+                            page.click(f'[data-mode="{t}:{m}"]')
+                            pages(f"{mode}-{t}-{m}")
+                        page.click(f'[data-mode="{was}"]')
+                    else:
+                        pages(f"{mode}-{t}")
+            for name, opens in DESKTOP_SHEETS:
+                if name == "borrow":
+                    page.click('[data-appmode="simple"]')
+                    page.click('.rail [data-tab="chords"]')
+                elif opens.startswith("#drums"):
+                    page.click('.rail [data-tab="drums"]')
+                    if not page.locator(opens).count():
+                        continue
+                if name == "section":
+                    page.focus(opens)
+                    page.keyboard.press("Shift+Enter")
+                else:
+                    page.click(opens)
+                page.wait_for_selector("dialog[open]", timeout=5000)
+                look(f"sheet-{name}")
+                page.keyboard.press("Escape")
+                page.wait_for_selector("dialog[open]", state="detached", timeout=5000)
+            n += w.count
+        page.set_viewport_size({"width": 1440, "height": 900})
+        desktop_hands(page, failures)
+        failures += [f"desktop: page error: {e}" for e in errors]
+    finally:
+        ctx.close()
+    print(f"desktop walk: {n} screens at {len(DESKTOP_SIZES)} sizes, then the mouse and the keys")
+    return n
+
+
+DESKTOP_SHEETS = [("vibes", "#new-jam"), ("songs", "#songs-open"), ("section", '[data-strip="0"]'), ("sound", "#drums-sound"), ("borrow", "#chord-vibe")]
+
+
+def desktop_hands(page, failures: list) -> None:
+    """With the mouse and then with the keys: a dial, an XY pad and the harmony pad dragged, a punch pad held and let go, a
+    section held for its sheet, a follow chip and Latch. The keys go to each one with Tab."""
+    def say(ok: bool, what: str) -> None:
+        if not ok:
+            failures.append(f"desktop: {what}")
+
+    def held(pad: str) -> bool:
+        return page.evaluate(f"{E}.punchState().some(s => s.pad === '{pad}' && s.held)")
+
+    def spot(sel: str) -> tuple:
+        b = page.locator(sel).first.bounding_box()
+        return b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+
+    def drag(sel: str, dx: int, dy: int, read) -> tuple:
+        x, y = spot(sel)
+        before = read()
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx, y + dy, steps=4)
+        during = read()
+        page.mouse.up()
+        return before, during
+
+    def tab_to(sel: str) -> bool:
+        page.mouse.click(2, 2)
+        for _ in range(140):
+            page.keyboard.press("Tab")
+            if page.evaluate("(s) => !!document.activeElement?.closest(s)", sel):
+                return True
+        return False
+
+    page.click('[data-appmode="simple"]')
+    page.click("#play")
+    say(_wait(page, f"{E}.playing", 5.0), "Play did not start")
+    # ---- the mouse
+    page.click('.rail [data-tab="drums"]')
+    for sel, at in ((".inst .dial", "data-value"), (".inst .xy", "data-value")):
+        a, b = drag(sel, 30, -40, lambda s=sel, k=at: page.get_attribute(s, k))
+        say(a != b, f"the mouse does not drag {sel}")
+    page.click('.rail [data-tab="harmony"]')
+    pos = f"{E}.harmonyState().pos"
+    a, b = drag(".hlanes", 40, -60, lambda: page.evaluate(pos))
+    say(a is None and b is not None, "the mouse does not play the harmony pad")
+    say(page.evaluate(pos) is None, "the harmony pad stays on when the mouse lets go")
+    page.mouse.move(*spot('[data-punch="cut"]'))
+    page.mouse.down()
+    say(held("cut"), "the mouse does not hold Cut")
+    page.mouse.up()
+    say(not held("cut"), "Cut stays held when the mouse lets go")
+    page.mouse.move(*spot('[data-strip="0"]'))
+    page.mouse.down()
+    say(_wait(page, "!!document.querySelector('dialog[open]')", 2.0), "a held mouse button opens no sheet on a section")
+    page.mouse.up()
+    page.keyboard.press("Escape")
+    page.wait_for_selector("dialog[open]", state="detached", timeout=5000)
+    # ---- the keys
+    for key in ("Space", "Enter"):
+        say(tab_to('[data-punch="cut"]'), "Tab does not reach Cut")
+        page.keyboard.down(key)
+        say(held("cut"), f"{key} does not hold Cut")
+        page.keyboard.up(key)
+        say(not held("cut"), f"Cut stays held after {key}")
+    page.keyboard.down("Space")
+    page.keyboard.press("Tab")
+    say(not held("cut"), "Cut stays held when the focus leaves it")
+    page.keyboard.up("Space")
+    say(tab_to(".hlanes"), "Tab does not reach the harmony pad")
+    page.keyboard.press("ArrowUp")
+    low = page.evaluate(pos)
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("ArrowRight")
+    high = page.evaluate(pos)
+    say(bool(low and high) and high["height"] > low["height"] and high["expression"] > low["expression"], f"the arrows do not move the harmony pad: {low} to {high}")
+    page.keyboard.press("Escape")
+    say(page.evaluate(pos) is None, "Escape does not lift the harmony pad")
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("Tab")
+    say(page.evaluate(pos) is None, "the harmony pad stays on when the focus leaves it")
+    for sel, read in (('[data-follow="lead"]', "aria-checked"), ("[data-latch]", "aria-checked")):
+        for key in ("Space", "Enter"):
+            say(tab_to(sel), f"Tab does not reach {sel}")
+            was = page.get_attribute(sel, read)
+            page.keyboard.press(key)
+            _settle(page)
+            say(page.get_attribute(sel, read) != was, f"{key} does not switch {sel}")
+    page.click("#play")
+
+
 # The lab's own checks, shared with tools/smoke.py's walk_lab (M8 S2).
 LAB_SMALL = ("[...document.querySelectorAll('.lab button, .lab textarea')].filter(b => { const r = b.getBoundingClientRect();"
              " return r.width > 0 && (r.width < 48 || r.height < 48) }).map(b => b.textContent.trim() || b.className)")
@@ -2260,7 +2491,7 @@ def main() -> int:
                 n = walk_lab_shots(browser, f"http://localhost:{port}", failures, out)
                 browser.close()
                 raise _Done
-            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page = touch_page(browser)
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             # F1 review E1: the bag is seeded before the first load, so the run is the same every time. SHOTS_LAUNCH=<id>
@@ -2294,6 +2525,7 @@ def main() -> int:
             walk_play_button(page, failures, "Ambient, Morph on")
             # T1: the tablet sizes, last (the walks above are the phone's).
             n += walk_tablet(page, failures, out)
+            n += walk_desktop(browser, page.url.split("#")[0], failures, out)
             # F6 (spec 10.6, review S1): PERFORM_MM at the Y700 viewport, both modes, and the opening panel.
             walk_perform_mm(page, failures)
             # T3 slice b: the punch pads pressed while playing, then while stopped.

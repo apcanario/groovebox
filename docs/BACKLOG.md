@@ -278,6 +278,10 @@ From item 163. `color-scheme: dark` on `:root` is older than the light look. `li
 
 ## Done
 
+### 179-the-desktop-layout-dt-5 · The desktop layout (DT-5) (M · closed 2026-12-27)
+
+Pedro, 27 December 2026: "add desktop layouts for each app to the plan". The wide layout was there, sized for two thumbs on a small tablet, so on a computer the right half was empty at the top in Simple, the section columns were small and most labels were 11 to 13 px. Repaired as sizes, no new layout: spec 9.7. Pictures: `docs/reviews/DT-5/`.
+
 ### 178-the-promise-of-pedro-on-the-privacy-page-pv-6 · The promise of Pedro on the privacy page (PV-6) (S · closed 2026-12-27)
 
 Pedro, 27 December 2026: "the app developer will never gather user data nor use the app to train AI and LLMS. This is for everything i publish". The words stand in `public/privacy.html`, under What I collect and under Changes.

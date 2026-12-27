@@ -591,6 +591,16 @@ Six momentary performance effects, all synthesized, all landing in time.
 - A drum step turns when the finger comes down, and a slide paints: the first step says on or off, and each step that the finger comes to gets the same (Pedro, 24 Dec 2026). Each finger has its own slide. A touch that the phone takes for itself (the back swipe, the shade from the top) takes back what it wrote. A slide ends when the voice, the view or the section changes under it.
 - With a keyboard: Tab goes to each dial, fader, send, pad and the tempo; an arrow is one step, Page Up and Page Down a tenth, Home and End the ends. A group of radio buttons is one tab stop, and the arrows choose. Shift+Enter or the menu key on a section opens its sheet, as a hold does.
 
+### 9.7 The desktop
+
+A wide screen with a mouse (900 px wide or more, a fine pointer and hover; DT-5, Pedro, 27 Dec 2026). The tasks, the words and their order are those of the tablet layouts; only the sizes differ. Under 900 px, and on a tablet in the hands, nothing here applies.
+
+- No text is under 14 px, also where the text-fit rule draws a word smaller.
+- No control is held back to a thumb's reach (10.6): the harmony pad fills its half, the section columns share the width with the row labels, and the punch column runs from the top of the pads to their foot.
+- In Advanced from 1280 px wide the instrument has the larger half (58 %, and 64 % under 1440 px). Under 1280 px both modes give it 53 %, and DROP with Morph stands over the transport bar.
+- In a whole panel the dials share the height down to the foot of the panel.
+- What a finger holds or drags, the mouse does too. With a keyboard: Space or Enter holds a punch pad while the key is down and switches a follow chip and Latch; the arrows put a finger on the harmony pad and move it lane by lane, and Escape, or leaving the pad, lifts it.
+
 ## 10. Phase 4: straight in, leads that hold together, the harmony pad, the kick
 
 Settled on 27 Nov 2026. Sections 1 to 9 still hold except where a line here says it replaces one. `docs/design/phase4/` holds the screens Pedro approved as direction; they were drawn before the tablet desk was read, so where a screen and section 9 disagree on layout, section 9 and this section win.

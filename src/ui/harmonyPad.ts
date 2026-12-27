@@ -126,3 +126,25 @@ export const FOLLOW_CHIPS: { key: keyof HarmonyFollow; label: string }[] = [
   { key: "synth", label: "Synth" },
   { key: "pad", label: "Pad" },
 ];
+
+/** The part of the pad's width that one press of the left or right arrow moves. */
+const KEY_EXPRESSION = 0.05;
+
+/**
+ * DT-5: where an arrow key moves the finger on the pad: up and down to the middle of the next lane, left and right one step
+ * of expression, Home and End the lowest and the highest lane. With no finger down it starts at the middle of the lowest
+ * lane. null: not a key of the pad.
+ */
+export function padKey(key: string, lanes: readonly PadLane[], at: HarmonyPos | null): HarmonyPos | null {
+  const mid = (i: number): number => (lanes[i].lo + lanes[i].hi) / 2;
+  const last = lanes.length - 1;
+  if (last < 0 || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return null;
+  const expression = at?.expression ?? 0.5;
+  if (key === "Home") return { expression, height: mid(0) };
+  if (key === "End") return { expression, height: mid(last) };
+  if (!at) return { expression, height: mid(0) };
+  if (key === "ArrowLeft") return { ...at, expression: Math.max(0, expression - KEY_EXPRESSION) };
+  if (key === "ArrowRight") return { ...at, expression: Math.min(1, expression + KEY_EXPRESSION) };
+  const lane = Math.max(0, lanes.findIndex((l) => at.height <= l.hi));
+  return { expression, height: mid(Math.max(0, Math.min(last, lane + (key === "ArrowUp" ? 1 : -1)))) };
+}

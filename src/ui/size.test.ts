@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import sizeSource from "./size.ts?raw";
+import { rulesCss } from "./css.testkit.ts";
+import tokensCss from "../tokens.css?raw";
 import { pxPerMm as labPxPerMm, Y700_LONG_MM as LAB_LONG_MM } from "../lab/lab.ts";
 import {
   arcTop,
+  DESKTOP_MIN_TEXT_PX,
+  DESKTOP_QUERY,
   inOwnReach,
   inReach,
   leftReach,
@@ -305,5 +309,20 @@ describe("the size layer imports nothing", () => {
   it("no import at all: no engine, no Tone.js", () => {
     expect(sizeSource).not.toMatch(/^import /m);
     expect(sizeSource).not.toMatch(/from ["'][^"']*(engine|tone)/i);
+  });
+});
+
+describe("the desktop (DT-5)", () => {
+  it("is one query in the code, the stylesheet and the tokens, for a wide screen with a mouse only", () => {
+    expect(DESKTOP_QUERY).toBe("(min-width: 900px) and (hover: hover) and (pointer: fine)");
+    expect(rulesCss).toContain(`@media ${DESKTOP_QUERY} {`);
+    expect(tokensCss).toContain(`@media ${DESKTOP_QUERY} {`);
+  });
+  it("draws no text size under 14 px: every smaller token has the least size there", () => {
+    const small = [...tokensCss.slice(0, tokensCss.indexOf("@media")).matchAll(/(--type-[\w-]+): ([\d.]+)px/g)].filter((m) => Number(m[2]) < DESKTOP_MIN_TEXT_PX).map((m) => m[1]);
+    expect(small.length).toBeGreaterThan(3);
+    const at = tokensCss.indexOf(`@media ${DESKTOP_QUERY} {\n  .shell.tablet, .vibes {`);
+    const block = tokensCss.slice(at, tokensCss.indexOf("\n  }\n}", at));
+    for (const name of small) expect(block, name).toContain(`${name}: ${DESKTOP_MIN_TEXT_PX}px`);
   });
 });

@@ -5414,3 +5414,247 @@ html:not(.running) .cell.live.pending::after {
     transform: translate(calc(var(--ti4x) * 100%), calc(var(--ti4y) * var(--hit)));
   }
 }
+
+/* ==== The desktop (DT-5, spec 9.7): a wide screen with a mouse. The layouts, the words and their order are the tablet's; only
+ * the sizes differ. The query is DESKTOP_QUERY of src/ui/size.ts. A tablet in the hands has no fine pointer, so it keeps
+ * its thumb sizes (10.6), and under 900 px nothing here applies. The small text sizes read 14 px there, the section columns
+ * share the pads' width and --dialrow is a dial's row (design/tokens.json, the sets "desktop"). ==== */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .shell.tablet .punchslot .tog.punchpad {
+    font-size: var(--type-14);
+  }
+  .shell.tablet .dial label,
+  .shell.tablet .degree span,
+  .shell.tablet .step span {
+    letter-spacing: 0;
+  }
+
+  /* The harmony pad fills its half: a mouse has no arc of reach. */
+  .shell.tablet.landscape .hbody,
+  .shell.tablet.landscape .hlanes {
+    flex: 1 1 0;
+  }
+  .shell.tablet.landscape .hchips {
+    width: auto;
+    margin-left: 0;
+  }
+
+  /* The transport is as tall as DROP beside it, on one line with it. */
+  .shell.tablet.landscape .deck .top > * {
+    height: auto;
+    min-height: 52px;
+  }
+
+  /* Under 1280 px the two halves take the shares of Advanced in both modes, so the rail has its eight words at 14 px, and DROP
+   * with Morph stands over the transport bar; the punch pads stack the icon over the word, as in the column. */
+  @media (max-width: 1279.98px) {
+    .shell.tablet.landscape .pads {
+      flex: 1 1 0;
+    }
+    .shell.tablet.landscape .inst {
+      flex: 0 0 max(53%, 530px);
+    }
+    .shell.tablet.landscape .deck {
+      flex-direction: column;
+    }
+    .shell.tablet.landscape .deck .droprow {
+      flex: none;
+    }
+    /* "wind-down" and "bars" stand in 115 px: the words without the icon. */
+    .shell.tablet.landscape .mixtab.whole .droplow .glabel .ic {
+      display: none;
+    }
+    .shell.tablet.landscape .pads > .punchslot .tog.punchpad {
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: 0 var(--space-2);
+    }
+  }
+
+  /* The four beat lights take what the bar leaves them. */
+  @media (max-width: 1439.98px) {
+    .shell.tablet.landscape .deck .top > .beats {
+      min-width: 0;
+      padding-left: 0;
+      gap: var(--space-4);
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .shell.tablet.landscape .deck .play,
+    .shell.tablet.landscape .deck .rec {
+      width: 48px;
+    }
+    .shell.tablet.landscape .deck .top::before {
+      left: calc(48px + var(--gap));
+      right: calc(48px + var(--gap));
+    }
+    .shell.tablet.landscape .rowhead.deskrow {
+      padding-right: 0;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    /* Advanced shows a whole panel: the panel has the larger share. */
+    .shell.tablet.landscape.adv .pads {
+      flex: 42 1 0;
+    }
+    .shell.tablet.landscape.adv .inst {
+      flex: 58 1 0;
+    }
+    /* The punch column runs from the top of the grid to the foot of the deck. */
+    .tablet.landscape .pads > .punchslot {
+      align-self: stretch;
+      margin-top: var(--space-8);
+      grid-template-rows: repeat(6, minmax(var(--perform), 1fr));
+    }
+    @media (max-width: 1439.98px) {
+      .shell.tablet.landscape.adv .rowhead.deskrow {
+        padding-right: 0;
+      }
+      .shell.tablet.landscape.adv .pads {
+        flex-grow: 36;
+      }
+      .shell.tablet.landscape.adv .inst {
+        flex-grow: 64;
+      }
+    }
+    /* Eight words at 14 px in the rail. */
+    .shell.tablet.landscape:not(.adv) .inst {
+      flex-shrink: 0;
+      min-width: 556px;
+    }
+    .shell.tablet.landscape .hcolour {
+      width: 88px;
+    }
+  }
+
+  /* A dial's cap may be larger where its row has the height. */
+  .shell.tablet .dial .knob {
+    max-height: 68px;
+  }
+  .shell.tablet .drumwhole .drow .dial .knob {
+    max-height: 40px;
+  }
+
+  /* A whole panel: the patch column runs to the foot of the panel, as the XY pad beside it does, and its dials share that
+   * height; the dials over the XY pad have rows of --dialrow. */
+  .shell.tablet.landscape .insttab.whole .patchcol .grp {
+    flex: 1 1 auto;
+  }
+  .shell.tablet.landscape .insttab.whole .patchcol .grp .dials,
+  .shell.tablet.landscape .insttab.whole .patchcol .fxboth .dials {
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(60px, 1fr);
+    align-content: stretch;
+  }
+  .shell.tablet.landscape .insttab.whole .patchcol .fxslot {
+    flex: 1 1 auto;
+  }
+  .shell.tablet.landscape .layertab.whole .playcol .grp .dials {
+    grid-auto-rows: var(--dialrow);
+  }
+  .shell.tablet.landscape .insttab.whole:not(.layertab) .playcol .grp .dials {
+    grid-auto-rows: max(84px, calc(var(--dialrow) + 20px));
+  }
+
+  /* The whole Mix: the dials have the same rows, and Drop and Morph share the height of their column. */
+  .shell.tablet.landscape .mixtab.whole .dials {
+    grid-auto-rows: var(--dialrow);
+  }
+  @media (min-height: 760px) and (max-height: 859.98px) {
+    .shell.tablet.landscape .mixtab.whole .dials {
+      grid-auto-rows: 78px;
+    }
+  }
+  .shell.tablet.landscape .mixtab.whole .col:last-child .grp,
+  .shell.tablet.landscape .mixtab.whole .droppage,
+  .shell.tablet.landscape .mixtab.whole .morphpage,
+  .shell.tablet.landscape .mixtab.whole .droppage > .seg,
+  .shell.tablet.landscape .mixtab.whole .droplow,
+  .shell.tablet.landscape .mixtab.whole .morphthings {
+    flex: 1 1 auto;
+  }
+  .shell.tablet.landscape .mixtab.whole .droppage .seg button,
+  .shell.tablet.landscape .mixtab.whole .morphthings .tog.fxbtn {
+    height: auto;
+    min-height: var(--hit);
+  }
+  .shell.tablet.landscape .mixtab.whole .dropwind > .seg {
+    flex: 1 1 auto;
+  }
+  .shell.tablet.landscape .mixtab.whole .morphthings {
+    grid-auto-rows: 1fr;
+  }
+  .shell.tablet.landscape .mixtab.whole .morphthings .tog.fxbtn {
+    padding: 0 var(--space-6);
+  }
+
+  /* The whole Chords: the degrees and the sequence take the height down to the sequence's tools. */
+  .shell.tablet.landscape .chordtab.whole .col > section,
+  .shell.tablet.landscape .chordtab.whole .degrees,
+  .shell.tablet.landscape .chordtab.whole .seq {
+    flex: 1 1 auto;
+  }
+
+  /* The whole Drums: the column beside the grid is wide enough for its words at 14 px, and its dials have the same rows. */
+  .shell.tablet .drumwhole .dright {
+    flex-basis: clamp(184px, 16vw, 320px);
+  }
+  .shell.tablet .drumwhole .drow {
+    grid-template-columns: repeat(8, minmax(var(--hit), 1fr)) minmax(94px, 1fr);
+  }
+
+  /* A chip of five in a row on a narrower desktop: its word has the whole chip. */
+  .shell.tablet.landscape .inst .chip {
+    padding: 0;
+  }
+
+  /* Simple's Master page: its nine dials share the panel's height. */
+  .shell.tablet.landscape .mixtab.together:has(> .dials.n5) > .dials {
+    flex: 2 1 0;
+    grid-auto-rows: minmax(64px, 1fr);
+    align-content: stretch;
+  }
+  /* With the height for it, the Drums column has the taller rows too. */
+  @media (min-height: 860px) {
+    .shell.tablet .glabel {
+      line-height: 16px;
+    }
+    .shell.tablet.landscape .drumwhole .dright > .dials {
+      grid-auto-rows: var(--dialrow);
+    }
+    .shell.tablet.landscape .drumwhole .fxboth .dials.fxdials {
+      grid-template-rows: var(--hit) var(--dialrow);
+      grid-auto-rows: var(--dialrow);
+    }
+    .shell.tablet.landscape .roomy .dials.macros {
+      grid-auto-rows: clamp(120px, 14vh, 160px);
+    }
+  }
+  /* On a low window (a browser with its bars) the four large dials give way, so the XY pad under them is not cut off. */
+  @media (max-height: 859.98px) {
+    .shell.tablet.landscape .roomy .dials.macros {
+      grid-auto-rows: 96px;
+    }
+    .shell.tablet.landscape .roomy .page > .dials {
+      grid-auto-rows: 92px;
+    }
+    .shell.tablet.landscape .insttab.roomy .xy {
+      min-height: 88px;
+    }
+  }
+  @media (max-height: 759.98px) {
+    .shell.tablet.landscape .layertab.lead.roomy .dials.macros {
+      grid-auto-rows: 80px;
+    }
+    .shell.tablet.landscape .roomy .page > .dials {
+      grid-auto-rows: 72px;
+    }
+    .shell.tablet.landscape .roomy .page > .arprow + .dials {
+      grid-auto-rows: 60px;
+    }
+    .shell.tablet.landscape .insttab.roomy .xy {
+      min-height: 72px;
+    }
+  }
+}

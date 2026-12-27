@@ -13,7 +13,10 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { PUNCH_PADS, type PunchPad } from "../engine/index.ts";
 import type { Ctx } from "./App.tsx";
 import { Icon } from "./icons.tsx";
-import { PadPointers, punchLook } from "./logic.ts";
+import { PadPointers, isPress, punchLook } from "./logic.ts";
+
+/** The key of the keyboard as one more finger; a pointer of the browser has an id of 0 or more. */
+const KEY_FINGER = -1;
 
 export const PUNCH_NAME: Record<PunchPad, "Cut" | "Filter" | "Stutter" | "Echo" | "Wash" | "Riser"> = {
   cut: "Cut",
@@ -84,11 +87,20 @@ export function PunchPads({ ctx, band = false }: { ctx: Ctx; band?: boolean }) {
     if (fingers.current.down(pad, e.pointerId)) engine.punch(pad, true);
     touched((n) => n + 1);
   };
-  const lift = (e: PointerEvent): void => {
+  const lift = (e: { pointerId: number }): void => {
     const pad = fingers.current.up(e.pointerId);
     if (pad) engine.punch(pad, false);
     touched((n) => n + 1);
   };
+  // DT-5: Space or Enter holds the pad that has the focus, as long as the key is down.
+  const key = (pad: PunchPad, e: KeyboardEvent): void => {
+    if (!isPress(e)) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (fingers.current.down(pad, KEY_FINGER)) engine.punch(pad, true);
+    touched((n) => n + 1);
+  };
+  const keyUp = (): void => lift({ pointerId: KEY_FINGER });
   return (
     <div class={`punchpads${band ? " punchslot" : ""}`} data-punch-slot={band ? "" : undefined} data-punchpads={band ? "band" : "page"}>
       {PUNCH_PADS.map((pad) => {
@@ -109,6 +121,9 @@ export function PunchPads({ ctx, band = false }: { ctx: Ctx; band?: boolean }) {
             onPointerUp={lift}
             onPointerCancel={lift}
             onLostPointerCapture={lift}
+            onKeyDown={(e) => key(pad, e)}
+            onKeyUp={(e) => isPress(e) && keyUp()}
+            onBlur={keyUp}
             onContextMenu={(e) => e.preventDefault()}
           >
             <Icon thing={PUNCH_NAME[pad]} />

@@ -197,3 +197,33 @@
     --area-gap: 10px;
   }
 }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .shell.tablet.landscape {
+    --rowhead: 104px; /** The desktop: a row label is as wide as its words need at least, and shares the rest with the section columns. */
+  }
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  .shell.tablet.landscape > .desk > .pads {
+    --pad: 14px; /** The desktop: the same margin at the left edge as at the right. */
+  }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .shell.tablet, .vibes {
+    --type-11: 14px; /** The desktop (DT-5): a wide screen with a mouse. No text under 14 px: each small size reads 14 px there. */
+    --type-11-5: 14px;
+    --type-12: 14px;
+    --type-12-5: 14px;
+    --type-13: 14px;
+    --dialrow: 62px; /** The height of a dial's row in a whole panel on the desktop. */
+  }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .shell.tablet.landscape .pads > * {
+    --deskcol: 1fr; /** The desktop: a mouse has no thumb's reach (10.6), so the section columns share the width with the row labels. */
+  }
+}
+@media (min-width: 1280px) and (min-height: 860px) and (hover: hover) and (pointer: fine) {
+  .shell.tablet {
+    --dialrow: clamp(68px, calc(68px + (100vh - 860px) * 0.2), 96px);
+  }
+}
