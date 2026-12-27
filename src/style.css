@@ -4013,8 +4013,9 @@ button,
   font-weight: var(--weight-regular);
 }
 
-/* ---- the Sound page's own heading repeats the sub-tab shown above it (C71 M1); the reference has none ---- */
-.shell:not(.tablet) .layertab .page[data-shown$=":sound"] > .glabel:first-child {
+/* ---- the Sound page's own heading, and the Drone page's (GR-12), repeats the sub-tab shown above it (C71 M1); the reference has none ---- */
+.shell:not(.tablet) .layertab .page[data-shown$=":sound"] > .glabel:first-child,
+.shell:not(.tablet) .layertab .page[data-shown$=":pattern"]:not(:has(.arprow)) > .glabel:first-child {
   display: none;
 }
 

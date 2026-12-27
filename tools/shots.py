@@ -227,12 +227,13 @@ FRAME_Y = """() => [Math.round(document.querySelector('.secs').getBoundingClient
 # Bundle 7b player (C26): on every tab, every page chip's label sits inside the chip's padding (the CHECK allows 0.5 px
 # past the edge, unchanged); the Mix tab's row also at one text size (MIX_CHIPS below).
 # GR-12 (C71 M1): a page with one group label does not say the word of its page tab again (two labels tell groups apart).
+# On the phone: a tablet's pages keep their labels, as the rules of src/style.css say (.shell:not(.tablet)).
 PAGE_CHIPS = r"""() => {
   const bad = [];
   const shown = (e) => e.getClientRects().length > 0;
   const tab = [...document.querySelectorAll('.pager button.on')].find(shown);
   const labels = [...document.querySelectorAll('.page .glabel .gl')].filter(shown).map((e) => e.textContent.trim());
-  if (tab && labels.length === 1 && tab.textContent.trim().split(' · ')[0] === labels[0]) bad.push(`the group label "${labels[0]}" repeats the page tab above it`);
+  if (tab && !document.querySelector('.shell.tablet') && labels.length === 1 && tab.textContent.trim().split(' · ')[0] === labels[0]) bad.push(`the group label "${labels[0]}" repeats the page tab above it`);
   for (const c of [...document.querySelectorAll('.pager button')].filter((c) => c.getClientRects().length)) {
     const cs = getComputedStyle(c), r = c.getBoundingClientRect();
     const inL = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);

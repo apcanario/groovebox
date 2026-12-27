@@ -1,6 +1,6 @@
 GR-12 (items 029, 030, 032 to 036, leftovers of the panels): DONE
 Ran in: C-cloud, one worker session; one fresh reader
-Did: `record` in `src/engine/sequencer.ts` (a glide ends the old note in the lane); `Pad` in `src/ui/tabs/LayerTab.tsx` (no second "drone" on the Drone page); tests in `lanes.test.ts`, `f6desk.test.ts` and `tools/shots.py`. The pull request is that of `sprint/GR-12`.
+Did: `record` in `src/engine/sequencer.ts` (a glide ends the old note in the lane); one selector in `src/style.css` (no second "drone" on the Drone page of a phone); tests in `lanes.test.ts`, `f6desk.test.ts` and `tools/shots.py`. The pull request is that of `sprint/GR-12`.
 Evidence: docs/CHANGELOG.md, 27 Dec 2026; docs/reviews/GR-12/; the last lines of each of the seven items.
 Not verified: the full smoke; a real phone or tablet.
 For Pedro: item 176, two questions: the numbers over the dot of the XY pad, and sharps in chord names.
