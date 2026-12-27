@@ -5,7 +5,7 @@ import { vibeSong } from "../music/styles.ts";
 import { scalePitchClasses } from "../music/scales.ts";
 import { chordAt } from "../engine/sequencer.ts";
 import { WIDE_TONES, WIDE_WEIGHT } from "../music/harmony.ts";
-import { padFollow, padLatch, padLift, padTouch, padView, posAt, type PadCall, type PadState } from "./harmonyPad.ts";
+import { padFollow, padKey, padLatch, padLift, padTouch, padView, posAt, type PadCall, type PadState } from "./harmonyPad.ts";
 
 const song = (id: string) => {
   const s = vibeSong(id);
@@ -152,5 +152,28 @@ describe("F5 slice b: touch, lift, Latch and follow send the one engine call", (
     apply(seq, padFollow(st, "pad", true));
     expect(seq.harmonyFollow().pad).toBe(true);
     expect(seq.harmonyNow()).toEqual(p);
+  });
+});
+
+describe("the pad by the keys (DT-5)", () => {
+  const lanes = padView(song("melodicTechno"), 0, 0, null).lanes;
+  const laneAt = (h: number): number => lanes.findIndex((l) => h >= l.lo && h <= l.hi);
+  it("starts on the lowest lane, goes up lane by lane to the last and stays there", () => {
+    let at = padKey("ArrowUp", lanes, null)!;
+    expect(laneAt(at.height)).toBe(0);
+    for (let i = 1; i < lanes.length; i++) {
+      at = padKey("ArrowUp", lanes, at)!;
+      expect(laneAt(at.height)).toBe(i);
+    }
+    expect(padKey("ArrowUp", lanes, at)).toEqual(at);
+    expect(laneAt(padKey("ArrowDown", lanes, at)!.height)).toBe(lanes.length - 2);
+    expect(laneAt(padKey("Home", lanes, at)!.height)).toBe(0);
+    expect(padKey("End", lanes, null)!.height).toBe(at.height);
+  });
+  it("left and right move the expression inside 0 and 1; another key is not the pad's", () => {
+    const at = { height: 0.5, expression: 0.98 };
+    expect(padKey("ArrowRight", lanes, at)).toEqual({ height: 0.5, expression: 1 });
+    expect(padKey("ArrowLeft", lanes, at)!.expression).toBeCloseTo(0.93);
+    expect(padKey("Tab", lanes, at)).toBeNull();
   });
 });

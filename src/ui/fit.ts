@@ -5,11 +5,14 @@
  * "Make sure that texts and paddings are ok"; tools/textroom.py measures it).
  */
 import { fitSize } from "./logic.ts";
+import { DESKTOP_MIN_TEXT_PX, DESKTOP_QUERY } from "./size.ts";
 
 /** Everything that counts as a tile, chip, button, dial or pill, and the sheet titles (bundle 4 review M3). */
 export const FIT_CONTROLS = "button, .pill, .dial, .dial .val, .send, .meter, .tile, .sheet h2";
 
 const MIN_PX = 10;
+/** The least size of a control's text: the desktop (DT-5) has a floor of its own. */
+const minPx = (c: HTMLElement): number => (c.closest(".shell.tablet, .vibes") && matchMedia(DESKTOP_QUERY).matches ? DESKTOP_MIN_TEXT_PX : MIN_PX);
 const ROOM_PX = 6;
 /** A word that would go under SMALL_PX for that room keeps TIGHT_PX instead: a narrow picker chip stays readable. */
 const SMALL_PX = 11.5;
@@ -90,6 +93,7 @@ function fitText(c: HTMLElement): void {
   const ls = leaves(c);
   for (const l of ls) l.style.fontSize = "";
   if (overflows(c, ls)) {
+    const least = minPx(c);
     // The widest text gives way first; then the others, until the control fits. The vibe's name goes after its caption.
     const last = c.classList.contains("vmain") ? "B" : "";
     const order = [...ls].sort((a, b) => Number(a.tagName === last) - Number(b.tagName === last) || (textRect(b)?.width ?? 0) - (textRect(a)?.width ?? 0));
@@ -98,7 +102,7 @@ function fitText(c: HTMLElement): void {
       const px = fitSize(start, (p) => {
         l.style.fontSize = `${p}px`;
         return !overflows(c, ls, p < SMALL_PX ? TIGHT_PX : ROOM_PX);
-      }, MIN_PX);
+      }, least);
       l.style.fontSize = `${px}px`;
       if (!overflows(c, ls, px < SMALL_PX ? TIGHT_PX : ROOM_PX)) break;
     }

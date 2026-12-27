@@ -943,3 +943,8 @@ export function sweepGhost(value: number, sweep: number): number {
   const f = Math.max(0, Math.min(1, (value + 1) / 2));
   return f * (1 - sweep);
 }
+
+/** Space and Enter press a button; for a control that acts on the press and so has no click handler (DT-5). */
+export function isPress(e: { key: string }): boolean {
+  return e.key === " " || e.key === "Enter";
+}

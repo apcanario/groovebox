@@ -8,8 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Ctx } from "./App.tsx";
 import { MOOD_TABLE, WIDE_WEIGHT } from "../engine/index.ts";
 import { Choice, radio } from "./components.tsx";
+import { isPress } from "./logic.ts";
 import { deskLanes } from "./size.ts";
-import { FOLLOW_CHIPS, padFollow, padLatch, padLift, padTouch, padView, posAt, songLaneUnits, type PadCall, type PadState } from "./harmonyPad.ts";
+import { FOLLOW_CHIPS, padFollow, padLatch, padKey, padLift, padTouch, padView, posAt, songLaneUnits, type PadCall, type PadState } from "./harmonyPad.ts";
 
 /**
  * F5 slice d (spec 10.4): Colour, five stops from darker (bottom) to brighter (top) beside the lanes, the vibe's own
@@ -45,6 +46,8 @@ function ColourStrip({ ctx }: { ctx: Ctx }) {
 }
 
 const noop = (): void => {};
+/** The key of the keyboard as the finger on the pad; a pointer of the browser has an id of 0 or more. */
+const KEY_FINGER = -1;
 
 export function HarmonyPad({ ctx }: { ctx: Ctx }) {
   const { engine, song, pos, playing } = ctx;
@@ -77,7 +80,7 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
   const lanesRef = useRef<HTMLDivElement | null>(null);
   const at = (e: PointerEvent) => posAt(e.clientX, e.clientY, lanesRef.current!.getBoundingClientRect());
   const down = (e: PointerEvent): void => {
-    if (pointer.current !== null) return;
+    if (pointer.current !== null && pointer.current !== KEY_FINGER) return;
     pointer.current = e.pointerId;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const r = padTouch(stateRef.current, at(e));
@@ -96,6 +99,43 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
     const r = padLift(stateRef.current);
     setState(r.state);
     send(r.call);
+  };
+  // DT-5: with the keyboard, the arrows put a finger on the pad and move it. It stays down, as a finger that holds, until
+  // Escape, or until the focus leaves the pad.
+  const key = (e: KeyboardEvent): void => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own: Alt with an arrow goes back
+    if (pointer.current !== null && pointer.current !== KEY_FINGER) return;
+    if (e.key === "Escape" && pointer.current === KEY_FINGER) {
+      e.preventDefault();
+      letGo();
+      return;
+    }
+    const to = padKey(e.key, view.lanes, act.pos);
+    if (!to) return;
+    e.preventDefault();
+    pointer.current = KEY_FINGER;
+    const r = padTouch(stateRef.current, to);
+    setState(r.state);
+    send(r.call);
+  };
+  const letGo = (): void => {
+    if (pointer.current !== KEY_FINGER) return;
+    pointer.current = null;
+    const r = padLift(stateRef.current);
+    setState(r.state);
+    send(r.call);
+  };
+  const follow = (k: (typeof FOLLOW_CHIPS)[number]["key"]): void => send(padFollow(stateRef.current, k, !engine.harmonyState().follow[k]));
+  const latch = (): void => {
+    const r = padLatch(stateRef.current);
+    setState(r.state);
+    if (r.call) send(r.call);
+  };
+  /** These chips act on the press, so they have no click: Space and Enter are heard by themselves. */
+  const pressed = (act: () => void) => (e: KeyboardEvent): void => {
+    if (!isPress(e)) return;
+    e.preventDefault();
+    if (!e.repeat) act();
   };
   const dot = act.pos;
   // F6 slice b (spec 10.6): on the desk the lanes take a box fitted to 10 mm wide lanes under the right thumb's arc
@@ -128,6 +168,9 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
         aria-valuemin={0}
         aria-valuemax={1}
         aria-valuenow={dot ? Math.round(dot.height * 100) / 100 : undefined}
+        tabIndex={0}
+        onKeyDown={key}
+        onBlur={letGo}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -161,7 +204,8 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
             aria-label={`${c.label} follows the pad: ${act.follow[c.key] ? "on" : "off"}`}
             data-follow={c.key}
             // G7: on the press, not a click: a second finger, while the first holds the pad, gets no click on a phone.
-            onPointerDown={() => send(padFollow(stateRef.current, c.key, !engine.harmonyState().follow[c.key]))}
+            onPointerDown={() => follow(c.key)}
+            onKeyDown={pressed(() => follow(c.key))}
           >
             {c.label}
           </button>
@@ -176,11 +220,8 @@ export function HarmonyPad({ ctx }: { ctx: Ctx }) {
           aria-label={`Latch: ${state.latch ? "on, the position stays with the section" : "off, release returns home"}`}
           data-latch={state.latch ? "on" : "off"}
           // G7: on the press, so Latch can be switched by a second finger while the first holds the pad (spec 10.4).
-          onPointerDown={() => {
-            const r = padLatch(stateRef.current);
-            setState(r.state);
-            if (r.call) send(r.call);
-          }}
+          onPointerDown={latch}
+          onKeyDown={pressed(latch)}
         >
           Latch
         </button>

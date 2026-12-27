@@ -1,3 +1,12 @@
+DT-5 (item 179, the desktop layout): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: the desktop's sizes in `src/style.css` and `design/tokens.json` (spec 9.7); keys for the punch pads and the harmony pad; `walk_desktop` in `tools/shots.py`. The pull request is that of `run/DT-5`.
+Evidence: docs/CHANGELOG.md, 27 Dec 2026; docs/reviews/DT-5/.
+Not verified: the full smoke; Safari and Firefox; a real mouse and screen.
+For Pedro: the look on a computer, before and after, in the pull request.
+Next: item 177, then item 003, as below.
+Where: C-cloud | Model: the one in the item | Other place: the vault, for item 177
+
 PV-6 (item 178, the promise on the privacy page): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: the promise, its sentence under Changes and the part Copyright in `public/privacy.html`, in Pedro's approved words; the tag `tdm-reservation` in both published pages. The pull request is that of `run/PV-6`.
