@@ -1,7 +1,6 @@
 /**
  * The look (spec 8.12; rows L1 to L4): the tokens, the contrast floors, the stylesheet rules, the shared parts, and the
- * three use tests on the rendered screens (tools/lookuse.py). One stays `it.todo`: 12 px between the blocks inside a
- * Layer tab body (case 12, carried as C70).
+ * three use tests on the rendered screens (tools/lookuse.py).
  */
 import { describe, expect, it } from "vitest";
 import specText from "../../docs/SPEC.md?raw";
@@ -232,11 +231,7 @@ describe("the rendered screens (L1 and L2 Done-when; every phone screen, Simple 
   it("an action key that is not chosen carries no colour fill (New idea is a key, review E4; on a Layer tab it takes its layer's colour, the one named exemption: the v6 JPEG wins, L1b review S4)", { timeout: 420_000 }, () => {
     expect(run().chosen.filter((x) => x.includes("not chosen, but filled"))).toEqual([]);
   });
-  // Case 12 (docs/reviews/L1.md; carried as C70): the blocks inside a Layer tab body are 6 px apart, not 12. Measured at
-  // 412 x 915, playing: Simple Layer 1 has 7 block gaps (42 px more at 12 px; its XY pad and lane are already at their
-  // floors of 96 and 40 px less what is left, and at 12 px the XY pad runs 1 px into the strip's gap); Advanced Layer 1
-  // has 6 (36 px more; the Advanced pages fit only with the XY pad at 96 px). Neither fits without a control shrinking.
-  it.todo("areas end inside a tab body: two blocks of the Layer tabs 12 px or more apart (case 12, C70)");
+  // Case 12 (docs/reviews/L1.md, C70) has no test: Pedro approved the 6 px between the blocks inside a tab body (H14, 22 Dec 2026).
 });
 
 describe("the shared parts (L1 slice b)", () => {

@@ -1041,11 +1041,14 @@ export class Sequencer {
     const cut = new Set<InstrumentId>([...r.stopped, ...r.restarted]);
     if (r.retrigger || (r.applied && r.applied.section !== null)) for (const id of ["synth", "layer1", "layer2"] as const) cut.add(id);
     if (r.retrigger) cut.add("bass");
-    for (const id of cut) {
-      this.rec.notes[id] = this.rec.notes[id]
-        .map((n) => (n.step + n.shift + n.len > r.step ? { ...n, len: r.step - n.step - n.shift } : n))
+    const end = (id: InstrumentId, at: number): void => {
+      this.rec!.notes[id] = this.rec!.notes[id]
+        .map((n) => (n.step + n.shift + n.len > at ? { ...n, len: at - n.step - n.shift } : n))
         .filter((n) => n.len > 0);
-    }
+    };
+    for (const id of cut) end(id, r.step);
+    // GR-12 (C61 c): a glide moves the notes that sound, so they end where the ones they become start.
+    for (const e of r.events) if ("glide" in e && e.glide !== undefined) end(e.inst, r.step + e.shift);
     laneNotes(r.step, r.events, this.rec.notes);
   }
 

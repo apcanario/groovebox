@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { styleCss as css } from "./css.testkit.ts";
 import { STYLES, vibeSong } from "../music/styles.ts";
 import { WIDE_WEIGHT, harmonyLanes } from "../music/harmony.ts";
-import { scalePitchClasses } from "../music/scales.ts";
+import { MOODS, NOTE_NAMES, scalePitchClasses } from "../music/scales.ts";
 import { chordAt } from "../engine/sequencer.ts";
+import { degreeChords } from "../music/chords.ts";
 import { deskColumns } from "./desk.ts";
 import { songLaneUnits } from "./harmonyPad.ts";
 import {
@@ -144,6 +145,20 @@ describe("F6 slice b: the harmony lanes under the right thumb", () => {
   });
   it("every vibe's lanes reach on the Y700", () => {
     for (const id of Object.keys(STYLES)) expect(deskLanes(songLaneUnits(vibeSong(id)!), WIDE_WEIGHT).reach).toBe(true);
+  });
+});
+
+describe("GR-12 (C62 a): a chord that a person can make", () => {
+  it("every chord of the editor, in every key and mood, gives lanes inside the right arc", () => {
+    // The editor, the library and the borrow picker store a degree of the song's key and mood, so no tone is off the scale.
+    for (const mood of MOODS)
+      for (const key of NOTE_NAMES)
+        for (const chord of degreeChords(key, mood)) {
+          const scale = scalePitchClasses(key, mood);
+          expect(chord.tones.every((t) => scale.includes(t)), `${key} ${mood} ${chord.label}`).toBe(true);
+          const units = harmonyLanes(chord, scale).reduce((a, l) => a + (l.wide ? WIDE_WEIGHT : 1), 0);
+          expect(deskLanes(units, WIDE_WEIGHT).reach, `${key} ${mood} ${chord.label}: ${units}`).toBe(true);
+        }
   });
 });
 
