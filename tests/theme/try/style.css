@@ -1,0 +1,11 @@
+/* Only what the tests look at: the parts in a column on a phone, and side by side on a desk. The build has --over, so the sheets of the app stand under this one. */
+#app { background: var(--body); }
+[data-slot="bar-start"] a { display: grid; place-items: center; min-width: 48px; height: 48px; color: var(--ink); }
+.dialline { position: relative; display: grid; grid-template-columns: 1fr auto; align-content: center; min-height: 48px; padding: 0 8px; touch-action: none; }
+.dialline .trk { grid-column: 1 / -1; position: relative; height: 2px; background: var(--ink); }
+.dialline .thumb { position: absolute; left: calc(var(--at) * 100%); top: -8px; width: 6px; height: 18px; margin-left: -3px; background: var(--c, var(--ink)); }
+.shell:not(.tablet) .tabs { display: flex; overflow: auto hidden; touch-action: pan-x; scrollbar-width: none; }
+.shell:not(.tablet) .tabs .tab { flex: 0 0 96px; min-height: 48px; }
+.tabs .marker { display: none; }
+.pads .droprow, .inst .droprow, .shell > .droprow { min-height: 56px; }
+@media (orientation: landscape) and (max-height: 599px) { .shell:not(.tablet) { max-width: none; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); } }

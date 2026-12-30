@@ -7,6 +7,7 @@ import type { ComponentChildren } from "preact";
 import { MORPH_THINGS, type Engine, type MorphThing } from "../engine/index.ts";
 import type { Ctx } from "./App.tsx";
 import { Dial } from "./components.tsx";
+import { word } from "../look.ts";
 import { Icon } from "./icons.tsx";
 import { morphHelp } from "./logic.ts";
 
@@ -26,7 +27,7 @@ export function MorphButton({ ctx }: { ctx: Ctx }) {
     >
       <span class="mword">
         <Icon thing="Morph" />
-        <b>Morph</b>
+        <b>{word("Morph")}</b>
       </span>
       <small>{on ? "On" : "Off"}</small>
     </button>

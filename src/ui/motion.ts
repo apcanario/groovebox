@@ -43,10 +43,11 @@
  * filter falls exponentially in Hz toward FILTER_FLOOR (280 Hz, not the Filter dial's lowest point); a pad pressed again
  * keeps its first start, so its ghost jumps back to where that start puts it.
  */
+import { LOOK } from "../look.ts";
 import { FILTER_SWEEP_BEATS, INSTRUMENTS, type Engine, type InstrumentId, type LaneBar } from "../engine/index.ts";
 import { flashLevel, lfoPull, masterMeterLook, meterScale, METER_MS, MOTION_MS, playhead, pulseLevel, punchSweep, sweepGhost } from "./logic.ts";
 
-const KEY = "groovebox.motion";
+const KEY = `${LOOK.key}.motion`;
 
 /** The app's own motion switch (Mix tab), remembered on the phone. */
 export function motionOn(): boolean {

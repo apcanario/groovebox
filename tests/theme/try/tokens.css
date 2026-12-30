@@ -1,0 +1,2 @@
+/* A small theme for tests/theme/theme.mjs: green, with square keys. It is no look of any app. */
+:root { color-scheme: light dark; --coral: light-dark(#a33020, #f08a70); --teal: light-dark(#0b6e5c, #4fd1b5); --blue: light-dark(#1f5cb8, #7fb2ff); --purple: light-dark(#6a3fc0, #b797f5); --yellow: light-dark(#765c00, #e9c46a); --orange: #ffa51f; --body: light-dark(#dfe8df, #101610); --key: light-dark(#f2f7f2, #1c241c); --ink: light-dark(#141414, #ededed); --win: light-dark(#ffffff, #000000); --r: 0px; --p: 0; --p16: -1; --beat: 0; }

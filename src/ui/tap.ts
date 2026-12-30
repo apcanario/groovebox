@@ -8,8 +8,12 @@
  * the browser. A control with its own pointer handlers (dial, pad, punch pad, Follow, Latch) has no click handler, so a click
  * more does nothing there.
  */
+import { LOOK } from "../look.ts";
+
 const SLOP = 12; // px that a finger that taps may move
 const ECHO = 700; // ms in which a click of the browser for the same tap is dropped
+/** A button of the app, or a link that a theme put in an empty place: the way back has no other handler either. */
+const KEY = "button, [data-slot] a";
 /** What takes a tap: a button, and the shade of a sheet where the sheet does not cover it. */
 const SHADE = "dialog.shade";
 
@@ -33,7 +37,7 @@ export function tapsByAnyFinger(root: Document): () => void {
 
   hear("pointerdown", (e) => {
     const at = e.target as Element;
-    const el = at.closest<HTMLElement>("button") ?? (at.matches(SHADE) ? (at as HTMLElement) : null);
+    const el = at.closest<HTMLElement>(KEY) ?? (at.matches(SHADE) ? (at as HTMLElement) : null);
     if (el) acted.delete(el); // a new press: its click is no echo of the tap before
     if (e.pointerType === "mouse") return;
     touches++;
@@ -61,7 +65,7 @@ export function tapsByAnyFinger(root: Document): () => void {
     p.el.click(); // a disabled button makes none
   });
   hear("click", (e) => {
-    const el = e.isTrusted && (e.target as Element).closest(`button, ${SHADE}`);
+    const el = e.isTrusted && (e.target as Element).closest(`${KEY}, ${SHADE}`);
     const at = el ? acted.get(el) : undefined;
     if (!el || at === undefined) return;
     acted.delete(el);
@@ -85,6 +89,49 @@ export const noThrows = (el: HTMLElement | null): void => {
   el?.addEventListener("touchstart", (e) => e.target?.addEventListener("touchmove", ownWay as EventListener, { passive: false }), { passive: true });
   el?.addEventListener("touchmove", ownWay, { passive: false });
 };
+const SCROLLS = [".songlist", "input", LOOK.scrolls].filter(Boolean).join();
 const ownWay = (e: TouchEvent): void => {
-  if (e.cancelable && !(e.target as Element).closest(".songlist, input")) e.preventDefault();
+  if (e.cancelable && !(e.target as Element).closest(SCROLLS)) e.preventDefault();
 };
+
+/** What a hand can press. */
+const CONTROL = `button, a, input, [data-part], [role="slider"], ${SHADE}`;
+const TWICE = 350; // ms in which a second tap still means what was there before
+const NEAR = 24; // px that the two taps may lie apart
+
+/**
+ * A double tap does one thing (`guard` of src/look.ts). A tap can open a sheet, close one or change the view, and then the second
+ * tap falls on what came under the finger. So a press that comes at once, at the same place, where another control
+ * stands now, is not heard, with all that belongs to it. Where the same control still stands, both taps count.
+ */
+export function guardSecondTap(root: Document): () => void {
+  let last: { el: Element | null; x: number; y: number; at: number } | null = null;
+  let deaf: number | null = null;
+  const off = new AbortController();
+  const drop = (e: Event): void => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const control = (x: number, y: number): Element | null => root.elementFromPoint(x, y)?.closest(CONTROL) ?? null;
+  const hear = (types: string[], fn: (e: PointerEvent) => void): void => {
+    for (const t of types) window.addEventListener(t, fn as EventListener, { capture: true, passive: false, signal: off.signal });
+  };
+  hear(["pointerdown"], (e) => {
+    deaf = null;
+    if (last && e.timeStamp - last.at < TWICE && Math.hypot(e.clientX - last.x, e.clientY - last.y) < NEAR && control(last.x, last.y) !== last.el) {
+      deaf = e.pointerId;
+      drop(e);
+    } else last = { el: control(e.clientX, e.clientY), x: e.clientX, y: e.clientY, at: Infinity };
+  });
+  hear(["pointerup"], (e) => {
+    if (deaf === e.pointerId) drop(e);
+    else if (last) last.at = e.timeStamp;
+  });
+  hear(["pointermove", "pointercancel"], (e) => void (deaf === e.pointerId && drop(e)));
+  hear(["click"], (e) => {
+    if (deaf === null || !e.isTrusted || e.detail === 0) return; // a key is no second tap
+    deaf = null;
+    drop(e);
+  });
+  return () => off.abort();
+}

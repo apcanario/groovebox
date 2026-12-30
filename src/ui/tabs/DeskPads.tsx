@@ -8,6 +8,7 @@
  */
 import { INSTRUMENTS, type InstrumentId, type LaneBar } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
+import { LOOK } from "../../look.ts";
 import { deskColumns, padLabel, padView, rowPlays } from "../desk.ts";
 import { Playhead } from "../lanes.tsx";
 import { laneRects, sectionLetter } from "../logic.ts";
@@ -15,8 +16,8 @@ import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
 import { NowView } from "./PlayTab.tsx";
 import { PunchPads } from "../punch.tsx";
 
-/** The bar's notes inside a pad: the lane's drawing (laneRects) without its card, so the pad's own state shows. */
-function PadNotes({ id, lanes }: { id: InstrumentId; lanes: LaneBar }) {
+/** The bar's notes inside a pad: the lane's drawing (laneRects) without its card, so the pad's own state shows. `rest`: a section that is not heard, with no playhead. */
+function PadNotes({ id, lanes, rest }: { id: InstrumentId; lanes: LaneBar; rest?: boolean }) {
   const rects = laneRects(lanes.notes[id]);
   return (
     <span class="padnotes" data-notes={rects.length} aria-hidden="true">
@@ -29,7 +30,7 @@ function PadNotes({ id, lanes }: { id: InstrumentId; lanes: LaneBar }) {
           style={{ left: `${r.x}%`, width: `${r.w}%`, top: `${r.y}%`, height: `${r.h}%`, "--s": r.s, "--e": r.e }}
         />
       ))}
-      <Playhead />
+      {!rest && <Playhead />}
     </span>
   );
 }
@@ -70,6 +71,7 @@ export function DeskPads({ ctx, lanes = false }: { ctx: Ctx; lanes?: boolean }) 
 function DeskGrid({ ctx, land }: { ctx: Ctx; land: boolean }) {
   const { engine, song, pending, playing, lanes, pos } = ctx;
   const cols = song.sections.length;
+  const last = land && LOOK.heads === "end";
   const input = {
     playing,
     notesFor: lanes.section < cols ? lanes.section : null,
@@ -80,7 +82,7 @@ function DeskGrid({ ctx, land }: { ctx: Ctx; land: boolean }) {
   return (
       <div class="grid deskgrid" style={{ gridTemplateColumns: deskColumns(cols, land) }}>
         {INSTRUMENTS.map((id) => [
-          !land && <RowHead key={id} ctx={ctx} id={id} />,
+          !last && <RowHead key={id} ctx={ctx} id={id} />,
           ...song.sections.map((_, i) => {
             const v = padView(song, i, id, input);
             return (
@@ -95,11 +97,11 @@ function DeskGrid({ ctx, land }: { ctx: Ctx; land: boolean }) {
                 onClick={() => engine.toggleInstrument(i, id)}
               >
                 {v.live && v.on && <i class="pulse" aria-hidden="true" />}
-                {v.notes && <PadNotes id={id} lanes={lanes} />}
+                {v.notes ? <PadNotes id={id} lanes={lanes} /> : v.on && ctx.clips?.[i] && <PadNotes id={id} lanes={ctx.clips[i]} rest />}
               </button>
             );
           }),
-          land && <RowHead key={id} ctx={ctx} id={id} />,
+          last && <RowHead key={id} ctx={ctx} id={id} />,
         ])}
       </div>
   );

@@ -3,6 +3,7 @@
  * level per instrument (Levels), and the audio buffer choice (Audio).
  */
 import { useEffect, useState } from "preact/hooks";
+import { LOOK } from "../../look.ts";
 import { DROP_BUILDS, DROP_CLIFFS, DROP_WINDS, INSTRUMENTS, MIX_RANGES, mixValue, type Engine, type LatencyHint, type MixKey } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
 import { Dial, Fader, GroupLabel, Meter, Pager } from "../components.tsx";
@@ -23,7 +24,7 @@ export const PRIVACY_URL = "https://apcanario.github.io/groovebox/privacy.html";
  */
 export function PrivacyLink() {
   return (
-    <a class="btn plink" id="privacy" href={PRIVACY_URL} target="_blank" rel="noopener">
+    <a class="btn plink" id="privacy" href={LOOK.links.privacy ?? PRIVACY_URL} target="_blank" rel="noopener">
       Privacy policy
     </a>
   );

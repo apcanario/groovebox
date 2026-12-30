@@ -1,6 +1,7 @@
 /** Reusable controls: Dial, XYPad, SendBar, Toggle, and the drag and long-press hooks. No hover states. */
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { LOOK } from "../look.ts";
 import { Icon, iconThing, type IconThing } from "./icons.tsx";
 import { chipPage, dragValue, fraction } from "./logic.ts";
 
@@ -218,11 +219,66 @@ export interface DialProps {
 export function Dial({ label, value, min, max, step = 0, display, onChange, id, name, dim }: DialProps) {
   const f = fraction(value, min, max);
   const text = display ?? String(Math.round(f * 100));
+  // One of the two for the whole life of the page, so the hooks keep their order.
+  if (LOOK.dials === "line") return <DialLine {...{ label, value, min, max, step, text, onChange, id, name, dim }} />;
   const [part, range] = useDial({ label, value, min, max, step, text, about: dim ? "Not heard now" : undefined, onChange });
   return (
     <div {...part} class={dim ? "dial dim" : "dial"} data-dial={id ?? label.toLowerCase()} data-value={value}>
       <DialFace f={f} text={text} label={name ?? label} />
       {range}
+    </div>
+  );
+}
+
+/**
+ * The same value as a line, for a theme (`dials: "line"` of src/look.ts): the name, the value, and a track that a finger draws
+ * along, from the value that it has. The first px counts and a tap changes nothing, as on the dial.
+ */
+function DialLine({ label, value, min, max, step = 0, text, onChange, id, name, dim }: DialProps & { text: string }) {
+  const drag = useRef<{ id: number; x: number; from: number; wide: number } | null>(null);
+  const keys = useSliderKeys(value, min, max, onChange, step);
+  const lift = (e: PE): void => {
+    if (drag.current?.id === e.pointerId) drag.current = null;
+  };
+  return (
+    <div
+      class={`dialline${dim ? " dim" : ""}`}
+      role="slider"
+      aria-label={label}
+      aria-orientation="horizontal"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(fraction(value, min, max) * 100)}
+      aria-valuetext={text}
+      aria-description={dim ? "Not heard now" : undefined}
+      data-dial={id ?? label.toLowerCase()}
+      data-value={value}
+      style={{ "--at": fraction(value, min, max) }}
+      onPointerDown={(e: PE) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const wide = e.currentTarget.querySelector(".trk")!.getBoundingClientRect().width;
+        drag.current = { id: e.pointerId, x: e.clientX, from: value, wide: wide || 1 };
+      }}
+      onPointerMove={(e: PE) => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        const to = d.from + ((e.clientX - d.x) / d.wide) * (max - min);
+        const next = dragValue(Math.max(min, Math.min(max, to)), 0, min, max, step);
+        if (next !== value) onChange(next);
+      }}
+      onPointerUp={lift}
+      onPointerCancel={lift}
+      onClick={noop}
+      {...keys}
+    >
+      <label aria-hidden="true">{name ?? label}</label>
+      <b class="val" aria-hidden="true">
+        {text}
+      </b>
+      <i class="trk" aria-hidden="true">
+        <i class="fill" />
+        <i class="thumb" />
+      </i>
     </div>
   );
 }
@@ -631,7 +687,7 @@ export function Chips<T extends string>({
 }
 
 /** Most chips one row holds before the rest go to further pages (P3: pickers list whatever exists). */
-export const CHIPS_PER_ROW = 5;
+export const CHIPS_PER_ROW = LOOK.chips || Infinity;
 
 /**
  * A picker that lists whatever exists without scrolling (spec 8.6): up to CHIPS_PER_ROW chips in one row; when
