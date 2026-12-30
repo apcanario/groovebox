@@ -11,8 +11,7 @@
     "!src/**/*.testkit.ts",
     "!src/engine/fixtures",
     "tools/build.mjs",
-    "tools/out.mjs",
-    "tools/vite-app.mjs"
+    "tools/out.mjs"
   ],
   "scripts": {
     "gate": "python3 .agent/gate.py run --base origin/main",

@@ -2,7 +2,6 @@ import { defineConfig } from "vite";
 import { configDefaults } from "vitest/config";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 import { viteSingleFile } from "vite-plugin-singlefile";
-import { APP, BUILD } from "./tools/vite-app.mjs";
 
 /** The longest files first: a fresh machine does not know their times, and one that starts last leaves the others idle. */
 const LONG = /look(States|Style)\.test|w2Links\.test/;
@@ -15,7 +14,9 @@ class LongFirst extends BaseSequencer {
 
 // "single" mode inlines everything into one HTML file (used for quick previews).
 export default defineConfig(({ mode }) => ({
-  ...APP,
+  base: "./",
+  // Preact from G2: JSX compiles to preact/jsx-runtime.
+  oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   plugins: mode === "single" ? [viteSingleFile()] : [],
   // Unit tests read the stylesheets as text (look.test.ts, lookStyle.test.ts): without the include vitest gives a ?raw CSS
   // import as an empty string (L1 review M1: tried, six tests failed on an empty stylesheet).
@@ -24,5 +25,5 @@ export default defineConfig(({ mode }) => ({
   // docs/ is left out (GRV-1): docs/plans/grv-1/engines/ holds an engine in the toolkit's form, and its interface test runs with
   // node's own runner under the toolkit's engines/check.mjs, not with vitest.
   test: { sequence: { sequencer: LongFirst }, testTimeout: 30_000, css: { include: [/style\.css/, /tokens\.css/] }, exclude: [...configDefaults.exclude, "docs/**", "dist/**", ".gate/**"] },
-  build: BUILD,
+  build: { target: "es2022", chunkSizeWarningLimit: 1200 },
 }));

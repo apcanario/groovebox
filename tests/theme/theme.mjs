@@ -21,6 +21,8 @@ const check = async (name, run) => { if (only && !name.includes(only)) return; a
 /** The page on a screen, with a list of what went wrong in it. */
 async function page(options, hash = '') {
   const context = await b.newContext({ reducedMotion: 'no-preference', ...options }), p = await context.newPage(), bad = []; p.setDefaultTimeout(15000);
+  await p.addInitScript(at => { Date.now = () => at + Math.floor(performance.now() / 1e6); }, +(process.env.THEME_JAM ?? 0) * 60000 + Date.UTC(2026, 11, 30)); // the launch jam comes from the clock, and some have Morph on: the same jam in each run
+ 
   p.on('pageerror', e => bad.push(e.message)); p.on('console', m => m.type() === 'error' && bad.push(m.text()));
   await p.goto(site.url + hash); await p.waitForSelector('.shell');
   return { p, bad, end: async () => { assert.deepEqual(bad, []); await context.close(); } };
@@ -120,7 +122,7 @@ try {
     assert.deepEqual(await p.$$eval('.shell *', all => all.filter(e => e.style.fontSize).map(e => e.className)), []); await end();
   });
   await check('On is teal, as in the app itself', async () => {
-    const { p, end } = await page(desk); await p.click('#morph'); await p.waitForSelector('#morph[aria-checked="true"]'); await p.click('[data-tab="synth"]');
+    const { p, end } = await page(desk); if (await p.getAttribute('#morph', 'aria-checked') !== 'true') await p.click('#morph'); await p.waitForSelector('#morph[aria-checked="true"]'); await p.click('[data-tab="synth"]');
     const [teal, ...on] = await p.evaluate(() => { const v = (e, k = '--c') => getComputedStyle(e).getPropertyValue(k); return [v(document.documentElement, '--teal'), v(document.querySelector('#morph')), v(document.querySelector('.inst [data-toggle]'))]; });
     assert.ok(teal); assert.deepEqual(on, [teal, teal]); await end();
   });

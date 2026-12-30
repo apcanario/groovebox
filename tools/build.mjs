@@ -8,7 +8,6 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { refused } from './out.mjs';
-import { APP, BUILD } from './vite-app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), args = process.argv.slice(2), said = {};
 while (args.length) {
@@ -24,6 +23,8 @@ if (gone.length) throw new Error(`the theme has no ${gone.join(', ')}`);
 const why = refused(out, resolve(root), theme); // the build empties the folder
 if (why) throw new Error(`--out ${out}: the build empties it, and ${why}`);
 
+// The same as in vite.config.ts, which needs vitest, and the home of a theme has none.
+const APP = { base: './', oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } } };
 const MAIN = join(root, 'src/main.tsx'), OWN = '\0own', under = id => said.over && id.endsWith('.css?app');
 const lay = {
   name: 'theme', enforce: 'pre',
@@ -44,7 +45,7 @@ const lay = {
     return next.replace('<title></title>', () => `<title>${name}</title>`);
   } },
 };
-await build({ root, configFile: false, logLevel: 'warn', ...APP, plugins: [lay], build: { ...BUILD, outDir: out, emptyOutDir: true } });
+await build({ root, configFile: false, logLevel: 'warn', ...APP, plugins: [lay], build: { target: 'es2022', chunkSizeWarningLimit: 1200, outDir: out, emptyOutDir: true } });
 const page = readFileSync(join(out, 'index.html'), 'utf8');
 if (!page.includes(`<title>${name}</title>`)) throw new Error('index.html: the title is not the name');
 console.log(`${out} ready: ${said.name}`);
