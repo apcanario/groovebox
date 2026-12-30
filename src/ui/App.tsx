@@ -8,13 +8,14 @@ import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Engine, LIMITS, type LaneBar, type LatencyHint, type Pending, type Position, type RecordInfo, type Song, type Take } from "../engine/index.ts";
 import type { Keeper } from "../store/keeper.ts";
+import { APP_NAME, LOOK, fileName, word } from "../look.ts";
 import { Choice, Sheet, radio, useDial, useLongPress } from "./components.tsx";
 import { startFit } from "./fit.ts";
 import { holdAwake } from "./awake.ts";
 import { canShare as canShareFiles, save as saveFile, share as shareFiles } from "../engines/file-out.js";
 import { stopInBackground } from "./background.ts";
 import { nativeSave, nativeShare, takeBridge } from "./takeOut.ts";
-import { DrawnIcon, Icon } from "./icons.tsx";
+import { DrawnIcon, Icon, Shape } from "./icons.tsx";
 import { noThrows } from "./tap.ts";
 import { showLanes, startMotion } from "./motion.ts";
 import { deskColumns } from "./desk.ts";
@@ -23,11 +24,11 @@ import { barLabel, beatLights, clockLabel, editedSection, keepChosen, recordLabe
 import { SectionSheet, SongsSheet } from "./sheets.tsx";
 import { VibeControl, VibePicker } from "./vibes.tsx";
 import { loadMode, saveMode } from "./mode.ts";
-import { TABS, TAB_COLOR, TAB_NAME, TabIcon, type Tab } from "./theme.tsx";
+import { TAB_COLOR, TabIcon, VIEWS, tabWord, type Tab } from "./theme.tsx";
 import { deskColumnPx, deskLeftPx, openingPanel, PANEL_TABS, roomyFor, tabletPanel, type PanelTab, type SizeClass, type SizeWatch } from "./size.ts";
 import { PlayTab } from "./tabs/PlayTab.tsx";
 import { DeskPads } from "./tabs/DeskPads.tsx";
-import { DropButton } from "./drop.tsx";
+import { DropRow } from "./drop.tsx";
 import { MorphButton } from "./morph.tsx";
 import { ChordsTab } from "./tabs/ChordsTab.tsx";
 import { HarmonyPad } from "./harmony.tsx";
@@ -62,6 +63,8 @@ export interface Ctx {
   tablet: boolean;
   /** F6 slice b (spec 10.6): the desk (tablet landscape), where the performing controls are fitted to the thumbs' reach. */
   desk?: boolean;
+  /** The first bar of each section, for a theme whose desk shows them all (src/look.ts, `clips`). */
+  clips?: LaneBar[];
   /** Start the audio (from a tap); false when it failed (the error is shown). */
   startAudio: () => Promise<boolean>;
   /** Open the vibe picker. */
@@ -133,6 +136,12 @@ function useRecordInfo(engine: Engine): RecordInfo {
     return () => clearInterval(t);
   }, [engine, running]);
   return info;
+}
+
+/** An empty place for a theme (src/look.ts); one that gets nothing is not on the page. */
+function Slot({ name }: { name: keyof typeof LOOK.slots }) {
+  const html = LOOK.slots[name];
+  return html === undefined ? null : <div data-slot={name} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 type NamedTake = Take & { name: string };
@@ -221,7 +230,7 @@ function Rail({ panel, setTab }: { panel: PanelTab; setTab: (t: Tab) => void }) 
           onClick={() => setTab(t)}
         >
           <TabIcon tab={t} />
-          <span>{TAB_NAME[t]}</span>
+          <span>{tabWord(t)}</span>
         </button>
       ))}
     </nav>
@@ -255,12 +264,9 @@ function TabletShell(p: {
   // then DROP (with Morph beside it, P11) and the transport bar side by side. Portrait (slice c, spec 9.3): the dock, top
   // to bottom: the punch pads' space, the five lanes (Simple) or the grid (Advanced), DROP with Morph, the strip, the
   // transport bar and the rail as its tab bar.
-  const drop = (
-    <div class="droprow">
-      <DropButton ctx={ctx} />
-      <MorphButton ctx={ctx} />
-    </div>
-  );
+  const drop = <DropRow ctx={ctx} />;
+  const foot = LOOK.drop === "foot";
+  const side = LOOK.transport === "side";
   // F6 slice b (spec 10.6): the section columns' widest, so the last section pad sits in the left thumb's reach.
   // F6 slice c (spec 9.2, 10.6): from 1280 px wide the punch pads stand as a column at the left edge (the stylesheet
   // places them and switches --deskcol to --deskcolp, the columns' widest beside them); narrower, a band over the grid.
@@ -274,20 +280,23 @@ function TabletShell(p: {
         <DeskPads ctx={ctx} />
       </main>
       {p.strip}
-      <div class="deck">
-        {drop}
-        {p.transport}
-      </div>
+      {!(foot && side) && (
+        <div class="deck">
+          {!foot && drop}
+          {!side && p.transport}
+        </div>
+      )}
     </section>
   ) : (
     <section class="pads dock">
       <main class="body padsbody">
         <DeskPads ctx={ctx} lanes={!advanced} />
-        {drop}
+        {!foot && drop}
       </main>
       {p.strip}
       {p.transport}
       {rail}
+      {foot && drop}
     </section>
   );
   const inst = (
@@ -307,6 +316,8 @@ function TabletShell(p: {
             <SimpleInstrumentTab ctx={ctx} inst={panel} key={`s${panel}`} />
           ))}
       </main>
+      {land && side && p.transport}
+      {land && foot && drop}
     </section>
   );
   return (
@@ -319,6 +330,7 @@ function TabletShell(p: {
         {pads}
         {inst}
       </div>
+      <Slot name="foot" />
       {p.overlays}
     </div>
   );
@@ -338,7 +350,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   // F5 (spec 10.4): whether the phone's Play tab shows the harmony pad; kept across tab visits for the session (display
   // only). A tablet rotated to a phone with Harmony chosen shows the Play tab with the pad.
   const [padOn, setPadOn] = useState(false);
-  const padShown = padOn || tab === "harmony";
+  const padShown = (padOn && LOOK.harmony === "strip") || tab === "harmony";
   const togglePad = (): void => {
     setPadOn(!padShown);
     if (padShown && tab === "harmony") setTab("play");
@@ -365,7 +377,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   const bodyRef = useRef<HTMLElement | null>(null);
   const roomy = useRoomy(bodyRef, size);
   const rec = useRecordInfo(engine);
-  useEffect(() => engine.onTake(setTake), [engine]);
+  useEffect(() => engine.onTake((t) => setTake({ ...t, name: fileName(t.name) })), [engine]);
   useEffect(() => keeper.onChange(() => setSaveFailed(keeper.failed)), [keeper]);
 
   useEffect(() => {
@@ -389,7 +401,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   }, [engine, keeper]);
 
   // Text fits its tile: re-fitted after any change on screen and on resize (display only).
-  useEffect(() => startFit(document.body), []);
+  useEffect(() => (LOOK.fit ? startFit(document.body) : undefined), []);
   // One loop for every movement on screen (spec 8.12, Motion).
   useEffect(() => startMotion(engine), [engine]);
 
@@ -410,6 +422,12 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
     [engine, songRev, pos.bar, pos.playing, pos.section],
   );
   useEffect(() => showLanes(lanes), [lanes]);
+  // A theme can show the first bar of each section: worked out on an engine without audio, as Morph's dry run (main.tsx).
+  const clips = useMemo(() => {
+    if (LOOK.clips !== "all" || size !== "landscape") return undefined;
+    const e = new Engine();
+    return song.sections.map((_, i) => (e.loadSong(song, i), e.lanes()));
+  }, [songRev, size]);
 
   useWakeLock(pos.playing);
   // G6 (spec section 2): in the APK the jam stops when the app goes to the background (background.ts).
@@ -458,6 +476,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
     roomy,
     tablet,
     desk: size === "landscape",
+    clips,
     startAudio,
     openVibes: () => setVibes(true),
   };
@@ -470,52 +489,57 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   const gridStrip = size === "landscape" || ((tablet || tab === "play") && advanced);
   // F5 slice d (spec 10.4, 8.9): on a phone's Play tab the Harmony switch is the strip's first cell, in the column under
   // the grid's row heads (Advanced's "Sections" label), in both modes, so DROP and Morph keep the whole of their row.
-  const harmonyCell = !tablet && (tab === "play" || tab === "harmony");
+  const harmonyCell = !tablet && LOOK.harmony === "strip" && (tab === "play" || tab === "harmony");
   // F6 slice b (spec 10.6): on the desk the section pads lead from the left edge and the "Sections" label is last.
-  const deskStrip = size === "landscape";
-  const stripCols = deskStrip
+  const deskStrip = size === "landscape" && LOOK.heads === "end";
+  const stripCols = size === "landscape"
     ? deskColumns(count, true)
     : `${gridStrip || harmonyCell ? "var(--rowhead) " : ""}repeat(${count}, minmax(0, 1fr))`;
+
+  useLayoutEffect(() => LOOK.drawn({ size, view: tablet ? panel : tab, advanced, running }));
 
   // The pieces every layout shares (T1): the phone stacks them as spec 8.6 says; a tablet arranges them by spec 9.2 and 9.3.
   const header = (
     <header class="hdr">
+      <Slot name="bar-start" />
       {/* L1b (spec 8.12): on a phone the header leads with the grv wordmark. */}
-      {!tablet && (
+      {(!tablet || LOOK.wordmark === "all") && (
         <b class="wordmark" aria-hidden="true">
-          grv
+          {APP_NAME}
         </b>
       )}
       <button
         class="btn"
         id="new-jam"
-        aria-label="New jam: pick a vibe; this jam stays in Songs"
+        aria-label={`${word("New jam")}: pick a vibe; this jam stays in ${word("Songs")}`}
         onClick={() => setVibes(true)}
       >
         <Icon thing="New jam" />
-        <span>New jam</span>
+        <span>{word("New jam")}</span>
       </button>
-      <button class="btn" id="songs-open" aria-label={`Songs: ${song.name}`} onClick={() => setSongs(true)}>
+      <button class="btn" id="songs-open" aria-label={`${word("Songs")}: ${song.name}`} onClick={() => setSongs(true)}>
         <DrawnIcon name="queue" />
-        <span>Songs</span>
+        <span>{word("Songs")}</span>
       </button>
       {/* T1 (spec 9.2, and the portrait reference image): on a tablet the header carries the vibe control. */}
       {tablet && <VibeControl ctx={ctx} onOpen={() => setVibes(true)} />}
-      <Choice cls="modesw" label="Mode" onPick={pickMode}>
-        {(["simple", "advanced"] as const).map((m) => {
-          const on = (m === "advanced") === advanced;
-          return (
-            <button
-              key={m}
-              class={`btn${on ? " on" : ""}`}
-              data-appmode={m}
-              {...radio(m, on, pickMode)}
-            >
-              {m === "simple" ? "Simple" : "Advanced"}
-            </button>
-          );
-        })}
-      </Choice>
+      {LOOK.mode === "one" ? (
+        <button class={`btn modeone${advanced ? " on" : ""}`} data-appmode="advanced" aria-pressed={advanced} onClick={() => setAdvanced(!advanced)}>
+          {word("Advanced")}
+        </button>
+      ) : (
+        <Choice cls="modesw" label="Mode" onPick={pickMode}>
+          {(["simple", "advanced"] as const).map((m) => {
+            const on = (m === "advanced") === advanced;
+            return (
+              <button key={m} class={`btn${on ? " on" : ""}`} data-appmode={m} {...radio(m, on, pickMode)}>
+                {word(m === "simple" ? "Simple" : "Advanced")}
+              </button>
+            );
+          })}
+        </Choice>
+      )}
+      <Slot name="bar-end" />
     </header>
   );
   const errors = (
@@ -548,7 +572,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
           </span>
         </button>
       ) : (
-        gridStrip && !deskStrip && <div class="seclabel">Sections</div>
+        gridStrip && !deskStrip && <div class="seclabel">{word("Sections")}</div>
       )}
       {song.sections.map((s, i) => (
         <StripTile
@@ -560,7 +584,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
           onHold={() => setHeld(i)}
         />
       ))}
-      {deskStrip && <div class="seclabel">Sections</div>}
+      {deskStrip && <div class="seclabel">{word("Sections")}</div>}
     </div>
   );
   const transport = (
@@ -572,31 +596,33 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
         disabled={starting}
         onClick={() => void togglePlay()}
       >
-        <i />
+        <Shape name={running ? "stop" : "play"} />
       </button>
       <div {...bpmPart} class="pill drag" id="bpm">
         <b aria-hidden="true">{song.bpm}</b>
-        <span aria-hidden="true">bpm</span>
+        <span aria-hidden="true">{word("bpm")}</span>
         {bpmRange}
       </div>
       <div class="pill bar" aria-label="Bar and beat" data-nofit>
         <b id="bar" data-widest={widestBar(pos.playing, pos.bar)}>{barLabel(pos.playing, pos.bar, pos.step)}</b>
-        <span>bar</span>
+        <span>{word("bar")}</span>
       </div>
       <div class="beats" id="beats" data-nofit aria-label={`Beat ${lights.lastIndexOf(true) + 1} of 4`}>
         {lights.map((on, b) => (
           <i key={b} class={`${on ? "on" : ""}${b === 0 ? " one" : ""}`} data-beat={b} />
         ))}
       </div>
+      {LOOK.morph === "transport" && <MorphButton ctx={ctx} />}
       <button
         id="rec"
         class={`rec ${rec.state}`}
-        aria-label={recordLabel(rec.state)}
+        aria-label={LOOK.words.Record && rec.state === "off" ? `${LOOK.words.Record}: arm` : recordLabel(rec.state)}
         aria-pressed={rec.state !== "off"}
         disabled={rec.state === "finishing"}
         onClick={() => engine.record()}
       >
-        <i />
+        <Shape name="record" />
+        {LOOK.words.Record && !taking && <span>{LOOK.words.Record}</span>}
         {taking && (
           <b id="rec-time" data-nofit>
             {clockLabel(rec.seconds)}
@@ -627,6 +653,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
   if (tablet) return <TabletShell {...{ size, ctx, advanced, panel, setTab, bodyRef, header, errors, strip, transport, overlays }} />;
   // F5: Harmony is a rail panel on a tablet; on a phone (after a rotation) it is the Play tab with the pad shown.
   const ptab = tab === "harmony" ? "play" : tab;
+  const view = VIEWS.includes(tab) ? tab : ptab;
 
   return (
     // P10d: "atplay" on the Play tab in both modes (the taller strip and DROP's row under the grid or the lanes, so DROP
@@ -652,26 +679,29 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       <nav
         class="tabs"
         style={{
-          "--ti": TABS.indexOf(ptab),
-          "--ti4x": TABS.indexOf(ptab) % 4,
-          "--ti4y": Math.floor(TABS.indexOf(ptab) / 4),
+          "--ti": VIEWS.indexOf(view),
+          "--ti4x": VIEWS.indexOf(view) % 4,
+          "--ti4y": Math.floor(VIEWS.indexOf(view) / 4),
         }}
       >
         <i class="marker" aria-hidden="true" />
-        {TABS.map((t) => (
+        {VIEWS.map((t) => (
           <button
             key={t}
-            class={`tab${t === ptab ? " on" : ""}`}
+            class={`tab${t === view ? " on" : ""}`}
             style={{ "--c": TAB_COLOR[t] }}
             data-tab={t}
-            aria-current={t === ptab}
+            aria-current={t === view}
             onClick={() => setTab(t)}
           >
             <TabIcon tab={t} />
-            <span>{TAB_NAME[t]}</span>
+            <span>{tabWord(t)}</span>
           </button>
         ))}
       </nav>
+
+      {LOOK.drop === "foot" && <DropRow ctx={ctx} />}
+      <Slot name="foot" />
 
       {overlays}
     </div>

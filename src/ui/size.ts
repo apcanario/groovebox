@@ -309,10 +309,11 @@ export class SizeWatch {
   constructor(
     private readonly measure: () => { w: number; h: number },
     forced: SizeClass | null = null,
+    /** Other limits, where a theme has them; null: those of `sizeClass`. */
+    private readonly limits: (w: number, h: number) => SizeClass | null = () => null,
   ) {
     this.forcedClass = forced;
-    const m = measure();
-    this.measured = sizeClass(m.w, m.h);
+    this.measured = this.read();
     this.last = this.current;
   }
 
@@ -326,9 +327,13 @@ export class SizeWatch {
 
   /** Re-measure (on resize); tells the listeners if the class changed. */
   update(): void {
-    const m = this.measure();
-    this.measured = sizeClass(m.w, m.h);
+    this.measured = this.read();
     this.emit();
+  }
+
+  private read(): SizeClass {
+    const { w, h } = this.measure();
+    return this.limits(w, h) ?? sizeClass(w, h);
   }
 
   /** Force a class (null: follow the screen again). */
@@ -351,8 +356,8 @@ export class SizeWatch {
 }
 
 /** The app's one watch, wired to the window: resize and orientation changes re-measure; the root carries `data-size`. */
-export function startSizeWatch(win: Window = window): SizeWatch {
-  const watch = new SizeWatch(() => ({ w: win.innerWidth, h: win.innerHeight }), parseForced(win.location.search));
+export function startSizeWatch(win: Window = window, limits?: (w: number, h: number) => SizeClass | null): SizeWatch {
+  const watch = new SizeWatch(() => ({ w: win.innerWidth, h: win.innerHeight }), parseForced(win.location.search), limits);
   const root = win.document.documentElement;
   const mark = (c: SizeClass): void => {
     root.dataset.size = c;

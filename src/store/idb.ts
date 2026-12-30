@@ -1,7 +1,8 @@
 /** IndexedDB behind the library's key-value interface (G5). */
+import { LOOK } from "../look.ts";
 import type { Kv, StoreName } from "./library.ts";
 
-const DB = "groovebox";
+const DB = LOOK.key;
 const STORES: StoreName[] = ["songs", "logs", "meta"];
 
 function req<T>(r: IDBRequest<T>): Promise<T> {

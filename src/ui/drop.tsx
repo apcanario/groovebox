@@ -5,8 +5,20 @@
  * slow wide band; during the wind-down it drains. It reads the engine's heard state on every render (each step).
  */
 import type { Ctx } from "./App.tsx";
+import { LOOK, word } from "../look.ts";
 import { Icon } from "./icons.tsx";
+import { MorphButton } from "./morph.tsx";
 import { dropLabel, dropSegments } from "./logic.ts";
+
+/** DROP and, where the theme leaves it there, Morph beside it (spec 8.6, 8.11). */
+export function DropRow({ ctx }: { ctx: Ctx }) {
+  return (
+    <div class="droprow">
+      <DropButton ctx={ctx} />
+      {LOOK.morph === "drop" && <MorphButton ctx={ctx} />}
+    </div>
+  );
+}
 
 export function DropButton({ ctx }: { ctx: Ctx }) {
   const { engine, pos } = ctx;
@@ -22,13 +34,13 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
       data-left={v.barsLeft}
       style={{ "--di": v.index, "--dl": Math.max(1, v.length) }}
       aria-pressed={v.phase !== "off"}
-      aria-label={dropLabel(v, pos.playing)}
+      aria-label={LOOK.words.DROP ? dropLabel(v, pos.playing).replace(/^Drop/, () => word("DROP")) : dropLabel(v, pos.playing)}
       // 9.6: a finger that taps it while others hold the pad or a punch pad makes a click too (tap.ts).
       onClick={() => engine.drop()}
     >
       <i class="dfill" aria-hidden="true" />
       <Icon thing="DROP" />
-      <b>DROP</b>
+      <b>{word("DROP")}</b>
       {counting && (
         <em class="dleft" data-nofit>
           {v.barsLeft}

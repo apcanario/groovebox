@@ -3,6 +3,7 @@
  * row's label says. Pure: the pads read the song, the queue and the lanes the engine gives, and draw from this.
  */
 import type { InstrumentId, Song } from "../engine/index.ts";
+import { LOOK } from "../look.ts";
 import { nowTile } from "./logic.ts";
 
 export interface PadInput {
@@ -63,10 +64,10 @@ export function padLabel(name: string, letter: string, v: PadView): string {
  * The columns of the desk's grid and of the strip under it (its column labels). F6 slice b (spec 10.6): on the desk
  * (`land`) the section columns start at the frame's left edge, each at most `--deskcol` wide (deskColumnPx, so the
  * last section pad's centre stays inside the left thumb's reach), and the row labels take the rest at their right.
- * Elsewhere (the dock in tablet portrait, the phone) the labels lead, as before.
+ * Elsewhere (the dock in tablet portrait, the phone) the labels lead, as before; on the desk too where a theme says so.
  */
 export function deskColumns(n: number, land: boolean): string {
-  return land
+  return land && LOOK.heads === "end"
     ? `repeat(${n}, minmax(0, var(--deskcol))) minmax(var(--rowhead), 1fr)`
     : `var(--rowhead) repeat(${n}, minmax(0, 1fr))`;
 }

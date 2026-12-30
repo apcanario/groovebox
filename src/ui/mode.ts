@@ -2,7 +2,9 @@
  * The app-wide Simple or Advanced toggle (spec 8.1): remembered on the phone between launches; a new
  * install starts in Simple. It changes what is shown, never what is heard: it lives outside the song.
  */
-const KEY = "groovebox.mode";
+import { LOOK } from "../look.ts";
+
+const KEY = `${LOOK.key}.mode`;
 
 export type AppMode = "simple" | "advanced";
 

@@ -3,6 +3,7 @@
  * its word, never in place of it; the exceptions (vibe arrows, play and stop, record) are drawn shapes, and the vibe
  * control's dice (F1, spec 10.1: New idea's icon), whose word is "Surprise me" in the picker.
  */
+import { LOOK } from "../look.ts";
 import { ICON_PATHS, type IconName } from "./icon-paths.ts";
 
 export type { IconName };
@@ -110,8 +111,21 @@ export const DRAWN_PATHS = {
 } as const;
 export type DrawnName = keyof typeof DRAWN_PATHS;
 
+/** The picture that a theme has for a name, or null (src/look.ts). */
+function themed(name: string) {
+  const html = LOOK.icon(name);
+  return html == null ? null : <span class="ic" aria-hidden="true" data-icon={name} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Play, stop and record: shapes that the stylesheet draws, or the picture of a theme. */
+export function Shape({ name }: { name: "play" | "stop" | "record" }) {
+  return themed(name) ?? <i />;
+}
+
 /** One of the app's own drawn icons, sized and coloured as `Icon`. */
 export function DrawnIcon({ name }: { name: DrawnName }) {
+  const own = themed(name);
+  if (own) return own;
   return (
     <svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" data-icon={name}>
       <path d={DRAWN_PATHS[name]} />
@@ -122,6 +136,8 @@ export function DrawnIcon({ name }: { name: DrawnName }) {
 /** One icon, sized by the font size of its control (1.35em by default in style.css). */
 export function Icon({ name, thing }: { name?: IconName; thing?: IconThing }) {
   const n: IconName = name ?? ICON_FOR[thing!];
+  const own = themed(n);
+  if (own) return own;
   return (
     <svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" data-icon={n}>
       <path d={ICON_PATHS[n]} />

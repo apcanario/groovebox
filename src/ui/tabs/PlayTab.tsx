@@ -6,14 +6,14 @@
  * between them at the same screen position as in Simple (P10d).
  */
 import { INSTRUMENTS, type InstrumentId } from "../../engine/song.ts";
+import { LOOK } from "../../look.ts";
 import type { Ctx } from "../App.tsx";
 import { useLongPress } from "../components.tsx";
 import { nowTile, sectionLetter } from "../logic.ts";
-import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
+import { INST_COLOR, instWord, InstName } from "../theme.tsx";
 import { Lane } from "../lanes.tsx";
 import { VibeControl } from "../vibes.tsx";
-import { DropButton } from "../drop.tsx";
-import { MorphButton } from "../morph.tsx";
+import { DropRow } from "../drop.tsx";
 import { HarmonyPad } from "../harmony.tsx";
 
 function NowTile({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
@@ -30,7 +30,7 @@ function NowTile({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
       style={{ "--c": INST_COLOR[id], "--f": `var(--f-${id})` }}
       data-now={id}
       aria-pressed={on}
-      aria-label={`${INST_NAME[id]}: ${on ? "on" : "off"}${queued ? ", switching on the next bar" : ""}. Tap to switch at the next bar, hold to open`}
+      aria-label={`${instWord(id)}: ${on ? "on" : "off"}${queued ? ", switching on the next bar" : ""}. Tap to switch at the next bar, hold to open`}
       {...press}
     >
       <b>
@@ -80,7 +80,7 @@ function SongView({ ctx }: { ctx: Ctx }) {
               style={{ "--c": INST_COLOR[id] }}
               data-cell={`${i}:${id}`}
               aria-pressed={s.on[id]}
-              aria-label={`${INST_NAME[id]} in section ${sectionLetter(i)}: ${s.on[id] ? "on" : "off"}${p ? ", switching on the next bar" : ""}`}
+              aria-label={`${instWord(id)} in section ${sectionLetter(i)}: ${s.on[id] ? "on" : "off"}${p ? ", switching on the next bar" : ""}`}
               onClick={() => engine.toggleInstrument(i, id)}
             />
           );
@@ -93,13 +93,6 @@ function SongView({ ctx }: { ctx: Ctx }) {
 /** F5 (slice d): whether the pad is shown is App's (the Harmony switch sits in the section strip, spec 10.4). */
 export function PlayTab({ ctx, pad }: { ctx: Ctx; pad: boolean }) {
   const shown = pad;
-  const drop = (
-    <div class="droprow">
-      <DropButton ctx={ctx} />
-      {/* P11 (spec 8.6, 8.11): the Morph switch beside DROP. */}
-      <MorphButton ctx={ctx} />
-    </div>
-  );
   return (
     <section class={`playtab ${ctx.advanced ? "song" : "nowview"}${shown ? " harmony" : ""}`}>
       {ctx.advanced ? (
@@ -116,7 +109,7 @@ export function PlayTab({ ctx, pad }: { ctx: Ctx; pad: boolean }) {
       )}
       {/* P10 (spec 8.9): between the instruments and the section strip, full width. P10d (spec 8.6): in Advanced too,
           under the grid, so DROP and Morph sit in the same place in both modes. */}
-      {drop}
+      {LOOK.drop === "play" && <DropRow ctx={ctx} />}
     </section>
   );
 }

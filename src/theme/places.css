@@ -1,0 +1,30 @@
+/* The first form of the places and parts that only a theme has (src/look.ts). A build with --over lays it under the sheet of the theme; the app itself never loads it. */
+[data-slot] { flex: none; display: flex; align-items: center; }
+[data-slot] :is(a, button) { min-width: 48px; min-height: 48px; display: grid; place-items: center; color: inherit; }
+.shell .hdr { display: flex; align-items: center; }
+.shell .hdr > .btn { flex: 1 1 auto; min-width: 48px; min-height: 48px; }
+.shell:not(.tablet) .hdr { gap: 4px; }
+.shell:not(.tablet) .hdr > .btn { padding-inline: 4px; font-size: 13px; }
+.shell:not(.tablet) .hdr > .btn .ic { display: none; }
+.shell.tablet .hdr > .btn { flex: 0 1 auto; padding-inline: 14px; }
+.shell.tablet .hdr .vibectl { flex: 1 1 0; }
+.shell .hdr .modeone { background: var(--key); border-radius: var(--r); }
+.shell .hdr .modeone.on { box-shadow: inset 0 -4px 0 var(--teal); }
+.shell .top #morph { flex: 0 1 88px; min-width: 48px; }
+.shell .top #morph .mword .ic { display: none; }
+.shell .top:has(#morph)::before { display: none; }
+.shell:not(.tablet) .top:has(#morph) :is(.beats, .pill span) { display: none; }
+.shell:not(.tablet) .top:has(#morph) .pill { flex: 1 0 auto; min-width: 48px; padding-inline: 6px; justify-content: center; }
+.shell .top #rec { flex: none; width: auto; min-width: 56px; padding-inline: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+:is(.shell, .inst, .dock) > .droprow { flex: none; margin: 0; padding: 0 var(--pad) 8px; }
+.droprow:not(:has(#morph)) { grid-template-columns: minmax(0, 1fr); }
+.shell:not(.tablet) .tabs:has([data-tab="harmony"]) { display: flex; overflow: auto hidden; touch-action: pan-x; scrollbar-width: none; }
+.shell:not(.tablet) .tabs:has([data-tab="harmony"]) .tab { flex: 1 0 72px; min-height: 48px; }
+.shell:not(.tablet) .tabs:has([data-tab="harmony"]) .marker { display: none; }
+.chips.all { display: flex; overflow: auto hidden; touch-action: pan-x; scrollbar-width: none; }
+.chips.all > .chip { flex: 1 0 auto; min-width: 64px; min-height: 48px; padding-inline: 12px; touch-action: pan-x; }
+.dialline { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 8px; min-width: 0; min-height: 48px; padding: 0 8px; touch-action: none; }
+.dialline .trk { grid-column: 1 / -1; position: relative; height: 2px; margin: 10px 4px; background: currentColor; }
+.dialline .thumb { position: absolute; left: calc(var(--at) * 100%); top: -9px; width: 8px; height: 20px; margin-left: -4px; background: var(--c, currentColor); border: 1px solid; }
+.dialline > .axis { pointer-events: none; }
+.dialline[data-ring] { outline: auto; }

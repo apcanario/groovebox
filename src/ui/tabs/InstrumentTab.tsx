@@ -25,7 +25,7 @@ import type { Ctx } from "../App.tsx";
 import { Chips, Dial, GroupLabel, PagedChips, Pager, SendBar, Sheet, Toggle, XYPad } from "../components.tsx";
 import { SoundPicker } from "./SimpleTab.tsx";
 import { KIT_KNOBS, KNOB_PAGES, MOD_KNOBS, DRUM_EXTRAS, VOICE_KNOBS, drumKnob, patchName, patchOf, presetName, WAVE_LABEL, hzLabel, kickRootOn, knobLabel, knobPos, knobText, knobValue, sectionLetter, shownPage, withFilterPage, type KnobSpec, type PageDef } from "../logic.ts";
-import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
+import { INST_COLOR, instWord, InstName } from "../theme.tsx";
 import { Lane } from "../lanes.tsx";
 import { stepProps, useStepGrid } from "../steps.ts";
 import { FxPage, FxSlots } from "./fx.tsx";
@@ -112,7 +112,7 @@ export function InstToggle({ ctx, inst }: { ctx: Ctx; inst: InstrumentId }) {
       on={on}
       pending={queued}
       color={INST_COLOR[inst]}
-      label={`${INST_NAME[inst]} in section ${sectionLetter(edit)}`}
+      label={`${instWord(inst)} in section ${sectionLetter(edit)}`}
       id={inst}
       onToggle={() => engine.toggleInstrument(edit, inst)}
     />

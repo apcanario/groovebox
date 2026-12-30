@@ -10,7 +10,8 @@ import { mount } from "./lib/core.js";
 import { BASS_PRESETS, DRUM_PRESETS, EFFECT_DEFS, Engine, MACROS, SYNTH_PRESETS, type LatencyHint } from "./engine/index.ts";
 import { STYLES, STYLE_IDS, TOP_IDS, vibeBpmRange, vibeSong, vibeStart } from "./music/styles.ts";
 import { App } from "./ui/App.tsx";
-import { tapsByAnyFinger } from "./ui/tap.ts";
+import { LOOK } from "./look.ts";
+import { guardSecondTap, tapsByAnyFinger } from "./ui/tap.ts";
 import { startSizeWatch, type SizeClass } from "./ui/size.ts";
 import { openIdb } from "./store/idb.ts";
 import { Keeper } from "./store/keeper.ts";
@@ -63,12 +64,14 @@ async function boot(): Promise<void> {
     keeper.scratch = !!opened.fresh;
   }
   // T1 (spec 9.1): the layout follows the screen's size live; `?size=` or `__size.force` holds one for smoke and shots.
-  const sizes = startSizeWatch();
+  const sizes = startSizeWatch(window, LOOK.size);
   // GRV-1: the behaviour library (src/lib/, a copy with a lock) hears the sheets: one set of listeners on the document.
   // GRV-2: the radios, the XY pads, the drum steps, the dials, the faders and the tempo too. And a tap by any finger is a click (spec 9.6).
   mount(document);
+  if (LOOK.guard) guardSecondTap(document);
   tapsByAnyFinger(document);
   render(<App engine={engine} hint={hint} keeper={keeper} sizes={sizes} />, document.querySelector<HTMLDivElement>("#app")!);
+  LOOK.start();
   console.log("release: page ready"); // the first screen is drawn (scripts/release/smoke.sh reads it)
   // Exposed for automated smoke tests.
   const w = window as unknown as {
@@ -110,7 +113,7 @@ async function boot(): Promise<void> {
 
 // F3 (spec 10.3): `#lab` is the lab, a plain page that opens no song store and draws no launch, so it has no effect on
 // the app or on saved jams. Going to or from it reloads, so the app and the lab never run in one page.
-const isLab = () => location.hash === "#lab";
+const isLab = () => LOOK.lab && location.hash === "#lab";
 const lab = isLab();
 window.addEventListener("hashchange", () => {
   if (isLab() !== lab) location.reload();

@@ -3,6 +3,16 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
+  "files": [
+    "index.html",
+    "public",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.testkit.ts",
+    "!src/engine/fixtures",
+    "tools/build.mjs",
+    "tools/out.mjs"
+  ],
   "scripts": {
     "gate": "python3 .agent/gate.py run --base origin/main",
     "dev": "vite",
@@ -14,7 +24,7 @@
     "store": "vite build && python3 tools/make_icon.py && python3 tools/store.py dist",
     "preview": "vite preview",
     "tokens": "node tools/tokens.mjs design/tokens.json src/tokens.css --write",
-    "check": "node tools/tokens.mjs design/tokens.json src/tokens.css && node tests/taken.mjs src/engines src/lib && tsc --noEmit && vitest run && python3 tools/test_smoke_parts.py && python3 tools/test_offline_check.py && python3 tools/test_make_icon.py && python3 tools/test_store.py && python3 tools/test_release_check.py && python3 tools/test_kickcheck.py && python3 tools/test_perform_mm.py && vite build && python3 tools/offline_check.py dist",
+    "check": "node tools/tokens.mjs design/tokens.json src/tokens.css && node tests/taken.mjs src/engines src/lib && tsc --noEmit && vitest run && node tests/theme/theme.mjs && python3 tools/test_smoke_parts.py && python3 tools/test_offline_check.py && python3 tools/test_make_icon.py && python3 tools/test_store.py && python3 tools/test_release_check.py && python3 tools/test_kickcheck.py && python3 tools/test_perform_mm.py && vite build && python3 tools/offline_check.py dist",
     "smoke": "vite build && python3 tools/smoke.py dist",
     "test": "vitest run",
     "front": "node tests/front/front.mjs",

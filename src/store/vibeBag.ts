@@ -3,6 +3,7 @@
  * Signature first in its order since F7), so each comes up once before any repeats and never the one the last launch
  * drew. The bag lives in local storage; without storage the draw is plain seeded random. Every choice comes from the seeded generator. No audio dependency.
  */
+import { LOOK } from "../look.ts";
 import type { Song } from "../engine/song.ts";
 import { createRng, type Rng } from "../music/random.ts";
 import { drawVibe, rollVibe, TOP_IDS, vibeSong } from "../music/styles.ts";
@@ -13,14 +14,14 @@ export interface BagStorage {
   setItem(key: string, value: string): void;
 }
 
-export const BAG_KEY = "groovebox.vibeBag";
+export const BAG_KEY = `${LOOK.key}.vibeBag`;
 
 /**
  * S2: the scripts' switch. With this key set to "1" in local storage, every way into a vibe opens the fixed song (the
  * file's, as before S2: a tile and the arrows `vibeSong`, the launch, the dice and "Surprise me" `rollVibe`), so the
  * smoke's fingerprints and drop measurements and tools/shots.py stay as they were. Without it, a fresh take (drawVibe).
  */
-export const FIXED_KEY = "groovebox.fixedSong";
+export const FIXED_KEY = `${LOOK.key}.fixedSong`;
 
 /** Whether the scripts' switch is on in `store` (local storage by default); false without storage. */
 export function fixedSong(store: BagStorage | null = localBagStorage()): boolean {

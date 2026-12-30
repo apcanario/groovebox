@@ -7,6 +7,7 @@ import type { ComponentChildren } from "preact";
 import { MORPH_THINGS, type Engine, type MorphThing } from "../engine/index.ts";
 import type { Ctx } from "./App.tsx";
 import { Dial } from "./components.tsx";
+import { word } from "../look.ts";
 import { Icon } from "./icons.tsx";
 import { morphHelp } from "./logic.ts";
 
@@ -17,16 +18,16 @@ export function MorphButton({ ctx }: { ctx: Ctx }) {
     <button
       id="morph"
       class={`tog morph ${on ? "on" : "off"}`}
-      style={{ "--c": "var(--purple)", "--mb": pos.bar % 4 }}
+      style={{ "--mb": pos.bar % 4 }}
       role="switch"
       aria-checked={on}
-      aria-label={`Morph ${on ? "on" : "off"}: the jam changes by itself, slowly`}
+      aria-label={`${word("Morph")} ${on ? "on" : "off"}: the jam changes by itself, slowly`}
       data-morph={on ? "on" : "off"}
       onClick={() => engine.setMorph({ on: !on })}
     >
       <span class="mword">
         <Icon thing="Morph" />
-        <b>Morph</b>
+        <b>{word("Morph")}</b>
       </span>
       <small>{on ? "On" : "Off"}</small>
     </button>
@@ -59,7 +60,6 @@ export function MorphPage({ engine, beside }: { engine: Engine; beside?: Compone
           <button
             key={k}
             class={`tog fxbtn ${p.moves[k] ? "on" : "off"}`}
-            style={{ "--c": "var(--purple)" }}
             role="switch"
             aria-checked={p.moves[k]}
             aria-label={`Morph moves ${MORPH_NAME[k].toLowerCase()}: ${p.moves[k] ? "on" : "off"}`}

@@ -280,7 +280,15 @@ From item 163. `color-scheme: dark` on `:root` is older than the light look. `li
 
 Found by the fresh reader of DT-5: the lanes are a slider with no `aria-valuetext`, so a screen reader says "0.3" and not the note. It is so on every screen, and the front end proof holds the phone's words to those of `main`, so it is a row of its own.
 
+### 181-record-right-after-play-waits · Record in the first moment after Play waits for the next Play (S)
+
+Found by HK-61, in the test of a take; it is so on `main`. The transport starts 50 ms after Play (`play()`, `src/engine/index.ts`). `record()` asks the transport and not the state of the button, so a press in those 50 ms only arms the take, and nothing is recorded until Stop and Play. By hand it is rare: two fingers, one on each key. `tapPlay` in `src/ui/logic.ts` had the same fault and asks `running` now.
+
 ## Done
+
+### 182-a-second-theme-hk-61 · The app takes a second theme (HK-61) (M · closed 2026-12-30)
+
+hikite.org shows groove in its own look from this code: one engine, one markup, two themes. What a theme can say: `src/look.ts`. How to build with one, and what the drawing of hikite has that the app cannot give yet: `docs/for-hikite.md`. The theme of hikite itself is a row of that repo (HK-40).
 
 ### 179-the-desktop-layout-dt-5 · The desktop layout (DT-5) (M · closed 2026-12-27)
 

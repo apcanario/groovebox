@@ -1,5 +1,6 @@
 /** Names, colours and tab icons. Colours are the tokens of design/tokens.json. */
 import type { InstrumentId } from "../engine/song.ts";
+import { LOOK, word } from "../look.ts";
 import { Icon, type IconThing } from "./icons.tsx";
 
 export const INST_COLOR: Record<InstrumentId, string> = {
@@ -27,12 +28,15 @@ export const TAB_COLOR: Record<Tab, string> = {
   ...INST_COLOR,
 };
 
+/** An instrument's name, as the theme says it. */
+export const instWord = (id: InstrumentId): string => word(INST_NAME[id]);
+
 /** An instrument's icon and name (spec 8.12: an icon beside every instrument name). */
 export function InstName({ id }: { id: InstrumentId }) {
   return (
     <>
       <Icon thing={INST_NAME[id]} />
-      <span class="nm">{INST_NAME[id]}</span>
+      <span class="nm">{instWord(id)}</span>
     </>
   );
 }
@@ -48,6 +52,12 @@ export const TAB_NAME: Record<Tab, IconThing> = {
   mix: "Mix",
   ...INST_NAME,
 };
+
+/** The views of a phone's tab bar. A theme can have Harmony among them (src/look.ts). */
+export const VIEWS: readonly Tab[] = LOOK.harmony === "views" ? ["play", "harmony", ...TABS.slice(1)] : TABS;
+
+/** The word of a tab, as the theme says it. */
+export const tabWord = (t: Tab): string => word(TAB_NAME[t] as Parameters<typeof word>[0]);
 
 /** The tab bar's icon (spec 8.12's table), drawn above the tab's word. */
 export function TabIcon({ tab }: { tab: Tab }) {

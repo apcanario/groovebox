@@ -3,13 +3,14 @@
  * level per instrument (Levels), and the audio buffer choice (Audio).
  */
 import { useEffect, useState } from "preact/hooks";
+import { LOOK } from "../../look.ts";
 import { DROP_BUILDS, DROP_CLIFFS, DROP_WINDS, INSTRUMENTS, MIX_RANGES, mixValue, type Engine, type LatencyHint, type MixKey } from "../../engine/index.ts";
 import type { Ctx } from "../App.tsx";
 import { Dial, Fader, GroupLabel, Meter, Pager } from "../components.tsx";
 import { MIX_SHAPES, probeProps, useFull, type Full } from "./full.ts";
 import { knobPos, knobValue, secondsText, shownPage, simpleSweepLabel, sweepLabel, type PageDef } from "../logic.ts";
 import { motionWanted, onMotionPref, setMotionOn } from "../motion.ts";
-import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
+import { INST_COLOR, instWord, InstName } from "../theme.tsx";
 import { Icon } from "../icons.tsx";
 import { MorphPage, MorphSpeed } from "../morph.tsx";
 import { PunchPads } from "../punch.tsx";
@@ -23,7 +24,7 @@ export const PRIVACY_URL = "https://apcanario.github.io/groovebox/privacy.html";
  */
 export function PrivacyLink() {
   return (
-    <a class="btn plink" id="privacy" href={PRIVACY_URL} target="_blank" rel="noopener">
+    <a class="btn plink" id="privacy" href={LOOK.links.privacy ?? PRIVACY_URL} target="_blank" rel="noopener">
       Privacy policy
     </a>
   );
@@ -244,7 +245,7 @@ function WholeMix({ ctx, f }: { ctx: Ctx; f: Full }) {
                 <Fader
                   key={id}
                   id={`level:${id}`}
-                  label={INST_NAME[id]}
+                  label={instWord(id)}
                   name={<InstName id={id} />}
                   value={ctx.song.patches[id].level}
                   meter={id}
@@ -334,7 +335,7 @@ function PagedMix({ ctx, sref, chosenPage, setPage }: { ctx: Ctx; sref: { curren
             <Dial
               key={id}
               id={`level:${id}`}
-              label={INST_NAME[id]}
+              label={instWord(id)}
               name={<InstName id={id} />}
               value={ctx.song.patches[id].level}
               min={0}

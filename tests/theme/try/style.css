@@ -1,0 +1,5 @@
+/* Only what the tests look at. The build has --over, so the sheets of the app and the first form of its new places (src/theme/places.css) stand under this one. */
+#app { background: var(--body); }
+.dialline .thumb { width: 6px; margin-left: -3px; }
+.tablet .chips.all { flex-wrap: wrap; }
+@media (orientation: landscape) and (max-height: 599px) { .shell:not(.tablet) { max-width: none; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); } }
