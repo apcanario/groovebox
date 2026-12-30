@@ -89,7 +89,7 @@ export const noThrows = (el: HTMLElement | null): void => {
   el?.addEventListener("touchstart", (e) => e.target?.addEventListener("touchmove", ownWay as EventListener, { passive: false }), { passive: true });
   el?.addEventListener("touchmove", ownWay, { passive: false });
 };
-const SCROLLS = [".songlist", "input", LOOK.scrolls].filter(Boolean).join();
+const SCROLLS = [".songlist", "input", ".chips.all", LOOK.scrolls].filter(Boolean).join();
 const ownWay = (e: TouchEvent): void => {
   if (e.cancelable && !(e.target as Element).closest(SCROLLS)) e.preventDefault();
 };
@@ -127,7 +127,11 @@ export function guardSecondTap(root: Document): () => void {
     if (deaf === e.pointerId) drop(e);
     else if (last) last.at = e.timeStamp;
   });
-  hear(["pointermove", "pointercancel"], (e) => void (deaf === e.pointerId && drop(e)));
+  hear(["pointermove"], (e) => void (deaf === e.pointerId && drop(e)));
+  hear(["pointercancel"], (e) => {
+    if (deaf === e.pointerId) drop(e);
+    else last = null; // a scroll: it was no tap
+  });
   hear(["click"], (e) => {
     if (deaf === null || !e.isTrusted || e.detail === 0) return; // a key is no second tap
     deaf = null;

@@ -28,12 +28,15 @@ export const TAB_COLOR: Record<Tab, string> = {
   ...INST_COLOR,
 };
 
+/** An instrument's name, as the theme says it. */
+export const instWord = (id: InstrumentId): string => word(INST_NAME[id]);
+
 /** An instrument's icon and name (spec 8.12: an icon beside every instrument name). */
 export function InstName({ id }: { id: InstrumentId }) {
   return (
     <>
       <Icon thing={INST_NAME[id]} />
-      <span class="nm">{INST_NAME[id]}</span>
+      <span class="nm">{instWord(id)}</span>
     </>
   );
 }

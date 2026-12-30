@@ -30,7 +30,7 @@ if (typeof document !== "undefined") for (const type of ["keydown", "pointerdown
 
 /** `data-ring` on a control whose focus is on a range that no eye sees: a ring after a key, none after a finger. */
 function ring(e: Event): void {
-  const part = (e.currentTarget as HTMLElement).closest("[data-part]")!;
+  const part = (e.currentTarget as HTMLElement).closest("[data-part], .dialline")!;
   if (e.type === "blur") part.removeAttribute("data-ring");
   else if (keyed) part.setAttribute("data-ring", "");
 }
@@ -55,6 +55,40 @@ export interface DialRangeProps {
   onChange: (v: number) => void;
 }
 
+/** The range that has the value of a dial or a line for the keys and for a screen reader. No eye sees it. */
+function useRange({ label, value, min, max, step = 0, text, about, onChange }: DialRangeProps) {
+  const real = (v: number): number => (step ? v : min + (v / 100) * (max - min));
+  const keys = useSliderKeys(value, min, max, onChange, step);
+  const held = useRef(false); // Ctrl, Alt or Meta: not our key, and the range must not take it either
+  return (
+    <input
+      type="range"
+      class="axis"
+      data-el="input"
+      min={step ? min : 0}
+      max={step ? max : 100}
+      step={step || "any"}
+      value={step ? value : fraction(value, min, max) * 100}
+      aria-label={label}
+      aria-valuetext={text}
+      aria-description={about}
+      onInput={(e) => {
+        if (held.current) e.currentTarget.value = String(step ? value : fraction(value, min, max) * 100);
+        else onChange(real(Number(e.currentTarget.value)));
+      }}
+      {...keys}
+      onKeyDown={(e) => {
+        ring(e);
+        held.current = e.ctrlKey || e.metaKey || e.altKey;
+        if (held.current) setTimeout(() => (held.current = false));
+        if (e.key === "Delete" || e.key === "Backspace") e.preventDefault(); // the library sets a standard value on these
+        keys.onKeyDown(e);
+      }}
+      {...RING}
+    />
+  );
+}
+
 /**
  * GRV-2c (item 154): dial, tempo and fader are the `dial` of the toolkit's behaviour library (src/lib/instruments/dial.js, a
  * copy with a lock). Up raises, down lowers, from anywhere on it and from the value that it has, also outside it. The
@@ -73,35 +107,9 @@ export function useDial({ label, value, min, max, step = 0, text, about, way, on
     told.current = d.value;
     onChange(real(d.value));
   });
-  const keys = useSliderKeys(value, min, max, onChange, step);
-  const held = useRef(false); // Ctrl, Alt or Meta: not our key, and the range must not take it either
   const range = (
     <div class="surface" data-el="surface" onClick={noop}>
-      <input
-        type="range"
-        class="axis"
-        data-el="input"
-        min={step ? min : 0}
-        max={step ? max : 100}
-        step={step || "any"}
-        value={step ? value : fraction(value, min, max) * 100}
-        aria-label={label}
-        aria-valuetext={text}
-        aria-description={about}
-        onInput={(e) => {
-          if (held.current) e.currentTarget.value = String(step ? value : fraction(value, min, max) * 100);
-          else onChange(real(Number(e.currentTarget.value)));
-        }}
-        {...keys}
-        onKeyDown={(e) => {
-          ring(e);
-          held.current = e.ctrlKey || e.metaKey || e.altKey;
-          if (held.current) setTimeout(() => (held.current = false));
-          if (e.key === "Delete" || e.key === "Backspace") e.preventDefault(); // the library sets a standard value on these
-          keys.onKeyDown(e);
-        }}
-        {...RING}
-      />
+      {useRange({ label, value, min, max, step, text, about, onChange })}
     </div>
   );
   return [{ ref, onPointerDown: () => void (told.current = NaN), "data-part": "dial", "data-controlled": "", "data-plain": "", "data-last": "", "data-way": way }, range] as const;
@@ -236,25 +244,18 @@ export function Dial({ label, value, min, max, step = 0, display, onChange, id, 
  */
 function DialLine({ label, value, min, max, step = 0, text, onChange, id, name, dim }: DialProps & { text: string }) {
   const drag = useRef<{ id: number; x: number; from: number; wide: number } | null>(null);
-  const keys = useSliderKeys(value, min, max, onChange, step);
+  const range = useRange({ label, value, min, max, step, text, about: dim ? "Not heard now" : undefined, onChange });
   const lift = (e: PE): void => {
     if (drag.current?.id === e.pointerId) drag.current = null;
   };
   return (
     <div
       class={`dialline${dim ? " dim" : ""}`}
-      role="slider"
-      aria-label={label}
-      aria-orientation="horizontal"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(fraction(value, min, max) * 100)}
-      aria-valuetext={text}
-      aria-description={dim ? "Not heard now" : undefined}
       data-dial={id ?? label.toLowerCase()}
       data-value={value}
       style={{ "--at": fraction(value, min, max) }}
       onPointerDown={(e: PE) => {
+        if (drag.current) return; // the finger that has it keeps it
         e.currentTarget.setPointerCapture(e.pointerId);
         const wide = e.currentTarget.querySelector(".trk")!.getBoundingClientRect().width;
         drag.current = { id: e.pointerId, x: e.clientX, from: value, wide: wide || 1 };
@@ -269,8 +270,8 @@ function DialLine({ label, value, min, max, step = 0, text, onChange, id, name, 
       onPointerUp={lift}
       onPointerCancel={lift}
       onClick={noop}
-      {...keys}
     >
+      {range}
       <label aria-hidden="true">{name ?? label}</label>
       <b class="val" aria-hidden="true">
         {text}
@@ -507,7 +508,7 @@ export function Toggle({
   return (
     <button
       class={`tog${on ? " on" : " off"}${pending ? " pending" : ""}`}
-      style={{ "--c": color }}
+      style={id ? undefined : { "--c": color }} // with an id it is an On switch, teal by the tokens
       role="switch"
       aria-checked={on}
       aria-label={label}
@@ -661,6 +662,7 @@ export function Chips<T extends string>({
   label,
   onPick,
   cols,
+  all,
 }: {
   name: string;
   options: readonly T[];
@@ -668,9 +670,11 @@ export function Chips<T extends string>({
   label: (v: T) => string;
   onPick: (v: T) => void;
   cols?: number;
+  /** Each choice there is, however many (a theme with `chips: 0`): the stylesheet lets the row scroll or wrap. */
+  all?: boolean;
 }) {
   return (
-    <div class="chips" style={{ gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(0, 1fr))` }}>
+    <div class={all ? "chips all" : "chips"} style={all ? undefined : { gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => (
         <button
           key={o}
@@ -712,7 +716,7 @@ export function PagedChips<T extends string>({
 }) {
   const [page, setPage] = useState(() => chipPage(options, value, CHIPS_PER_ROW).page);
   const { pages, page: p, shown, pad } = chipPage(options, value, CHIPS_PER_ROW, page);
-  if (pages === 1) return <Chips name={name} options={options} value={value} label={label} onPick={onPick} />;
+  if (pages === 1) return <Chips name={name} options={options} value={value} label={label} onPick={onPick} all={!LOOK.chips} />;
   return (
     <div class="chips" style={{ gridTemplateColumns: `repeat(${CHIPS_PER_ROW}, minmax(0, 1fr))` }}>
       {shown.map((o) => (

@@ -511,13 +511,13 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       <button
         class="btn"
         id="new-jam"
-        aria-label="New jam: pick a vibe; this jam stays in Songs"
+        aria-label={`${word("New jam")}: pick a vibe; this jam stays in ${word("Songs")}`}
         onClick={() => setVibes(true)}
       >
         <Icon thing="New jam" />
         <span>{word("New jam")}</span>
       </button>
-      <button class="btn" id="songs-open" aria-label={`Songs: ${song.name}`} onClick={() => setSongs(true)}>
+      <button class="btn" id="songs-open" aria-label={`${word("Songs")}: ${song.name}`} onClick={() => setSongs(true)}>
         <DrawnIcon name="queue" />
         <span>{word("Songs")}</span>
       </button>
@@ -616,7 +616,7 @@ export function App({ engine, hint, keeper, sizes }: { engine: Engine; hint: Lat
       <button
         id="rec"
         class={`rec ${rec.state}`}
-        aria-label={recordLabel(rec.state)}
+        aria-label={LOOK.words.Record && rec.state === "off" ? `${LOOK.words.Record}: arm` : recordLabel(rec.state)}
         aria-pressed={rec.state !== "off"}
         disabled={rec.state === "finishing"}
         onClick={() => engine.record()}

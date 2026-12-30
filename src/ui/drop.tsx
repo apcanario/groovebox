@@ -34,7 +34,7 @@ export function DropButton({ ctx }: { ctx: Ctx }) {
       data-left={v.barsLeft}
       style={{ "--di": v.index, "--dl": Math.max(1, v.length) }}
       aria-pressed={v.phase !== "off"}
-      aria-label={dropLabel(v, pos.playing)}
+      aria-label={LOOK.words.DROP ? dropLabel(v, pos.playing).replace(/^Drop/, () => word("DROP")) : dropLabel(v, pos.playing)}
       // 9.6: a finger that taps it while others hold the pad or a punch pad makes a click too (tap.ts).
       onClick={() => engine.drop()}
     >

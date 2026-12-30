@@ -24,8 +24,8 @@ export interface Look {
   slots: Partial<Record<"bar-start" | "bar-end" | "foot", string>>;
   /** Other words on the controls, by the word of grv: see WORDS in docs/for-hikite.md. `Record` has none in grv; a theme can give it one. */
   words: Partial<Record<Word, string>>;
-  /** The html of a picture, by the name in src/ui/icons.tsx (`casino`, `chevron_left`, `keyboard_double_arrow_down`), or `play`, `stop`, `record`; null: the one of grv. */
-  icon: (name: string) => string | null;
+  /** The html of a picture, by the name in src/ui/icons.tsx (`casino`, `chevron_left`, `keyboard_double_arrow_down`), or `play`, `stop`, `record`; null or nothing: the one of grv. */
+  icon: (name: string) => string | null | undefined;
   /** The name of a saved take; `name` is `<song> 2026-12-30 19-20.mp3`. */
   file: (name: string) => string;
   /** Where a link goes. */
@@ -105,4 +105,4 @@ export const APP_NAME = NAME;
 export const word = (w: Word): string => LOOK.words[w] ?? w;
 
 /** The name of a take. The engine calls the take of a song whose name has no letter by the name of the app. */
-export const fileName = (name: string): string => LOOK.file(name.replace(/^grv(?= \d{4}-)/, APP_NAME));
+export const fileName = (name: string): string => LOOK.file(name.replace(/^grv(?= \d{4}-)/, () => APP_NAME));

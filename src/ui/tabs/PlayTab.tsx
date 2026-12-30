@@ -10,7 +10,7 @@ import { LOOK } from "../../look.ts";
 import type { Ctx } from "../App.tsx";
 import { useLongPress } from "../components.tsx";
 import { nowTile, sectionLetter } from "../logic.ts";
-import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
+import { INST_COLOR, instWord, InstName } from "../theme.tsx";
 import { Lane } from "../lanes.tsx";
 import { VibeControl } from "../vibes.tsx";
 import { DropRow } from "../drop.tsx";
@@ -30,7 +30,7 @@ function NowTile({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
       style={{ "--c": INST_COLOR[id], "--f": `var(--f-${id})` }}
       data-now={id}
       aria-pressed={on}
-      aria-label={`${INST_NAME[id]}: ${on ? "on" : "off"}${queued ? ", switching on the next bar" : ""}. Tap to switch at the next bar, hold to open`}
+      aria-label={`${instWord(id)}: ${on ? "on" : "off"}${queued ? ", switching on the next bar" : ""}. Tap to switch at the next bar, hold to open`}
       {...press}
     >
       <b>
@@ -80,7 +80,7 @@ function SongView({ ctx }: { ctx: Ctx }) {
               style={{ "--c": INST_COLOR[id] }}
               data-cell={`${i}:${id}`}
               aria-pressed={s.on[id]}
-              aria-label={`${INST_NAME[id]} in section ${sectionLetter(i)}: ${s.on[id] ? "on" : "off"}${p ? ", switching on the next bar" : ""}`}
+              aria-label={`${instWord(id)} in section ${sectionLetter(i)}: ${s.on[id] ? "on" : "off"}${p ? ", switching on the next bar" : ""}`}
               onClick={() => engine.toggleInstrument(i, id)}
             />
           );

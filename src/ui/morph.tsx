@@ -18,10 +18,10 @@ export function MorphButton({ ctx }: { ctx: Ctx }) {
     <button
       id="morph"
       class={`tog morph ${on ? "on" : "off"}`}
-      style={{ "--c": "var(--purple)", "--mb": pos.bar % 4 }}
+      style={{ "--mb": pos.bar % 4 }}
       role="switch"
       aria-checked={on}
-      aria-label={`Morph ${on ? "on" : "off"}: the jam changes by itself, slowly`}
+      aria-label={`${word("Morph")} ${on ? "on" : "off"}: the jam changes by itself, slowly`}
       data-morph={on ? "on" : "off"}
       onClick={() => engine.setMorph({ on: !on })}
     >
@@ -60,7 +60,6 @@ export function MorphPage({ engine, beside }: { engine: Engine; beside?: Compone
           <button
             key={k}
             class={`tog fxbtn ${p.moves[k] ? "on" : "off"}`}
-            style={{ "--c": "var(--purple)" }}
             role="switch"
             aria-checked={p.moves[k]}
             aria-label={`Morph moves ${MORPH_NAME[k].toLowerCase()}: ${p.moves[k] ? "on" : "off"}`}

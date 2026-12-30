@@ -12,7 +12,7 @@ import { LOOK } from "../../look.ts";
 import { deskColumns, padLabel, padView, rowPlays } from "../desk.ts";
 import { Playhead } from "../lanes.tsx";
 import { laneRects, sectionLetter } from "../logic.ts";
-import { INST_COLOR, INST_NAME, InstName } from "../theme.tsx";
+import { INST_COLOR, instWord, InstName } from "../theme.tsx";
 import { NowView } from "./PlayTab.tsx";
 import { PunchPads } from "../punch.tsx";
 
@@ -42,7 +42,7 @@ function RowHead({ ctx, id }: { ctx: Ctx; id: InstrumentId }) {
       class="rowhead deskrow"
       data-row={id}
       style={{ "--c": INST_COLOR[id], "--f": `var(--f-${id})` }}
-      aria-label={`${INST_NAME[id]}: ${sub}. Tap to open its panel`}
+      aria-label={`${instWord(id)}: ${sub}. Tap to open its panel`}
       onClick={() => ctx.goTab(id)}
     >
       <b>
@@ -93,7 +93,7 @@ function DeskGrid({ ctx, land }: { ctx: Ctx; land: boolean }) {
                 data-cell={`${i}:${id}`}
                 data-live={v.live ? "" : undefined}
                 aria-pressed={v.on}
-                aria-label={padLabel(INST_NAME[id], sectionLetter(i), v)}
+                aria-label={padLabel(instWord(id), sectionLetter(i), v)}
                 onClick={() => engine.toggleInstrument(i, id)}
               >
                 {v.live && v.on && <i class="pulse" aria-hidden="true" />}

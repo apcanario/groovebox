@@ -114,7 +114,7 @@ export type DrawnName = keyof typeof DRAWN_PATHS;
 /** The picture that a theme has for a name, or null (src/look.ts). */
 function themed(name: string) {
   const html = LOOK.icon(name);
-  return html === null ? null : <span class="ic" aria-hidden="true" data-icon={name} dangerouslySetInnerHTML={{ __html: html }} />;
+  return html == null ? null : <span class="ic" aria-hidden="true" data-icon={name} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** Play, stop and record: shapes that the stylesheet draws, or the picture of a theme. */

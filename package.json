@@ -11,6 +11,7 @@
     "!src/**/*.testkit.ts",
     "!src/engine/fixtures",
     "tools/build.mjs",
+    "tools/out.mjs",
     "tools/vite-app.mjs"
   ],
   "scripts": {
