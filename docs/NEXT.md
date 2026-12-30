@@ -1,3 +1,12 @@
+HK-61 (item 182, the app takes a second theme): DONE
+Ran in: C-cloud, one worker session; one fresh reader
+Did: `src/look.ts`, all that a theme can say, empty for the app itself; `tools/build.mjs --theme`; `files` in `package.json`; `tests/theme/`, `tests/front/same.mjs`; `docs/for-hikite.md`. The pull request is that of `run/HK-61`.
+Evidence: docs/CHANGELOG.md, 30 Dec 2026.
+Not verified: the full smoke; a real phone; the look of hikite itself, which is built there.
+For Pedro: nothing of this row. Item 181 is new: Record in the first moment after Play waits for the next Play.
+Next: the theme in the repo hikite (HK-40), from docs/for-hikite.md. Here: item 177, then item 003, as below.
+Where: C-cloud | Model: the one in the item | Other place: hikite, for HK-40; the vault, for item 177
+
 DT-5 (item 179, the desktop layout): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: the desktop's sizes in `src/style.css` and `design/tokens.json` (spec 9.7); keys for the punch pads and the harmony pad; `walk_desktop` in `tools/shots.py`. The pull request is that of `run/DT-5`.

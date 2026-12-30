@@ -286,6 +286,10 @@ Found by HK-61, in the test of a take; it is so on `main`. The transport starts 
 
 ## Done
 
+### 182-a-second-theme-hk-61 · The app takes a second theme (HK-61) (M · closed 2026-12-30)
+
+hikite.org shows groove in its own look from this code: one engine, one markup, two themes. What a theme can say: `src/look.ts`. How to build with one, and what the drawing of hikite has that the app cannot give yet: `docs/for-hikite.md`. The theme of hikite itself is a row of that repo (HK-40).
+
 ### 179-the-desktop-layout-dt-5 · The desktop layout (DT-5) (M · closed 2026-12-27)
 
 Pedro, 27 December 2026: "add desktop layouts for each app to the plan". The wide layout was there, sized for two thumbs on a small tablet, so on a computer the right half was empty at the top in Simple, the section columns were small and most labels were 11 to 13 px. Repaired as sizes, no new layout: spec 9.7. Pictures: `docs/reviews/DT-5/`.

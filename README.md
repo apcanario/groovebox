@@ -172,6 +172,7 @@ The scripts' switch: with `groovebox.fixedSong` set to `1` in local storage, a t
 - **`src/engine/`** is the only code that touches Tone.js: the song document, the step sequencer, the queue that lands switches on the bar line, the instruments, sends and master chain.
 - **`src/store/`** keeps songs on the phone (IndexedDB) and autosaves.
 - **`src/ui/`** is the screens. They call the engine and never import Tone.js.
+- **`src/look.ts`** is all that a theme can say. Empty, it is this app; another site can show the same app in its own look (`tools/build.mjs`, `docs/for-hikite.md`).
 - **Every random choice is seeded,** so a saved jam reloads note for note.
 - **The smoke test proves sound comes out.** It cannot judge how it sounds; that is done by ear on the phone.
 
