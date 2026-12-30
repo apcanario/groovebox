@@ -3,6 +3,9 @@
 [data-slot] :is(a, button) { min-width: 48px; min-height: 48px; display: grid; place-items: center; color: inherit; }
 .shell .hdr { display: flex; align-items: center; }
 .shell .hdr > .btn { flex: 1 1 auto; min-width: 48px; min-height: 48px; }
+.shell:not(.tablet) .hdr { gap: 4px; }
+.shell:not(.tablet) .hdr > .btn { padding-inline: 4px; font-size: 13px; }
+.shell:not(.tablet) .hdr > .btn .ic { display: none; }
 .shell.tablet .hdr > .btn { flex: 0 1 auto; padding-inline: 14px; }
 .shell.tablet .hdr .vibectl { flex: 1 1 0; }
 .shell .hdr .modeone { background: var(--key); border-radius: var(--r); }

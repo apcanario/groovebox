@@ -106,6 +106,7 @@ try {
     assert.deepEqual(bad, {});
     // what the transport says is whole, and nothing lies over it
     await p.evaluate(() => { document.querySelector('#bar').textContent = '90.4'; }); const over = await p.$$eval('#play, #bpm b, #bar, #morph b, #rec .ic, #rec > span:last-child', all => all.filter(e => { const r = e.getBoundingClientRect(), w = e.closest('.pill, button').getBoundingClientRect(); return !r.width || r.left < w.left - 0.5 || r.right > w.right + 0.5; }).map(e => e.id || e.textContent)); assert.deepEqual(over, []);
+    assert.deepEqual(await p.$$eval('.hdr > .btn', all => all.filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)), []);
     await end();
   });
   await check('dock: the places', async () => {
