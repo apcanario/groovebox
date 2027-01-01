@@ -1,3 +1,12 @@
+RECORDS (the board brought up to the truth, 1 January 2027): DONE
+Ran in: C-cloud
+Did: six items closed (003, 012, 015, 016, 028, 177), nine put right, one new (183). No file of the app.
+Evidence: docs/CHANGELOG.md, 1 Jan 2027; the last lines of each item.
+Not verified: nothing was run but the board's check; no phone.
+For Pedro: nothing now. With the next APK, in one visit: items 026 and 145.
+Next: item 183, the red nights of Drone's drop. Then 180, 181 and 146. Items 177 and 003, named as next in the entries below, are closed; the theme of hikite (HK-40) is built and live.
+Where: C-cloud | Model: the one in the item | Other place: none
+
 HK-61 (item 182, the app takes a second theme): DONE
 Ran in: C-cloud, one worker session; one fresh reader
 Did: `src/look.ts`, all that a theme can say, empty for the app itself; `tools/build.mjs --theme`; `files` in `package.json`; `tests/theme/`, `tests/front/same.mjs`; `docs/for-hikite.md`. The pull request is that of `run/HK-61`.

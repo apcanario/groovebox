@@ -2,7 +2,7 @@
 id: 012-h8-the-listen-list
 type: code
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: Play the app with headphones. What do you hear or see that is wrong?
@@ -10,6 +10,7 @@ place: phone
 model:
 done_when: each answer is a line of a Notes: line that G7 works
 claim:
+closed: 2027-01-01
 ---
 
 # H8. The listen list
@@ -36,3 +37,5 @@ You see: The Play page with a vibe that plays.
 Minutes: 30
 
 **Answer, 25 Dec 2026.** Pedro, with headphones: "High notes crackle". It is an item of its own (166).
+
+**Done, 1 January 2027.** He named one fault, high notes that crackle, and it is repaired (item 166, closed on his words "For now it's gone"). A new fault that he hears is a new item.

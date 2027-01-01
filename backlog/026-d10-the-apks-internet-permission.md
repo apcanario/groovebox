@@ -21,4 +21,6 @@ claim:
 
 Section: Decisions for Pedro
 
-Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
+Pedro took this pick on 29 Nov 2026.
+
+**1 January 2027.** H4 has passed (item 013: "Installed, all works"), so nothing stands before this. The permission is still in `android/app/src/main/AndroidManifest.xml`. The end needs his phone: install the new APK and play it in flight mode.

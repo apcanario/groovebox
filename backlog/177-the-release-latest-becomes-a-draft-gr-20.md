@@ -2,7 +2,7 @@
 id: 177-the-release-latest-becomes-a-draft-gr-20
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: Pedro said yes and the pull request is merged; the first run of apk.yml after it is green, with the same release, its tag on the new commit, and a download that answers 200
 claim:
+closed: 2027-01-01
 ---
 
 # The release `latest` can become a draft, and the download gives 404 (GR-20)
@@ -32,3 +33,5 @@ Minutes: 5
 - After the second run: no draft, the tag `latest` on 59da993, the commit of that run, and the download answers 200 (4,400,545 bytes).
 
 Not proved here: Pedro's yes. Conductor 16 reports it (vault, `grv 177: yes`, 27 December, 09:17 UTC); GR-21 could not read the vault, and nothing on the pull request says it. Also not seen: the tag in the minutes between the two runs. **What is left:** a session that reads the vault finds that line and closes this item.
+
+**Done, 1 January 2027.** Pedro's yes is on file: 27 December 2026, about 09:17 UTC, "grv 177: yes". The rest of `done_when` was seen on 27 December. Since then four more runs of `apk.yml` on `main` are green (the last: 52837597804, 30 December), and the release `latest` is no draft, with its file.
