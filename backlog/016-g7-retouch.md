@@ -2,7 +2,7 @@
 id: 016-g7-retouch
 type: code
 size: M
-state: ready
+state: dropped
 blocked_by: [012-h8-the-listen-list, 011-l4-look-6-becomes-the-app]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: sonnet
 done_when: each note of the Notes: line is fixed or answered with a reason, and check and smoke pass
 claim:
+closed: 2027-01-01
 ---
 
 # G7. Retouch
@@ -21,3 +22,5 @@ Waiting for this row whether or not a note names them: H8, the listen list, and 
 **Done when:** every note in the `Notes:` line is either fixed or answered in the reply with the reason it was not; `check` and `smoke` pass.
 
 Section: Bundle 13: retouch
+
+**Dropped, 1 January 2027.** A container with no work in it: no note of his is open (012 is closed), and the picks that waited for it, are items of their own: all are done but D10 (item 026). A new note of his is a new item.

@@ -8,7 +8,7 @@ touches:
 needs_pedro:
 place: C-cloud
 model: opus
-done_when: docs/plans/grv-3/gate-5min.patch is applied after Pedro's yes, a planted fault in each half is found, and three runs on GitHub are green in under 5 minutes
+done_when: three runs on GitHub in a row that change the app are green in under 5 minutes
 claim:
 ---
 
@@ -38,3 +38,5 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 | front-hands | a long press of 400 ms, not 500 | "hold: a section tile opens its sheet after 0.5 s" |
 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
+
+**1 January 2027.** The limit is not met. Green runs of the check since then took from about 4 to 10 min 35 s; for example GR-21 7 min 52 s, DT-5 6 min 30 s and HK-61, the last one, 7 min 46 s, each the whole run.

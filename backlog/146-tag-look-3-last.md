@@ -2,13 +2,13 @@
 id: 146-tag-look-3-last
 type: code
 size: S
-state: waiting
+state: ready
 blocked_by: []
 touches:
-needs_pedro: Put the tag look-3-last on the last commit with the old look.
-place: laptop
-model:
-done_when: git ls-remote --tags origin look-3-last gives the commit
+needs_pedro:
+place: C-cloud
+model: haiku
+done_when: git ls-remote --heads origin archive/look-3 gives 80807c3
 claim:
 ---
 
@@ -16,10 +16,4 @@ claim:
 
 L4. A tag push from the cloud is refused.
 
-## For Pedro
-Device: laptop
-App: terminal
-Button: open a clone of apcanario/groovebox
-Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3992b442 && git push origin look-3-last
-You see: [new tag] look-3-last
-Minutes: 2
+**Decision, 1 January 2027:** no tag, so nothing is asked of Pedro. An agent pushes the branch `archive/look-3` on 80807c3f89650d4af740321732172bba3992b442, the last commit with the old look (it is in the history of `main`), and closes this.

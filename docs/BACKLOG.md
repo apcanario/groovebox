@@ -3,9 +3,9 @@
 
 Nothing is worked that is not an item here. One file per item in `backlog/`; `docs/BACKLOG.md` is made from them (`python3 .agent/board.py view`), never edited. `docs/RUN.md` says how a chat works an item.
 
-- **Order.** `python3 .agent/board.py next --agent` gives the item. Bundle 24 (L4) runs before bundle 13 (G7, M9): no retouch is spent on a look that is about to change. An item that waits for Pedro's `Notes:` line is blocked by the item that asks him for it.
+- **Order.** `python3 .agent/board.py next --agent` gives the item. An item that waits for Pedro's `Notes:` line is blocked by the item that asks him for it.
 - **V rows.** A row marked **Fable chat** (a V row) is never worked from the Sonnet starter: a chat that finds one next stops and gives that row's own prompt (`docs/RUN.md` 5).
-- **Inbox.** What is known and not work yet. The C items are what a closed row left; G7 takes them when it runs, unless the text names another owner. An L item becomes a row when Pedro asks for it. "Carried" and "Later" in older text are this inbox; "By hand (Pedro)" is each item with "For Pedro" in it.
+- **Inbox.** What is known and not work yet. The C items are what a closed row left; G7 is closed since 1 January 2027: each waits for its own item or for the owner that its text names. An L item becomes a row when Pedro asks for it. "Carried" and "Later" in older text are this inbox; "By hand (Pedro)" is each item with "For Pedro" in it.
 - **Closed bundles.** Their text and the index table of all bundles: `docs/archive/backlog-bundles-to-p12.md`.
 
 **Known flakes**
@@ -14,9 +14,9 @@ Nothing is worked that is not an item here. One file per item in `backlog/`; `do
 
 **Decisions for Pedro (D1 to D20)**
 
-A chat takes the Pick of every entry Pedro does not veto: G7 applies them, vetoed or not, the next time it runs (D10 after H4 passes); he vetoes, he does not confirm. Every entry is marked "decision". Until G7 takes one, the app stays as built. Gathered by K1 from the Carried items and the reviews.
+Each is an item of its own, and all are done but D10 (item 026). A veto of his is a new item. Every entry is marked "decision". Gathered by K1 from the Carried items and the reviews.
 
-**Answered by Pedro, 29 Nov 2026:** every Pick taken (D1 to D5, D7 to D13). D6 differs: keep as built, and the phone floor is a Samsung S25+ class screen and up, so 360 x 640 is not a target and C12 is closed (G7 may drop its 360 x 640 checks only where a row says so). G7 applies D1, D2, D3, D5, D7, D9, D13 and the spec edits they name; D4, D6, D8, D11, D12 need no change; D10 waits for H4.
+**Answered by Pedro, 29 Nov 2026:** every Pick taken (D1 to D5, D7 to D13). D6 differs: keep as built, and the phone floor is a Samsung S25+ class screen and up, so 360 x 640 is not a target and C12 is closed (G7 may drop its 360 x 640 checks only where a row says so). G7 applies D1, D2, D3, D5, D7, D9, D13 and the spec edits they name; D4, D6, D8, D11, D12 need no change; H4 has passed, so D10 is free.
 
 **Later**
 
@@ -24,7 +24,7 @@ Not scheduled. Each becomes a row when Pedro asks for it.
 
 ## Waiting
 
-### 008-the-four-signing-secrets-of-a-release · The four signing secrets of a release (S · needs Pedro)
+### 008-the-four-signing-secrets-of-a-release · The four signing secrets of a release (S · waits for hikite: its MVP, then rlx on Google Play)
 
 `release.yml` makes the signed Play bundle only when the repo has them (toolkit `release/README.md`). Without them a release still builds, tags and publishes, and says `no signed bundle: secrets missing`. The key `android/app/debug.keystore` is public and must never sign it (D11).
 
@@ -36,44 +36,7 @@ Paste: the names, one for each secret: ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PA
 You see: The four names in the list of repository secrets.
 Minutes: 15
 
-### 012-h8-the-listen-list · H8. The listen list (S · needs Pedro)
-
-**H8. The listen list** (27 Nov 2026; replaces H3 and the listen items of C1 to C30, whose full text is in `docs/archive/backlog-to-phase-4.md`). Play on the phone at https://apcanario.github.io/groovebox/ or in the APK and send what you hear in a `Notes:` line; G7 works it. Open until Pedro says done.
-- **Sound:** is the treble crackle gone, on a jam of ten minutes or more (C1); if not, say whether it is on a saw bass with Env amt high (C2). Default bass and drum levels (C3). Every bass patch was rebuilt in F0 (oscillators now run for the life of a voice set): hear each again, above all the FM and noise basses and a wave change in mid-note; whether the FM bass's wave and sub sit well together, and a gap at a note's start where a blocked sub enters 7 to 24 ms late (C36). The kick: Length's tail from 0.07 to 0.57 s, the drive 9 to 13 cents flat of the body, the drum filter topping at 18 kHz, not 10 kHz (C38).
-- **Leads:** clicks on Drift, and on Ring's Follow turned from low to high (C13, C20). F3 replaces how Drift plans notes, so its sparseness (C11) is judged after bundle 11. The fourteen top vibes' lines in `#lab` (C40); 2-step's lead, narrowed for the drop to C, D, F and sometimes B flat with notes nearly twice as long (C41); Drone over B flat, where 6 of 8 seeds leap 2 to 4 scale steps (C41).
-- **Pads and space:** the long reverb tail, the Drone mode, Swoop glide, the air layer, the lo-fi master (C14).
-- **Vibes:** does each sound like its name (C19); the fourteen top vibes are reworked in bundle 11, so judge the other ten now.
-- **The Drop:** does each vibe's drop land, is the balance of the extra layers right, do Ambient and Drone hold steady through it (C20); does the wind-down feel like a calm-down (C25). A bass that drops out after switching vibes is C24.
-- **Harmony pad:** do the pad's moves, its glides and Colour's moods sound musical, and does it play well under a thumb (C61 d and f, C65 e). Are the leads of Deep house, Minimal techno and Deep techno, mostly under 500 Hz, heard (C65 b); does Signature's lead stay silent too long after a slide (C65 c).
-- **Morph:** Ambient and Drone for ten minutes with Morph on, the instrument dropouts, the Voicing dial, Morph's speed (C22). Ambient's first chord measures 2 dB under the next three and Drone steps down 1.2 dB at its chord change (C30): audible or not.
-- **Screen:** is the drum lane readable at 32 px (C7); does the UI feel heavy while playing, and if so switch Motion to Still and say so (C6); does Play show the right state after a first tap (C28); the Filter pad's ghost pointer and the LFO ghost only approximate the sound (C33); how the app feels to open: a top vibe on a cold start, the dice beside the arrows, the picker as a sheet with the top vibes first (C37, F1).
-- **Recording:** record, stop, save or share, play the MP3 back and listen for dropouts or clicks at its start and end; reload and check the song and mix return (C5).
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: Open https://apcanario.github.io/groovebox/ and press play. Go through the list above, as much as you want.
-Paste: Notes: <one line for each thing that is wrong. Say the vibe and the control.> (send it in a chat on apcanario/groovebox)
-You see: The Play page with a vibe that plays.
-Minutes: 30
-
-**Answer, 25 Dec 2026.** Pedro, with headphones: "High notes crackle". It is an item of its own (166).
-
-### 015-h5-reach-test-on-the-y700 · H5. Reach test on the Y700 (S · needs Pedro)
-
-**H5. Reach test on the Y700** (27 Nov 2026). After bundle 11 lands, open `https://apcanario.github.io/groovebox/#lab` on the tablet in landscape, run the reach test and put the four numbers it shows (viewport width and height, left reach, right reach) in the `Notes:` line of bundle 12. Without them F6 assumes 1280 x 800 and 65 mm.
-
-Section: By hand (Pedro)
-
-#### For Pedro
-Device: tablet (Y700), held sideways
-App: Chrome
-Button: Open https://apcanario.github.io/groovebox/#lab and run the reach test.
-Paste: Notes: Y700 width <number>, height <number>, left reach <number>, right reach <number> (send it in a chat on apcanario/groovebox)
-You see: Four numbers at the end of the test.
-Minutes: 5
+**Answered.** Pedro, 25 December 2026, on a card, "Does an app go on Google Play now?": "rlx first". Pedro, 1 January 2027: the Play Store waits at least until hikiteOS has its MVP. So nothing is asked of him now. Then write again `needs_pedro: Save the four signing secrets for grv.`
 
 ### 027-lean-report-rows-lr45 · Lean report rows, LR45 (S · waits for toolkit: a media kit that draws the app icons from code with the same pixels)
 
@@ -84,45 +47,34 @@ Section: Later
 
 Waits for the media kit of `apcanario/toolkit`.
 
-### 146-tag-look-3-last · Tag look-3-last (S · needs Pedro)
+## Ready
+
+### 026-d10-the-apks-internet-permission · D10. The APK's INTERNET permission (S · blocked by 013-h4-install-the-apk-and-play-it)
+
+**D10. The APK's INTERNET permission** (decision; C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
+- The offline check is already clean.
+- Dropped, "works offline" becomes a fact of the manifest.
+- Override if: you do not want a second install test.
+
+Section: Decisions for Pedro
+
+Pedro took this pick on 29 Nov 2026.
+
+**1 January 2027.** H4 has passed (item 013: "Installed, all works"), so nothing stands before this. The permission is still in `android/app/src/main/AndroidManifest.xml`. The end needs his phone: install the new APK and play it in flight mode.
+
+### 146-tag-look-3-last · Tag look-3-last (S)
 
 L4. A tag push from the cloud is refused.
 
-#### For Pedro
-Device: laptop
-App: terminal
-Button: open a clone of apcanario/groovebox
-Paste: git fetch origin && git tag look-3-last 80807c3f89650d4af740321732172bba3992b442 && git push origin look-3-last
-You see: [new tag] look-3-last
-Minutes: 2
+**Decision, 1 January 2027:** no tag, so nothing is asked of Pedro. An agent pushes the branch `archive/look-3` on 80807c3f89650d4af740321732172bba3992b442, the last commit with the old look (it is in the history of `main`), and closes this.
 
-## Ready
+### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
 
-### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S)
+Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
 
-Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
+## Inbox
 
-```
-- P9: ring Follow turned low to high: a click on layer1 in 1 of 3 turns (1.0, 0.5, 3.0 times the steady sound's)
-```
-
-The line is 2.5. K2 holds the older failures, about one run in three. Smoke part `clicks`.
-
-**25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 235 readings on a full machine, before 10, and more of the same planted clicks found (319 of 400, before 313). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
-
-**27 Dec 2026 (GR-7, `docs/reviews/GR-7-ring-follow.md`):** recorded sample by sample (`tools/ringcheck.py`), at three tempos, three rates of the arp and five uses of Follow, on four instruments: no click. The old check is red on the same clean carrier (3.77 and 4.00, line 2.5). No sound was changed. **What is left:** two more green nights of part `clicks`. With the repaired check it has one, 26 Dec 2026 (run 51934957716). If a night is red, run `tools/ringcheck.py` first.
-
-### 016-g7-retouch · G7. Retouch (M · blocked by 012-h8-the-listen-list, 011-l4-look-6-becomes-the-app)
-
-Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
-
-Waiting for this row whether or not a note names them: H8, the listen list, and any pick under "Decisions for Pedro" he vetoes (D6 is the Advanced lead lane at 360 x 640).
-
-**Done when:** every note in the `Notes:` line is either fixed or answered in the reply with the reason it was not; `check` and `smoke` pass.
-
-Section: Bundle 13: retouch
-
-### 017-m9-new-jams-on-lead-version-4-vibe-by-vibe · M9. New jams on lead version 4, vibe by vibe (M · blocked by 014-h9-the-labs-short-round)
+### 017-m9-new-jams-on-lead-version-4-vibe-by-vibe · M9. New jams on lead version 4, vibe by vibe (M · blocked by 041-v3-the-open-lines-and-the-tally-fable-chat)
 
 Runs only when the starter's `Notes:` line carries the lab's Copy results text with short-round picks or round 2 verdicts (H9). Read `docs/MELODY-SPEC.md` sections 3.1, 8 and 10. One slice.
 
@@ -136,49 +88,7 @@ Runs only when the starter's `Notes:` line carries the lab's Copy results text w
 
 Section: Bundle 13: retouch
 
-### 026-d10-the-apks-internet-permission · D10. The APK's INTERNET permission (S · blocked by 013-h4-install-the-apk-and-play-it)
-
-**D10. The APK's INTERNET permission** (decision; C34, `docs/reviews/G6.md` M2). Kept because a WebView without it was not tried on a device; the app loads nothing from the network. **Pick: drop it in the first chat after H4 passes, with one install check.**
-- The offline check is already clean.
-- Dropped, "works offline" becomes a fact of the manifest.
-- Override if: you do not want a second install test.
-
-Section: Decisions for Pedro
-
-Pedro took this pick on 29 Nov 2026. It waits for the install test, H4.
-
-### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
-
-Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
-
-### 177-the-release-latest-becomes-a-draft-gr-20 · The release `latest` can become a draft, and the download gives 404 (GR-20) (S)
-
-On 26 December 2026 at 23:19 UTC the release `latest` was a draft after a green run; a run by hand at 23:29 made it good. The step deletes the release with its tag and makes both again. The proposal keeps the release, moves the tag, replaces the file and checks the download at the end. It stands in the draft pull request of `sprint/GR-20`; the file is guarded. What is proved and what is not: `docs/reviews/GR-20-latest-draft.md`. The same steps stand in esc, rdr and ram; their repair is not of this repo.
-
-#### For Pedro (as asked by GR-20; the pull request is merged)
-Device: phone
-App: Chrome
-Button: Open https://github.com/apcanario/groovebox/pulls, tap the pull request that begins with GR-20, and read the old and the new lines.
-Paste: Notes: new lines of apk.yml <yes or no> (send it in a chat on apcanario/groovebox)
-You see: The old lines and the new lines, one under the other.
-Minutes: 5
-
-**27 Dec 2026 (GR-21), read only.** Seen:
-
-- Pull request 45 is merged, 09:17:55 UTC, commit b795ce2, with the label `guard-change`.
-- The first run of `apk.yml` after it, 52086972769, is green at 09:19:22 UTC on that commit. Its own checks at the end passed: the download answered and the release was no draft.
-- The release is the same one, not made again: it was published at 07:36:47 UTC, before the merge, and two runs since then (the second is 52088073962) kept that time.
-- After the second run: no draft, the tag `latest` on 59da993, the commit of that run, and the download answers 200 (4,400,545 bytes).
-
-Not proved here: Pedro's yes. Conductor 16 reports it (vault, `grv 177: yes`, 27 December, 09:17 UTC); GR-21 could not read the vault, and nothing on the pull request says it. Also not seen: the tag in the minutes between the two runs. **What is left:** a session that reads the vault finds that line and closes this item.
-
-## Inbox
-
-### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear
-
-**C60. Version 4's open lines, for the ear** (1 Dec 2026, V2; MELODY-SPEC 7.1; W4 closed). Each line below is false after the fix its row names was built; numbers at 64 seeds and what was tried are in `docs/reviews/W3.md` and `docs/reviews/W4.md` ("Open"). Owner `V3`; key in `src/music/owners.testkit.ts`, every key named here (`w1Harness.test.ts`). **W3 left:** Phrase at U = 4, units one and three the same notes, 124 of 132 (`leadMotifPhrase:restate-u4`); Variation 1 `repeat` on Roll 122 of 576 slots, 21.2% (`leadMotifPhrase:variation-share-roll`); Variation's ends, 5 of 960 cases (`leadMotifPhrase:variation-ends`); Deep techno at Lock 0, 51 of 64 change points change a note (`w3d:deepTechno:lock0`); B's first bar moves, Lo-fi 47 and Downtempo 34 of 64 (`w3d:loFi:b-first-bar-moves`, `w3d:downtempo:b-first-bar-moves`); Downtempo `floorShape` null on 13 of 64 (`w3d:downtempo:floor-not-null`); Shape in a Hook, built and not wired (`leadMotifPhrase:hook-shape`); Phrase at U = 16, planned on 0 of 64 seeds (`leadMotifPhrase:u16-third`). **W4 left:** Minimal techno Busy, 40 of 64 on every block value (`knobs:minimalTechno:density`). The bands, set once from the 64-seed table (7.1): `motifShape`'s floor (0.6 on `floorShape`) and the kept bands are what stay false. Deep techno floorShape 63 of 64 (`m5:deepTechno:bands`, `m5:deepTechno:bands-lock`); Melodic techno 3 loop rows of the 8 seeds (`m5:melodicTechno:bands-lock`); Minimal techno floorShape 60 of 64, `endClosed` 0 of 64 (it ends on the last chord's fifth: the pool holds neither that chord's root nor its third; a spec question), kept range 4 of 64 (`m5:minimalTechno:bands`, `m5:minimalTechno:bands-lock`); Deep house floorShape 6 of 64 (`m5:deepHouse:bands`, `m5:deepHouse:bands-lock`); 2-step floorShape 22 of 64, kept rest 3 (`m5:twoStep:bands`, `m5:twoStep:bands-lock`); Drum and bass kept range 13 of 64, 6 before choice 5 (`peak` "any"): the price of Register and Variation being audible, a veto restores 6 and reopens those two; 20 range values tried with it, none true without a cost; floorShape 4 (`m6:drumAndBass:bands`, `m6:drumAndBass:bands-lock`); Breakbeat floorShape 58 of 64 (`m6:breakbeat:bands`, `m6:breakbeat:bands-lock`); Lo-fi floorShape 17 of 64, kept rest on 5 loop rows (`m6:loFi:bands`, `m6:loFi:bands-lock`); Downtempo floorShape 35 of 64, kept rest 10 (`m7:downtempo:bands`, `m7:downtempo:bands-lock`); Synthwave 1 loop row of the 8 seeds (`m6:synthwave:bands-lock`). Every kept-band and `endClosed` line above was worked with up to twenty `melody` values at 64 seeds (W4.md "Fix pass"); Downtempo's and 2-step's rest move only with `motifBars`. Band moves that drop what section 5 asks are W4.md choices 10 to 14, for Pedro's veto. H9's reply lists these per vibe; M9 reads them beside the tally; V3 (Later) works them only if Pedro asks. Nothing for a builder to clear from this item.
-
-Section: Carried
+**1 January 2027.** H9 is closed with no round and no result: Pedro wants to research generative melodies first (item 014). So this waits for item 041.
 
 ### 031-c63-what-f7-left · C63. What F7 left
 
@@ -210,11 +120,15 @@ Section: Later
 
 Section: Later
 
+**1 January 2027.** A part is there: in Simple, Chords can borrow the chords of another vibe (`src/ui/vibes.tsx`, `Borrow`). Left: only its drums, and only its sounds.
+
 ### 041-v3-the-open-lines-and-the-tally-fable-chat · V3. The open lines and the tally (Fable chat)
 
 **V3. The open lines and the tally (Fable chat).** Added by V2 (1 Dec 2026). Runs only when Pedro asks for it, after H9; never the Next of a build chat. It reads C60, `docs/reviews/melody-table.md`, `docs/reviews/W3.md`, `docs/reviews/W4.md`, the round 2 tally and his notes, takes what he heard as the first evidence, decides each open line (spec change, smaller claim, new row or drop), edits `docs/MELODY-SPEC.md` and the rows to match, and builds nothing. Its prompt: the clone line, then `Groovebox, V3. Fable chat. Read docs/RUN.md and CLAUDE.md, then work row V3 of docs/BACKLOG.md with the Notes line below.`, then his `Notes:` line.
 
 Section: Later
+
+**1 January 2027.** H9 was not played, so there is no tally of it. Pedro researches generative melodies first (item 014); his research and his notes are the source. C60, the list of open lines, is item 028, closed as a part of this one.
 
 ### 042-k2-timing-flakes-and-weak-checks · K2. Timing flakes and weak checks
 
@@ -241,9 +155,13 @@ Section: Later
 
 Section: Later
 
+**1 January 2027, where it stands.** Repaired: the clap in `controls`, Punch's zero crossings and Ring's Follow (GRV-4; item 003 is closed). Not diagnosed: the rest of the list. New, once: `additions`, night of 29 December (run 52511187035), "P7: air on: a click on master (jump 0.0061 at peak 0.172: 2.8 times the steady sound's)". The drop of Drone, red in three nights, is item 183.
+
 ### 145-the-phone-s-status-bar-over-the-light-look-in-th · The phone's status bar over the light look in the APK (S)
 
 L4, 22 Dec 2026. The APK's window and splash are now the body colour (#d0cdc5). Whether Android draws dark icons in the status bar over it is not known: the theme is DayNight and sets no windowLightStatusBar. Look at it when H4 (install the APK) runs.
+
+**1 January 2027.** H4 has run (item 013) and Pedro did not speak of the status bar. Look at it on the phone with the next APK, in one visit with item 026.
 
 ### 158-the-check-gate-in-under-5-minutes · The check gate in under 5 minutes (S)
 
@@ -272,6 +190,8 @@ The lines of `docs/plans/grv-3/gate-5min.md` are in `.agent/gate.toml` since 25 
 
 **Three runs on GitHub,** from the plan to the verdict: 4 min 50 s, about 4 min 50 s, 5 min 2 s (before: 9 min 43 s). The first ended red, only for a missing changelog entry. The longest part took up to 256 s. So the limit is met in two of three, and this item stays open. Seconds of the first run, for `[split.seconds]` (guarded): front-looks 87, low 89, unit 166, play-1 137, play-2 174, front-hands 168, sound 172, pages-1 202, pages-2 216.
 
+**1 January 2027.** The limit is not met. Green runs of the check since then took from about 4 to 10 min 35 s; for example GR-21 7 min 52 s, DT-5 6 min 30 s and HK-61, the last one, 7 min 46 s, each the whole run.
+
 ### 167-color-scheme-says-dark-and-the-look-is-light · color-scheme says dark, and the look is light (S)
 
 From item 163. `color-scheme: dark` on `:root` is older than the light look. `light` is right, but a phone that forces dark pages may then recolour the app, so it needs a try on a phone first.
@@ -283,6 +203,18 @@ Found by the fresh reader of DT-5: the lanes are a slider with no `aria-valuetex
 ### 181-record-right-after-play-waits · Record in the first moment after Play waits for the next Play (S)
 
 Found by HK-61, in the test of a take; it is so on `main`. The transport starts 50 ms after Play (`play()`, `src/engine/index.ts`). `record()` asks the transport and not the state of the button, so a press in those 50 ms only arms the take, and nothing is recorded until Stop and Play. By hand it is rare: two fingers, one on each key. `tapPlay` in `src/ui/logic.ts` had the same fault and asks `running` now.
+
+### 183-drop-6-drone-is-over-its-line-in-three-nights · Drone's drop is over its line: part `drop-6` is red in three of the last four nights
+
+Seen in the nightly runs, 1 January 2027. Not diagnosed.
+
+| Night | Run | What it says |
+|---|---|---|
+| 28 Dec | 52292632502 | bar 1 after the wind-down is -2.09 dB from the section (more than 1.5 dB past its own 0.51 dB) |
+| 30 Dec | 52737459944 | the drop is +1.07 dB from the section it came from (more than 1.0 dB) |
+| 31 Dec | 52956321304 | the drop is +1.25 dB from the section it came from (more than 1.0 dB) |
+
+It was green on 27 December. The night of 29 December was red for another part (item 042). Do not loosen the line.
 
 ## Done
 
@@ -299,6 +231,29 @@ Pedro, 27 December 2026: "add desktop layouts for each app to the plan". The wid
 Pedro, 27 December 2026: "the app developer will never gather user data nor use the app to train AI and LLMS. This is for everything i publish". The words stand in `public/privacy.html`, under What I collect and under Changes.
 
 Added on the same day, by his order as the conductor session reported it: the part Copyright on the page, and the tag `tdm-reservation` in the head of both published pages. The shared code under MIT keeps its licence.
+
+### 177-the-release-latest-becomes-a-draft-gr-20 · The release `latest` can become a draft, and the download gives 404 (GR-20) (S · closed 2027-01-01)
+
+On 26 December 2026 at 23:19 UTC the release `latest` was a draft after a green run; a run by hand at 23:29 made it good. The step deletes the release with its tag and makes both again. The proposal keeps the release, moves the tag, replaces the file and checks the download at the end. It stands in the draft pull request of `sprint/GR-20`; the file is guarded. What is proved and what is not: `docs/reviews/GR-20-latest-draft.md`. The same steps stand in esc, rdr and ram; their repair is not of this repo.
+
+#### For Pedro (as asked by GR-20; the pull request is merged)
+Device: phone
+App: Chrome
+Button: Open https://github.com/apcanario/groovebox/pulls, tap the pull request that begins with GR-20, and read the old and the new lines.
+Paste: Notes: new lines of apk.yml <yes or no> (send it in a chat on apcanario/groovebox)
+You see: The old lines and the new lines, one under the other.
+Minutes: 5
+
+**27 Dec 2026 (GR-21), read only.** Seen:
+
+- Pull request 45 is merged, 09:17:55 UTC, commit b795ce2, with the label `guard-change`.
+- The first run of `apk.yml` after it, 52086972769, is green at 09:19:22 UTC on that commit. Its own checks at the end passed: the download answered and the release was no draft.
+- The release is the same one, not made again: it was published at 07:36:47 UTC, before the merge, and two runs since then (the second is 52088073962) kept that time.
+- After the second run: no draft, the tag `latest` on 59da993, the commit of that run, and the download answers 200 (4,400,545 bytes).
+
+Not proved here: Pedro's yes. Conductor 16 reports it (vault, `grv 177: yes`, 27 December, 09:17 UTC); GR-21 could not read the vault, and nothing on the pull request says it. Also not seen: the tag in the minutes between the two runs. **What is left:** a session that reads the vault finds that line and closes this item.
+
+**Done, 1 January 2027.** Pedro's yes is on file: 27 December 2026, about 09:17 UTC, "grv 177: yes". The rest of `done_when` was seen on 27 December. Since then four more runs of `apk.yml` on `main` are green (the last: 52837597804, 30 December), and the release `latest` is no draft, with its file.
 
 ### 176-two-questions-about-the-panels-from-gr-12 · Two questions about the panels (from GR-12) (S · closed 2026-12-27)
 
@@ -1319,6 +1274,33 @@ Minutes: 10
 
 **Answer, 25 Dec 2026.** Pedro: "Installed, all works".
 
+### 012-h8-the-listen-list · H8. The listen list (S · closed 2027-01-01)
+
+**H8. The listen list** (27 Nov 2026; replaces H3 and the listen items of C1 to C30, whose full text is in `docs/archive/backlog-to-phase-4.md`). Play on the phone at https://apcanario.github.io/groovebox/ or in the APK and send what you hear in a `Notes:` line; G7 works it. Open until Pedro says done.
+- **Sound:** is the treble crackle gone, on a jam of ten minutes or more (C1); if not, say whether it is on a saw bass with Env amt high (C2). Default bass and drum levels (C3). Every bass patch was rebuilt in F0 (oscillators now run for the life of a voice set): hear each again, above all the FM and noise basses and a wave change in mid-note; whether the FM bass's wave and sub sit well together, and a gap at a note's start where a blocked sub enters 7 to 24 ms late (C36). The kick: Length's tail from 0.07 to 0.57 s, the drive 9 to 13 cents flat of the body, the drum filter topping at 18 kHz, not 10 kHz (C38).
+- **Leads:** clicks on Drift, and on Ring's Follow turned from low to high (C13, C20). F3 replaces how Drift plans notes, so its sparseness (C11) is judged after bundle 11. The fourteen top vibes' lines in `#lab` (C40); 2-step's lead, narrowed for the drop to C, D, F and sometimes B flat with notes nearly twice as long (C41); Drone over B flat, where 6 of 8 seeds leap 2 to 4 scale steps (C41).
+- **Pads and space:** the long reverb tail, the Drone mode, Swoop glide, the air layer, the lo-fi master (C14).
+- **Vibes:** does each sound like its name (C19); the fourteen top vibes are reworked in bundle 11, so judge the other ten now.
+- **The Drop:** does each vibe's drop land, is the balance of the extra layers right, do Ambient and Drone hold steady through it (C20); does the wind-down feel like a calm-down (C25). A bass that drops out after switching vibes is C24.
+- **Harmony pad:** do the pad's moves, its glides and Colour's moods sound musical, and does it play well under a thumb (C61 d and f, C65 e). Are the leads of Deep house, Minimal techno and Deep techno, mostly under 500 Hz, heard (C65 b); does Signature's lead stay silent too long after a slide (C65 c).
+- **Morph:** Ambient and Drone for ten minutes with Morph on, the instrument dropouts, the Voicing dial, Morph's speed (C22). Ambient's first chord measures 2 dB under the next three and Drone steps down 1.2 dB at its chord change (C30): audible or not.
+- **Screen:** is the drum lane readable at 32 px (C7); does the UI feel heavy while playing, and if so switch Motion to Still and say so (C6); does Play show the right state after a first tap (C28); the Filter pad's ghost pointer and the LFO ghost only approximate the sound (C33); how the app feels to open: a top vibe on a cold start, the dice beside the arrows, the picker as a sheet with the top vibes first (C37, F1).
+- **Recording:** record, stop, save or share, play the MP3 back and listen for dropouts or clicks at its start and end; reload and check the song and mix return (C5).
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: Open https://apcanario.github.io/groovebox/ and press play. Go through the list above, as much as you want.
+Paste: Notes: <one line for each thing that is wrong. Say the vibe and the control.> (send it in a chat on apcanario/groovebox)
+You see: The Play page with a vibe that plays.
+Minutes: 30
+
+**Answer, 25 Dec 2026.** Pedro, with headphones: "High notes crackle". It is an item of its own (166).
+
+**Done, 1 January 2027.** He named one fault, high notes that crackle, and it is repaired (item 166, closed on his words "For now it's gone"). A new fault that he hears is a new item.
+
 ### 011-l4-look-6-becomes-the-app · L4. Look 6 becomes the app (M · blocked by 010-h14-approve-look-6-or-not · closed 2026-12-22)
 
 Runs only when `Notes:` says "look approved" (H14); any other notes in the line are worked first. Before the first commit, tag the commit `look-3-last`. Three slices: (a) the default flips and the old look goes: `src/look6.css` becomes the stylesheet (its rules no longer scoped), `src/style.css`'s look rules, the look-3 branches of the components, the switch, `#look` and `look.test.ts` are removed, `look6.test.ts` becomes the look's test; `theme-color`, the Capacitor `backgroundColor` and the splash follow `--body`. (b) the record: spec 8.12 takes the text of 8.13 (8.12 as it stood goes to `docs/archive/` word for word, 8.13 is removed), README's "The look" and Status, `docs/design/look/` noted as `v6` being the reference. (c) the pictures: `tools/make_store.py` retakes the store screenshots and the feature graphic's screen; the six shots of `portfolio/shots/` retaken; `portfolio/case.toml` gains the look as a change of course, written to `apcanario/portfolio`'s `docs/CONTRACT.md` and `docs/TONE.md` from the dated lines of `portfolio/notes.md`, and checked with its `tools/check.py`. The launcher icon is not changed (V6's choice, for his veto).
@@ -1398,6 +1380,22 @@ Section: Carried
 
 Since 22 Dec 2026 `main` takes a pull request, not a push: merge `main` into the branch, open one. Part `core` was cut into smaller parts the same day; the flaky check C4 is still in `core`, now under 3 minutes.
 
+### 003-p9-ring-follow-clicks-on-layer1 · P9: ring Follow clicks on layer1 (S · closed 2027-01-01)
+
+Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
+
+```
+- P9: ring Follow turned low to high: a click on layer1 in 1 of 3 turns (1.0, 0.5, 3.0 times the steady sound's)
+```
+
+The line is 2.5. K2 holds the older failures, about one run in three. Smoke part `clicks`.
+
+**25 Dec 2026 (GRV-4, `docs/reviews/GRV-4-three-reds.md`):** the note and the node are named: the arp's highest notes, 1397 and 1568 Hz, in Ring's oscillator. It does not click; the check judged a high note against lower ones. The check reads the turn in slices now, each against its own notes, with the line of 2.5 unchanged: 0 false reds in 235 readings on a full machine, before 10, and more of the same planted clicks found (319 of 400, before 313). **What is left:** part `clicks` three times in a row on GitHub, where it plays at night, after the merge.
+
+**27 Dec 2026 (GR-7, `docs/reviews/GR-7-ring-follow.md`):** recorded sample by sample (`tools/ringcheck.py`), at three tempos, three rates of the arp and five uses of Follow, on four instruments: no click. The old check is red on the same clean carrier (3.77 and 4.00, line 2.5). No sound was changed. **What is left:** two more green nights of part `clicks`. With the repaired check it has one, 26 Dec 2026 (run 51934957716). If a night is red, run `tools/ringcheck.py` first.
+
+**Done, 1 January 2027.** The note and the node are named (`docs/reviews/GRV-4-three-reds.md`), and part `clicks` passed on GitHub in all seven nightly runs from 26 to 31 December, with the line of 2.5 unchanged (the last: run 52956321304). The night as a whole was red four times since the 28th, for other parts: items 183 and 042.
+
 ### 002-c4-layer1-generative-is-7-9-db-over-the-median · C4: layer1 generative is 7.9 dB over the median (S · closed 2026-12-25)
 
 Found by the first nightly run, 22 Dec 2026 (run 51036530547, commit f605349). From its log:
@@ -1450,3 +1448,39 @@ Section: Later › Later rows closed or moved
 Section: By hand (Pedro)
 
 Ruling (22 Dec 2026): dropped. F7 was built on 6 Dec 2026 from spec 10.2 without the tracks. A track that Pedro names later is a note for G7.
+
+### 028-c60-version-4s-open-lines-for-the-ear · C60. Version 4's open lines, for the ear (closed 2027-01-01)
+
+**C60. Version 4's open lines, for the ear** (1 Dec 2026, V2; MELODY-SPEC 7.1; W4 closed). Each line below is false after the fix its row names was built; numbers at 64 seeds and what was tried are in `docs/reviews/W3.md` and `docs/reviews/W4.md` ("Open"). Owner `V3`; key in `src/music/owners.testkit.ts`, every key named here (`w1Harness.test.ts`). **W3 left:** Phrase at U = 4, units one and three the same notes, 124 of 132 (`leadMotifPhrase:restate-u4`); Variation 1 `repeat` on Roll 122 of 576 slots, 21.2% (`leadMotifPhrase:variation-share-roll`); Variation's ends, 5 of 960 cases (`leadMotifPhrase:variation-ends`); Deep techno at Lock 0, 51 of 64 change points change a note (`w3d:deepTechno:lock0`); B's first bar moves, Lo-fi 47 and Downtempo 34 of 64 (`w3d:loFi:b-first-bar-moves`, `w3d:downtempo:b-first-bar-moves`); Downtempo `floorShape` null on 13 of 64 (`w3d:downtempo:floor-not-null`); Shape in a Hook, built and not wired (`leadMotifPhrase:hook-shape`); Phrase at U = 16, planned on 0 of 64 seeds (`leadMotifPhrase:u16-third`). **W4 left:** Minimal techno Busy, 40 of 64 on every block value (`knobs:minimalTechno:density`). The bands, set once from the 64-seed table (7.1): `motifShape`'s floor (0.6 on `floorShape`) and the kept bands are what stay false. Deep techno floorShape 63 of 64 (`m5:deepTechno:bands`, `m5:deepTechno:bands-lock`); Melodic techno 3 loop rows of the 8 seeds (`m5:melodicTechno:bands-lock`); Minimal techno floorShape 60 of 64, `endClosed` 0 of 64 (it ends on the last chord's fifth: the pool holds neither that chord's root nor its third; a spec question), kept range 4 of 64 (`m5:minimalTechno:bands`, `m5:minimalTechno:bands-lock`); Deep house floorShape 6 of 64 (`m5:deepHouse:bands`, `m5:deepHouse:bands-lock`); 2-step floorShape 22 of 64, kept rest 3 (`m5:twoStep:bands`, `m5:twoStep:bands-lock`); Drum and bass kept range 13 of 64, 6 before choice 5 (`peak` "any"): the price of Register and Variation being audible, a veto restores 6 and reopens those two; 20 range values tried with it, none true without a cost; floorShape 4 (`m6:drumAndBass:bands`, `m6:drumAndBass:bands-lock`); Breakbeat floorShape 58 of 64 (`m6:breakbeat:bands`, `m6:breakbeat:bands-lock`); Lo-fi floorShape 17 of 64, kept rest on 5 loop rows (`m6:loFi:bands`, `m6:loFi:bands-lock`); Downtempo floorShape 35 of 64, kept rest 10 (`m7:downtempo:bands`, `m7:downtempo:bands-lock`); Synthwave 1 loop row of the 8 seeds (`m6:synthwave:bands-lock`). Every kept-band and `endClosed` line above was worked with up to twenty `melody` values at 64 seeds (W4.md "Fix pass"); Downtempo's and 2-step's rest move only with `motifBars`. Band moves that drop what section 5 asks are W4.md choices 10 to 14, for Pedro's veto. H9's reply lists these per vibe; M9 reads them beside the tally; V3 (Later) works them only if Pedro asks. Nothing for a builder to clear from this item.
+
+Section: Carried
+
+**Dropped, 1 January 2027.** The same work as item 041, which decides these lines. The text above stays as its source: `src/music/w1Harness.test.ts` reads it.
+
+### 016-g7-retouch · G7. Retouch (M · blocked by 012-h8-the-listen-list, 011-l4-look-6-becomes-the-app · closed 2027-01-01)
+
+Runs only when the starter carries a `Notes:` line. After phases 2, 3 and 4 and the install (P1 to P11, T1 to T3, G6, F1 to F7) Pedro plays it and sends notes on the interface, the instruments and the sounds. This row works those notes and nothing else: each note is a fix, grouped by tab. Where a note changes the spec, the spec is edited in the same commit. The row reopens for every new set of notes; it is never Done.
+
+Waiting for this row whether or not a note names them: H8, the listen list, and any pick under "Decisions for Pedro" he vetoes (D6 is the Advanced lead lane at 360 x 640).
+
+**Done when:** every note in the `Notes:` line is either fixed or answered in the reply with the reason it was not; `check` and `smoke` pass.
+
+Section: Bundle 13: retouch
+
+**Dropped, 1 January 2027.** A container with no work in it: no note of his is open (012 is closed), and the picks that waited for it, are items of their own: all are done but D10 (item 026). A new note of his is a new item.
+
+### 015-h5-reach-test-on-the-y700 · H5. Reach test on the Y700 (S · closed 2027-01-01)
+
+**H5. Reach test on the Y700** (27 Nov 2026). After bundle 11 lands, open `https://apcanario.github.io/groovebox/#lab` on the tablet in landscape, run the reach test and put the four numbers it shows (viewport width and height, left reach, right reach) in the `Notes:` line of bundle 12. Without them F6 assumes 1280 x 800 and 65 mm.
+
+Section: By hand (Pedro)
+
+#### For Pedro
+Device: tablet (Y700), held sideways
+App: Chrome
+Button: Open https://apcanario.github.io/groovebox/#lab and run the reach test.
+Paste: Notes: Y700 width <number>, height <number>, left reach <number>, right reach <number> (send it in a chat on apcanario/groovebox)
+You see: Four numbers at the end of the test.
+Minutes: 5
+
+**Dropped, 1 January 2027.** Not measured. Decision: the assumed size (1280 x 800, 65 mm of reach) stays. It is measured only when he says that a control is out of reach.

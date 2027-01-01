@@ -36,3 +36,5 @@ claim:
 - **Two more under load** (GRV-7, 25 Dec 2026): with `check` and the smoke part `effects` at the same time, `effects` read Echo as still connected after its switch went off (drums, bass), and `lookStyle.test.ts` got no output from its browser ("Unexpected end of JSON input"). Alone, each passed the next time. Not diagnosed.
 
 Section: Later
+
+**1 January 2027, where it stands.** Repaired: the clap in `controls`, Punch's zero crossings and Ring's Follow (GRV-4; item 003 is closed). Not diagnosed: the rest of the list. New, once: `additions`, night of 29 December (run 52511187035), "P7: air on: a click on master (jump 0.0061 at peak 0.172: 2.8 times the steady sound's)". The drop of Drone, red in three nights, is item 183.
