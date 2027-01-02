@@ -1,7 +1,7 @@
 184 (six effects still built nodes in the new audio context after a fade): DONE, waits for the review of Claude
 Ran in: X-cloud, Grok Build
 Did: one `raw` and one `hold` in `src/engine/mods.ts`; `src/engine/fx.ts` imports them. The `Lfo` of Chorus, Phaser, Flanger, Tremolo, Pan and Vowel is made in the slot's context.
-Evidence: `src/engine/fxFadeAll.test.ts` 6 failed before, 17 passed after with the two older fade tests; smoke part `effects` two walks of six effects, page errors 0; hashes as the brief.
+Evidence: `src/engine/fxFadeAll.test.ts` 6 failed before, 17 passed after with the two older fade tests; smoke part `effects` two walks of six effects, page errors 0; hashes as the brief; `npm run check` 2277 tests; row gate green.
 Not verified: the full smoke; a real phone.
 For Pedro: the pull request waits for the review of Claude. Do not merge it yet.
 Next: item 183, the red nights of Drone's drop. Then 180, 181 and 146.
