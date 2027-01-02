@@ -2,14 +2,14 @@
 id: 170-an-effect-that-fades-out-while-the-page-changes
 type: code
 size: S
-state: ready
+state: doing
 blocked_by: []
 touches: src/engine/fx.ts
 needs_pedro:
 place: C-cloud
 model:
 done_when: an engine with Echo that still rings is dropped and a second one starts in the same page: no page error, and the second one sounds; red before, green after
-claim:
+claim: main 2027-01-02T00:34:05Z
 ---
 
 # An effect that fades out while the page changes its audio context

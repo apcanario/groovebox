@@ -22,6 +22,12 @@ Each is an item of its own, and all are done but D10 (item 026). A veto of his i
 
 Not scheduled. Each becomes a row when Pedro asks for it.
 
+## Doing
+
+### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
+
+Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
+
 ## Waiting
 
 ### 008-the-four-signing-secrets-of-a-release · The four signing secrets of a release (S · waits for hikite: its MVP, then rlx on Google Play)
@@ -67,10 +73,6 @@ Pedro took this pick on 29 Nov 2026.
 L4. A tag push from the cloud is refused.
 
 **Decision, 1 January 2027:** no tag, so nothing is asked of Pedro. An agent pushes the branch `archive/look-3` on 80807c3f89650d4af740321732172bba3992b442, the last commit with the old look (it is in the history of `main`), and closes this.
-
-### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
-
-Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
 
 ## Inbox
 
