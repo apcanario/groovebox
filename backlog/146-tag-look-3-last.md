@@ -2,7 +2,7 @@
 id: 146-tag-look-3-last
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model: haiku
 done_when: git ls-remote --heads origin archive/look-3 gives 80807c3
 claim:
+closed: 2027-01-02
 ---
 
 # Tag look-3-last
