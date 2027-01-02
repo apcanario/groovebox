@@ -1,3 +1,15 @@
+146 (the old look on a branch of its own): DONE
+Ran in: C-cloud
+Did: the branch `archive/look-3` stands on 80807c3, the last commit with the old look. No file of the app.
+Evidence: `git ls-remote --heads origin archive/look-3` gives 80807c3.
+Not verified: nothing.
+For Pedro: nothing. Item 184, below, is merged with pull request 55.
+Next: item 183, the red nights of Drone's drop. Then 180 and 181.
+Where: C-cloud | Model: the one in the item | Other place: none
+Paste:
+  Clone apcanario/groovebox and take item 183, the red nights of Drone's drop (`backlog/183-drop-6-drone-is-over-its-line-in-three-nights.md`).
+Notes:
+
 184 (six effects still built nodes in the new audio context after a fade): DONE, waits for the review of Claude
 Ran in: X-cloud, Grok Build
 Did: one `raw` and one `hold` in `src/engine/mods.ts`; `src/engine/fx.ts` imports them. The `Lfo` of Chorus, Phaser, Flanger, Tremolo, Pan and Vowel is made in the slot's context.

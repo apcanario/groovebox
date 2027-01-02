@@ -62,12 +62,6 @@ Pedro took this pick on 29 Nov 2026.
 
 **1 January 2027.** H4 has passed (item 013: "Installed, all works"), so nothing stands before this. The permission is still in `android/app/src/main/AndroidManifest.xml`. The end needs his phone: install the new APK and play it in flight mode.
 
-### 146-tag-look-3-last · Tag look-3-last (S)
-
-L4. A tag push from the cloud is refused.
-
-**Decision, 1 January 2027:** no tag, so nothing is asked of Pedro. An agent pushes the branch `archive/look-3` on 80807c3f89650d4af740321732172bba3992b442, the last commit with the old look (it is in the history of `main`), and closes this.
-
 ## Inbox
 
 ### 017-m9-new-jams-on-lead-version-4-vibe-by-vibe · M9. New jams on lead version 4, vibe by vibe (M · blocked by 041-v3-the-open-lines-and-the-tally-fable-chat)
@@ -447,6 +441,12 @@ GRV-1 left the record of main 762b969 and named each meant difference in tests/f
 Measured on 23 Dec 2026 (pull request 13): unit about 3 min, then pages 305 s, play 257 s, sound 163 s, low 81 s, lab 56 s, one after the other: 1,054 s. The guard stops at 20 minutes. A normal change starts one row step and takes 6 to 9 minutes. The steps wait for music most of the time, so two at a time may be the way; the timing checks must stay steady.
 
 **Done, 23 Dec 2026.** The check `gate` runs its tests on several machines at the same time (pull request 16, toolkit v0.28.0). A run that changed `package.json` took 412 s on GitHub, 1,231 machine seconds on 6 machines, no check dropped: run 51368036849, pull request 17 (a trial, not merged).
+
+### 146-tag-look-3-last · Tag look-3-last (S · closed 2027-01-02)
+
+L4. A tag push from the cloud is refused.
+
+**Decision, 1 January 2027:** no tag, so nothing is asked of Pedro. An agent pushes the branch `archive/look-3` on 80807c3f89650d4af740321732172bba3992b442, the last commit with the old look (it is in the history of `main`), and closes this.
 
 ### 144-the-chosen-vibe-s-name-is-light-on-its-colour · The chosen vibe's name is light on its colour (S · closed 2026-12-25)
 
