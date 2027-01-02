@@ -6,7 +6,7 @@ state: done
 blocked_by: []
 touches: src/engine/fx.ts, src/engine/mods.ts
 needs_pedro:
-place: X-cloud
+place:
 model:
 done_when: each of the 12 effects fades out while the page changes its audio context: no page error and no node made in the new context; red before, green after
 claim:
