@@ -52,7 +52,21 @@ import { afterFade, Lfo, ModRoute } from "./mods.ts";
 const RAMP = 0.03;
 
 function raw(): BaseAudioContext {
-  return Tone.getContext().rawContext as unknown as BaseAudioContext;
+  return held ?? (Tone.getContext().rawContext as unknown as BaseAudioContext);
+}
+/**
+ * Item 170: a slot's nodes stay in the context it was made in. A fade that ends after another engine started would
+ * otherwise build the fresh copy in the new context and connect it to the old slot (InvalidAccessError).
+ */
+let held: BaseAudioContext | null = null;
+function hold<T>(ctx: BaseAudioContext, fn: () => T): T {
+  const was = held;
+  held = ctx;
+  try {
+    return fn();
+  } finally {
+    held = was;
+  }
 }
 const now = (): number => raw().currentTime;
 /**
@@ -960,32 +974,48 @@ export class FxSlotNode {
   /** Effects still fading out after a change, freed once silent. */
   private leaving = 0;
 
+  /** The context this slot was made in: a rebuild after a fade stays here, even if the page has a newer one. */
+  private readonly ctx: BaseAudioContext;
+
   constructor(
     private readonly clock: FxClock,
     effect: EffectId,
     knobs: FxKnobs,
     private readonly pitched = false,
   ) {
-    const ctx = raw();
-    this.input = ctx.createGain();
-    this.output = ctx.createGain();
-    // Always two channels out, so nothing after the slot changes its channel count when an effect switches (a
-    // filter that sees its input go from one channel to two rebuilds its state: a click).
-    this.output.channelCount = 2;
-    this.output.channelCountMode = "explicit";
-    this.dry = ctx.createGain();
-    this.input.connect(this.dry);
-    this.dry.connect(this.output);
-    this.cur = this.build(effect, knobs);
+    this.ctx = raw();
+    let input!: GainNode;
+    let output!: GainNode;
+    let dry!: GainNode;
+    let cur!: Live;
+    hold(this.ctx, () => {
+      const ctx = this.ctx;
+      input = ctx.createGain();
+      output = ctx.createGain();
+      // Always two channels out, so nothing after the slot changes its channel count when an effect switches (a
+      // filter that sees its input go from one channel to two rebuilds its state: a click).
+      output.channelCount = 2;
+      output.channelCountMode = "explicit";
+      dry = ctx.createGain();
+      input.connect(dry);
+      dry.connect(output);
+      cur = this.build(effect, knobs, output);
+    });
+    this.input = input;
+    this.output = output;
+    this.dry = dry;
+    this.cur = cur;
   }
 
-  private build(effect: EffectId, knobs: FxKnobs): Live {
-    const fx = new MAKERS[effect](this.clock, knobs, this.pitched);
-    fxCounts.built++;
-    const wet = raw().createGain();
-    wet.gain.value = 0;
-    wet.connect(this.output);
-    return { fx, wet, wired: false };
+  private build(effect: EffectId, knobs: FxKnobs, output: GainNode = this.output): Live {
+    return hold(this.ctx, () => {
+      const fx = new MAKERS[effect](this.clock, knobs, this.pitched);
+      fxCounts.built++;
+      const wet = raw().createGain();
+      wet.gain.value = 0;
+      wet.connect(output);
+      return { fx, wet, wired: false };
+    });
   }
 
   private wire(v: Live): void {
