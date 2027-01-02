@@ -1,3 +1,15 @@
+184 (six effects still built nodes in the new audio context after a fade): DONE, waits for the review of Claude
+Ran in: X-cloud, Grok Build
+Did: one `raw` and one `hold` in `src/engine/mods.ts`; `src/engine/fx.ts` imports them. The `Lfo` of Chorus, Phaser, Flanger, Tremolo, Pan and Vowel is made in the slot's context.
+Evidence: `src/engine/fxFadeAll.test.ts` 6 failed before, 17 passed after with the two older fade tests; smoke part `effects` two walks of six effects, page errors 0; hashes as the brief; `npm run check` 2277 tests; row gate green.
+Not verified: the full smoke; a real phone.
+For Pedro: the pull request waits for the review of Claude. Do not merge it yet.
+Next: item 183, the red nights of Drone's drop. Then 180, 181 and 146.
+Where: C-cloud | Model: the one in the item | Other place: none
+Paste:
+  Clone apcanario/groovebox and take the next item that `python3 .agent/board.py next --agent` gives.
+Notes:
+
 170 (an effect that fades out while the page changes its audio context): DONE
 Ran in: X-cloud, Grok Build
 Did: `FxSlotNode` keeps the context it was made in (`src/engine/fx.ts`). A fade that ends after a second engine starts rebuilds in that old context, so the new engine is not hit by `InvalidAccessError`.

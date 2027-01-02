@@ -214,6 +214,10 @@ It was green on 27 December. The night of 29 December was red for another part (
 
 ## Done
 
+### 184-six-effects-still-build-nodes-in-the-new-audio-c · Six effects still build nodes in the new audio context after a fade (S · closed 2027-01-02)
+
+The repair of item 170 held for Echo and five others. Chorus, Phaser, Flanger, Tremolo and Pan still threw InvalidAccessError, and Vowel made nodes in the new context without an error: their Lfo is in src/engine/mods.ts, which still read the page's current context. Item 170 and its tests named only Echo. The repair here: one raw() and one hold() in mods.ts for both files.
+
 ### 182-a-second-theme-hk-61 · The app takes a second theme (HK-61) (M · closed 2026-12-30)
 
 hikite.org shows groove in its own look from this code: one engine, one markup, two themes. What a theme can say: `src/look.ts`. How to build with one, and what the drawing of hikite has that the app cannot give yet: `docs/for-hikite.md`. The theme of hikite itself is a row of that repo (HK-40).
