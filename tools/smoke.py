@@ -3666,6 +3666,52 @@ def walk_echo_fade_context(browser, failures: list) -> None:
     page.close()
 
 
+# Item 184: the 12 effects in two rounds of six, one in each slot of three instruments.
+FADE_ROUNDS = (("echo", "chorus", "phaser", "flanger", "tremolo", "pan"), ("fuzz", "crush", "gate", "ring", "vowel", "shifter"))
+
+
+def walk_all_fade_context(browser, failures: list) -> None:
+    """Item 184: each of the 12 effects still fades when the first engine is dropped and a second one starts in the same
+    page. No page error, and the second engine sounds. Item 170 checked Echo alone."""
+    E = "window.__groovebox"
+    for effects in FADE_ROUNDS:
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        errors: list[str] = []
+        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+        page.add_init_script(BAG_SEED)
+        page.goto(f"http://localhost:{PORT}/index.html")
+        wait_for(page, f"!!{E}", 5.0)
+        page.evaluate(f"async (s) => {{ const e = {E}; await e.init(); e.loadSong(s); e.play(); e.switchSection(1); }}", FIRST_SONG[0])
+        if not wait_for(page, f"{E}.position().section === 1", 4.0):
+            failures.append("184: the first engine did not reach the groove")
+        all_fx_off(page)
+        time.sleep(1.0)
+        places = [[inst, slot, fx] for (inst, slot), fx in zip(((i, s) for i in ("drums", "bass", "synth") for s in (0, 1)), effects)]
+        page.evaluate(f"(places) => {{ for (const [i, s, effect] of places) {E}.setFx(i, s, {{ effect, on: true }}); }}", places)
+        time.sleep(0.6)
+        # Off, and the second engine in the same call: the shortest fade lasts about a quarter of a second.
+        page.evaluate(f"""async ([places, song]) => {{
+          let e = {E};
+          for (const [i, s] of places) e.setFx(i, s, {{ on: false }});
+          e.stop();
+          e = {E} = new e.constructor();
+          await e.init(); e.loadSong(song); e.play(); e.switchSection(1); }}""", [places, FIRST_SONG[0]])
+        if not wait_for(page, f"{E}.position().section === 1", 4.0):
+            failures.append("184: the second engine did not reach the groove")
+        time.sleep(6.0)  # Echo's tail is at most 4 s
+        all_fx_off(page)
+        end = time.time() + 10.0
+        ref = 0.0
+        while ref < 1e-3 and time.time() < end:
+            ref = fx_diff(page, "synth")[1]
+        if ref < 1e-3:
+            failures.append(f"184: the second engine is silent after {', '.join(effects)} faded across the change of context")
+        if errors:
+            failures.append(f"184: {len(errors)} page errors with {', '.join(effects)}; the first: {errors[0]}")
+        print(f"184: {', '.join(effects)} faded across a change of context: synth input {ref:.4f}; page errors {len(errors)}")
+        page.close()
+
+
 def walk_cost(browser, page, failures: list) -> None:
     """P7: the cost with everything on, on a fresh default song in its groove."""
     page.evaluate("(s) => window.__groovebox.loadSong(s)", FIRST_SONG[0])
@@ -4892,6 +4938,8 @@ def part_effects(browser, page, failures: list, shot) -> None:
     walk_second_context(browser, failures)
     # Item 170: Echo still ringing when the first engine is dropped; the second engine must sound.
     walk_echo_fade_context(browser, failures)
+    # Item 184: the same for all 12 effects.
+    walk_all_fade_context(browser, failures)
 
 
 def part_clicks(browser, page, failures: list, shot) -> None:

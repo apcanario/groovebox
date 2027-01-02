@@ -49,8 +49,23 @@ export function afterFade(fn: () => void, seconds = RAMP, at?: number): void {
   ctx.setTimeout(fn, fadeWait(at, ctx.currentTime, ctx.lookAhead, seconds));
 }
 
-function raw(): BaseAudioContext {
-  return Tone.getContext().rawContext as unknown as BaseAudioContext;
+/**
+ * The context that new nodes are made in: the page's current one, or the one that `hold` keeps. Items 170 and 184: a
+ * fade that ends after another engine started builds its fresh effect, each Lfo in it too, in the context of its slot.
+ */
+let held: BaseAudioContext | null = null;
+export function raw(): BaseAudioContext {
+  return held ?? (Tone.getContext().rawContext as unknown as BaseAudioContext);
+}
+/** Run `fn` with every node made in `ctx`. `fn` must not wait: nothing may be awaited in it. */
+export function hold<T>(ctx: BaseAudioContext, fn: () => T): T {
+  const was = held;
+  held = ctx;
+  try {
+    return fn();
+  } finally {
+    held = was;
+  }
 }
 
 /**

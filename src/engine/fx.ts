@@ -47,27 +47,10 @@ import {
   vowelBeats,
   vowelSwing,
 } from "../music/effects.ts";
-import { afterFade, Lfo, ModRoute } from "./mods.ts";
+import { afterFade, hold, Lfo, ModRoute, raw } from "./mods.ts";
 
 const RAMP = 0.03;
 
-function raw(): BaseAudioContext {
-  return held ?? (Tone.getContext().rawContext as unknown as BaseAudioContext);
-}
-/**
- * Item 170: a slot's nodes stay in the context it was made in. A fade that ends after another engine started would
- * otherwise build the fresh copy in the new context and connect it to the old slot (InvalidAccessError).
- */
-let held: BaseAudioContext | null = null;
-function hold<T>(ctx: BaseAudioContext, fn: () => T): T {
-  const was = held;
-  held = ctx;
-  try {
-    return fn();
-  } finally {
-    held = was;
-  }
-}
 const now = (): number => raw().currentTime;
 /**
  * Seconds ahead of the context's time that a change made now starts. The time read here is already behind the audio
