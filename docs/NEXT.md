@@ -1,3 +1,15 @@
+170 (an effect that fades out while the page changes its audio context): DONE
+Ran in: X-cloud, Grok Build
+Did: `FxSlotNode` keeps the context it was made in (`src/engine/fx.ts`). A fade that ends after a second engine starts rebuilds in that old context, so the new engine is not hit by `InvalidAccessError`.
+Evidence: `src/engine/fxFade.test.ts` red before, green after; smoke part `effects` walk of Echo across the context change, 0.219 of the input, 0 page errors; `npm run check` 2264 tests; row gate green.
+Not verified: the full smoke; a real phone.
+For Pedro: nothing of this row. This app never changes Audio without a reload.
+Next: item 183, the red nights of Drone's drop. Then 180, 181 and 146.
+Where: C-cloud | Model: the one in the item | Other place: none
+Paste:
+  Clone apcanario/groovebox and take the next item that `python3 .agent/board.py next --agent` gives.
+Notes:
+
 RECORDS (the board brought up to the truth, 1 January 2027): DONE
 Ran in: C-cloud
 Did: six items closed (003, 012, 015, 016, 028, 177), nine put right, one new (183). No file of the app.

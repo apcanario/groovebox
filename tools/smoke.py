@@ -3618,6 +3618,54 @@ def walk_second_context(browser, failures: list) -> None:
     print(f"SU-17: two audio contexts, one after the other, in one page: {', '.join(heard)} of the input; page errors {len(errors)}")
 
 
+def walk_echo_fade_context(browser, failures: list) -> None:
+    """Item 170: Echo still rings when the first engine is dropped; a second engine starts in the same page. No page
+    error, and Echo on the second engine is audible."""
+    E = "window.__groovebox"
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(BAG_SEED)
+    page.goto(f"http://localhost:{PORT}/index.html")
+    wait_for(page, f"!!{E}", 5.0)
+    page.evaluate(f"async (s) => {{ const e = {E}; await e.init(); e.loadSong(s); e.play(); e.switchSection(1); }}", FIRST_SONG[0])
+    if not wait_for(page, f"{E}.position().section === 1", 4.0):
+        failures.append("170: the first engine did not reach the groove")
+    all_fx_off(page)
+    end = time.time() + 10.0
+    while fx_diff(page, "synth")[1] < 1e-3 and time.time() < end:
+        pass
+    page.evaluate(f"{E}.setFx('synth', 1, {{ effect: 'echo', on: true }})")
+    time.sleep(0.4)
+    r, ref = fx_diff(page, "synth")
+    if ref < 1e-3 or r < FX_AUDIBLE:
+        failures.append(f"170: Echo on the first engine is not audible (difference {r:.3f} of an input of {ref:.5f})")
+    page.evaluate(f"{E}.setFx('synth', 1, {{ on: false }})")
+    page.evaluate(f"{E}.stop()")
+    page.evaluate(f"() => {{ {E} = new {E}.constructor(); }}")
+    page.evaluate(f"async (s) => {{ const e = {E}; await e.init(); e.loadSong(s); e.play(); e.switchSection(1); }}", FIRST_SONG[0])
+    if not wait_for(page, f"{E}.position().section === 1", 4.0):
+        failures.append("170: the second engine did not reach the groove")
+    # Echo's tail is at most 4 s; then the slot rebuilds. The old fade must end with no error.
+    time.sleep(6.0)
+    failures.extend(f"170: page error: {e}" for e in errors)
+    all_fx_off(page)
+    end = time.time() + 10.0
+    while fx_diff(page, "synth")[1] < 1e-3 and time.time() < end:
+        pass
+    err = page.evaluate(f"""() => {{ try {{ {E}.setFx('synth', 1, {{ effect: 'echo', on: true }}); return ''; }}
+      catch (e) {{ return e.name + ': ' + e.message; }} }}""")
+    if err:
+        failures.append(f"170: Echo in the second audio context throws: {err}")
+    else:
+        time.sleep(0.3)
+        r, ref = fx_diff(page, "synth")
+        if ref < 1e-3 or r < FX_AUDIBLE:
+            failures.append(f"170: Echo on the second engine is not audible (difference {r:.3f} of an input of {ref:.5f})")
+        print(f"170: Echo after a fade across a change of context: {r:.3f} of the input; page errors {len(errors)}")
+    page.close()
+
+
 def walk_cost(browser, page, failures: list) -> None:
     """P7: the cost with everything on, on a fresh default song in its groove."""
     page.evaluate("(s) => window.__groovebox.loadSong(s)", FIRST_SONG[0])
@@ -4842,6 +4890,8 @@ def part_effects(browser, page, failures: list, shot) -> None:
     walk_p9(page, failures)
     # SU-17: Crush and Shifter in the second audio context of a page (a page of its own).
     walk_second_context(browser, failures)
+    # Item 170: Echo still ringing when the first engine is dropped; the second engine must sound.
+    walk_echo_fade_context(browser, failures)
 
 
 def part_clicks(browser, page, failures: list, shot) -> None:

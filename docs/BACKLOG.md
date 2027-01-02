@@ -22,12 +22,6 @@ Each is an item of its own, and all are done but D10 (item 026). A veto of his i
 
 Not scheduled. Each becomes a row when Pedro asks for it.
 
-## Doing
-
-### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S)
-
-Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
-
 ## Waiting
 
 ### 008-the-four-signing-secrets-of-a-release · The four signing secrets of a release (S · waits for hikite: its MVP, then rlx on Google Play)
@@ -302,6 +296,10 @@ A second line, in `.github/workflows/apk.yml` and `.github/workflows/pages.yml`:
 ### 171-the-way-to-the-privacy-page-inside-the-app-pl-8 · The way to the privacy page inside the app (PL-8) (S · closed 2026-12-26)
 
 Google Play asks for it from every app (store/README.md, What is missing). It stands on the Mix tab, page Audio, beside the Moving and Still switch; in the whole Mix of a tablet beside Morph's dials.
+
+### 170-an-effect-that-fades-out-while-the-page-changes · An effect that fades out while the page changes its audio context (S · closed 2027-01-02)
+
+Found with item 169, in headless Chrome. This app never does it: it loads its page again after a change of Audio. When an effect goes off, FxSlotNode builds a fresh one at the end of the fade (setOn, its function done). If another engine started in between, that fresh one is made in the new context and connected to the old slot: InvalidAccessError, again and again, and in the test the second engine fell silent. The suite stops the clock of the old engine for this (its item 09, point 2), so it is not open there. A repair here: the slot keeps the context it was made in.
 
 ### 169-crush-and-shifter-in-the-second-audio-context-of · Crush and Shifter in the second audio context of a page (S · closed 2026-12-26)
 
